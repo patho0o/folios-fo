@@ -349,6 +349,15 @@ body.entrada.conlogo .logoEntrada{display:block;position:absolute;left:16px;top:
 .dtab th{text-align:left;font-weight:600;color:var(--gris);padding:6px 8px;border-bottom:1px solid var(--borde);white-space:nowrap}
 .panel[data-p="folios"]{overflow-x:auto}.dtab td{white-space:nowrap;padding:7px 8px;border-bottom:1px solid var(--linea)}.dtab tr{cursor:pointer}.dtab tbody tr:hover td{background:var(--fondo)}
 .dgraf svg{display:block;width:100%;height:auto}
+.carr{display:flex;align-items:center;gap:10px;margin:-2px 0 12px}.carr b{font-size:15px}.carr .btn.sm{flex:0 0 auto;width:auto;min-height:34px;padding:2px 12px;font-size:18px}
+.carr .puntos{display:flex;gap:6px;margin-left:auto}.carr .puntos button{width:9px;height:9px;padding:0;border-radius:50%;border:0;background:var(--borde);cursor:pointer}.carr .puntos button.on{background:var(--azul);width:22px;border-radius:5px}
+.carrC h3,.panel[data-p="prev"] h3{font-size:13px;color:var(--gris);font-weight:600;margin:10px 0 6px}
+.dbar{display:grid;grid-template-columns:minmax(80px,140px) 1fr auto;gap:8px;align-items:center;margin:5px 0;font-size:13px}.dbar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dbar i{display:block;height:14px;border-radius:4px;background:var(--azul)}.dbar b{text-align:right;white-space:nowrap}.dbar small{color:var(--gris);font-size:11.5px;font-weight:400}
+.segs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.dcol2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:4px 24px}
+.dmeta{display:grid;grid-template-columns:150px 1fr 54px;gap:10px;align-items:center;margin:6px 0;font-size:13.5px}.dmeta>div{height:14px;background:var(--fondo);border-radius:7px;overflow:hidden;display:flex}
+.dmeta>div i{display:block;height:100%}.dmeta b{text-align:right}
 .panel .seg{display:inline-flex;gap:2px;background:var(--fondo);border-radius:999px;padding:3px}
 .panel .seg button{border:0;background:none;color:var(--gris);font-size:12.5px;padding:4px 10px;border-radius:999px;cursor:pointer}.panel .seg button.on{background:var(--sup);color:var(--txt);font-weight:600}
 .dpers{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:-4px 0 12px}
@@ -372,7 +381,7 @@ body.entrada.conlogo .logoEntrada{display:block;position:absolute;left:16px;top:
 <script>
 /* ===== Configuración ===== */
 const API_URL = 'https://script.google.com/macros/s/AKfycbzI9uNq8muKRdLWnrY6StHGs8bfSvacPbXsOTxjHJPNpU4ZHK_CaRrfD4PDAmNcbt-kHQ/exec';            // URL de la implementación de Apps Script (termina en /exec). Vacío = modo demo.
-const APP_VERSION = '0.45.1';
+const APP_VERSION = '0.46.1';
 const HORAS_EDICION = 48;      // horas que un técnico puede corregir su folio
 const CENTRO_MAPA = [20.66, -105.24];   // donde abre el mapa si aún no hay coordenadas
 const DIAS_HISTORIAL = 30;     // los folios ya enviados se borran del teléfono después de estos días (siguen en Sheets)
@@ -703,20 +712,27 @@ let FOLIOS = LS.get('folios', []);   // {id, usuario, d:{...campos}, estado, cre
 const CLAVE_BORRADOR = () => 'borrador.' + (USER ? USER.id : '');
 // Un folio "es mío" si yo lo capturé o fui el último en corregirlo (así cuento mis pendientes)
 const esMio = f => (f.editor || f.usuario || (USER && USER.id)) === (USER && USER.id);
-const veTodo = () => USER && (esAdmin() || USER.rol === 'SUPERVISOR');
+const veTodo = () => USER && (esAdmin() || USER.rol === 'SUPERVISOR' || USER.rol === 'SUPINT');
+// 0.46: SUPERVISOR = supervisor GTB (proveedor): ve lo de campo pero no corrige ni borra lo de otros. SUPINT = supervisor interno: manda y ve masivas y la meta.
+const esInterno = () => !!USER && USER.rol === 'SUPINT';
+const esSuper = () => !!USER && (USER.rol === 'SUPERVISOR' || USER.rol === 'SUPINT');
+const mando = () => esAdmin() || esInterno();
+const verMasivas = () => esAdmin() || esInterno();
 /* Perfiles de oficina (Ing. de red, Coordinador): permisos por sección 0 nada · 1 ver · 2 ver y descargar · 3 editar.
    Las mismas reglas que Code.gs; el servidor es el que manda. Oficina nunca captura folios, OTs ni scripts. */
 const SECCIONES = [['folios', 'Folios'], ['docs', 'Documentación (2N, ingeniería, KMZ)'], ['proyectos', 'Proyectos y validación'], ['prev', 'Preventivo e IDR'],
   ['inventario', 'Inventario'], ['reporte', 'Reporte semanal de material'], ['masivas', 'Seguimiento de masivas']];
 const NIVELES = ['Nada', 'Ver', 'Descargar', 'Editar'];
+const PERM_SUPINT = {folios: 3, docs: 3, proyectos: 3, prev: 3, inventario: 3, reporte: 2, masivas: 1, lev: 3, usuarios: 0};
 const PERM_ROL = {INGRED: {folios: 2, docs: 3, proyectos: 3, prev: 2, inventario: 1, reporte: 2}, COORD: {folios: 2, docs: 2, proyectos: 2, prev: 2, inventario: 2, reporte: 2}};
 const oficina = u => !!u && (u.rol === 'INGRED' || u.rol === 'COORD');
 function permisosDe(u){
-  if(!u) return {}; if(u.permisos && Object.keys(u.permisos).length) return u.permisos;
+  if(!u) return {}; if(u.rol === 'SUPINT') return {...PERM_SUPINT}; if(u.permisos && Object.keys(u.permisos).length) return u.permisos;
   let ex = {}; try{ ex = typeof u.permisosExtra === 'string' ? JSON.parse(u.permisosExtra || '{}') : (u.permisosExtra || {}); }catch(e){}
   const o = {}; SECCIONES.forEach(([k]) => { o[k] = oficina(u) ? +(ex[k] !== undefined ? ex[k] : (PERM_ROL[u.rol] || {})[k] || 0) : 0; }); if(oficina(u)) o.masivas = Math.min(o.masivas, 1); return o;
 }
-const puede = (sec, n) => !!USER && (esAdmin() || (oficina(USER) && (permisosDe(USER)[sec] || 0) >= n));
+const puede = (sec, n) => !!USER && (esAdmin() || ((oficina(USER) || USER.rol === 'SUPINT') && (permisosDe(USER)[sec] || 0) >= n));
+const comoAdmin = () => esAdmin() || esInterno();     // lo que el supervisor interno hace igual que el administrador
 const esOficina = () => oficina(USER);
 const admDocs = () => esAdmin() || puede('docs', 3);          // cargar KMZ, rutas, ingeniería, borrar, ligar
 const verProy = () => esAdmin() || puede('proyectos', 1), editaProy = () => esAdmin() || puede('proyectos', 3);
@@ -939,7 +955,7 @@ function entradasMenu(){                 // menú lateral de escritorio: lo mism
   const e = [['#', 'casa', 'Inicio']];
   if(!ofi && !esPrev()) e.push(['#nuevo', '＋', 'Nuevo folio']);
   if(ofi ? verFolios() : !esPrev()) e.push(['#folios', '📄', verFolios() ? 'Folios' : 'Mis folios']);
-  if(adm || puede('masivas', 1)) e.push(['#masivas', '🚨', 'Masivas']);
+  if(adm || puede('masivas', 1)) e.push(['#masivas', '🚨', 'Masivas']);   // el interno entra por puede('masivas', 1)
   e.push(['-', 'Red']);
   if(puedeDoc()) e.push(['#docs', '📍', 'Documentación'], ['mapa', 'mapa', 'Mapa de 2N']);
   if(verProy()) e.push(['#proyectos', '🏗️', 'Proyectos']);
@@ -948,8 +964,9 @@ function entradasMenu(){                 // menú lateral de escritorio: lo mism
   if(verInformes()) e.push(['#informes', '📈', 'Reportes']);
   e.push(['-', 'Material']);
   if(verInv() || USER.cuadrilla) e.push(['#inventario', '📦', 'Inventario']);
-  if(adm || r === 'SUPERVISOR' || puede('reporte', 1)) e.push(['#reporte', '📊', 'Reporte semanal']);
+  if(adm || esSuper() || puede('reporte', 1)) e.push(['#reporte', '📊', 'Reporte semanal']);
   if(adm) e.push(['-', 'Administración'], ['#lev', '📐', 'Levantamientos'], ['#usuarios', '👥', 'Usuarios'], ['#catalogos', '🗂️', 'Catálogos'], ['#jumpeos', '🔌', 'Jumpeos en OLT'], ['#reportes', '💬', 'Avisos de la app']);
+  else if(esInterno()) e.push(['-', 'Administración'], ['#lev', '📐', 'Levantamientos'], ['#usuarios', '👥', 'Usuarios'], ['#catalogos', '🗂️', 'Catálogos'], ['#jumpeos', '🔌', 'Jumpeos en OLT']);
   else if(puedeCat()) e.push(['-', 'Administración'], ['#catalogos', '🗂️', 'Catálogos'], ['#jumpeos', '🔌', 'Jumpeos en OLT']);
   e.push(['-', ''], ['#ajustes', 'ajustes', 'Ajustes']);
   return e.filter((x, i, a) => x[0] !== '-' || (a[i + 1] && a[i + 1][0] !== '-'));
@@ -1033,7 +1050,7 @@ function rutaBase(){
   if(h.startsWith('#reporte')) return pantallaReporte();
   if(h.startsWith('#masivas')) return pantallaMasivas();
   if(h === '#mdr') return pantallaMdr();
-  if(h.startsWith('#masiva/')) return pantallaMasiva(h.slice(8));
+  if(h.startsWith('#masiva/')){ pantallaMasiva(h.slice(8)); if(!esAdmin()) soloLectura('#masivas', 'Masivas'); return; }
   return pantallaInicio();
 }
 
@@ -1333,7 +1350,7 @@ function pantallaInicio(){
   const inventario = verInv() ? mi('#inventario', '📦', 'Inventario', nAl ? `<span style="color:var(--err)">${nAl} material(es) bajo mínimo</span>` : 'Stock de almacén y cuadrillas', num(nAl))
     : mi('#inventario', '📦', 'Material de mi cuadrilla', nConf ? `<span style="color:var(--warn)">Tienes ${nConf} entrega(s) por confirmar</span>` : 'Lo que tienes y lo que has recibido', num(nConf));
   let cuerpo;
-  if(rol === 'ADMIN' || rol === 'DEMO'){
+  if(rol === 'ADMIN' || rol === 'DEMO' || rol === 'SUPINT'){        // el supervisor interno ve lo mismo, menos Usuarios y los avisos de la app
     cuerpo = `<div class="tablero">${mi('#masivas', '🚨', 'Seguimiento de masivas', abiertas.length ? abiertas.slice(0,3).map(m => esc(m.folio + ' · ' + (m.cluster||''))).join('<br>') : 'Sin masivas abiertas', num(abiertas.length))}
         ${mi('#proyectos', '🏗️', 'Proyectos y validación', (n => n ? n + ' incidencia(s) abierta(s)' : 'Recorridos, incidencias y material')(PROY.incidencias.filter(i => i.estado === 'ABIERTA').length),
             num(PROY.proyectos.filter(x => x.estado !== 'VALIDADO').length))}
@@ -1341,8 +1358,8 @@ function pantallaInicio(){
       <div class="seccion">Operación</div><div class="tablero">${inventario}${folios}${reporte}${mi('#nuevo', '＋', 'Nuevo folio', 'Capturar un folio')}</div>
       ${prevVisible() ? `<div class="seccion">Preventivo${PREV_PUBLICO ? '' : ' · en construcción'}</div><div class="tablero">${mi('#prev', '🛠️', 'OTs de preventivo', (n => n + ' OT(s) este mes')(PREV.ots.filter(o => String(o.termino || '').startsWith(hoyISO().slice(0, 7))).length))}
         ${mi('#idr', '📣', 'IDR · Inspector de red', (v => v ? `<span style="color:var(--err)">${v} fuera de plazo</span>` : idrAbiertos().length + ' por atender')(idrAbiertos().filter(idrVencido).length), num(idrAbiertos().length))}</div>` : ''}
-      <div class="seccion">Administración</div><div class="tablero">${mi('#lev', '📐', 'Levantamientos', (n => n ? n + ' levantamiento(s)' : 'Postes, registros y conexiones')(LEV.lista.length))}${mi('#informes', '📈', 'Reportes de coordinación', 'Avance, reporte GTB, material e IDR')}${mi('#usuarios', '👥', 'Usuarios', 'Altas, PIN y cuadrillas')}${mi('#catalogos', '🗂️', 'Catálogos', 'Clusters, OLT, coberturas y listas')}${mi('#jumpeos', '🔌', 'Jumpeos en OLT', 'F/S/P, troncal y posición en DFO')}
-        ${mi('#reportes', '💬', 'Reportes', (n => n ? `<span style="color:var(--err)">${n} nuevo(s) por revisar</span>` : 'Problemas que avisan desde la app')(repNuevos()), num(repNuevos()))}</div>`;
+      <div class="seccion">Administración</div><div class="tablero">${mi('#lev', '📐', 'Levantamientos', (n => n ? n + ' levantamiento(s)' : 'Postes, registros y conexiones')(LEV.lista.length))}${mi('#informes', '📈', 'Reportes de coordinación', 'Avance, reporte GTB, material e IDR')}${comoAdmin() ? mi('#usuarios', '👥', 'Usuarios', esAdmin() ? 'Altas, PIN y cuadrillas' : 'Técnicos, auxiliares, GTB y externos') : ''}${mi('#catalogos', '🗂️', 'Catálogos', 'Clusters, OLT, coberturas y listas')}${mi('#jumpeos', '🔌', 'Jumpeos en OLT', 'F/S/P, troncal y posición en DFO')}
+        ${!esAdmin() ? '' : mi('#reportes', '💬', 'Reportes', (n => n ? `<span style="color:var(--err)">${n} nuevo(s) por revisar</span>` : 'Problemas que avisan desde la app')(repNuevos()), num(repNuevos()))}</div>`;
   } else if(esOficina()){                            // Ing. de red y Coordinador: solo lo que su perfil deja ver
     const t = [], pre = PREV.ots.filter(o => String(o.termino || '').startsWith(hoyISO().slice(0, 7))).length;
     if(puede('docs', 1)) t.push(docs);
@@ -1355,10 +1372,10 @@ function pantallaInicio(){
     if(puede('masivas', 1)) t.push(mi('#masivas', '🚨', 'Seguimiento de masivas', abiertas.length + ' abierta(s)', num(abiertas.length)));
     if(puedeCat()) t.push(mi('#catalogos', '🗂️', 'Catálogos', 'Clusters, OLT, coberturas y listas'), mi('#jumpeos', '🔌', 'Jumpeos en OLT', 'F/S/P, troncal y posición en DFO'));
     cuerpo = t.length ? `<div class="tablero">${t.join('')}</div>` : '<div class="card"><div class="hint">Tu usuario aún no tiene secciones asignadas. Pide al administrador que revise tus permisos.</div></div>';
-  } else if(rol === 'SUPERVISOR'){
+  } else if(rol === 'SUPERVISOR'){                 // supervisor GTB
     cuerpo = `<div class="tablero">${inventario}${reporte}</div>
       ${kpis}<div class="tablero">${folios}${docs}${mi('#nuevo', '＋', 'Nuevo folio', 'Capturar un folio')}</div>
-      <div class="seccion">Preventivo</div><div class="tablero">${mi('#informes', '📈', 'Reportes de coordinación', 'Avance, reporte GTB, material e IDR')}${mi('#prev', '🛠️', 'OTs y recorrido', (n => n + ' OT(s) este mes')(PREV.ots.filter(o => String(o.termino || '').startsWith(hoyISO().slice(0, 7))).length))}
+      <div class="seccion">Preventivo</div><div class="tablero">${mi('#prev', '🛠️', 'OTs y recorrido', (n => n + ' OT(s) este mes')(PREV.ots.filter(o => String(o.termino || '').startsWith(hoyISO().slice(0, 7))).length))}
         ${mi('#idr', '📣', 'IDR · Inspector de red', (v => v ? `<span style="color:var(--err)">${v} fuera de plazo</span>` : idrAbiertos().length + ' por atender')(idrAbiertos().filter(idrVencido).length), num(idrAbiertos().length))}</div>`;
   } else if(esPrev() && prevVisible()){
     const mes = PREV.ots.filter(o => o.cuadrilla === USER.cuadrilla && String(o.termino || '').startsWith(hoyISO().slice(0, 7))), pp = prevPorSubir();
@@ -1372,7 +1389,7 @@ function pantallaInicio(){
   }
   const tab = usaTablero();
   $('#app').innerHTML = `${franjaInicio()}<div class="hola"><b>Hola, ${esc(USER.nombre.split(' ')[0].charAt(0) + USER.nombre.split(' ')[0].slice(1).toLowerCase())}</b>
-     <span>${esPrev() ? 'Preventivo · ' : ''}${esc({ADMIN:'Administrador', INGRED:'Ing. de red', COORD:'Coordinación', SUPERVISOR:'Supervisor', TECNICO:'Técnico', AUXILIAR:'Auxiliar', DEMO:'Demostración: puedes ver y probar todo; nada se guarda'}[rol] || rol)}${USER.cuadrilla ? ' · ' + esc(USER.cuadrilla) : ''}</span></div>
+     <span>${esPrev() ? 'Preventivo · ' : ''}${esc({ADMIN:'Administrador', INGRED:'Ing. de red', COORD:'Coordinación', SUPERVISOR:'Supervisor GTB', SUPINT:'Supervisor interno', TECNICO:'Técnico', AUXILIAR:'Auxiliar', DEMO:'Demostración: puedes ver y probar todo; nada se guarda'}[rol] || rol)}${USER.cuadrilla ? ' · ' + esc(USER.cuadrilla) : ''}</span></div>
    ${rol === 'TECNICO' || rol === 'AUXILIAR' ? '' : borrador}${tab ? tableroEscritorio(cuerpo) : cuerpo}
    <div class="pie">Versión ${APP_VERSION}</div>`;
   if(tab){ activarTablero(); PREFS.bajar(); }
@@ -1380,7 +1397,7 @@ function pantallaInicio(){
 }
 
 function puedeEditar(f){
-  if(veTodo()) return true;
+  if(mando()) return true;
   if(!(f.usuario === USER.id || esMio(f) || miCuadrilla(f))) return false;
   return (Date.now() - new Date(f.creado).getTime()) < HORAS_EDICION*3600e3;
 }
@@ -1598,7 +1615,7 @@ async function bajarMasivas(){
       Object.entries(r).forEach(([k, v]) => { if(typeof loc[k] === 'string' && loc[k] && (v === '' || v == null) && !/^pausa|^motivoPausa$/.test(k)){ guardo = true; return; } loc[k] = v; });
       if(guardo) loc.actualizado = new Date().toISOString(); });   // lo que solo estaba aquí se vuelve a subir
     guardarMasivas();
-    MASIVAS.filter(m => m.subida !== m.actualizado).forEach(subirMasiva);   // lo que se cambió sin señal
+    if(esAdmin()) MASIVAS.filter(m => m.subida !== m.actualizado).forEach(subirMasiva);   // lo que se cambió sin señal
     if(location.hash === '#masivas' && !MODALES.length) pantallaMasivas(true);
   }catch(e){ console.log('masivas', e); }
 }
@@ -1638,7 +1655,7 @@ async function bajarMdr(anio){
 }
 const masivasMdr = anio => { const m = new Map((MDR.anio[anio] || []).map(x => [x.id, x])); MASIVAS.forEach(x => { if(String(x.asignacion || '').startsWith(anio)) m.set(x.id, x); }); return [...m.values()]; };
 function pantallaMdr(){
-  if(!esAdmin()){ reemplazar('#'); return; }
+  if(!verMasivas()){ reemplazar('#'); return; }
   $('#titulo').textContent = 'Meta de masivas';
   const mes = sessionStorage.getItem('fo.mdrMes') || hoyISO().slice(0, 7), anio = mes.slice(0, 4);
   if(!MDR.anio[anio]){ MDR.anio[anio] = LS.get('mdr' + anio, []); bajarMdr(anio).then(() => { if(location.hash === '#mdr' && !MODALES.length) pantallaMdr(); }); }
@@ -1695,6 +1712,14 @@ function pantallaMdr(){
     try{ await guardarCat('guardarListas', {cambios: {META_MDR: l}}, c => { c.listas.META_MDR = l; }); toast('Ajustes guardados'); pantallaMdr(); }catch(e){ toast(e.message); } };
   $('#mdXls').onclick = () => exportarMdr(anio, todas);
   $('#mdImp').onclick = () => importarMdr(anio);
+  if(!esAdmin()){ $('#cGuarda').closest('.card').remove(); $('#mdImp').remove(); $('#mdImpH').remove(); }   // el supervisor interno ve y simula; los ajustes son del administrador
+}
+// Pantalla solo para ver (supervisor interno en una masiva): nada se puede cambiar ni enviar
+function soloLectura(regreso, txt){
+  $('#app').querySelectorAll('input, select, textarea').forEach(e => e.disabled = true);
+  $('#app').querySelectorAll('button:not([data-ver]), .chip, label.btn').forEach(e => { if(e.tagName === 'BUTTON') e.disabled = true; e.style.display = 'none'; });
+  $('#app').insertAdjacentHTML('afterbegin', '<div class="card" style="padding:10px 14px"><div class="hint" style="margin:0">Solo para ver: los cambios los hace el administrador.</div></div>');
+  $('#bar').innerHTML = `<button class="btn ghost" onclick="volver('${regreso}')">${esc(txt)}</button>`; $('#fab').innerHTML = '';
 }
 function exportarMdr(anio, todas){
   const NOM = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
@@ -1871,7 +1896,7 @@ function faltanM(m, n){
   return f;
 }
 function pantallaMasivas(sinBajar){
-  if(!esAdmin()){ reemplazar('#'); return; }
+  if(!verMasivas()){ reemplazar('#'); return; }
   $('#titulo').textContent = 'Masivas';
   MASIVAS.forEach(normMasiva);
   const lista = [...MASIVAS].sort((a,b) => (a.estado === 'CERRADA') - (b.estado === 'CERRADA') || (b.asignacion||'').localeCompare(a.asignacion||''));
@@ -1881,11 +1906,11 @@ function pantallaMasivas(sinBajar){
       <div class="hint">${esc(m.olt||'')}${m.puerto ? ' ' + esc(m.puerto) : ''} · ${esc(m.cluster||'')} · ${esc(m.clientesTP||0)} clientes · ${esc(fmtFecha(m.asignacion))}</div>
       <div class="hint">${esc((m.tecnicos||[]).join(', ') || 'Sin técnico asignado')}${m.estado==='CERRADA'?' · CERRADA':''}${m.origen === 'cierre pegado' ? ' · cierre pegado' : ''}${(p => p ? ` · <b style="color:#e0a400">⏸ en pausa${p.regreso ? ' hasta ' + esc(fmtLarga(p.regreso).slice(11)) : ''}</b>` : '')(m.estado !== 'CERRADA' && pausaActiva(m))}</div></div>`).join('')
     : `<div class="card">${coco('pulgar', 'No hay masivas', 'Toca "+ Nueva masiva" y pega el mensaje de asignación.')}</div>`;
-  $('#fab').innerHTML = `<button class="fab" id="bNuevaM">+ Nueva masiva</button>`;
-  $('#bNuevaM').onclick = nuevaMasiva;
+  $('#fab').innerHTML = esAdmin() ? `<button class="fab" id="bNuevaM">+ Nueva masiva</button>` : '';
+  if(esAdmin()) $('#bNuevaM').onclick = nuevaMasiva;
   $('#app').insertAdjacentHTML('afterbegin', `<div class="row" style="margin-bottom:10px"><button class="btn sec" id="bMdr">📊 Meta del mes</button><button class="btn ghost" id="bPegarC">📋 Pegar cierre</button></div>${(r => `<div class="card" style="padding:10px 14px"><div class="hint" style="margin:0">Índice ${esc(pct(r.ind))} de ${esc(pct(r.cfg.indice / 100))} · ${esc(r.horas.toFixed(2))} h promedio · <b style="color:${r.logI ? 'var(--ok,#1f8a4c)' : 'var(--err)'}">${esc(r.bono)}</b></div></div>`)(calcMdr(mesDe(hoyISO()), [...MASIVAS]))}`);
   $('#bMdr').onclick = () => ir('#mdr');
-  $('#bPegarC').onclick = pegarCierre;
+  if(esAdmin()) $('#bPegarC').onclick = pegarCierre; else $('#bPegarC').remove();
   if(!sinBajar) bajarMasivas();
 }
 function nuevaMasiva(){
@@ -1923,7 +1948,7 @@ function nuevaMasiva(){
   };
 }
 function pantallaMasiva(id){
-  const m = MASIVAS.find(x => x.id === id); if(!m || !esAdmin()){ reemplazar('#masivas'); return; }
+  const m = MASIVAS.find(x => x.id === id); if(!m || !verMasivas()){ reemplazar('#masivas'); return; }
   normMasiva(m);
   $('#titulo').textContent = 'Masiva ' + (m.folio || '');
   if(m.potIni === undefined){ m.potIni = 'Low'; m.potFin = 'Activos'; }     // lo normal; se cambia si fue distinto
@@ -2162,17 +2187,17 @@ function pantallaReporte(){
 
 /* ===== Usuarios (solo ADMIN) ===== */
 let LISTA_US = null;
-const ROLES = [['INGRED','Ing. de red (oficina): edita documentación y proyectos'],['COORD','Coordinador (oficina): ve y descarga reportes'],['TECNICO','Técnico'],['AUXILIAR','Auxiliar'],['SUPERVISOR','Supervisor'],['ADMIN','Administrador'],['EXTERNO','Externo (póliza): solo documenta 2N'],['DEMO','Demostración: ve todo, no guarda nada']];
+const ROLES = [['INGRED','Ing. de red (oficina): edita documentación y proyectos'],['COORD','Coordinador (oficina): ve y descarga reportes'],['TECNICO','Técnico'],['AUXILIAR','Auxiliar'],['SUPINT','Supervisor interno: ve todo, masivas y la meta del mes'],['SUPERVISOR','Supervisor GTB (proveedor): ve folios, inventario y preventivo; corrige solo lo suyo'],['ADMIN','Administrador'],['EXTERNO','Externo (póliza): solo documenta 2N'],['DEMO','Demostración: ve todo, no guarda nada']];
 const telWA = t => { t = String(t||'').replace(/\D/g,''); return t.length === 10 ? '52' + t : t; };
 async function pantallaUsuarios(){
-  if(!esAdmin()){ reemplazar('#'); return; }
+  if(!comoAdmin()){ reemplazar('#'); return; }
   $('#titulo').textContent = 'Usuarios';
   $('#fab').innerHTML = `<button class="fab" id="bNuevoU">+ Nuevo usuario</button>`;
   $('#bNuevoU').onclick = () => editarUsuario(null);
   if(!demo() && !navigator.onLine){ $('#app').innerHTML = '<div class="card"><div class="hint warn">Para ver y cambiar usuarios necesitas señal.</div></div>'; return; }
   $('#app').innerHTML = esqueleto('Cargando usuarios…');
   try{
-    LISTA_US = demo() ? (CFG.usuarios||[]).map(u => ({...u, pin: u.pin || '1234', activo: u.activo !== false})) : (await api('usuarios', {})).usuarios;
+    LISTA_US = demo() ? (CFG.usuarios||[]).filter(u => esAdmin() || ['TECNICO','AUXILIAR','SUPERVISOR','EXTERNO'].includes(u.rol)).map(u => ({...u, pin: u.pin || '1234', activo: u.activo !== false})) : (await api('usuarios', {})).usuarios;
   }catch(e){ $('#app').innerHTML = `<div class="card"><div class="hint err">${esc(e.message)}</div></div>`; return; }
   pintarUsuarios('');
 }
@@ -2212,7 +2237,7 @@ function editarUsuario(u){
   const yo = u.id === USER.id;
   const {o, cerrar} = ventana(nuevo ? 'Nuevo usuario' : 'Editar usuario', `<div class="mbody">
     <label>Nombre completo <span class="req">*</span></label><input id="uNom" value="${esc(u.nombre)}" autocapitalize="characters">
-    <label>Rol</label><select id="uRol" ${yo?'disabled':''}>${ROLES.map(([v,t]) => `<option value="${v}" ${v===u.rol?'selected':''}>${t}</option>`).join('')}</select>
+    <label>Rol</label><select id="uRol" ${yo?'disabled':''}>${ROLES.filter(([v]) => esAdmin() || ['TECNICO','AUXILIAR','SUPERVISOR','EXTERNO'].includes(v)).map(([v,t]) => `<option value="${v}" ${v===u.rol?'selected':''}>${t}</option>`).join('')}</select>
     ${yo?'<div class="hint">No puedes cambiar tu propio rol.</div>':''}
     <div id="uPermW" class="hidden"><label>Permisos por sección</label><div class="hint" style="margin-top:0">Ver · Descargar (Excel, KMZ) · Editar. Nunca captura folios, OTs ni scripts.</div><div id="uPerm"></div></div>
     <div id="uAreaW"><label>Área</label><div class="chips" id="uArea"><button type="button" class="chip" data-a="CORRECTIVO">Correctivo</button><button type="button" class="chip" data-a="PREVENTIVO">Preventivo</button></div>
@@ -2232,7 +2257,7 @@ function editarUsuario(u){
             : `<div class="row"><div style="flex:1;font-size:20px;font-weight:700;letter-spacing:3px" id="uPinVer">${demo() ? esc(u.pin||'') : u.pinProtegido ? '<span style="font-size:15px;letter-spacing:0">🔒 Protegido</span>' : u.tienePin ? '<span style="font-size:15px;letter-spacing:0">Se protege cuando entre</span>' : '<span style="font-size:15px;letter-spacing:0">Sin PIN</span>'}</div><button type="button" class="btn sm sec" id="uPinGen" style="flex:0 0 auto">Generar nuevo</button></div>
                <input id="uPin" inputmode="numeric" maxlength="6" placeholder="o escribe uno nuevo (4 a 6 números)" style="margin-top:8px">
                <div class="hint">Si cambias el PIN, esa persona tendrá que volver a entrar con el nuevo.</div>`}
-    ${!nuevo && !demo() ? `<details class="card" style="margin-top:14px" id="uSeg"><summary><b>Seguridad de la cuenta</b></summary>
+    ${!nuevo && !demo() && esAdmin() ? `<details class="card" style="margin-top:14px" id="uSeg"><summary><b>Seguridad de la cuenta</b></summary>
       ${['ADMIN','INGRED','COORD'].includes(u.rol) ? `<div class="item"><span class="nom">Verificación en dos pasos<small>${u.dosPasos ? 'Activa' : 'Se activa la próxima vez que entre'}</small></span>${u.dosPasos && !yo ? '<button type="button" class="btn ghost sm" id="u2p" style="flex:0 0 auto;width:auto">Reiniciar</button>' : ''}</div>` : ''}
       <div class="item"><span class="nom">Aviso de privacidad<small>${u.privacidad ? 'Aceptado' : 'Aún no lo acepta'}</small></span></div>
       <div style="margin-top:8px;font-weight:650">Teléfonos</div>
@@ -2312,7 +2337,7 @@ function editarUsuario(u){
 const CAPACIDADES_2N = ['1x8', '1x16'];
 const RADIO_LIGA = 30;          // m: lo capturado a esta distancia de un 2N pendiente del KMZ se liga a él
 const COLOR_DOC = {DOCUMENTADO:'#1f8a4c', PENDIENTE:'#d93025', LOCAL:'#e0a400'};
-const ROLES_DOC = ['ADMIN','SUPERVISOR','TECNICO','AUXILIAR','EXTERNO'];
+const ROLES_DOC = ['ADMIN','SUPERVISOR','SUPINT','TECNICO','AUXILIAR','EXTERNO'];
 /* ---- Documentación de 2N: reglas compartidas (las usa el servidor y el modo demo de la app) ---- */
 const RADIO_CAPA_ = 20;    // m: al cargar un KMZ, un 2N ya documentado a esta distancia de un 2N del KMZ se liga a él
 function docNorm_(s) { return String(s || '').toUpperCase().replace(/[\s-]/g, ''); }
@@ -2423,7 +2448,8 @@ function vistaDocs(){
     m.set(x.id, {...(base||{}), ...x, lat:+x.lat, lng:+x.lng, estado:'DOCUMENTADO', _local: !x.subido});
   }
   ING_PEND.forEach(c => { const y = m.get(c.id); if(y) m.set(c.id, {...y, ...c.ing, _ingPend: true}); });
-  return [...m.values()];
+  const ciego = !(admDocs() || puede('docs', 1));      // 0.46: las cuadrillas no ven lo ya documentado (solo lo suyo mientras se envía)
+  return [...m.values()].filter(x => !ciego || x.estado !== 'DOCUMENTADO' || x._local);
 }
 function pendientesCerca(lat, lng, radio){
   return vistaDocs().filter(x => x.estado === 'PENDIENTE').map(x => ({...x, m: docMetros_(lat, lng, x.lat, x.lng)}))
@@ -2544,10 +2570,11 @@ function pantallaDocs(sinBajar){
   if(!puedeDoc()) return reemplazar('#');
   $('#titulo').textContent = 'Documentación';
   const admin = admDocs(), baja = admin || puede('docs', 2), v = vistaDocs();
-  const hechos = v.filter(x => x.estado === 'DOCUMENTADO'), pend = v.filter(x => x.estado === 'PENDIENTE');
+  const ciego = !(admin || puede('docs', 1));     // 0.46: las cuadrillas documentan y ven el mapa de pendientes, pero no lo ya documentado
+  const hechos = v.filter(x => x.estado === 'DOCUMENTADO' && (!ciego || x._local)), pend = v.filter(x => x.estado === 'PENDIENTE');
   const ancho = escritorio();
   $('#app').innerHTML = `<div class="dcols"><div>
-   <div class="kpis" style="margin-bottom:12px"><div class="card"><div class="big" style="color:var(--ok)">${hechos.length}</div><div class="hint">Documentados</div></div>
+   <div class="kpis" style="margin-bottom:12px">${ciego ? '' : `<div class="card"><div class="big" style="color:var(--ok)">${hechos.length}</div><div class="hint">Documentados</div></div>`}
      <div class="card"><div class="big" style="color:${pend.length ? 'var(--err)' : 'var(--ok)'}">${pend.length}</div><div class="hint">Pendientes del KMZ</div></div></div>
    ${esOficina() && !admin ? '' : `<button class="btn" style="padding:18px;font-size:17px" onclick="ir('#doc2n')">📷 Documentar cierre</button>`}
    <button class="btn sec" id="dMapa">🗺️ Ver mapa</button>
@@ -2559,7 +2586,7 @@ function pantallaDocs(sinBajar){
       ${admin ? `<label class="btn sec" style="text-align:center;display:block;margin-top:10px">⬆️ Cargar KMZ<input type="file" id="dKmz" accept=".kmz,.kml,application/vnd.google-earth.kmz,application/vnd.google-earth.kml+xml,application/zip,application/octet-stream" hidden></label>` : ''}
       <button class="btn sec" id="dBajar">⬇️ Descargar KMZ actualizado</button>
       <button class="btn sec" id="dXlsQr">⬇️ Excel de QR de 2N</button></div>` : ''}
-   </div><div class="card"><h2>${ancho ? 'Cierres' : 'Documentados'}</h2>${admin || puede('docs', 1) ? '' : '<div class="hint" style="margin-top:0">Lo que capturaste este mes y los 2N de proyectos activos.</div>'}
+   </div><div class="card"><h2>${ciego ? 'Por enviar' : ancho ? 'Cierres' : 'Documentados'}</h2>${ciego ? '<div class="hint" style="margin-top:0">Aquí solo quedan tus cierres mientras se envían. Para ubicar los 2N pendientes usa el mapa.</div>' : ''}
      ${ancho ? `<div class="dfil"><input id="dBus" placeholder="Buscar QR, título, brazo, cluster o quién"><select id="fCl"><option value="">Todos los clusters</option>${[...new Set(v.map(x => x.cluster).filter(Boolean))].sort().map(c => `<option>${esc(c)}</option>`).join('')}</select>
         <select id="fBr"><option value="">Todos los brazos</option>${[...new Set(v.map(x => x.brazo).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es', {numeric:true})).map(c => `<option>${esc(c)}</option>`).join('')}</select>
         <select id="fTi"><option value="">2N, 1N y derivación</option><option value="2N">2N</option><option value="1N">1N</option><option value="DERIVACION">Derivación</option></select>
@@ -4204,10 +4231,10 @@ function pantallaTraspaso(){
 const PREV_PUBLICO = true;
 const esPrev = () => !!USER && USER.area === 'PREVENTIVO' && deCampo(USER.rol);
 // OTs y recorrido: cuadrillas de preventivo, supervisor y administrador
-const prevVisible = () => !!USER && (esAdmin() || esPrev() || USER.rol === 'SUPERVISOR' || puede('prev', 1) || localStorage.getItem('fo.prevPrueba') === '1');
+const prevVisible = () => !!USER && (esAdmin() || esPrev() || esSuper() || puede('prev', 1) || localStorage.getItem('fo.prevPrueba') === '1');
 // IDR: además lo reportan técnicos y auxiliares de GTB (solo ven lo suyo); póliza no
 const idrVisible = () => !!USER && (prevVisible() || deCampo(USER.rol));
-const atiendeIdr = () => !!USER && (esAdmin() || esPrev() || USER.rol === 'SUPERVISOR');
+const atiendeIdr = () => !!USER && (esAdmin() || esPrev() || esInterno());   // el supervisor GTB solo los ve
 const INC_PREV_BASE = ['GASA CAÍDA', 'GAZA EN LOOP', 'GAZA SIN DISPOSITIVO', 'CIERRE CAÍDO'];
 const incPrev = () => (CFG.listas && CFG.listas.INC_PREV && CFG.listas.INC_PREV.length) ? CFG.listas.INC_PREV : INC_PREV_BASE;
 const MAT_PREV = [['RAQUETAS ', 'Raquetas', 'pza'], ['ETIQUETAS ', 'Etiquetas', 'pza'], ['ACERO', 'Acero', 'm']];   // salen del almacén
@@ -4275,7 +4302,7 @@ function pantallaPrev(sinBajar){
   const nomMes = m => { const [y, n] = m.split('-'); return ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'][+n - 1] + ' ' + y; };
   const porCua = {}; vis.forEach(o => { porCua[o.cuadrilla] = (porCua[o.cuadrilla] || 0) + 1; });
   $('#app').innerHTML = `${PREV_PUBLICO ? '' : '<div class="card"><div class="hint warn" style="margin:0">En construcción: por ahora solo tú ves esta sección.</div></div>'}
-   ${esOficina() ? '' : `<button class="accion" onclick="ir('#prev/nueva')"><span class="ic">＋</span><span>Nueva OT preventiva<small>Fotos, material y script para WhatsApp</small></span></button>`}
+   ${esOficina() || USER.rol === 'SUPERVISOR' ? '' : `<button class="accion" onclick="ir('#prev/nueva')"><span class="ic">＋</span><span>Nueva OT preventiva<small>Fotos, material y script para WhatsApp</small></span></button>`}
    ${tarjetaRecorrido(mes)}
    <div class="card"><h2>OTs</h2><div class="row" style="align-items:center"><select id="pvMes" style="flex:1">${meses.map(m => `<option value="${m}" ${m === mes ? 'selected' : ''}>${nomMes(m)}</option>`).join('')}</select>
      <div style="flex:0 0 auto;text-align:right"><div class="big" style="font-size:26px">${vis.length}</div><div class="hint" style="margin:0">OTs</div></div></div>
@@ -4285,7 +4312,7 @@ function pantallaPrev(sinBajar){
          <span class="nom"><b>OT ${esc(o.ot)}</b> · ${esc(o.incidencia)}<small>${esc([o.brazo, fechaCorta(o.termino), verPrevTodo() ? o.cuadrilla : ''].filter(Boolean).join(' · '))}</small></span>
          <span class="estado ${o.error ? 'error' : o.subida === o.actualizado ? 'enviado' : 'pendiente'}">${o.error ? 'Error' : o.subida === o.actualizado ? 'Enviada' : 'Por enviar'}</span></div>`).join('')
        : '<div class="vacio">Sin OTs en este mes.</div>'}</div></div>
-   ${esAdmin() ? `<div class="card"><h2>Incidencias de preventivo</h2><div class="hint">${esc(incPrev().join(', '))}</div><button class="btn ghost sm" id="pvInc">Editar lista</button></div>` : ''}`;
+   ${comoAdmin() ? `<div class="card"><h2>Incidencias de preventivo</h2><div class="hint">${esc(incPrev().join(', '))}</div><button class="btn ghost sm" id="pvInc">Editar lista</button></div>` : ''}`;
   $('#pvMes').onchange = e => { sessionStorage.setItem('fo.prevMes', e.target.value); pantallaPrev(true); };
   document.querySelectorAll('[data-o]').forEach(el => el.onclick = () => ir('#prev/ot/' + el.dataset.o));
   const bi = $('#pvInc'); if(bi) bi.onclick = editarIncPrev;
@@ -4434,7 +4461,7 @@ function pantallaOtPrev(id){
 function verOtPrev(id){
   const o = PREV.ots.find(x => x.id === id); if(!o || !prevVisible()) return reemplazar('#prev');
   $('#titulo').textContent = 'OT ' + o.ot;
-  const puede = veTodo() || o.cuadrilla === USER.cuadrilla;
+  const puede = mando() || (!esSuper() && o.cuadrilla === USER.cuadrilla);
   const foto = ([k, t]) => { const src = (o.minis || {})[k], url = (o.fotos || {})[k] && o.fotos[k].url !== '#' ? o.fotos[k].url : '';
     return `<div class="fslot ver">${src ? `<img src="${src}" alt="">` : '<span class="fmas">—</span>'}<b>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${t}</a>` : t}</b></div>`; };
   $('#app').innerHTML = `<div class="card"><div class="row" style="align-items:center"><div style="flex:1"><b style="font-size:18px">${esc(o.incidencia)}</b><div class="hint" style="margin:2px 0 0">${esc(ORIGEN_PREV[o.origen] || o.origen)} · ${esc(o.brazo)}</div></div>
@@ -4538,8 +4565,8 @@ function infoBrazo(b, r, mes){
 }
 function tarjetaRecorrido(mes){
   const rs = recsDelMes(mes);
-  if(!rs.length) return `<div class="card"><h2>Recorrido de ${NOM_MES(mes)}</h2><div class="hint" style="margin-top:0">${esAdmin() ? 'Carga el KMZ de brazos del mes.' : 'Aún no se carga el recorrido de este mes.'}</div>
-    ${esAdmin() ? '<label class="btn sec" style="text-align:center;display:block">⬆️ Cargar KMZ de brazos<input type="file" id="rcKmz" accept=".kmz,.kml,application/vnd.google-earth.kmz,application/zip,application/octet-stream" hidden></label>' : ''}</div>`;
+  if(!rs.length) return `<div class="card"><h2>Recorrido de ${NOM_MES(mes)}</h2><div class="hint" style="margin-top:0">${comoAdmin() ? 'Carga el KMZ de brazos del mes.' : 'Aún no se carga el recorrido de este mes.'}</div>
+    ${comoAdmin() ? '<label class="btn sec" style="text-align:center;display:block">⬆️ Cargar KMZ de brazos<input type="file" id="rcKmz" accept=".kmz,.kml,application/vnd.google-earth.kmz,application/zip,application/octet-stream" hidden></label>' : ''}</div>`;
   return rs.map(r => { const hechos = r.brazos.filter(b => b.estado === 'CONCLUIDO'), kmT = r.brazos.reduce((s, b) => s + b.km, 0), kmH = hechos.reduce((s, b) => s + b.km, 0);
     const grupo = t => { const bs = r.brazos.filter(b => b.t === t); return bs.length ? `<div class="seccion" style="margin:12px 0 2px">${t.charAt(0) + t.slice(1).toLowerCase()}</div>${bs.map(b => { const n = otsDeBrazo(b, mes).length;
       return `<div class="item" data-rb="${esc(r.id)}|${esc(b.n)}" style="cursor:pointer"><span style="width:10px;height:10px;border-radius:50%;background:${colorBrazo(b, mes)};flex:none"></span>
@@ -4550,7 +4577,7 @@ function tarjetaRecorrido(mes){
       <div class="hint" style="margin:0">${hechos.length} de ${r.brazos.length} brazos concluidos · ${kmH.toFixed(1)} de ${kmT.toFixed(1)} km${REC.marcas.length ? ' · ' + REC.marcas.length + ' por enviar' : ''}</div>
       ${grupo('TRONCAL PRIMARIA')}${grupo('TRONCAL SECUNDARIA')}
       <div class="row" style="margin-top:10px"><button class="btn ghost sm" data-rmapa="${esc(r.id)}" style="flex:1">🗺️ Mapa</button>${veTodo() || puede('prev', 2) ? `<button class="btn ghost sm" data-rxls="${esc(r.id)}" style="flex:1">⬇️ Excel</button><button class="btn ghost sm" data-rkmz="${esc(r.id)}" style="flex:1">⬇️ KMZ</button>` : ''}</div></div>`; }).join('')
-    + (esAdmin() ? '<label class="btn ghost sm" style="text-align:center;display:block;margin-bottom:12px">⬆️ Cargar otro KMZ de brazos<input type="file" id="rcKmz" accept=".kmz,.kml,application/vnd.google-earth.kmz,application/zip,application/octet-stream" hidden></label>' : '');
+    + (comoAdmin() ? '<label class="btn ghost sm" style="text-align:center;display:block;margin-bottom:12px">⬆️ Cargar otro KMZ de brazos<input type="file" id="rcKmz" accept=".kmz,.kml,application/vnd.google-earth.kmz,application/zip,application/octet-stream" hidden></label>' : '');
 }
 // KMZ de cierre del recorrido: brazos pintados por estado + las OTs del mes como puntos
 function kmlCierreRec(r, mes){
@@ -4598,7 +4625,7 @@ function activarRecorrido(mes){
     try{ const j = await api('cierreRecorrido', {id: b.dataset.rxls}), bytes = Uint8Array.from(atob(j.xlsx), ch => ch.charCodeAt(0)), a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([bytes], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})); a.download = j.nombre + '.xlsx'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); toast('Excel listo (también quedó en Drive)'); }
     catch(e){ toast(e.message); } b.disabled = false; b.textContent = t; });
-  document.querySelectorAll('[data-rb]').forEach(el => el.onclick = () => { const [rid, bn] = el.dataset.rb.split('|'), r = REC.lista.find(x => x.id === rid), b = r.brazos.find(x => x.n === bn), ots = otsDeBrazo(b, mes), puede = esPrev() || veTodo();
+  document.querySelectorAll('[data-rb]').forEach(el => el.onclick = () => { const [rid, bn] = el.dataset.rb.split('|'), r = REC.lista.find(x => x.id === rid), b = r.brazos.find(x => x.n === bn), ots = otsDeBrazo(b, mes), puede = esPrev() || mando();
     const {o, cerrar} = ventana(b.n, `<div class="mbody"><div class="card" style="margin:0"><b>${esc(b.t.charAt(0) + b.t.slice(1).toLowerCase())}</b> · ${b.km} km
         <div class="hint">${b.estado === 'CONCLUIDO' ? `Concluido por ${esc(b.por)} el ${esc(fmtFecha(local(b.cuando)).slice(0, 16))}` : 'Aún no se marca como concluido.'}</div>
         ${ots.length ? ots.map(x => `<div class="item"><span class="nom"><b>OT ${esc(x.ot)}</b> · ${esc(x.incidencia)}<small>${esc(fechaCorta(x.termino))} · ${esc(x.cuadrilla)}</small></span></div>`).join('') : '<div class="hint">Sin OTs en este brazo este mes.</div>'}</div></div>`,
@@ -4622,7 +4649,7 @@ const CAMPOS_LEV = {
 const CONEX_LEV = {AEREO: ['Aéreo', '#2c3440'], SUBTERRANEO: ['Subterráneo', '#b45309']};
 let LEV = LS.get('lev', {lista: [], t: ''});
 const guardarLev = () => { LS.set('lev', LEV); pintarPendientes(); };
-const levPorSubir = () => esAdmin() ? LEV.lista.filter(l => l.subida !== l.actualizado).length : 0;
+const levPorSubir = () => comoAdmin() ? LEV.lista.filter(l => l.subida !== l.actualizado).length : 0;
 const levDe = id => LEV.lista.find(l => l.id === id);
 const tocarLev = L => { L.actualizado = new Date().toISOString(); guardarLev(); };
 const metrosConex = (L, c) => { const a = L.puntos.find(p => p.id === c.a), b = L.puntos.find(p => p.id === c.b); return a && b ? Math.round(docMetros_(a.lat, a.lng, b.lat, b.lng)) : 0; };
@@ -4641,7 +4668,7 @@ async function apiLev(accion, datos){
 }
 let subiendoLev = false;
 async function subirLev(){
-  if(subiendoLev || !esAdmin() || (!demo() && !navigator.onLine)) return;
+  if(subiendoLev || !comoAdmin() || (!demo() && !navigator.onLine)) return;
   subiendoLev = true; let cambio = false;
   try{ for(const L of LEV.lista.filter(l => l.subida !== l.actualizado)){
     try{
@@ -4656,7 +4683,7 @@ async function subirLev(){
   if(cambio){ guardarLev(); if(/^#lev/.test(location.hash) && !enFormulario() && !MODALES.length) router(); }
 }
 async function bajarLev(){
-  if(!esAdmin() || (!demo() && !navigator.onLine)) return;
+  if(!comoAdmin() || (!demo() && !navigator.onLine)) return;
   try{ const j = await apiLev('levantamientos', {});
     for(const r of j.lista){ const k = LEV.lista.findIndex(x => x.id === r.id), loc = LEV.lista[k];
       if(loc && (loc.subida !== loc.actualizado || String(loc.actualizado) >= String(r.actualizado))) continue;
@@ -4665,7 +4692,7 @@ async function bajarLev(){
     LEV.t = new Date().toISOString(); guardarLev(); await subirLev(); }catch(e){ console.log('lev', e); }
 }
 function pantallaLevs(sinBajar){
-  if(!esAdmin()) return reemplazar('#');
+  if(!comoAdmin()) return reemplazar('#');
   $('#titulo').textContent = 'Levantamientos';
   const ls = [...LEV.lista].sort((a, b) => String(b.actualizado).localeCompare(String(a.actualizado)));
   const cuenta = (L, t) => L.puntos.filter(p => p.tipo === t).length;
@@ -4696,7 +4723,7 @@ function gpsLev(){
   });
 }
 function pantallaLev(id){
-  const L = levDe(id); if(!esAdmin()) return reemplazar('#'); if(!L) return reemplazar('#lev');
+  const L = levDe(id); if(!comoAdmin()) return reemplazar('#'); if(!L) return reemplazar('#lev');
   $('#titulo').textContent = L.nombre;
   const auto = LS.get('levAuto', true), ult = L.puntos[L.puntos.length - 1];
   const cuenta = t => L.puntos.filter(p => p.tipo === t).length, metros = L.conex.reduce((s, c) => s + metrosConex(L, c), 0);
@@ -4970,7 +4997,7 @@ function pantallaIdr(sinBajar){
         <span class="nom"><b>${esc(i.tipo)}</b>${i.brazo ? ' · ' + esc(i.brazo) : ''}<small style="color:${idrVencido(i) ? 'var(--err)' : 'inherit'}">${esc(plazoIdr(i))}${i.atiende ? ' · ' + esc(i.atiende) : ''}${i.subida !== i.actualizado ? ' · por enviar' : ''}</small></span>
         <span class="estado ${i.estado === 'ATENDIDO' ? 'enviado' : i.prioridad === 'CRITICA' || idrVencido(i) ? 'error' : 'pendiente'}">${i.estado === 'PENDIENTE' ? PRIO_IDR[i.prioridad][0] : EST_IDR[i.estado]}</span></div>`).join('') : '<div class="vacio">Nada aquí.</div>'}</div>
      ${vis.length && f === 'ABIERTOS' ? '<button class="btn ghost sm" id="idMapa" style="margin-top:8px">🗺️ Ver en el mapa</button>' : ''}</div>
-   ${esAdmin() ? `<div class="card"><h2>Tipos de anomalía</h2><div class="hint">${esc(tiposIdr().map(([t, p]) => `${t} (${PRIO_IDR[p][0].toLowerCase()})`).join(', '))}</div><button class="btn ghost sm" id="idTipos">Editar lista</button></div>` : ''}`;
+   ${comoAdmin() ? `<div class="card"><h2>Tipos de anomalía</h2><div class="hint">${esc(tiposIdr().map(([t, p]) => `${t} (${PRIO_IDR[p][0].toLowerCase()})`).join(', '))}</div><button class="btn ghost sm" id="idTipos">Editar lista</button></div>` : ''}`;
   document.querySelectorAll('#idF .chip').forEach(b => b.onclick = () => { sessionStorage.setItem('fo.idrF', b.dataset.f); pantallaIdr(true); });
   document.querySelectorAll('[data-i]').forEach(el => el.onclick = () => ir('#idr/ver/' + el.dataset.i));
   const bm = $('#idMapa'); if(bm) bm.onclick = () => abrirMapa('', null, {soloVer: true, titulo: 'IDR por atender', puntos: vis.map(i => ({lat: +i.lat, lng: +i.lng, color: i.prioridad === 'CRITICA' || idrVencido(i) ? '#d93025' : '#e0a400',
@@ -5031,9 +5058,9 @@ function verIdr(id){
      ${i.nota ? `<div style="margin-top:8px">${esc(i.nota)}</div>` : ''}
      <div class="hint">${esc([i.cluster, i.brazo, coordsTexto([+i.lat, +i.lng])].filter(Boolean).join(' · '))}<br>Reportó ${esc(i.reporto)} · ${esc(fmtFecha(local(i.fecha)).slice(0, 16))}${i.atiende ? '<br>Atiende: ' + esc(i.atiende) : ''}${i.ot ? ' · OT ' + esc(i.ot) : ''}</div>
      <div class="row" style="margin-top:8px"><a class="btn ghost sm" style="flex:1;text-align:center;text-decoration:none" href="${mapsUrl(i.lat, i.lng)}" target="_blank" rel="noopener">🧭 Cómo llegar</a>
-       ${i.foto && i.foto.url !== '#' && esAdmin() ? `<a class="btn ghost sm" style="flex:1;text-align:center;text-decoration:none" href="${esc(i.foto.url)}" target="_blank" rel="noopener">📷 Foto</a>` : ''}</div></div>`;
+       ${i.foto && i.foto.url !== '#' && comoAdmin() ? `<a class="btn ghost sm" style="flex:1;text-align:center;text-decoration:none" href="${esc(i.foto.url)}" target="_blank" rel="noopener">📷 Foto</a>` : ''}</div></div>`;
   $('#bar').classList.remove('hidden');
-  $('#bar').innerHTML = i.estado === 'ATENDIDO' ? `<button class="btn ghost" onclick="volver('#idr')">Regresar</button>${veTodo() ? '<button class="btn ghost" id="ivRe">Reabrir</button>' : ''}`
+  $('#bar').innerHTML = i.estado === 'ATENDIDO' ? `<button class="btn ghost" onclick="volver('#idr')">Regresar</button>${mando() ? '<button class="btn ghost" id="ivRe">Reabrir</button>' : ''}`
     : !puedeAtender ? `<button class="btn ghost" onclick="volver('#idr')">Regresar</button>`
     : i.estado === 'PENDIENTE' ? `<button class="btn ghost" onclick="volver('#idr')" style="flex:.5">Regresar</button><button class="btn" id="ivTomar">Lo atiendo</button>`
     : `<button class="btn ghost" id="ivSoltar" style="flex:.6">Soltar</button><button class="btn verde" id="ivOt">Registrar OT</button>`;
@@ -5413,7 +5440,7 @@ const LISTAS_CAT = [['CAUSA', 'Causas de daño'], ['FALLA', 'Fallas reportadas']
   ['SUPERVISOR', 'Supervisor del distrito'], ['POTENCIA', 'Potencias'], ['INC_PREV', 'Incidencias de preventivo'], ['INC_PROY', 'Incidencias de proyectos']];
 const baseLista = k => k === 'INC_PREV' ? INC_PREV_BASE : k === 'INC_PROY' ? TIPOS_INC : [];
 const listaCat = k => (CFG.listas && CFG.listas[k] && CFG.listas[k].length) ? CFG.listas[k] : baseLista(k);
-const puedeCat = () => esAdmin() || (!!USER && USER.rol === 'INGRED');
+const puedeCat = () => esAdmin() || (!!USER && (USER.rol === 'INGRED' || USER.rol === 'SUPINT'));
 const clusterBase = n => MAY(n).replace(/^AMPLIACION /, '').replace(/(_\d+)?_A$/, '').replace(/ \d+$/, '').trim();
 async function guardarCat(accion, datos, local){
   if(demo() || esDemoUser()){ const c = LS.get('config', null) || structuredClone(CONFIG_DEMO); local(c); LS.set('config', c); CFG = normalizarConfig(c); return; }
@@ -5640,7 +5667,7 @@ function xlsxRico(hojas){
    · Avance de preventivo en el formato de la coordinadora (ID del Excel mensual de brazos, USUARIO y CUADRILLA de quien lo concluyó).
    · Reporte semanal para GTB: hoja LAYAOUT con el avance y la gráfica de pastel, y la hoja de la semana con las OTs y sus fotos.
    · Material usado en las OTs de preventivo y reporte de IDR. Todo se arma en el teléfono o la computadora; las fotos las da el servidor. */
-const verInformes = () => !!USER && (veTodo() || puede('prev', 2) || puede('reporte', 2));
+const verInformes = () => !!USER && (mando() || puede('prev', 2) || puede('reporte', 2));
 const FALLA_GTB_BASE = {'GASA CAÍDA': 'GASA - GSA', 'GASA SIN DISPOSITIVOS': 'GASA - GSA', 'GAZA EN LOOP': 'GASA - GSA', 'GAZA SIN DISPOSITIVO': 'GASA - GSA', 'GASA EN LOOP': 'GASA - GSA'};
 function fallaGtb(inc){                  // código de falla de GTB para cada incidencia (Catálogos > Incidencias de preventivo)
   const k = MAY(inc).trim(), m = {}; ((CFG.listas || {}).INC_PREV_GTB || []).forEach(x => { const [a, b] = String(x).split('|'); if(a && b) m[MAY(a).trim()] = b.trim(); });
@@ -5686,7 +5713,7 @@ function pantallaInformes(){
    <div class="card"><h2>📈 Avance de preventivo</h2><div class="hint" style="margin-top:0">Formato de la coordinadora: ID, troncal, brazo, medidas, OTs, fechas, estatus, usuario y cuadrilla.</div>
      ${rs.length ? rs.map(r => { const con = r.brazos.filter(b => b.gid).length;
        return `<div class="item"><span class="nom"><b>${esc(r.nombre)}</b><small>${r.brazos.length} brazos · ${con ? `${con} con ID` : '<span style="color:var(--warn)">sin ID: carga el Excel de brazos</span>'}</small></span></div>
-       <div class="row">${puede('prev', 2) || veTodo() ? `<label class="btn ghost sm" style="text-align:center;flex:1">⬆️ Excel de brazos (ID)<input type="file" data-iids="${esc(r.id)}" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></label>` : ''}
+       <div class="row">${puede('prev', 2) || mando() ? `<label class="btn ghost sm" style="text-align:center;flex:1">⬆️ Excel de brazos (ID)<input type="file" data-iids="${esc(r.id)}" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></label>` : ''}
          <button class="btn sm" data-iav="${esc(r.id)}" style="flex:1">⬇️ Avance</button></div>`; }).join('') : `<div class="hint">No hay recorrido cargado en ${NOM_MES(mes)}.</div>`}</div>
    <div class="card"><h2>🗓️ Reporte semanal para GTB</h2><div class="hint" style="margin-top:0">Hoja LAYAOUT con el avance y la gráfica, y la hoja de la semana con cada OT y sus 3 fotos.</div>
      <label>Semana</label><select id="iSem">${semanas.map(l => `<option value="${l.toISOString()}">${nomSem(l)}</option>`).join('')}</select>
@@ -6213,7 +6240,7 @@ function pantallaFolio(id){
     if(t && !fd.value) fd.value = hoyISO();          // escribió la hora sin fecha: se toma hoy
     const f = fd.value;
     document.querySelector(`[data-c="${k}"]`).value = f ? `${f}T${t}` : ''; };
-  const jefe = esAdmin() || USER.rol === 'SUPERVISOR';
+  const jefe = esAdmin() || esSuper();
   const limitesFecha = () => {          // el calendario no deja elegir días imposibles (técnicos)
     if(jefe) return; const a = String(d['FECHA Y HORA DE ASIGNACIÓN'] || '').slice(0, 10), hoyD = hoyISO();
     document.querySelectorAll('[data-fh]').forEach(box => { const fd = box.querySelector('[data-fd]'); fd.max = hoyD; if(box.dataset.fh !== 'FECHA Y HORA DE ASIGNACIÓN' && a) fd.min = a; });
@@ -6600,7 +6627,7 @@ function pantallaVer(id){
      <button class="btn ghost sm" id="bFotoV" style="margin-top:6px">📷 Agregar foto con fecha y coordenadas (opcional)</button><div id="fotoVBox"></div></div>
    ${ed?'':`<div class="card"><div class="hint">Ya pasaron ${HORAS_EDICION} h; para corregirlo pide al supervisor.</div></div>`}`;
   $('#bar').classList.remove('hidden');
-  $('#bar').innerHTML = `<button class="btn ghost" onclick="volver('#folios')">Regresar</button>${veTodo() ? '<button class="btn ghost" id="bBorrar" style="flex:.7;color:var(--err)">Borrar</button>' : ''}${ed?`<button class="btn" onclick="ir('#editar/${f.id}')">Corregir</button>`:''}`;
+  $('#bar').innerHTML = `<button class="btn ghost" onclick="volver('#folios')">Regresar</button>${mando() ? '<button class="btn ghost" id="bBorrar" style="flex:.7;color:var(--err)">Borrar</button>' : ''}${ed?`<button class="btn" onclick="ir('#editar/${f.id}')">Corregir</button>`:''}`;
   const bb = $('#bBorrar'); if(bb) bb.onclick = () => borrarFolio(f);
   let fotoV = null;                                   // si se toma, se manda junto con el texto
   $('#bFotoV').onclick = () => fotoEvidencia(f.d, a => { fotoV = a; const u = URL.createObjectURL(a);
@@ -6679,7 +6706,7 @@ const AYUDA = {
     ['Actualizar la app', ['Sube index.html y sw.js a GitHub.', 'Si cambió el servidor: pega Code.gs y publica una nueva versión.', 'En cada teléfono: Ajustes > Buscar versión nueva.']]]
 };
 function verAyuda(){
-  const r = USER.rol, temas = r === 'EXTERNO' ? AYUDA.externo : (r === 'ADMIN' || r === 'DEMO') ? [...AYUDA.admin, ...AYUDA.jefe, ...AYUDA.campo] : r === 'SUPERVISOR' ? [...AYUDA.jefe, ...AYUDA.campo.filter(t => t[0] !== 'Material de mi cuadrilla')] : AYUDA.campo;
+  const r = USER.rol, temas = r === 'EXTERNO' ? AYUDA.externo : (r === 'ADMIN' || r === 'DEMO') ? [...AYUDA.admin, ...AYUDA.jefe, ...AYUDA.campo] : (r === 'SUPERVISOR' || r === 'SUPINT') ? [...AYUDA.jefe, ...AYUDA.campo.filter(t => t[0] !== 'Material de mi cuadrilla')] : AYUDA.campo;
   ventana('Ayuda', `<div class="mbody">${temas.map(([t, pasos], i) => `<details class="gr" ${i ? '' : 'open'}><summary>${esc(t)}</summary><ol style="margin:0 0 12px;padding-left:22px;font-size:15px;line-height:1.5">${pasos.map(x => `<li>${esc(x)}</li>`).join('')}</ol></details>`).join('')}
     <div class="hint" style="margin-top:14px">¿Algo no funciona? Ajustes > Avisar de un problema.</div></div>`, '');
 }
@@ -6690,7 +6717,7 @@ function pantallaAjustes(){
   const chips = (id, clave, def, ops) => `<div class="chips" id="${id}">${ops.map(([k, t]) => `<button type="button" class="chip ${LS.get(clave, def) === k ? 'on' : ''}" data-k="${k}">${t}</button>`).join('')}</div>`;
   $('#app').innerHTML = `
    <div class="card"><h2>Mi cuenta</h2><b>${esc(USER.nombre)}</b>
-     <div class="hint">${esc({ADMIN:'Administrador', INGRED:'Ing. de red', COORD:'Coordinación', SUPERVISOR:'Supervisor', TECNICO:'Técnico', AUXILIAR:'Auxiliar', EXTERNO:'Externo', DEMO:'Demostración'}[USER.rol] || USER.rol)}${USER.cuadrilla ? ' · ' + esc(USER.cuadrilla) : ''}${USER.telefono ? ' · ' + esc(USER.telefono) : ''}</div>
+     <div class="hint">${esc({ADMIN:'Administrador', INGRED:'Ing. de red', COORD:'Coordinación', SUPERVISOR:'Supervisor GTB', SUPINT:'Supervisor interno', TECNICO:'Técnico', AUXILIAR:'Auxiliar', EXTERNO:'Externo', DEMO:'Demostración'}[USER.rol] || USER.rol)}${USER.cuadrilla ? ' · ' + esc(USER.cuadrilla) : ''}${USER.telefono ? ' · ' + esc(USER.telefono) : ''}</div>
      <div class="hint">Para cambiar tus datos, pídelo al administrador.</div>
      <button class="btn sec" id="aPin">Cambiar mi PIN</button>
      <button class="btn ghost" id="btnSalir">Cerrar sesión</button></div>
@@ -6872,19 +6899,22 @@ const PREFS = {
 const usaTablero = () => !!USER && matchMedia('(min-width:1000px)').matches && !['TECNICO', 'AUXILIAR', 'EXTERNO'].includes(USER.rol);
 const PANELES = {
   nums: {t: 'Resumen', ancho: true}, masivas: {t: 'Masivas abiertas'}, stock: {t: 'Material bajo mínimo'},
-  folios: {t: 'Últimos folios'}, grafica: {t: 'Folios de los últimos 30 días'}, accesos: {t: 'Accesos', ancho: true}};
-const ORDEN_BASE = ['nums', 'masivas', 'stock', 'folios', 'grafica', 'accesos'];
+  folios: {t: 'Últimos folios'}, grafica: {t: 'Folios de los últimos 30 días'}, accesos: {t: 'Accesos', ancho: true},
+  mdr: {t: 'MDR', ancho: true}, prev: {t: 'Avance de preventivo'}};
+const ORDEN_BASE = ['nums', 'mdr', 'masivas', 'prev', 'stock', 'folios', 'grafica', 'accesos'];
 function foliosTodos(){
   const m = new Map(); REMOTOS.concat(FOLIOS).forEach(f => m.set(f.id, f));
   return [...m.values()].filter(f => verFolios() || esMio(f) || miCuadrilla(f));
 }
 function panelesDisponibles(){
-  const ok = {nums: true, accesos: true, masivas: esAdmin(), stock: verInv(), folios: verFolios(), grafica: verFolios()};
+  const ok = {nums: true, accesos: true, masivas: verMasivas(), stock: verInv(), folios: verFolios(), grafica: verFolios(), mdr: verMdr(), prev: prevVisible()};
   return ORDEN_BASE.filter(k => ok[k]);
 }
 function contenidoPanel(k, accesos){
   const hoy = hoyISO();
   if(k === 'accesos') return accesos;
+  if(k === 'mdr') return panelMdr();
+  if(k === 'prev') return panelPrev();
   if(k === 'nums'){
     const fs = foliosTodos(), semana = new Date(Date.now() - 6 * 864e5).toISOString().slice(0, 10);
     const pend = FOLIOS.filter(esMio).filter(f => f.estado !== 'enviado').length, abiertas = MASIVAS.filter(m => m.estado !== 'CERRADA').length;
@@ -6892,7 +6922,7 @@ function contenidoPanel(k, accesos){
     const c = [cel(fs.filter(f => local(f.creado).slice(0, 10) === hoy).length, 'Folios hoy', '#folios'),
       cel(fs.filter(f => local(f.creado).slice(0, 10) >= semana).length, 'Folios en 7 días', '#folios'),
       cel(pend, 'Por enviar', '#folios/pendientes', pend ? 'warn' : 'ok')];
-    if(esAdmin()) c.splice(2, 0, cel(abiertas, 'Masivas abiertas', '#masivas', abiertas ? 'err' : ''));
+    if(verMasivas()) c.splice(2, 0, cel(abiertas, 'Masivas abiertas', '#masivas', abiertas ? 'err' : ''));
     if(prevVisible()) c.push(cel(PREV.ots.filter(o => String(o.termino || '').startsWith(hoy.slice(0, 7))).length, 'OTs preventivo del mes', '#prev'));
     if(idrVisible()) c.push((n => cel(n, 'IDR por atender', '#idr', n ? 'warn' : ''))(idrAbiertos().length));
     if(verInv()) c.push((n => cel(n, 'Material bajo mínimo', '#inventario', n ? 'err' : 'ok'))(alertasInv().length));
@@ -6943,6 +6973,126 @@ function contenidoPanel(k, accesos){
   return '';
 }
 function cambiaGrafica(m){ PREFS.set({...PREFS.get(), grafica: m}); router(); }
+/* --- 0.46: panel MDR (deslizable) y panel Avance de preventivo --- */
+const verMdr = () => !!USER && (esAdmin() || esInterno() || oficina(USER));   // administrador, supervisor interno, ing. de red y coordinador
+const MDR_VISTAS = [['meta', 'Meta del mes'], ['hist', 'Historial de masivas'], ['top', 'Clusters y causas'], ['tiempos', 'Tiempos de atención'], ['prod', 'Productividad por cuadrilla'], ['mat', 'Material del mes']];
+let mdrPedido = false;
+function mdrDatos(){                        // masivas de este año y del anterior (para 12 meses hacia atrás)
+  const a = +hoyISO().slice(0, 4), anios = [String(a - 1), String(a)];
+  anios.forEach(y => { if(!MDR.anio[y]) MDR.anio[y] = LS.get('mdr' + y, []); });
+  if(!mdrPedido && !demo()){ mdrPedido = true; Promise.all(anios.map(bajarMdr)).then(() => { if((location.hash === '' || location.hash === '#') && !MODALES.length) router(); }); }
+  const m = new Map(); anios.forEach(y => masivasMdr(y).forEach(x => m.set(x.id, x)));
+  return [...m.values()].filter(x => completa(x.asignacion));
+}
+const prefMdr = () => { const p = PREFS.get(); return {v: Math.max(0, Math.min(MDR_VISTAS.length - 1, +p.mdrV || 0)), r: ['30', '90', '365'].includes(p.mdrR) ? p.mdrR : '90', m: ['n', 'cli', 'hrs'].includes(p.mdrM) ? p.mdrM : 'n'}; };
+function cambiaMdr(k, v){ const p = PREFS.get(), q = {...p};
+  if(k === 'v') q.mdrV = (prefMdr().v + v + MDR_VISTAS.length) % MDR_VISTAS.length; else if(k === 'ir') q.mdrV = v; else q[k] = v;
+  PREFS.set(q); router(); }
+const segMdr = (k, act, ops) => `<div class="seg">${ops.map(([v, t]) => `<button class="${v === act ? 'on' : ''}" onclick="cambiaMdr('${k}','${v}')">${t}</button>`).join('')}</div>`;
+const desdeRango = r => { const d = new Date(); d.setDate(d.getDate() - (+r - 1)); return d.toISOString().slice(0, 10); };
+const barrasH = (filas, fmt = String) => { const max = Math.max(...filas.map(x => x[1]), 1);
+  return filas.map(([c, n, extra]) => `<div class="dbar"><span title="${esc(c)}">${esc(c)}</span><i style="width:${Math.max(3, n / max * 100)}%"></i><b>${esc(fmt(n))}${extra ? ` <small>· ${esc(extra)} clientes</small>` : ''}</b></div>`).join(''); };
+function panelMdr(){
+  const pr = prefMdr(), [clave, titulo] = MDR_VISTAS[pr.v], todas = mdrDatos();
+  const cab = `<div class="carr"><button class="btn ghost sm" onclick="cambiaMdr('v',-1)" aria-label="Anterior">‹</button><b>${esc(titulo)}</b>
+    <span class="puntos">${MDR_VISTAS.map((x, i) => `<button class="${i === pr.v ? 'on' : ''}" onclick="cambiaMdr('ir',${i})" title="${esc(x[1])}"></button>`).join('')}</span>
+    <button class="btn ghost sm" onclick="cambiaMdr('v',1)" aria-label="Siguiente">›</button></div>`;
+  return cab + `<div class="carrC">${vistaMdr(clave, pr, todas)}</div>`;
+}
+function vistaMdr(clave, pr, todas){
+  const n0 = x => Math.round(x).toLocaleString('es-MX'), hoy = hoyISO(), mes = hoy.slice(0, 7);
+  const rango = segMdr('mdrR', pr.r, [['30', '30 días'], ['90', '3 meses'], ['365', '12 meses']]);
+  const enRango = todas.filter(m => m.asignacion.slice(0, 10) >= desdeRango(pr.r));
+  if(clave === 'meta'){
+    const r = calcMdr(mes, todas), barra = (t, c, ok) => `<div class="dmeta"><span>${t}</span><div><i style="width:${Math.round(c * 100)}%;background:${ok ? 'var(--ok)' : 'var(--err)'}"></i></div><b>${Math.round(c * 100)} %</b></div>`;
+    return `${barra('Índice de fallas', r.cumI, r.logI)}${barra('Tiempo de atención', r.cumT, r.logT)}
+      <div class="dnums" style="margin-top:10px"><div class="dnum"><b>${n0(r.nc)}</b><span>Clientes afectados</span></div><div class="dnum"><b>${r.horas.toFixed(2)} h</b><span>Horas promedio (meta ${esc(String(r.cfg.horas))} h)</span></div>
+      <div class="dnum ${r.restantes >= 0 ? 'ok' : 'err'}"><b>${n0(Math.abs(r.restantes))}</b><span>${r.restantes >= 0 ? 'Clientes que quedan' : 'Clientes de más'}</span></div></div>
+      <div class="hint" style="margin-top:8px">${esc(r.bono)}${verMasivas() ? ` · <a href="#mdr">Ver la meta completa</a>` : ''}</div>`;
+  }
+  if(clave === 'hist'){
+    const med = segMdr('mdrM', pr.m, [['n', 'Masivas'], ['cli', 'Clientes'], ['hrs', 'Horas']]);
+    const val = m => pr.m === 'cli' ? cliM(m) : pr.m === 'hrs' ? minEfM(m) / 60 : 1;
+    const cubetas = [];                     // 30 días: por día · 3 meses: por semana · 12 meses: por mes
+    if(pr.r === '30') for(let i = 29; i >= 0; i--){ const d = new Date(Date.now() - i * 864e5).toISOString().slice(0, 10); cubetas.push({k: d, t: d.slice(8, 10) + '/' + d.slice(5, 7), ini: d, fin: d}); }
+    else if(pr.r === '90') for(let i = 12; i >= 0; i--){ const f = new Date(Date.now() - i * 7 * 864e5), a = new Date(f - 6 * 864e5); const ini = a.toISOString().slice(0, 10), fin = f.toISOString().slice(0, 10); cubetas.push({k: fin, t: ini.slice(8, 10) + '/' + ini.slice(5, 7), ini, fin}); }
+    else for(let i = 11; i >= 0; i--){ const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - i); const mm = d.toISOString().slice(0, 7); cubetas.push({k: mm, t: ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][+mm.slice(5, 7) - 1], ini: mm + '-01', fin: mm + '-31'}); }
+    cubetas.forEach(c => { c.l = enRango.filter(m => { const d = m.asignacion.slice(0, 10); return d >= c.ini && d <= c.fin; }); c.v = c.l.reduce((s, m) => s + val(m), 0); });
+    HIST_MDR = cubetas;
+    const tot = cubetas.reduce((s, c) => s + c.v, 0), fmt = x => pr.m === 'hrs' ? x.toFixed(1) : n0(x);
+    const W = 1000, H = 190, max = Math.max(...cubetas.map(c => c.v), 1), bw = W / cubetas.length, cada = Math.ceil(cubetas.length / 8);
+    return `<div class="segs">${rango}${med}</div>
+      <div class="hint" style="margin:0 0 4px">Total: <b>${fmt(tot)}</b> ${pr.m === 'cli' ? 'clientes' : pr.m === 'hrs' ? 'horas' : 'masivas'} · toca una barra para ver las masivas</div>
+      <div class="dgraf"><svg viewBox="0 0 ${W} ${H + 22}" role="img" aria-label="Historial de masivas">
+      ${[0, max].map(v => `<line x1="0" x2="${W}" y1="${H - v / max * (H - 18)}" y2="${H - v / max * (H - 18)}" stroke="var(--linea)"/><text x="2" y="${Math.max(11, H - v / max * (H - 18) - 3)}" font-size="11" fill="var(--gris)">${fmt(v)}</text>`).join('')}
+      ${cubetas.map((c, i) => `<rect x="${i * bw + 2}" y="${H - c.v / max * (H - 18)}" width="${Math.max(2, bw - 4)}" height="${Math.max(c.v ? 2 : 0, c.v / max * (H - 18))}" rx="3" fill="var(--err)" style="cursor:pointer" onclick="verCubeta(${i})"><title>${c.t}: ${fmt(c.v)}</title></rect>
+        <rect x="${i * bw}" y="0" width="${bw}" height="${H}" fill="transparent" style="cursor:pointer" onclick="verCubeta(${i})"/>`).join('')}
+      ${cubetas.map((c, i) => i % cada === cada - 1 || i === cubetas.length - 1 ? `<text x="${i * bw + bw / 2}" y="${H + 16}" font-size="11" text-anchor="middle" fill="var(--gris)">${c.t}</text>` : '').join('')}
+      </svg></div>`;
+  }
+  if(clave === 'top'){
+    if(!enRango.length) return rango + coco('pulgar', 'Sin masivas en ese rango', '', true);
+    const top = f => { const c = {}; enRango.forEach(m => { const k = f(m) || 'SIN DATO'; c[k] = c[k] || [0, 0]; c[k][0]++; c[k][1] += cliM(m); });
+      return Object.entries(c).sort((a, b) => b[1][0] - a[1][0] || b[1][1] - a[1][1]).slice(0, 5).map(([k, v]) => [k, v[0]]).map(([k, n]) => [k, n, n0(c[k][1])]); };
+    return `${rango}<div class="dcol2"><div><h3>Clusters</h3>${barrasH(top(m => m.cluster))}</div><div><h3>Causas</h3>${barrasH(top(m => MAY(m.causa)))}</div></div>`;
+  }
+  if(clave === 'tiempos'){
+    const cer = enRango.filter(m => m.estado === 'CERRADA' && completa(m.horaFinal));
+    if(!cer.length) return rango + coco('lupa', 'Sin masivas cerradas en ese rango', '', true);
+    const prom = l => l.length ? l.reduce((s, x) => s + x, 0) / l.length : 0;
+    const lleg = cer.filter(m => completa(m.llegada)).map(m => durMin(m.asignacion, m.llegada)), total = cer.map(minEfM);
+    const repar = cer.filter(m => completa(m.llegada)).map(m => Math.max(0, minEfM(m) - durMin(m.asignacion, m.llegada)));
+    const meta = metaMes(hoy.slice(0, 7)).horas * 60;
+    const sem = {}; cer.forEach(m => { const d = new Date(m.asignacion.slice(0, 10) + 'T12:00:00'); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); const k = d.toISOString().slice(0, 10); (sem[k] = sem[k] || []).push(minEfM(m)); });
+    const filas = Object.keys(sem).sort().slice(-8).map(k => ['Sem. ' + k.slice(8, 10) + '/' + k.slice(5, 7), prom(sem[k]) / 60]);
+    return `${rango}<div class="dnums" style="margin:8px 0"><div class="dnum"><b>${lleg.length ? durTexto(Math.round(prom(lleg))) : '—'}</b><span>Asignación → llegada</span></div>
+      <div class="dnum"><b>${repar.length ? durTexto(Math.round(prom(repar))) : '—'}</b><span>Llegada → cierre (sin pausas)</span></div>
+      <div class="dnum ${prom(total) > meta ? 'err' : 'ok'}"><b>${durTexto(Math.round(prom(total)))}</b><span>Total promedio (meta ${durTexto(meta)})</span></div></div>
+      <h3>Horas promedio por semana</h3>${barrasH(filas, x => x.toFixed(1) + ' h')}
+      ${lleg.length < cer.length ? `<div class="hint">${cer.length - lleg.length} masiva(s) sin hora de llegada no entran en los dos primeros.</div>` : ''}`;
+  }
+  if(clave === 'prod'){
+    const fol = {}, mas = {};
+    foliosTodos().filter(f => local(f.creado).slice(0, 7) === mes).forEach(f => { const c = f.cuadrilla ? cortoU(f.cuadrilla) : (nombreDe(f.usuario) || 'Sin cuadrilla'); fol[c] = (fol[c] || 0) + 1; });
+    todas.filter(m => mesDe(m.asignacion) === mes && m.estado === 'CERRADA').forEach(m => (m.tecnicos || []).forEach(t => { mas[t] = (mas[t] || 0) + 1; }));
+    const f1 = Object.entries(fol).sort((a, b) => b[1] - a[1]).slice(0, 8), f2 = Object.entries(mas).sort((a, b) => b[1] - a[1]).slice(0, 8);
+    return `<div class="hint" style="margin-top:0">Este mes</div><div class="dcol2"><div><h3>Folios por cuadrilla</h3>${f1.length ? barrasH(f1) : '<div class="hint">Sin folios este mes.</div>'}</div>
+      <div><h3>Masivas cerradas por técnico</h3>${f2.length ? barrasH(f2) : '<div class="hint">Sin masivas cerradas este mes.</div>'}</div></div>`;
+  }
+  if(clave === 'mat'){
+    if(!verInv()) return '<div class="hint">Tu usuario no ve el inventario.</div>';
+    const usado = {}; consumosTodos().filter(c => String(c.fecha || '').slice(0, 7) === mes).forEach(c => Object.entries(c.items || {}).forEach(([k, q]) => { usado[k] = (usado[k] || 0) + (+q || 0); }));
+    const alm = stockDe(ALMACEN).stock || {};
+    const filas = MAT_CLAVE.filter(m => usado[m.k] > 0).sort((a, b) => usado[b.k] - usado[a.k]).slice(0, 10);
+    if(!filas.length) return coco('fibra', 'Sin consumo este mes', '', true);
+    return `<table class="dtab"><thead><tr><th>Material</th><th>Gastado en el mes</th><th>En almacén</th><th>Alcanza para</th></tr></thead><tbody>${filas.map(m => { const u = usado[m.k], a = alm[m.k] || 0, dia = Math.max(1, +hoy.slice(8, 10)), dias = u ? Math.floor(a / (u / dia)) : 0;
+      return `<tr onclick="ir('#inventario')"><td>${esc(m.n)}</td><td>${esc(fmtQ(u))}${m.u === 'm' ? ' m' : ''}</td><td>${esc(fmtQ(a))}${m.u === 'm' ? ' m' : ''}</td><td><span class="estado ${dias < 7 ? 'error' : dias < 15 ? 'pendiente' : 'enviado'}">${dias} día(s)</span></td></tr>`; }).join('')}</tbody></table>
+      <div class="hint">"Alcanza para" usa el gasto promedio por día de este mes. Cuenta los folios y OTs de los últimos 30 días.</div>`;
+  }
+  return '';
+}
+let HIST_MDR = [];
+function verCubeta(i){
+  const c = HIST_MDR[i]; if(!c) return;
+  const l = [...c.l].sort((a, b) => b.asignacion.localeCompare(a.asignacion));
+  const {o, cerrar} = ventana('Masivas · ' + c.t, `<div class="mbody">${l.length ? l.map(m => `<div class="item" ${verMasivas() ? `data-mid="${esc(m.id)}" style="cursor:pointer"` : ''}><span class="nom"><b>${esc(m.folio || 'Sin folio')}</b> · ${esc(m.cluster || m.olt || '')}
+    <small>${esc(fmtLarga(m.asignacion))} · ${cliM(m)} clientes · ${esc(durTexto(Math.round(minEfM(m))))} · ${esc(m.causa || 'sin causa')}</small></span></div>`).join('') : '<div class="hint">No hubo masivas.</div>'}</div>`);
+  o.querySelectorAll('[data-mid]').forEach(el => el.onclick = () => { const id = el.dataset.mid; cerrar(); setTimeout(() => ir('#masiva/' + id), 60); });
+}
+function panelPrev(){
+  const mes = hoyISO().slice(0, 7), rs = recsDelMes(mes);
+  const ots = PREV.ots.filter(o => String(o.termino || '').startsWith(mes)), porCua = {}; ots.forEach(o => { const c = o.cuadrilla ? cortoU(o.cuadrilla) : 'Sin cuadrilla'; porCua[c] = (porCua[c] || 0) + 1; });
+  const ab = idrAbiertos(), venc = ab.filter(idrVencido).length;
+  let rec;
+  if(!rs.length) rec = '<div class="hint" style="margin-top:0">Aún no hay recorrido cargado para este mes.</div>';
+  else { const br = rs.flatMap(r => r.brazos), c = br.filter(b => b.estado === 'CONCLUIDO').length,
+      e = br.filter(b => b.estado !== 'CONCLUIDO' && rs.some(r => r.brazos.includes(b) && otsDeBrazo(b, mes).length)).length, p = br.length - c - e, pc = x => br.length ? x / br.length * 100 : 0;
+    rec = `<div class="dmeta" style="grid-template-columns:1fr auto"><div class="pila"><i style="width:${pc(c)}%;background:var(--ok)"></i><i style="width:${pc(e)}%;background:var(--warn)"></i><i style="width:${pc(p)}%;background:var(--err)"></i></div><b>${Math.round(pc(c))} %</b></div>
+      <div class="hint" style="margin:6px 0 0">${c} concluidos · ${e} en curso · ${p} pendientes, de ${br.length} brazos</div>`; }
+  return `<h3 style="margin-top:0">Recorrido del mes</h3>${rec}
+    <div class="dcol2" style="margin-top:12px"><div><h3>OTs del mes por cuadrilla</h3>${ots.length ? barrasH(Object.entries(porCua).sort((a, b) => b[1] - a[1])) : '<div class="hint">Sin OTs este mes.</div>'}</div>
+    <div><h3>IDR</h3><div class="dnums"><button class="dnum ${ab.length ? 'warn' : 'ok'}" onclick="ir('#idr')"><b>${ab.length}</b><span>Por atender</span></button><button class="dnum ${venc ? 'err' : 'ok'}" onclick="ir('#idr')"><b>${venc}</b><span>Fuera de plazo</span></button></div></div></div>`;
+}
 function ordenTablero(){
   const disp = panelesDisponibles(), p = PREFS.get(), ocultos = (p.ocultos || []).filter(k => disp.includes(k));
   const orden = (p.orden || []).filter(k => disp.includes(k)); disp.forEach(k => { if(!orden.includes(k)) orden.push(k); });
