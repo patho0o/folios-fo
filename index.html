@@ -82,7 +82,7 @@ textarea{min-height:80px;resize:vertical}
 .item .nom small{display:block;color:var(--gris);font-size:12px}
 .item .x{border:0;background:none;color:var(--gris);font-size:20px;width:32px;height:40px;cursor:pointer}
 .step{display:flex;align-items:center;gap:4px}
-.step button{width:40px;height:40px;border-radius:8px;border:1px solid var(--borde);background:var(--sup);color:var(--txt);font-size:20px;line-height:1;cursor:pointer}
+.step button{width:40px;height:40px;border-radius:8px;border:1px solid var(--borde);background:var(--sup);color:var(--txt);font-size:20px;line-height:1;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .step input{width:60px;text-align:center;padding:8px 4px}
 .step.m input{width:84px}
 .item.con .step input{background:var(--conbg);font-weight:600}
@@ -205,6 +205,7 @@ video.qr{width:100%;border-radius:12px;background:#000;max-height:60vh;object-fi
   .tablero .tile:last-child:nth-child(odd){grid-column:auto;flex-direction:column;align-items:flex-start}
   .fab{bottom:24px;right:28px}
   .toast{top:76px}
+  .toast.warn,.toast.err,.toast.ok{top:auto;bottom:28px}
   /* ventanas: cuadro centrado sobre un velo; las de mapa casi a pantalla completa */
   body:has(> .modal:not(.flot))::after{content:'';position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:29}
   .modal:not(.flot){inset:5vh 0 auto 0;margin:0 auto;width:min(820px,92vw);height:auto;max-height:90vh;border-radius:16px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.35)}
@@ -262,6 +263,17 @@ button.ocupado::before{content:"";display:inline-block;width:14px;height:14px;ma
 @keyframes entra{from{opacity:.35;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes sube{from{opacity:.4;transform:translateY(14px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#carga::before,#btnSync.girando .gira,button.ocupado::before,#app.entra,.modal{animation:none}}
+
+/* 0.44.2: avisos con color y campos que faltan marcados */
+.toast.warn,.toast.err,.toast.ok{top:auto;bottom:calc(96px + env(safe-area-inset-bottom));width:min(90vw,440px);box-sizing:border-box;text-align:center;font-size:15px;font-weight:600;padding:12px 16px;border-radius:10px;box-shadow:0 6px 22px rgba(0,0,0,.4);z-index:60}
+.toast.warn{background:#f2b33d;color:#241800}
+.toast.err{background:#d9483b;color:#fff}
+.toast.ok{background:#2f8f4e;color:#fff}
+input.falta,select.falta,textarea.falta,.falta input,.falta select,.falta textarea{border-color:var(--err)!important;box-shadow:0 0 0 2px rgba(229,105,91,.35)!important}
+.chips.falta{outline:2px solid var(--err);outline-offset:3px;border-radius:10px}
+.faltaTxt{margin-top:4px;font-weight:600}
+.dirTxt{flex:1;padding:10px 0;font-size:15px;line-height:1.35}
+.dirTxt.gris{color:var(--sub);font-style:italic}
 </style>
 </head>
 <body>
@@ -276,7 +288,7 @@ button.ocupado::before{content:"";display:inline-block;width:14px;height:14px;ma
 <script>
 /* ===== Configuración ===== */
 const API_URL = 'https://script.google.com/macros/s/AKfycbzI9uNq8muKRdLWnrY6StHGs8bfSvacPbXsOTxjHJPNpU4ZHK_CaRrfD4PDAmNcbt-kHQ/exec';            // URL de la implementación de Apps Script (termina en /exec). Vacío = modo demo.
-const APP_VERSION = '0.44.0';
+const APP_VERSION = '0.44.2';
 const HORAS_EDICION = 48;      // horas que un técnico puede corregir su folio
 const CENTRO_MAPA = [20.66, -105.24];   // donde abre el mapa si aún no hay coordenadas
 const DIAS_HISTORIAL = 30;     // los folios ya enviados se borran del teléfono después de estos días (siguen en Sheets)
@@ -311,6 +323,11 @@ const MAX_MAT = {'FO 96': 1500, 'FO 24H': 1500, 'ACERO': 1500, 'CIERRE 2N': 6, '
   'SP 1N 1:8': 4, 'SP 1N 1:16': 4, 'SP 2N 1:8': 6, 'SP 2N 1:16': 6, 'RAQUETAS': 30, 'ETIQUETAS': 30, 'ACOPLADORES': 30, 'CINCHOS': 300,
   'PREFORMADO 300MM': 40, 'PREFORMADO 600MM': 40, 'PREFORMADO 900MM': 40, 'FLEJE (METROS)': 300, 'HEBILLAS': 100,
   'HERRAJES TIPO "D"': 60, 'HERRAJES TIPO "J"': 60, 'HERRAJES TIPO "TANJENTE"': 60};
+// El administrador puede cambiar cada tope en Catálogos (lista TOPE_MAT: "MATERIAL|máximo"); si no, vale el de arriba
+function maxMat(k){
+  const o = (((CFG || {}).listas || {}).TOPE_MAT || []).map(x => String(x).split('|')).find(([a]) => invClave_(a) === k), n = o ? parseInt(o[1]) : NaN;
+  return n > 0 ? n : MAX_MAT[k];
+}
 // Materiales que van en folios y masivas (los marcados con 5º dato no tienen columna en Hoja 1)
 const MAT_FOLIO = MATERIALES.filter(m => !m[4]);
 const QR_VARIOS = 'NA MAS DE UN CIERRE AFECTADO';   // va en lugar del QR cuando hay más de un cierre afectado
@@ -324,6 +341,13 @@ const sinAcento = s => String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g
 const SOLO_OPERACION = ['SATURACION','RFC'];   // causas de operación diaria (capacidad / mejora): nunca en masivas
 const esMasiva = f => canonCausa(f) === 'AFECTACION MASIVA';
 const canonCausa = s => { const x = sinAcento(String(s||'').toUpperCase()).replace(/\s+/g,' ').trim(); return ALIAS_CAUSA[x] || x; };
+// Material contra trabajo que lo instala: [trabajo, materiales, nombre del material, —]
+const PARES_COHERENCIA = [
+  ['CAB-013 (INSTALACIÓN DE CIERRE AEREO)', ['CIERRE 2N', 'CIERRE TIPO MEXFO', 'CIERRE TIPO MINI MEXFO'], 'cierres'],
+  ['LASH-003 (INSTALACIÓN DE FO AEREA HASTA 144H)', ['FO 96', 'FO 24H'], 'm de fibra'],
+  ['MTFO065 (COLOCACIÓN DE PREFORMADOS)', ['PREFORMADO 300mm', 'PREFORMADO 600mm', 'PREFORMADO 900mm'], 'preformados'],
+  ['MTFO066 (COLOCACIÓN DE HERRAJES)', ['HERRAJES TIPO "D"', 'HERRAJES TIPO "J"', 'HERRAJES TIPO "TANJENTE"'], 'herrajes']];
+const nombreTrab = h => { const c = CONCEPTOS.find(x => x[0] === h); return c ? `${c[2]} (${c[1].toLowerCase()})` : h; };
 const CATALOGO = {
   trab: CONCEPTOS.map(([h,n,c]) => ({h, n, sub:c, uni:''})),
   mat:  MAT_FOLIO.map(([h,n,u,g]) => ({h, n, sub:u==='m'?'metros':'piezas', uni:u, g}))
@@ -520,7 +544,13 @@ const hoyISO = () => local(new Date()).slice(0,10);
 const ahoraLocal = () => local(new Date()).slice(0,16);
 function fmtFecha(v){ if(!v) return ''; const [f,h] = v.split('T'); if(!f) return ''; const [y,m,d] = f.split('-'); return `${d}/${m}/${y} ${h||''}`.trim(); }
 const completa = v => /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(v||'');
-function toast(msg){ const t = document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(), 2800); }
+function toast(msg, tipo){            // tipo: 'warn' (falta algo), 'err' (no se puede), 'ok'; sin tipo = aviso normal
+  if(!tipo && /^Falta/.test(String(msg))) tipo = 'warn';
+  const t = document.createElement('div'); t.className = 'toast' + (tipo ? ' ' + tipo : ''); t.setAttribute('role', 'alert');
+  t.textContent = (tipo === 'warn' ? '⚠️ ' : tipo === 'err' ? '❌ ' : '') + msg; document.body.appendChild(t);
+  if(tipo === 'warn' || tipo === 'err') vibrar(70);
+  setTimeout(() => t.remove(), tipo ? 5000 : 2800); }
+function vibrar(ms){ try{ if(navigator.vibrate) navigator.vibrate(ms); }catch(e){} }
 async function sha256(s){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''); }
 /* --- Navegación: el botón "atrás" del teléfono regresa a la pantalla anterior --- */
 const MODALES = [];
@@ -704,10 +734,10 @@ async function api(accion, datos, cred){
   try{
     r = await fetch(API_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, signal: ctl.signal,
       body: JSON.stringify({accion, usuario:cred.id, token:cred.token, pin:cred.pin, disp:DISP, version:APP_VERSION, ...datos})});
-  }catch(e){ cargando(-1); throw new Error(e.name === 'AbortError' ? 'La señal está muy débil; se reintentará.' : 'No hay conexión con el servidor; se reintentará.'); }
-  finally{ clearTimeout(reloj); }
-  let j; try{ j = await r.json(); }catch(e){ throw new Error('El servidor respondió algo inesperado; revisa que la implementación esté publicada.'); }
-  finally{ cargando(-1); }
+  }catch(e){ clearTimeout(reloj); cargando(-1); throw new Error(e.name === 'AbortError' ? 'La señal está muy débil; se reintentará.' : 'No hay conexión con el servidor; se reintentará.'); }
+  // el límite de espera sigue mientras llega la respuesta completa (con señal débil se podía quedar a medias sin fin)
+  let j; try{ j = await r.json(); }catch(e){ throw new Error(e.name === 'AbortError' ? 'La señal está muy débil; se reintentará.' : 'El servidor respondió algo inesperado; revisa que la implementación esté publicada.'); }
+  finally{ clearTimeout(reloj); cargando(-1); }
   if(j.token && cred.id) guardarToken(cred.id, j.token);
   if(!j.ok){ const e = new Error(j.error || 'Error del servidor'); e.codigo = j.codigo || ''; e.datos = j; manejarCodigo(e, cred); throw e; }
   return j;
@@ -1418,6 +1448,52 @@ function masivaComoFolio(m){
     'HORA 1ER MEDICION': m.medicion, 'UBICACIÓN DEL DAÑO': m.ubicacion, 'DESCIPCIÓN DE ACTIVIDADES': m.descripcion, 'POTENCIA INICIAL': m.potIni,
     'POTENCIA FINAL': m.potFin, 'HORA FINAL': m.horaFinal, 'SUPERVISOR DISTRITO': CFG.supervisorDefault || (CFG.listas.SUPERVISOR||[''])[0],
     'TIPO DE MANTENIMIENTO': m.tipo || 'CORRECTIVO', 'MATERIAL UTILIZADO TEXTO': t3, 'PAUSA INICIO': m.pausaIni, 'PAUSA FIN': m.pausaFin, 'MOTIVO DE PAUSA': m.motivoPausa, 'PAUSAS': pausasDe(m)};
+}
+// Llena un folio nuevo con los datos de una masiva: solo lo vacío (la llegada automática sí se reemplaza). Sin material: eso lo pone el técnico.
+const CAMPOS_MASIVA_FOLIO = ['FOLIO/OS', 'FALLA REPORTADA', 'CLIENTES AFECTADOS', 'FECHA Y HORA DE ASIGNACIÓN', 'FECHA Y HORA DE LLEGADA', 'HORA FINAL', 'TIPO DE MANTENIMIENTO',
+  'COORDENADAS', 'CLUSTER', 'CLUSTER EXACTO', 'OLT', 'UBICACIÓN DEL DAÑO', 'CAUSA DE DAÑO', 'DESCIPCIÓN DE ACTIVIDADES', 'POTENCIA INICIAL', 'POTENCIA FINAL', 'QR SEGUNDO NIVEL', 'PROVEEDOR'];
+function aplicarMasiva(d, m){
+  const f = masivaComoFolio(m); let n = 0;
+  const vacio = (k, v) => { const c = String(v ?? '').trim(); return !c || /T$/.test(c) || (k === 'FECHA Y HORA DE LLEGADA' && d._llegAuto); };
+  CAMPOS_MASIVA_FOLIO.forEach(k => {
+    let v = String(f[k] ?? '').trim(); if(!v || v === 'undefined') return;
+    if(k === 'FALLA REPORTADA'){ v = ((CFG.listas || {}).FALLA || []).find(x => canonCausa(x) === canonCausa(v)) || v; if(d[k] !== v){ d[k] = v; n++; } return; }
+    if(k === 'CAUSA DE DAÑO') v = MAY(v);
+    if(/FECHA|HORA FINAL/.test(k) && !completa(v)) return;
+    if(vacio(k, d[k])){ d[k] = v; n++; if(k === 'FECHA Y HORA DE LLEGADA') delete d._llegAuto; }
+  });
+  if(f['UBICACIÓN DEL DAÑO'] && d['UBICACIÓN DEL DAÑO'] === f['UBICACIÓN DEL DAÑO']) d._dirDe = d['COORDENADAS'];
+  const tec = String(d['TECNICO QUE ATIENDE'] || '').split(',').map(x => x.trim()).filter(Boolean);
+  (m.tecnicos || []).map(x => MAY(String(x)).trim()).filter(Boolean).forEach(x => { if(!tec.some(t => MAY(t) === x)){ tec.push(x); n++; } });
+  d['TECNICO QUE ATIENDE'] = tec.join(' , ');
+  return n;
+}
+function dialogoMasiva(alListo){
+  const {o, cerrar} = ventana('Llenar con masiva', `<div class="mbody">
+    <label style="margin-top:0">Número de folio de la masiva</label><div class="row"><input id="lmF" inputmode="numeric" placeholder="Ej. 4865130"><button type="button" class="btn sm" id="lmB" style="flex:0 0 auto;width:auto">Buscar</button></div>
+    <div class="hint">Con señal: baja la masiva que registró el supervisor (últimos 30 días).</div>
+    <div class="seccion">O pega el script de cierre</div>
+    <textarea id="lmT" style="min-height:130px" placeholder="FOLIO: 4865130&#10;|CIUDAD: PUERTO VALLARTA&#10;…"></textarea>
+    <button type="button" class="btn sec" id="lmP">📋 Pegar del portapapeles</button>
+    <div id="lmR"></div></div>`, '<button class="btn" id="lmOk">Llenar folio</button>');
+  const q = k => o.querySelector(k); let m = null;
+  const ver = (x, origen) => { m = x || null;
+    q('#lmR').innerHTML = !x ? '<div class="hint warn">No reconozco el script (necesito al menos FOLIO y CAUSA DEL DAÑO o la hora final).</div>'
+      : `<div class="sug" style="margin-top:10px">Folio <b>${esc(x.folio)}</b> · ${esc(x.olt || 'OLT ?')} · ${esc(x.clusterExacto || x.cluster || 'cluster ?')}<br>Causa: ${esc(x.causa || '?')} · ${origen}</div>`; };
+  q('#lmT').addEventListener('input', () => q('#lmT').value.trim() ? ver(leerCierre(q('#lmT').value), 'del script') : (m = null, q('#lmR').innerHTML = ''));
+  q('#lmP').onclick = async () => { try{ q('#lmT').value = await navigator.clipboard.readText(); q('#lmT').dispatchEvent(new Event('input')); }catch(e){ toast('Pégalo manteniendo presionado el cuadro'); } };
+  q('#lmB').onclick = async () => {
+    const f = q('#lmF').value.replace(/\D/g, ''); if(f.length < 5) return toast('Escribe el número de folio completo', 'warn');
+    if(demo() || esDemoUser()){ const x = MASIVAS.find(y => [y.folio, ...(y.folios || []).map(z => z.folio)].map(z => String(z || '').replace(/\s+/g, '')).includes(f));
+      return x ? ver(x, 'de este teléfono (demo)') : (m = null, q('#lmR').innerHTML = '<div class="hint warn">No encontré esa masiva.</div>'); }
+    if(!navigator.onLine) return toast('Sin señal: pega el script de cierre de WhatsApp', 'warn');
+    const b = q('#lmB'); b.disabled = true; b.textContent = 'Buscando…';
+    try{ const j = await api('masivaParaFolio', {folio: f});
+      j.masiva ? ver(j.masiva, 'del servidor') : (m = null, q('#lmR').innerHTML = '<div class="hint warn">No encontré una masiva con ese folio en los últimos 30 días. Pega el script de cierre.</div>'); }
+    catch(e){ toast(e.message, 'err'); }
+    finally{ b.disabled = false; b.textContent = 'Buscar'; }
+  };
+  q('#lmOk').onclick = () => { if(!m) return toast('Primero busca el folio o pega el script', 'warn'); cerrar(); alListo(m); };
 }
 async function subirMasiva(m){
   if(demo() || !navigator.onLine) return;
@@ -2349,9 +2425,11 @@ function parseIng(s){
   const t = MAY(s).trim(), m = /^([A-Z]{2,6})[\s-]*([0-9A-Z]{1,3})-(\d+)((?:\/\d+)+)(?:-(\d+)-(\d+))?((?:\/\d+)*)$/.exec(t);
   if(!m) return null;
   const ders = m[4].split('/').filter(Boolean).map(Number);
-  return {cl: m[1], core: m[2], pos: +m[3], der: ders[ders.length - 1], ders, sal: m[5] ? +m[5] : null, fib: m[6] ? +m[6] : null,
+  const byp = m[7].split('/').filter(Boolean).map(Number);
+  return {cl: m[1], core: m[2], pos: +m[3], der: ders[ders.length - 1], ders, sal: m[5] ? +m[5] : null, fib: m[6] ? +m[6] : null, byp,
     base: t.slice(0, t.length - (m[5] ? ('-' + m[5] + '-' + m[6] + m[7]).length : m[7].length))};   // la ingeniería del 1N que lo alimenta
 }
+const fibraIng = i => !i ? '' : String(i.byp && i.byp.length ? i.byp[i.byp.length - 1] : i.fib != null ? i.fib : i.der);
 const brazoDoc = x => MAY(x.brazo || (x.carpeta || '').split(' / ').filter(c => !/GAZA|NIVEL|CONSTRUC/i.test(c)).pop() || '').trim();
 // Derivación: su ingeniería es la del 1N que alimenta su brazo (se toma de un 2N del mismo brazo)
 function ingDe(x, lista){
@@ -2458,9 +2536,10 @@ function verDoc(id){
        ${x.pot ? `<div class="hint" style="margin-top:6px">POT ${esc(x.pot)} dBm</div>` : ''}
        ${(x.ingenieria || ingDe(x) || x.olt) ? `<div class="hint" style="margin-top:6px">🔧 ${esc([ingDe(x), x.olt && 'OLT ' + x.olt, x.puerto && 'puerto ' + x.puerto].filter(Boolean).join(' · '))}${x._ingPend ? ' · por enviar' : ''}</div>` : ''}
        ${x.error ? `<div class="hint err" style="margin-top:6px">${esc(x.error)}</div>` : ''}</div></div>`,
-    `${puedeBorrar ? '<button class="btn ghost" id="vBorrar" style="flex:.7;color:var(--err)">Borrar</button>' : ''}<button class="btn ghost" id="vMapa">🗺️ Mapa</button>${admDocs() ? '<button class="btn ghost" id="vIng">🔧 Ingeniería</button>' : ''}${corrige ? '<button class="btn" id="vEdit">Corregir</button>' : ''}`);
+    `${puedeBorrar ? '<button class="btn ghost" id="vBorrar" style="flex:.7;color:var(--err)">Borrar</button>' : ''}<button class="btn ghost" id="vMapa">🗺️ Mapa</button>${x.tipo !== 'DERIVACION' ? '<button class="btn ghost" id="vScript">📋 Script</button>' : ''}${admDocs() ? '<button class="btn ghost" id="vIng">🔧 Ingeniería</button>' : ''}${corrige ? '<button class="btn" id="vEdit">Corregir</button>' : ''}`);
   const vi = o.querySelector('#vIng'); if(vi) vi.onclick = () => { cerrar(); setTimeout(() => editarIng(x), 60); };
   o.querySelector('#vMapa').onclick = () => mapaDocs(x);
+  const vs = o.querySelector('#vScript'); if(vs) vs.onclick = () => copiar(scriptDoc(x, vistaDocs()));
   const vb = o.querySelector('#vBorrar'); if(vb) vb.onclick = () => { cerrar(); setTimeout(() => borrarDoc(x), 60); };
   const e = o.querySelector('#vEdit'); if(e) e.onclick = () => { cerrar(); setTimeout(() => ir('#doc2n/' + encodeURIComponent(id)), 50); };
 }
@@ -2941,8 +3020,8 @@ function fichaKmz(p){
     if(k === 'NOTAS'){ const nt = [v]; while(n + 1 < L.length && !/^-{5,}/.test(L[n + 1])) nt.push(L[++n]); f.notas = nt.join('\n').trim(); continue; }
     const c = CL.find(([r]) => r.test(k)); if(c) f[c[1]] = v;
   }
-  const primera = L.find(l => l) || '', nombre = MAY(p.nombre).trim();
-  const ingenieria = /\//.test(nombre) ? nombre : (/\//.test(primera) && !/:/.test(primera) ? MAY(primera) : '');
+  const nombre = MAY(p.nombre).trim(), lineaIng = L.filter(l => l).slice(0, 4).find(l => /\//.test(l) && !/:/.test(l) && parseIng(l)) || L.filter(l => l).slice(0, 1).find(l => /\//.test(l) && !/:/.test(l)) || '';
+  const ingenieria = /\//.test(nombre) ? nombre : MAY(lineaIng);
   const tipo = /DIAMOND/i.test(p.icono || '') || /DERIVACI|^CD\b/.test(nombre) ? 'DERIVACION'
     : /SEGUNDO?S?\s+NIVEL/i.test(p.carpeta || '') ? '2N'
     : /PRIMERO?S?\s+NIVEL/i.test(p.carpeta || '') || /\dN$/.test(nombre) || (parseIng(ingenieria) && parseIng(ingenieria).sal == null) ? '1N' : '2N';
@@ -2951,7 +3030,7 @@ function fichaKmz(p){
   const i = parseIng(ingenieria);
   const r = {tipo, capacidad, ingenieria, titulo: tipo === 'DERIVACION' ? 'CD' : /\//.test(nombre) ? '' : nombre,
     olt: MAY(f.olt || ''), frame: f.frame || '', slot: f.slot || '', puerto: f.puerto || '', core: f.core || (i ? i.core : ''), pos: f.pos || (i ? String(i.pos) : ''),
-    fibra: f.fibra || (i ? String(i.fib != null ? i.fib : i.der) : ''), cap1n: ''};
+    fibra: f.fibra || fibraIng(i), cap1n: ''};
   const ex = {t: tipo}; ['qr', 'pot', 'elaboro', 'fecha', 'disp', 'notas'].forEach(k => { if(f[k]) ex[k] = f[k]; });
   if(cli.length) ex.cli = Array.from({length: cli.length}, (_, n) => cli[n] || '');
   r.extra = JSON.stringify(ex).slice(0, 4000);
@@ -2961,9 +3040,9 @@ function fichaKmz(p){
 const fechaDMY = v => /^\d{4}-\d{2}-\d{2}/.test(String(v || '')) ? fmtFecha(local(v)).slice(0, 10) : '';
 function fichaTexto(x, lista){
   const E = extraDoc(x), hecho = x.estado === 'DOCUMENTADO', tipo = x.tipo || E.t || '2N';
-  const ubic = `UBICACIÓN: ${x.direccion || ''}\n${(+x.lat).toFixed(6)}°,${(+x.lng).toFixed(6)}°`, R = '------------------------------';
+  const ubic = `UBICACIÓN: ${x.direccion || ''}\n${(+x.lat).toFixed(6)}°, ${(+x.lng).toFixed(6)}°`, R = '------------------------------', ii = parseIng(x.ingenieria);
   if(tipo === 'DERIVACION') return `${ingDe(x, lista)}\n\n${ubic}\n${R}\nBRAZO: ${brazoDoc(x)}`;
-  const olt = `OLT: ${x.olt || ''}\nFRAME: ${x.frame || ''}\nSLOT: ${x.slot || ''}\nPUERTO: ${x.puerto || ''}\nDIR. CORE: ${x.core || ''}\nPOS: ${x.pos || ''}\nFIBRA QUE CONECTA: ${x.fibra || ''}`;
+  const olt = `OLT: ${x.olt || ''}\nFRAME: ${x.frame || ''}\nSLOT: ${x.slot || ''}\nPUERTO: ${x.puerto || ''}\nDIR. CORE: ${x.core || (ii ? ii.core : '')}\nPOS: ${x.pos || (ii ? ii.pos : '')}\nFIBRA QUE CONECTA: ${x.fibra || (tipo === '1N' ? '' : fibraIng(ii))}`;
   const fecha = hecho ? fechaDMY(x.actualizado || x.fecha) : (E.fecha || '');
   if(tipo === '1N') return `${x.ingenieria || ''}\n\n${ubic}\n${R}\n${olt}\n${R}\n\nÚltima fecha de actualización: ${fecha}`;
   const cap = parseInt(String(x.capacidad || '').split('x')[1]) || Math.max((E.cli || []).length, 8), cli = E.cli || [];
@@ -2973,6 +3052,8 @@ function fichaTexto(x, lista){
     + `QR: ${hecho ? x.qr : (E.qr || '')}\nPOT: ${x.pot || E.pot || ''}\nELABORÓ: ${hecho ? (x.quien || '') : (E.elaboro || '')}\n${R}\nNOTAS: ${notas}\n\n---------------------------------\n`
     + Array.from({length: cap}, (_, n) => `POS${n + 1}: ${cli[n] || ''}`).join('\n');
 }
+// Script para WhatsApp: el título va arriba (en el KMZ va como nombre del punto)
+function scriptDoc(x, lista){ const t = x.tipo === 'DERIVACION' ? '' : tituloDoc(x, lista); return (t ? t + '\n\n' : '') + fichaTexto(x, lista); }
 // Íconos: triángulo rojo sin documentar; documentado naranja 1:16, cyan 1:8, verde 1N; rombo para derivación
 const ICO_TRI = 'http://maps.google.com/mapfiles/kml/shapes/triangle.png', ICO_ROMBO = 'http://maps.google.com/mapfiles/kml/shapes/open-diamond.png';
 const ESTILO_2N = [['nodo_rojo', ICO_TRI, 'ff0000ff'], ['nodo_2n16', ICO_TRI, 'ff00aaff'], ['nodo_2n8', ICO_TRI, 'ffffff55'], ['nodo_1n', ICO_TRI, 'ff00ff00'],
@@ -3933,7 +4014,7 @@ function pantallaMov(id){
     if(t === 'TRASPASO' && de === a){ err.textContent = 'El traspaso es entre dos cuadrillas distintas.'; return; }
     if(r[0] && anular === undefined){ const st = stockDe(r[0], null, prev && prev.id);
       const corto = MAT_CLAVE.filter(x => items[x.k] > (st.stock[x.k] || 0));
-      if(!st.sinConteo && corto.length && !(await preguntar(`${nombreU(r[0])} no tiene suficiente: ${corto.map(x => `${x.n} (hay ${fmtQ(st.stock[x.k] || 0)})`).join(', ')}. ¿Guardar de todos modos?`, 'Guardar', 'Revisar'))) return; }
+      if(!st.sinConteo && corto.length){ err.textContent = `${nombreU(r[0])} no tiene suficiente: ${corto.map(x => `${x.n} (hay ${fmtQ(st.stock[x.k] || 0)})`).join(', ')}. Si el inventario está mal, primero corrige el conteo.`; toast(err.textContent, 'err'); return; } }
     const reg = prev || m, cambioMat = prev && (JSON.stringify(prev.items) !== JSON.stringify(items) || prev.a !== r[1]);
     Object.assign(reg, {tipo: t, de: r[0], a: r[1], items, fecha, nota, reserva: t === 'ENTRADA' ? ($('#vRes').value || '').trim() : '', actualizado: new Date().toISOString()});
     if(cambioMat) delete reg.conf;                    // cambió lo entregado: la cuadrilla vuelve a confirmar
@@ -5257,10 +5338,27 @@ function pantallaCatalogos(){
   const fila = (k, ic, t, sub) => `<a class="mi" data-cat="${k}"><span class="ic">${ic}</span><span class="tx"><b>${t}</b><small>${sub}</small></span><span class="ch">›</span></a>`;
   $('#app').innerHTML = `<div class="hint" style="margin:0 0 10px">Lo que cambies aquí llega a todos los teléfonos al conectarse. Quitar algo solo lo desactiva: lo ya capturado no cambia.</div>
     <div class="menu">${fila('clusters', '📡', 'Clusters y OLT', `${cls.length} clusters · ${nOlt} OLT`)}
-      ${fila('coberturas', '🗺️', 'Coberturas (KMZ)', `${CLUSTERS_GEO.length} zonas · ${cb && cb.version ? 'cargadas el ' + esc(cb.version) : 'las que trae la app'}`)}</div>
+      ${fila('coberturas', '🗺️', 'Coberturas (KMZ)', `${CLUSTERS_GEO.length} zonas · ${cb && cb.version ? 'cargadas el ' + esc(cb.version) : 'las que trae la app'}`)}
+      ${fila('topes', '📏', 'Topes de material', 'Máximo por folio, masiva u OT')}</div>
     <div class="seccion">Listas</div>
     <div class="menu">${LISTAS_CAT.map(([k, t]) => fila(k, '📋', t, `${listaCat(k).length} activas${(L[k + '_INACTIVO'] || []).length ? ' · ' + L[k + '_INACTIVO'].length + ' desactivadas' : ''}`)).join('')}</div>`;
-  document.querySelectorAll('[data-cat]').forEach(a => a.onclick = () => { const k = a.dataset.cat; k === 'clusters' ? editarClusters() : k === 'coberturas' ? editarCoberturas() : editarListaCat(k); });
+  document.querySelectorAll('[data-cat]').forEach(a => a.onclick = () => { const k = a.dataset.cat; k === 'clusters' ? editarClusters() : k === 'coberturas' ? editarCoberturas() : k === 'topes' ? editarTopes() : editarListaCat(k); });
+}
+function editarTopes(){
+  const mats = MATERIALES.filter(([h]) => MAX_MAT[invClave_(h)]);
+  const {o, cerrar} = ventana('Topes de material', `<div class="mbody"><div class="hint" style="margin-top:0">Lo más que se puede anotar de cada material en un folio, masiva u OT. Más de eso no se deja guardar.</div>
+    <div class="card" style="margin:10px 0 0;padding:4px 12px">${mats.map(([h, n, u]) => { const k = invClave_(h);
+      return `<div class="item"><span class="nom">${esc(n)}<small>${u === 'm' ? 'metros' : 'piezas'}${maxMat(k) !== MAX_MAT[k] ? ' · de fábrica ' + MAX_MAT[k] : ''}</small></span>
+        <input data-tope="${esc(k)}" inputmode="numeric" value="${maxMat(k)}" style="width:90px;text-align:center"></div>`; }).join('')}</div><div id="tpErr" class="hint err"></div></div>`,
+    '<button class="btn verde" id="tpG">Guardar</button>');
+  o.querySelector('#tpG').onclick = async () => {
+    const malos = [], l = [...o.querySelectorAll('[data-tope]')].map(i => { const v = parseInt(i.value); if(!(v > 0)) malos.push(nombreMat(i.dataset.tope)); return i.dataset.tope + '|' + v; });
+    if(malos.length) return o.querySelector('#tpErr').textContent = 'Pon un número mayor a 0 en: ' + malos.join(', ');
+    if(!demo() && !navigator.onLine) return o.querySelector('#tpErr').textContent = 'Necesitas señal para guardar.';
+    const b = o.querySelector('#tpG'); b.disabled = true; b.textContent = 'Guardando…';
+    try{ await guardarCat('guardarListas', {cambios: {TOPE_MAT: l}}, c => { c.listas.TOPE_MAT = l; }); cerrar(); toast('Topes guardados', 'ok'); }
+    catch(e){ b.disabled = false; b.textContent = 'Guardar'; o.querySelector('#tpErr').textContent = e.message; }
+  };
 }
 function editarListaCat(k){
   const titulo = (LISTAS_CAT.find(x => x[0] === k) || [, k])[1], esCausa = k === 'CAUSA' || k === 'INC_PREV', kGtb = k === 'CAUSA' ? 'CAUSA_GTB' : 'INC_PREV_GTB';
@@ -5703,16 +5801,32 @@ document.addEventListener('change', e => {
   let v = Math.round(parseFloat(crudo)); if(!isFinite(v) || v < 0) v = 0;
   const k = invClave_(i.dataset.mat || i.dataset.c || (i.id === 'pvCin' ? 'CINCHOS' : '')), consumo = i.matches('[data-mat],#lMat [data-c],#pvCin');
   let aviso = String(v) !== crudo && crudo !== '' ? `Solo números enteros: quedó ${v}.` : '';
-  if(consumo && MAX_MAT[k] && v > MAX_MAT[k]){ aviso = `${nombreMat(k)}: máximo ${MAX_MAT[k]}${/FO|ACERO|FLEJE/.test(k) ? ' m' : ''} por trabajo. Si de verdad fue más, avisa al administrador.`; v = MAX_MAT[k]; }
+  if(consumo && maxMat(k) && v > maxMat(k)){ aviso = `${nombreMat(k)}: máximo ${maxMat(k)}${/FO|ACERO|FLEJE/.test(k) ? ' m' : ''} por trabajo. Si de verdad fue más, avisa al administrador.`; v = maxMat(k); }
   if(String(v) === crudo) return;
-  i.value = v || ''; i.dispatchEvent(new Event('input', {bubbles:true})); if(aviso) toast(aviso);
+  i.value = v || ''; i.dispatchEvent(new Event('input', {bubbles:true})); if(aviso) toast(aviso, 'warn');
 }, true);
+// Mantener presionado − o +: la cantidad sigue cambiando sola (primero despacio, luego más rápido) hasta soltar
+(() => {
+  let reloj = 0, boton = null, repitio = false;
+  const parar = () => { clearTimeout(reloj); reloj = 0; boton = null; };
+  document.addEventListener('pointerdown', e => {
+    const b = e.target.closest && e.target.closest('.step button'); if(!b || b.disabled) return;
+    parar(); boton = b; repitio = false; let n = 0;
+    const paso = () => { if(!boton || !boton.isConnected) return parar(); repitio = true; boton.click(); vibrar(8); n++; reloj = setTimeout(paso, n < 6 ? 180 : n < 20 ? 90 : 45); };
+    reloj = setTimeout(paso, 450);
+  });
+  ['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, parar));
+  addEventListener('blur', parar);
+  // el toque que termina una repetición no suma uno más
+  document.addEventListener('click', e => { if(repitio && e.isTrusted && e.target.closest && e.target.closest('.step button')){ repitio = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+  document.addEventListener('contextmenu', e => { if(e.target.closest && e.target.closest('.step button')) e.preventDefault(); });
+})();
 // Los botones − y + tampoco pasan del máximo
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-paso],[data-d]'); if(!b) return;
   setTimeout(() => { const i = b.parentElement.querySelector('input'); if(!i || !i.matches('[data-mat],#lMat [data-c],#pvCin')) return;
     const k = invClave_(i.dataset.mat || i.dataset.c || (i.id === 'pvCin' ? 'CINCHOS' : ''));
-    if(MAX_MAT[k] && parseFloat(i.value) > MAX_MAT[k]){ i.value = MAX_MAT[k]; i.dispatchEvent(new Event('input', {bubbles:true})); toast(`${nombreMat(k)}: máximo ${MAX_MAT[k]} por trabajo.`); } }, 0);
+    const mx = maxMat(k); if(mx && parseFloat(i.value) > mx){ i.value = mx; i.dispatchEvent(new Event('input', {bubbles:true})); toast(`${nombreMat(k)}: máximo ${mx} por trabajo.`, 'warn'); } }, 0);
 });
 
 /* ===== Archivo compartido desde otra app (Android: WhatsApp → Compartir → NODO) =====
@@ -5809,32 +5923,47 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
    del paso (lo marcado con *). Se puede apagar en Ajustes > Formularios ("En una página"). */
 const usarPasos = () => { const v = LS.get('pasos', null); return v === null ? !navigator.webdriver : v === '1'; };
 function faltanEnPaso(els){
-  const f = [], vacio = c => !c || (c.matches('input,select,textarea') ? !String(c.value).trim() : c.matches('.fh') ? [...c.querySelectorAll('input')].some(i => !i.value) : c.matches('.chips') ? !c.querySelector('.chip.on')
+  const f = Object.assign([], {els: []}), vacio = c => !c || (c.matches('input,select,textarea') ? !String(c.value).trim() : c.matches('.fh') ? [...c.querySelectorAll('input')].some(i => !i.value) : c.matches('.chips') ? !c.querySelector('.chip.on')
       : c.matches('.fotos3') ? c.querySelectorAll('img').length < c.querySelectorAll('.fslot').length : c.matches('.row') ? vacio(c.querySelector('.fh,input,select,textarea')) : false);
   els.forEach(el => el.querySelectorAll('.req').forEach(q => { const lab = q.parentElement; if(lab.closest('.hidden')) return;
     let c = lab.nextElementSibling; while(c && c.matches('.hint')) c = c.nextElementSibling;
-    if(c && vacio(c)) f.push(lab.textContent.replace('*', '').trim().toLowerCase()); }));
+    if(c && vacio(c)){ f.push(lab.textContent.replace('*', '').trim()); f.els.push(c); } }));
   return f;
 }
-function porPasos(raiz, pasos){            // pasos: [[título, [elementos]], …]
+// Marca en rojo lo que falta (con "Obligatorio" abajo), baja hasta el primero y le pone el cursor
+function marcarFaltan(els){
+  els.forEach(c => {
+    c.classList.add('falta');
+    if(!(c.nextElementSibling && c.nextElementSibling.classList.contains('faltaTxt'))) c.insertAdjacentHTML('afterend', '<div class="hint err faltaTxt">Obligatorio</div>');
+    const quitar = () => { c.classList.remove('falta'); const t = c.nextElementSibling; if(t && t.classList.contains('faltaTxt')) t.remove(); };
+    ['input', 'change', 'click'].forEach(ev => c.addEventListener(ev, quitar, {once: true}));
+  });
+  const p = els[0]; if(!p) return;
+  p.scrollIntoView({block: 'center', behavior: 'smooth'});
+  const i = p.matches('input,select,textarea') ? p : p.querySelector('input:not([type=hidden]),select,textarea'); if(i && !i.matches('.fh input')) setTimeout(() => { try{ i.focus({preventScroll: true}); }catch(e){} }, 350);
+}
+function avisarFaltan(f){ toast('Falta: ' + f.join(', '), 'warn'); marcarFaltan(f.els || []); }
+function porPasos(raiz, pasos, op = {}){   // pasos: [[título, [elementos]], …]; op: {inicio, alCambiar(n), validar(n) → true si no se puede seguir}
   if(!raiz || !usarPasos()) return;
   pasos = pasos.map(([t, els]) => [t, els.filter(Boolean)]).filter(([, els]) => els.length); if(pasos.length < 2) return;
-  const bar = $('#bar'), orig = [...bar.children], cancelar = orig[0], guardar = orig[orig.length - 1]; let n = 0;
+  const bar = $('#bar'), orig = [...bar.children], cancelar = orig[0], guardar = orig[orig.length - 1]; let n = Math.min(Math.max(0, +op.inicio || 0), pasos.length - 1);
   const cab = document.createElement('div'); cab.className = 'pasos'; raiz.prepend(cab);
   const atras = document.createElement('button'), sig = document.createElement('button');
   atras.type = sig.type = 'button'; atras.className = 'btn ghost'; atras.style.flex = '.5'; atras.textContent = 'Atrás'; sig.className = 'btn'; bar.prepend(atras); bar.append(sig);
   const pintar = () => {
     cab.innerHTML = pasos.map(([t], i) => `<button type="button" class="${i < n ? 'ok' : i === n ? 'on' : ''}" data-i="${i}"><i>${i < n ? '✓' : i + 1}</i><span>${t}</span></button>`).join('');
-    cab.querySelectorAll('button').forEach(b => b.onclick = () => { const i = +b.dataset.i; if(i <= n || !faltan()) { n = i; pintar(); } });
+    cab.querySelectorAll('button').forEach(b => b.onclick = async () => { const i = +b.dataset.i; if(i <= n || !(await faltan())) { n = i; pintar(); } });
     pasos.forEach(([, els], i) => els.forEach(el => { el.classList.toggle('hidden', i !== n); if(i === n && el.tagName === 'DETAILS') el.open = true; }));
     const fin = n === pasos.length - 1;
     orig.forEach(b => b.classList.toggle('hidden', b === cancelar ? n > 0 : !fin)); atras.classList.toggle('hidden', n === 0); sig.classList.toggle('hidden', fin);
     if(!fin) sig.textContent = 'Siguiente: ' + pasos[n + 1][0];
     scrollTo(0, 0);
+    if(op.alCambiar) try{ op.alCambiar(n); }catch(e){}
   };
-  const faltan = () => { const f = faltanEnPaso(pasos[n][1]); if(f.length) toast('Falta: ' + f.join(', ')); return f.length; };
+  const faltan = async () => { const f = faltanEnPaso(pasos[n][1]); if(f.length){ avisarFaltan(f); return true; } return op.validar ? !!(await op.validar(n)) : false; };
+  raiz._irPaso = i => { n = i; pintar(); };
   atras.onclick = () => { n--; pintar(); };
-  sig.onclick = () => { if(!faltan()){ n++; pintar(); } };
+  sig.onclick = async () => { if(!(await faltan())){ n++; pintar(); } };
   // si al guardar falta algo de un paso anterior, se regresa a ese paso
   guardar.addEventListener('click', () => setTimeout(() => { if(!raiz.isConnected) return; const i = pasos.findIndex(([, els]) => faltanEnPaso(els).length); if(i >= 0 && i !== n){ n = i; pintar(); } }, 50));
   pintar();
@@ -5892,7 +6021,8 @@ function pantallaFolio(id){
     'SUPERVISOR DISTRITO': CFG.supervisorDefault || (CFG.listas.SUPERVISOR||[''])[0],
     'TECNICO QUE ATIENDE': USER.rol==='TECNICO' ? USER.nombre
       : USER.rol==='AUXILIAR' ? (CFG.usuarios||[]).filter(u => u.rol==='TECNICO' && u.activo!==false && USER.cuadrilla && u.cuadrilla===USER.cuadrilla).map(u => u.nombre).join(' , ') : '',
-    'FECHA Y HORA DE ASIGNACIÓN': hoy+'T', 'FECHA Y HORA DE LLEGADA': ahoraLocal(), 'HORA FINAL': hoy+'T'});
+    'FECHA Y HORA DE ASIGNACIÓN': hoy+'T', 'FECHA Y HORA DE LLEGADA': ahoraLocal(), 'HORA FINAL': hoy+'T', _llegAuto: 1});
+  let pasoActual = borr && borr.paso || 0;
   // qué renglones se ven en trabajos / materiales: los que tienen cantidad + los agregados o sugeridos
   const vis = d._vis || {trab:[], mat:[]};
   ['trab','mat'].forEach(t => CATALOGO[t].forEach(it => { if(parseFloat(d[it.h])>0 && !vis[t].includes(it.h)) vis[t].push(it.h); }));
@@ -5923,6 +6053,7 @@ function pantallaFolio(id){
      <input type="hidden" data-c="${esc(k)}" value="${esc(d[k]||'')}">`; };
   $('#app').innerHTML = `<div id="fo">
   <details class="card" open><summary>1. Datos del folio</summary>
+    ${edit ? '' : '<button type="button" class="btn sec" id="bMasiva" style="margin:0 0 4px">📋 Llenar con masiva</button><div class="hint" style="margin-top:0">Si el supervisor ya hizo el script, se llena solo y tú agregas la OT y el material.</div>'}
     <label>FOLIO / OS <span class="req">*</span></label><div class="row"><input data-c="FOLIO/OS" data-num inputmode="numeric" value="${esc(d['FOLIO/OS']||'')}"><button type="button" class="btn sm sec" data-na="FOLIO/OS" style="flex:0 0 auto">N/A</button></div>
     <div class="row"><div><label>OT</label><div class="row"><input data-c="OT" data-num inputmode="numeric" value="${esc(d['OT']??'')}" placeholder="Número"><button type="button" class="btn sm sec" data-na="OT" style="flex:0 0 auto">N/A</button></div></div>
       <div><label>Área</label><select data-c="ÁREA">${opciones(L.AREA, d['ÁREA'])}</select></div></div>
@@ -5940,8 +6071,8 @@ function pantallaFolio(id){
     <input type="hidden" data-c="CLUSTER EXACTO" id="fClEx" value="${esc(d['CLUSTER EXACTO']||'')}">
     <div class="hint" id="hCluster">${d['CLUSTER EXACTO'] ? 'Cluster exacto: ' + esc(d['CLUSTER EXACTO']) : ''}</div>
     <div class="hint" id="hCiudad"></div>
-    <button type="button" class="btn ghost sm" id="bFoto">📷 Foto con fecha y coordenadas (opcional)</button>
-    <label>Ubicación del daño (dirección)</label><input data-c="UBICACIÓN DEL DAÑO" value="${esc(d['UBICACIÓN DEL DAÑO']||'')}" placeholder="Si lo dejas vacío se llena solo al enviar">
+    <label>Ubicación del daño</label><div class="row" style="align-items:center"><div class="dirTxt" id="fDirTxt"></div><button type="button" class="btn ghost sm" id="fDirE" style="flex:0 0 auto;width:auto" aria-label="Corregir dirección">✏️</button></div>
+    <input data-c="UBICACIÓN DEL DAÑO" id="fDir" class="hidden" value="${esc(d['UBICACIÓN DEL DAÑO']||'')}" placeholder="Escribe la dirección">
   </details>
   <details class="card" open><summary>3. Atención</summary>
     ${campoFecha('FECHA Y HORA DE LLEGADA','Fecha y hora de llegada',true)}
@@ -5981,7 +6112,7 @@ function pantallaFolio(id){
     const c = CFG.clusters[d['CLUSTER']]; if(c){ d['CIUDAD']=c.ciudad; d['ESTADO']=c.estado; }
     return d;
   };
-  const autosave = () => { if(!edit) LS.set(CLAVE_BORRADOR(), {d:leer(), t:Date.now()}); };
+  const autosave = () => { if(!edit) LS.set(CLAVE_BORRADOR(), {d:leer(), t:Date.now(), paso: pasoActual}); };
 
   /* --- folio y OT: solo números o N/A --- */
   document.querySelectorAll('[data-num]').forEach(el => el.addEventListener('input', () => {
@@ -5994,15 +6125,39 @@ function pantallaFolio(id){
     if(t && !fd.value) fd.value = hoyISO();          // escribió la hora sin fecha: se toma hoy
     const f = fd.value;
     document.querySelector(`[data-c="${k}"]`).value = f ? `${f}T${t}` : ''; };
-  document.querySelectorAll('[data-fh]').forEach(box => box.addEventListener('change', () => { sincFecha(box.dataset.fh); autosave(); }));
+  const jefe = esAdmin() || USER.rol === 'SUPERVISOR';
+  const limitesFecha = () => {          // el calendario no deja elegir días imposibles (técnicos)
+    if(jefe) return; const a = String(d['FECHA Y HORA DE ASIGNACIÓN'] || '').slice(0, 10), hoyD = hoyISO();
+    document.querySelectorAll('[data-fh]').forEach(box => { const fd = box.querySelector('[data-fd]'); fd.max = hoyD; if(box.dataset.fh !== 'FECHA Y HORA DE ASIGNACIÓN' && a) fd.min = a; });
+  };
+  const tocoFecha = k => { if(k === 'FECHA Y HORA DE LLEGADA') delete d._llegAuto; };
+  document.querySelectorAll('[data-fh]').forEach(box => box.addEventListener('change', () => { sincFecha(box.dataset.fh); tocoFecha(box.dataset.fh); autosave(); limitesFecha(); }));
   document.querySelectorAll('[data-q]').forEach(b => b.onclick = () => {
     const box = document.querySelector(`[data-fh="${b.dataset.k}"]`), fd = box.querySelector('[data-fd]'), ft = box.querySelector('[data-ft]');
     if(b.dataset.q === 'hoy') fd.value = hoyISO();
     if(b.dataset.q === 'ayer') fd.value = local(Date.now() - 864e5).slice(0,10);
     if(b.dataset.q === 'ahora'){ const a = ahoraLocal(); fd.value = a.slice(0,10); ft.value = a.slice(11,16); }
     if(b.dataset.q !== 'ahora' && !ft.value) ft.focus();
-    sincFecha(b.dataset.k); autosave();
+    sincFecha(b.dataset.k); tocoFecha(b.dataset.k); autosave(); limitesFecha();
   });
+  limitesFecha();
+  // Orden obligatorio: asignación ≤ llegada ≤ hora final, y nada en el futuro (10 min de tolerancia)
+  const ordenFechas = () => {
+    const a = d['FECHA Y HORA DE ASIGNACIÓN'], l = d['FECHA Y HORA DE LLEGADA'], f = d['HORA FINAL'], lim = local(Date.now() + 10 * 60000).slice(0, 16);
+    for(const [k, n, v] of [['FECHA Y HORA DE ASIGNACIÓN', 'La asignación', a], ['FECHA Y HORA DE LLEGADA', 'La llegada', l], ['HORA FINAL', 'La hora final', f]])
+      if(completa(v) && v.slice(0, 16) > lim) return [`${n} (${fmtFecha(v)}) está en el futuro.`, k];
+    if(completa(l) && completa(a) && l < a) return [`La llegada (${fmtFecha(l)}) es antes que la asignación (${fmtFecha(a)}).`, 'FECHA Y HORA DE LLEGADA'];
+    if(completa(f) && completa(l) && f < l) return [`La hora final (${fmtFecha(f)}) es antes que la llegada (${fmtFecha(l)}).`, 'HORA FINAL'];
+    if(completa(f) && completa(a) && f < a) return [`La hora final (${fmtFecha(f)}) es antes que la asignación (${fmtFecha(a)}).`, 'HORA FINAL'];
+    return null;
+  };
+  // true = no se puede seguir. A técnicos los detiene; al administrador y al supervisor solo les pregunta.
+  const revisarFechas = async (soloAsig, verbo = 'Seguir') => {
+    leer(); let r = ordenFechas(); if(r && soloAsig && r[1] !== 'FECHA Y HORA DE ASIGNACIÓN') r = null; if(!r) return false;
+    const box = document.querySelector(`[data-fh="${r[1]}"]`); if(box) marcarFaltan([box]);
+    if(!jefe){ toast(r[0], 'err'); return true; }
+    return !(await preguntar(r[0] + ` ¿${verbo} así?`, verbo, 'Revisar'));
+  };
 
   /* --- ubicación y cluster --- */
   const pintarOlt = (auto) => {
@@ -6021,15 +6176,36 @@ function pantallaFolio(id){
     h.className = r.km ? 'hint warn' : 'hint ok';
     h.textContent = r.km ? `Cluster exacto: ${r.zona} (la zona más cercana, a ${r.km.toFixed(1)} km). Revisa el cluster.` : `Cluster exacto: ${r.zona}`;
   };
-  const ponerCoords = (lat, lon, msg) => { $('#fCoord').value = `${lat.toFixed(6)}, ${lon.toFixed(6)}`; const h = $('#hCoord'); h.className='hint ok'; h.textContent = msg; detectar(); autosave(); };
+  const ponerCoords = (lat, lon, msg) => { $('#fCoord').value = `${lat.toFixed(6)}, ${lon.toFixed(6)}`; const h = $('#hCoord'); h.className='hint ok'; h.textContent = msg; detectar(); cambioCoords(); autosave(); };
+  /* --- dirección del daño: se escribe sola en cuanto hay coordenadas --- */
+  let dirEstado = '', dirDe = d._dirDe || '';
+  const pintarDir = () => { const t = $('#fDirTxt'); if(!t) return; const v = $('#fDir').value.trim();
+    t.classList.toggle('gris', !v); t.textContent = v || ({buscando: 'Buscando dirección…', senal: 'Se llena sola al haber señal.', demo: 'En modo demostración no se busca la dirección.', nada: 'Sin dirección por ahora; se intenta otra vez al enviar.'}[dirEstado] || 'Se llena sola con las coordenadas.'); };
+  const buscarDir = async () => {
+    const c = $('#fCoord').value.trim(); if(!parseCoords(c) || d._dirManual || ($('#fDir').value.trim() && dirDe === c)) return pintarDir();
+    if(demo() || esDemoUser()){ dirEstado = 'demo'; return pintarDir(); }
+    if(!navigator.onLine){ dirEstado = 'senal'; return pintarDir(); }
+    dirEstado = 'buscando'; pintarDir();
+    try{ const j = await api('direccion', {coords: c}); if(!$('#fDir') || d._dirManual || $('#fCoord').value.trim() !== c) return;
+      $('#fDir').value = j.direccion || ''; dirDe = d._dirDe = c; dirEstado = j.direccion ? '' : 'nada'; autosave(); }
+    catch(e){ dirEstado = 'senal'; }
+    pintarDir();
+  };
+  const cambioCoords = () => { const c = $('#fCoord').value.trim(); if(!d._dirManual && c !== dirDe){ $('#fDir').value = ''; } buscarDir(); };
+  $('#fDirE').onclick = () => { const i = $('#fDir'); i.classList.toggle('hidden'); if(!i.classList.contains('hidden')) i.focus(); };
+  $('#fDir').addEventListener('input', e => { d._dirManual = !!e.target.value.trim(); if(!d._dirManual) delete d._dirManual; pintarDir(); });
+  const alVolverSenal = () => { if(!$('#fDir')) return removeEventListener('online', alVolverSenal); if(!$('#fDir').value.trim()) buscarDir(); };
+  addEventListener('online', alVolverSenal);
   pintarOlt(false);
   setTimeout(() => { const fo = $('#fo'); if(!fo) return; const d = [...fo.querySelectorAll(':scope > details.card')];
-    porPasos(fo, [['Datos', [d[0]]], ['Ubicación', [d[1]]], ['Atención', [d[2]]], ['Material', [d[3], d[4]]], ['Cierre', d.slice(5).concat([...fo.querySelectorAll(':scope > :not(details):not(.pasos)')])]]); }, 0);
+    porPasos(fo, [['Datos', [d[0]]], ['Ubicación', [d[1]]], ['Atención', [d[2]]], ['Material', [d[3], d[4]]], ['Cierre', d.slice(5).concat([...fo.querySelectorAll(':scope > :not(details):not(.pasos)')])]],
+      {inicio: pasoActual, alCambiar: n => { pasoActual = n; autosave(); if(n >= 2 && !$('#fDir').value.trim()) buscarDir(); },
+       validar: async n => n === 0 ? revisarFechas(true) : n === 2 ? revisarFechas(false) : n === 3 ? revisarMaterial() : false}); }, 0);
   $('#fo').addEventListener('input', autosave);       // en #fo (se crea nuevo cada vez), no en #app
   $('#fo').addEventListener('change', autosave);
   $('#fCluster').onchange = () => { pintarOlt(true); const xy = parseCoords($('#fCoord').value), r = xy && clusterDe(xy[0], xy[1]);
     if(!r || r.cluster !== $('#fCluster').value){ $('#fClEx').value = ''; $('#hCluster').textContent = ''; } autosave(); };
-  $('#fCoord').addEventListener('change', detectar);
+  $('#fCoord').addEventListener('change', () => { detectar(); cambioCoords(); });
   $('#bGps').onclick = () => {
     const h = $('#hCoord');
     if(!navigator.geolocation){ h.textContent='Este teléfono no permite ubicación; usa el mapa o escríbela.'; return; }
@@ -6038,9 +6214,15 @@ function pantallaFolio(id){
       e => { h.className='hint err'; h.textContent = e.code===1 ? 'Permiso de ubicación negado. Actívalo, usa el mapa o escribe las coordenadas.' : 'No se pudo obtener el GPS. Usa el mapa o escríbelas.'; },
       {enableHighAccuracy:true, timeout:20000, maximumAge:30000});
   };
-  $('#bFoto').onclick = () => { leer(); fotoEvidencia(d); };
   $('#bMapa').onclick = () => abrirMapa($('#fCoord').value, (lat, lon) => ponerCoords(lat, lon, 'Punto marcado en el mapa.'));
   if(!edit && !borr && !d['COORDENADAS']) $('#bGps').click();   // nuevo folio: intenta tomar el GPS de una vez
+  else buscarDir();
+  /* --- llenar con una masiva (la del servidor por número de folio, o el script de cierre pegado) --- */
+  const bM = $('#bMasiva'); if(bM) bM.onclick = () => dialogoMasiva(m => {
+    leer(); const n = aplicarMasiva(d, m); d._vis = vis; pasoActual = pasoActual || 0;
+    LS.set(CLAVE_BORRADOR(), {d, t: Date.now(), paso: pasoActual}); pantallaFolio(null);
+    toast(n ? `Listo: se llenaron ${n} datos de la masiva ${m.folio}. Agrega la OT y el material.` : 'El folio ya tenía esos datos; no cambió nada.', 'ok');
+  });
 
   /* --- trabajos y materiales --- */
   function pintarLista(t){
@@ -6104,6 +6286,27 @@ function pantallaFolio(id){
   });
   if(!edit && !borr) aplicarSugerencias('', false);
 
+  /* --- material contra trabajos: lo que se usó es lo que se instaló --- */
+  const num = h => parseFloat(d[h]) || 0;
+  const descuadres = () => { leer(); return PARES_COHERENCIA.map(([tr, mats, nm, nt]) => {
+    const ms = mats.filter(h => CATALOGO.mat.some(i => i.h === h)), m = ms.reduce((a, h) => a + num(h), 0), t = num(tr);
+    return (m > 0 || t > 0) && m !== t ? {tr, m, t, txt: m > 0 ? `Usaste ${m} ${nm} pero anotaste ${t} en ${nombreTrab(tr)}.` : `Anotaste ${t} en ${nombreTrab(tr)} pero no hay ${nm} en el material.`} : null; }).filter(Boolean); };
+  const igualar = l => { l.filter(x => x.m > 0).forEach(x => { d[x.tr] = String(x.m); if(!vis.trab.includes(x.tr)) vis.trab.push(x.tr); }); pintarListas(); autosave(); };
+  const revisarMaterial = async (verbo = 'Seguir') => {
+    const l = descuadres();
+    if(l.length){
+      const sePuede = l.some(x => x.m > 0);
+      const r = await new Promise(res => { const {o, cerrar} = ventana('Material y trabajos no cuadran', `<div class="mbody"><div class="hint warn" style="margin-top:0">Lo que usaste debe ser lo que instalaste.</div>
+          ${l.map(x => `<div class="sug" style="margin-top:8px">${esc(x.txt)}</div>`).join('')}${l.some(x => !x.m) ? '<div class="hint">Donde no hay material: agrégalo o quita el trabajo.</div>' : ''}</div>`,
+          `${jefe ? `<button class="btn ghost" data-r="s" style="flex:.7">${verbo} así</button>` : ''}<button class="btn ghost" data-r="v" style="flex:.6">Revisar</button>${sePuede ? '<button class="btn" data-r="i">Igualar</button>' : ''}`);
+        o.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { cerrar(); res(b.dataset.r); }); o.addEventListener('cerrar', () => res('v')); });
+      if(r === 'i'){ igualar(l); const resto = descuadres(); if(resto.length){ toast(resto[0].txt, 'err'); return true; } toast('Trabajos igualados al material', 'ok'); }
+      else if(r !== 's') return true;
+    }
+    const causa = $('#fCausa').value, mucho = CATALOGO.mat.filter(i => { const t = tipico(i.h, causa); return num(i.h) > 0 && t != null && num(i.h) > 5 * Math.max(t, 1); });
+    if(mucho.length && !(await preguntar(`Es mucho más de lo normal para ${causa}: ${mucho.map(i => `${i.n} ${num(i.h)} (normalmente ${i.uni === 'm' ? tipico(i.h, causa) : Math.max(1, Math.round(tipico(i.h, causa)))})`).join(', ')}. ¿Es correcto?`, 'Sí, es correcto', 'Revisar'))) return true;
+    return false;
+  };
   /* --- cierre --- */
   $('#bQr').onclick = () => escanearQR(v => { $('#fQr').value = v; toast('QR leído: ' + v); autosave(); });
   $('#fQr').addEventListener('change', e => { e.target.value = e.target.value.toUpperCase(); });
@@ -6137,8 +6340,11 @@ function pantallaFolio(id){
       const dq = vistaDocs().find(x => x.estado === 'DOCUMENTADO' && x.id !== 'fol-' + (edit ? edit.id : '') && docNorm_(x.qr) === q);
       if(dq){ $('#ferr').textContent = `El QR ${q} ya está documentado (${dq.quien || ''}). Revisa el QR o marca "No" en 2N nuevo.`; toast($('#ferr').textContent); return; }
     }
-    if(d['FECHA Y HORA DE LLEGADA'] < d['FECHA Y HORA DE ASIGNACIÓN'] && !(await preguntar('La llegada es antes que la asignación. ¿Guardar así?','Guardar','Revisar'))) return;
-    if(d['HORA FINAL'] && d['HORA FINAL'] < d['FECHA Y HORA DE LLEGADA'] && !(await preguntar('La hora final es antes que la llegada. ¿Guardar así?','Guardar','Revisar'))) return;
+    const fo = $('#fo');
+    if(await revisarFechas(false, 'Guardar')){ const r = ordenFechas(); if(r && fo._irPaso) fo._irPaso(r[1] === 'FECHA Y HORA DE ASIGNACIÓN' ? 0 : 2); if(r) $('#ferr').textContent = r[0]; return; }
+    if(descuadres().length && fo._irPaso) fo._irPaso(3);
+    if(await revisarMaterial('Guardar')) return;
+    leer(); if(!completa(d['HORA FINAL'])) d['HORA FINAL'] = ''; if(!d['OT']) d['OT'] = 'N/A';
     if(!edit && USER.cuadrilla){ const st = stockDe(USER.cuadrilla), corto = st.sinConteo ? [] : MAT_CLAVE.filter(m => parseFloat(d[m.h]) > (st.stock[m.k] || 0));
       if(corto.length && !(await preguntar(`Según el inventario no tienes suficiente: ${corto.map(m => `${m.n} (tienes ${fmtQ(st.stock[m.k] || 0)})`).join(', ')}. ¿Guardar de todos modos?`, 'Guardar', 'Revisar'))) return; }
     const dup = d['FOLIO/OS'] !== 'N/A' && FOLIOS.find(f => f.d['FOLIO/OS']===d['FOLIO/OS'] && (!edit || f.id!==edit.id));

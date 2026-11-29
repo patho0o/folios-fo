@@ -1,8 +1,8 @@
 // NODO · service worker: guarda la app en el teléfono para que abra al instante y sin señal.
 // Al publicar una versión nueva, cambia el número de CACHE (igual que APP_VERSION en index.html).
-const CACHE = 'folios-fo-v0.44.0';
-const MAPAS = 'folios-fo-mapas';
-const COMPARTIDO = 'nodo-compartido';     // archivo que llega desde "Compartir" (ej. un KMZ de WhatsApp)          // pedazos de mapa ya vistos, para verlos sin señal
+const CACHE = 'folios-fo-v0.44.2';
+const MAPAS = 'folios-fo-mapas';          // pedazos de mapa ya vistos, para verlos sin señal
+const COMPARTIDO = 'nodo-compartido';     // archivo que llega desde "Compartir" (ej. un KMZ de WhatsApp)
 const MAX_MAPAS = 3000;                    // ~30-50 MB como máximo
 const ARCHIVOS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 
@@ -36,7 +36,7 @@ self.addEventListener('fetch', e => {
     e.respondWith(caches.open(MAPAS).then(c => c.match(e.request).then(r => r || fetch(e.request).then(res => {
       if (res.ok) { c.put(e.request, res.clone()); recortarMapas(); }
       return res;
-    }))));
+    }).catch(() => new Response('', {status: 504, statusText: 'Sin señal'})))));   // sin señal y sin copia: queda el hueco, sin error
     return;
   }
   if (url.origin !== location.origin) return;               // el servidor (Apps Script) nunca se guarda
