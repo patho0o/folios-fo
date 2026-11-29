@@ -1,14 +1,14 @@
 // NODO · service worker: guarda la app en el teléfono para que abra al instante y sin señal.
 // Al publicar una versión nueva, cambia el número de CACHE (igual que APP_VERSION en index.html).
-const CACHE = 'folios-fo-v0.45.0';
+const CACHE = 'folios-fo-v0.45.1';
 const MAPAS = 'folios-fo-mapas';          // pedazos de mapa ya vistos, para verlos sin señal
 const COMPARTIDO = 'nodo-compartido';     // archivo que llega desde "Compartir" (ej. un KMZ de WhatsApp)
-const MARCA = 'nodo-marca';               // imágenes de la empresa que llegan del servidor (Drive)
+const MARCA = 'nodo-marca';               // logotipo de la empresa que llega del servidor (Drive)
 const MAX_MAPAS = 3000;                    // ~30-50 MB como máximo
 const ARCHIVOS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 const COCO = [   // si falta alguna imagen de Coco la app se instala igual
   './coco/saludo.webp', './coco/tablet.webp', './coco/pulgar.webp', './coco/duda.webp', './coco/sinsenal.webp', './coco/cargando.webp', './coco/lupa.webp',
-  './coco/durmiendo.webp', './coco/fibra.webp', './coco/senalando.webp', './coco/cara_feliz.webp', './coco/cara_sorprendido.webp', './coco/cara_preocupado.webp'];
+  './coco/durmiendo.webp', './coco/fibra.webp', './coco/senalando.webp', './coco/cara_feliz.webp', './coco/cara_sorprendido.webp', './coco/cara_preocupado.webp', './fondos/fondo_movil.webp', './fondos/fondo_escritorio.webp'];
 
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARCHIVOS).then(() => Promise.all(COCO.map(u => c.add(u).catch(() => {})))))); self.skipWaiting(); });
 self.addEventListener('activate', e => {

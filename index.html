@@ -372,7 +372,7 @@ body.entrada.conlogo .logoEntrada{display:block;position:absolute;left:16px;top:
 <script>
 /* ===== Configuración ===== */
 const API_URL = 'https://script.google.com/macros/s/AKfycbzI9uNq8muKRdLWnrY6StHGs8bfSvacPbXsOTxjHJPNpU4ZHK_CaRrfD4PDAmNcbt-kHQ/exec';            // URL de la implementación de Apps Script (termina en /exec). Vacío = modo demo.
-const APP_VERSION = '0.45.0';
+const APP_VERSION = '0.45.1';
 const HORAS_EDICION = 48;      // horas que un técnico puede corregir su folio
 const CENTRO_MAPA = [20.66, -105.24];   // donde abre el mapa si aún no hay coordenadas
 const DIAS_HISTORIAL = 30;     // los folios ya enviados se borran del teléfono después de estos días (siguen en Sheets)
@@ -6815,9 +6815,11 @@ const coco = (pose, titulo, texto = '', chico) => `<div class="coco${chico ? ' c
 const caraCoco = t => `<img class="cara" src="coco/cara_${t}.webp" alt="" onerror="this.remove()">`;
 (function(){ const b = document.getElementById('bOff'); if(b && !b.querySelector('.cara')) b.insertAdjacentHTML('afterbegin', caraCoco('preocupado')); })();
 
-// Imágenes de la empresa: viven en el Drive del servidor (no en el repositorio). Se guardan en el teléfono y abren sin señal.
+// Fondos de la empresa (sin logotipos): van dentro de la app, en fondos/.
+// El logotipo vive solo en el Drive del servidor (no en el repositorio público); se guarda en el teléfono y abre sin señal.
 const MARCA = {
-  urls: {}, cache: 'nodo-marca', claves: ['movil', 'escritorio', 'logo'],
+  urls: {}, cache: 'nodo-marca', claves: ['logo'],
+  fondos: {movil: 'fondos/fondo_movil.webp', escritorio: 'fondos/fondo_escritorio.webp'},
   async leer(){
     try{ const c = await caches.open(this.cache);
       for(const k of this.claves){ const r = await c.match('./marca/' + k); if(r){ if(this.urls[k]) URL.revokeObjectURL(this.urls[k]); this.urls[k] = URL.createObjectURL(await r.blob()); } else delete this.urls[k]; } }catch(e){}
@@ -6837,7 +6839,7 @@ const MARCA = {
       await this.leer(); this.aplicar(); if(USER && (location.hash === '' || location.hash === '#') && !MODALES.length) router();
     }catch(e){ console.log('marca', e); }
   },
-  fondo(){ return matchMedia('(min-width:1000px)').matches ? (this.urls.escritorio || this.urls.movil) : (this.urls.movil || this.urls.escritorio); },
+  fondo(){ return matchMedia('(min-width:1000px)').matches ? this.fondos.escritorio : this.fondos.movil; },
   aplicar(){
     const f = this.fondo(), b = document.body;
     b.classList.toggle('conimg', !!f); b.classList.toggle('conlogo', !!this.urls.logo);
@@ -6849,7 +6851,7 @@ const MARCA = {
 matchMedia('(min-width:1000px)').addEventListener('change', () => MARCA.aplicar());
 function franjaInicio(){
   const f = MARCA.fondo(), esc2 = matchMedia('(min-width:1000px)').matches;
-  const pos = f && f === MARCA.urls.escritorio ? 'center 78%' : 'center 30%';
+  const pos = f === MARCA.fondos.escritorio ? 'center 78%' : 'center 30%';
   return `<div class="franja${f ? '' : ' sin'}"${f ? ` style="background-image:url('${f}');background-position:${pos}"` : ''}>
     ${MARCA.urls.logo ? `<img class="lg" src="${MARCA.urls.logo}" alt="">` : ''}
     ${f ? '' : `<img class="cc" src="coco/saludo.webp" alt="" onerror="this.remove()">`}
