@@ -274,6 +274,90 @@ input.falta,select.falta,textarea.falta,.falta input,.falta select,.falta textar
 .faltaTxt{margin-top:4px;font-weight:600}
 .dirTxt{flex:1;padding:10px 0;font-size:15px;line-height:1.35}
 .dirTxt.gris{color:var(--sub);font-style:italic}
+
+/* ===== 0.45: estilo de marca, Coco, imágenes de entrada y tablero de escritorio ===== */
+:root{--azul:#0a6eb0;--gris:#5c6570;--foco:rgba(10,110,176,.16);--marcaLinea:linear-gradient(90deg,#ec008c,#8e3fd1,#00a6e8,#7ac142,#f9b10b);--marino:#0a0f2c}
+:root[data-tema="oscuro"]{--azul:#4cb4ee;--azul2:#16324a;--gris:#aeb7c2;--tenue:#6b7480;--foco:rgba(76,180,238,.25);--sub:#aeb7c2}
+:root[data-tema="oscuro"] .btn,:root[data-tema="oscuro"] .accion,:root[data-tema="oscuro"] .fab,:root[data-tema="oscuro"] .segm button.on,
+:root[data-tema="oscuro"] .pasos button.on i{background:#0b7cc1;border-color:#0b7cc1}
+:root[data-tema="oscuro"] .btn.sec{background:var(--sup);border-color:var(--borde)}:root[data-tema="oscuro"] .btn.ghost{background:transparent}
+:root[data-tema="oscuro"] .btn.verde{background:#23824c}
+header::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--marcaLinea);pointer-events:none}
+#carga{z-index:1}
+label{font-size:14px;font-weight:500;margin:14px 0 6px}
+.hint{font-size:13.5px;line-height:1.4}
+.card h2,details.card>summary{font-size:16px}
+.btn{min-height:48px;display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;line-height:1.2}
+.btn.sm{display:inline-flex;min-height:40px}
+.row:not(:has(label,input,select,textarea)){align-items:stretch}
+.chip{min-height:38px;display:inline-flex;align-items:center;gap:6px}
+.chip .punto{width:8px;height:8px;border-radius:50%;background:var(--warn);display:inline-block}
+.item .nom,.pick .nom{overflow-wrap:anywhere}
+.card,.tile,.menu,.kpi{overflow-wrap:anywhere}
+table.tdoc{display:block;overflow-x:auto}
+img,svg,video{max-width:100%}
+/* íconos de línea en lugar de emojis */
+svg.ie{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none;display:inline-block}
+.mi .ic svg.ie,.accion .ic svg.ie{width:22px;height:22px}
+.accion .ic{color:#fff}
+/* Coco */
+.coco{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:14px 8px 6px}
+.coco img{width:120px;height:120px;object-fit:contain}
+.coco b{font-size:16px}.coco span{font-size:14px;color:var(--gris);max-width:320px}
+.coco.chico img{width:84px;height:84px}
+.toast{display:flex;align-items:center;gap:10px}
+.toast img.cara{width:34px;height:34px;flex:none;margin:-4px 0}
+.banner{display:flex;align-items:center;gap:10px}.banner img.cara{width:26px;height:26px;flex:none}
+/* franja del inicio (imagen de la empresa o Coco) */
+.franja{position:relative;height:150px;border-radius:18px;margin:0 0 14px;overflow:hidden;background:#0a0f2c center 30%/cover no-repeat;box-shadow:var(--sombra)}
+.franja::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,15,44,0) 35%,rgba(10,15,44,.88))}
+.franja.sin{background:radial-gradient(420px 180px at 10% 0%,rgba(236,0,140,.28),transparent 70%),radial-gradient(420px 200px at 100% 0%,rgba(0,166,232,.32),transparent 70%),#0a0f2c}
+.franja.sin::after{display:none}
+.franja .lg{position:absolute;left:12px;top:12px;max-height:44px;max-width:45%;z-index:1;filter:drop-shadow(0 2px 6px rgba(0,0,0,.45))}
+.franja .tx{position:absolute;left:16px;bottom:12px;right:130px;z-index:1;color:#fff}
+.franja .tx b{display:block;font-size:20px;font-weight:700;line-height:1.15}.franja .tx span{font-size:13px;color:#d3d9ee}
+.franja .cc{position:absolute;right:8px;bottom:-6px;height:150px;z-index:1}
+.franja::before{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--marcaLinea);z-index:2}
+/* pantalla de entrada */
+.cocoEntrada{display:block;width:150px;height:150px;margin:-6px auto 4px;object-fit:contain}
+body.entrada.conimg{background:#0a0f2c var(--imgEntrada) center top/cover no-repeat fixed}
+body.entrada.conimg::before{content:"";position:fixed;inset:0;background:linear-gradient(180deg,rgba(10,15,44,0) 30%,rgba(10,15,44,.6) 60%,rgba(10,15,44,.94));pointer-events:none}
+body.entrada.conimg header{background:transparent;border-color:transparent}body.entrada.conimg header::after{display:none}
+body.entrada.conimg main{position:relative;padding-top:38vh}
+body.entrada.conimg .marca,body.entrada.conimg .cocoEntrada{display:none}
+body.entrada.conimg #app .card{background:rgba(24,27,40,.9);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#eef1f6}
+body.entrada.conimg #app .hint{color:#c3cad6}
+body.entrada.conimg #app>.hint{background:rgba(10,15,44,.7);border-radius:10px;padding:8px}
+.logoEntrada{display:none}
+body.entrada.conlogo .logoEntrada{display:block;position:absolute;left:16px;top:calc(64px + env(safe-area-inset-top));max-height:56px;max-width:60vw;z-index:2;filter:drop-shadow(0 2px 8px rgba(0,0,0,.5))}
+/* tablero de escritorio */
+.dash{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;grid-auto-flow:row dense}
+.panel{background:var(--sup);border-radius:16px;box-shadow:var(--sombra);padding:14px 16px;min-width:0;transition:opacity .15s,box-shadow .15s}
+.panel.ancho{grid-column:1 / -1}
+.panel .ph{display:flex;align-items:center;gap:8px;margin:-2px 0 10px}
+.panel .ph b{flex:1;font-size:15px;font-weight:650}
+.panel .asa{cursor:grab;color:var(--tenue);padding:4px;border-radius:6px;display:flex;user-select:none}.panel .asa:hover{color:var(--txt);background:var(--fondo)}
+.panel .px{border:0;background:none;color:var(--tenue);cursor:pointer;border-radius:6px;padding:4px;display:flex}.panel .px:hover{color:var(--txt);background:var(--fondo)}
+.panel .pv{border:0;background:none;color:var(--azul);font-size:13px;cursor:pointer;padding:4px 6px}
+.panel.arrastrando{opacity:.4}.panel.destino{box-shadow:0 0 0 2px var(--azul)}
+.dnums{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.dnum{background:var(--fondo);border-radius:12px;padding:12px;cursor:pointer;border:1px solid transparent;text-align:left;color:var(--txt);font:inherit}
+.dnum:hover{border-color:var(--azul)}.dnum b{display:block;font-size:26px;font-weight:700;line-height:1.1}.dnum span{font-size:12.5px;color:var(--gris)}
+.dnum.warn b{color:var(--warn)}.dnum.err b{color:var(--err)}.dnum.ok b{color:var(--ok)}
+.dlista .item{cursor:pointer}.dlista .item:hover{background:var(--fondo)}
+.dtab{width:100%;border-collapse:collapse;font-size:13.5px}
+.dtab th{text-align:left;font-weight:600;color:var(--gris);padding:6px 8px;border-bottom:1px solid var(--borde);white-space:nowrap}
+.panel[data-p="folios"]{overflow-x:auto}.dtab td{white-space:nowrap;padding:7px 8px;border-bottom:1px solid var(--linea)}.dtab tr{cursor:pointer}.dtab tbody tr:hover td{background:var(--fondo)}
+.dgraf svg{display:block;width:100%;height:auto}
+.panel .seg{display:inline-flex;gap:2px;background:var(--fondo);border-radius:999px;padding:3px}
+.panel .seg button{border:0;background:none;color:var(--gris);font-size:12.5px;padding:4px 10px;border-radius:999px;cursor:pointer}.panel .seg button.on{background:var(--sup);color:var(--txt);font-weight:600}
+.dpers{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:-4px 0 12px}
+.dpers .hint{margin:0}
+.panel .tablero{margin-bottom:0}.panel .tile{background:var(--fondo);box-shadow:none}.panel .seccion{margin-top:14px}
+.cocoFila{display:flex;align-items:center;gap:12px;margin:-4px 0 10px;padding-bottom:10px;border-bottom:1px solid var(--linea)}.cocoFila img{width:64px;height:64px;object-fit:contain;flex:none}.cocoFila span{font-size:14.5px;font-weight:600}
+@media (max-width:400px){.fh{gap:6px}.fh input{padding-left:8px;padding-right:6px;font-size:15px}.fh .btn.sm,.fh button{padding-left:8px;padding-right:8px}}
+@media (min-width:1000px){body.entrada.conimg::before{background:linear-gradient(90deg,rgba(10,15,44,0) 40%,rgba(10,15,44,.55) 62%,rgba(10,15,44,.92) 80%)}
+  body.entrada.conimg main{padding-top:22vh;max-width:420px;margin-right:5vw;margin-left:auto}body.entrada.conlogo .logoEntrada{top:72px;left:28px;max-height:72px}}
 </style>
 </head>
 <body>
@@ -288,7 +372,7 @@ input.falta,select.falta,textarea.falta,.falta input,.falta select,.falta textar
 <script>
 /* ===== Configuración ===== */
 const API_URL = 'https://script.google.com/macros/s/AKfycbzI9uNq8muKRdLWnrY6StHGs8bfSvacPbXsOTxjHJPNpU4ZHK_CaRrfD4PDAmNcbt-kHQ/exec';            // URL de la implementación de Apps Script (termina en /exec). Vacío = modo demo.
-const APP_VERSION = '0.44.2';
+const APP_VERSION = '0.45.0';
 const HORAS_EDICION = 48;      // horas que un técnico puede corregir su folio
 const CENTRO_MAPA = [20.66, -105.24];   // donde abre el mapa si aún no hay coordenadas
 const DIAS_HISTORIAL = 30;     // los folios ya enviados se borran del teléfono después de estos días (siguen en Sheets)
@@ -530,6 +614,7 @@ const esDemoUser = () => !!USER && USER.rol === 'DEMO';
 const esAdmin = () => !!USER && (USER.rol === 'ADMIN' || USER.rol === 'DEMO');      // la demostración ve lo mismo que el administrador
 // Lo que el usuario de demostración "guarda" se queda en su espacio del teléfono; el servidor nunca lo recibe
 const SIMULADO = {
+  prefs: () => ({prefs: LS.get('prefs.' + USER.id, {})}), guardarPrefs: () => ({}), marca: () => ({igual: true}),
   guardarFolio: d => ({id: d.folio.id, ubicacion: '', aviso: ''}), guardarMasiva: () => ({}), guardarProyecto: () => ({}), guardarMinimos: () => ({}),
   guardarMov: () => ({}), borrarFolio: () => ({}), borrarDoc: () => ({doc: null}), guardarPrev: d => ({ot: {id: d.ot.id, fotos: {}}}), guardarIdr: d => ({idr: {id: d.idr.id, foto: null}}), guardarReporte: d => ({reporte: d.reporte}),
   guardarIncidencia: d => ({incidencia: {id: d.incidencia.id, foto: null, fotoCorr: null}}),
@@ -547,7 +632,7 @@ const completa = v => /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(v||'');
 function toast(msg, tipo){            // tipo: 'warn' (falta algo), 'err' (no se puede), 'ok'; sin tipo = aviso normal
   if(!tipo && /^Falta/.test(String(msg))) tipo = 'warn';
   const t = document.createElement('div'); t.className = 'toast' + (tipo ? ' ' + tipo : ''); t.setAttribute('role', 'alert');
-  t.textContent = (tipo === 'warn' ? '⚠️ ' : tipo === 'err' ? '❌ ' : '') + msg; document.body.appendChild(t);
+  if(tipo){ t.innerHTML = caraCoco({warn: 'sorprendido', err: 'preocupado', ok: 'feliz'}[tipo]) + '<span></span>'; t.lastChild.textContent = msg; } else t.textContent = msg; document.body.appendChild(t);
   if(tipo === 'warn' || tipo === 'err') vibrar(70);
   setTimeout(() => t.remove(), tipo ? 5000 : 2800); }
 function vibrar(ms){ try{ if(navigator.vibrate) navigator.vibrate(ms); }catch(e){} }
@@ -904,6 +989,7 @@ function rutaBase(){
   $('#btnSync').classList.toggle('hidden', !logged); $('#btnAjustes').classList.toggle('hidden', !logged || location.hash === '#ajustes'); try{ pintarAvisoRep(); }catch(e){}
   $('#btnAtras').classList.add('hidden');
   pintarNav(logged);
+  document.body.classList.toggle('entrada', !logged);
   if(!logged) return pantallaLogin();
   if(sessionStorage.getItem('fo.irCompartido')){ sessionStorage.removeItem('fo.irCompartido'); return reemplazar('#compartido'); }
   const h = location.hash;
@@ -1153,7 +1239,7 @@ function pantallaLogin(){
   $('#titulo').textContent='NODO';
   const us = () => (CFG.usuarios || []).filter(u => u.activo !== false);
   const cuentas = cuentasTel(), ses = (() => { try{ return JSON.parse(localStorage.getItem('fo.sesion') || 'null'); }catch(e){ return null; } })(), ult = ses && cuentas.find(c => c.id === ses.id);
-  $('#app').innerHTML = `<div class="marca"><img src="icon-192.png" alt=""><div><b>NODO</b><span>Folios, masivas e inventario de FO</span></div></div><div class="card"><h2>Entrar</h2>
+  $('#app').innerHTML = `<div class="marca"><img src="icon-192.png" alt=""><div><b>NODO</b><span>Folios, masivas e inventario de FO</span></div></div><img class="cocoEntrada" src="coco/saludo.webp" alt="" onerror="this.remove()"><div class="card"><h2>Entrar</h2>
     ${demo() ? `<label>¿Quién eres?</label><select id="lu"><option value="">Selecciona tu nombre</option>${us().map(u=>`<option value="${esc(u.id)}">${esc(u.nombre)}</option>`).join('')}</select>`
       : `<label>Usuario</label><input id="lUs" autocapitalize="characters" autocomplete="username" spellcheck="false" placeholder="No. de empleado o tu usuario" value="${esc(ult ? ult.acceso : '')}">
         ${cuentas.length > 1 || (cuentas.length && !ult) ? `<div class="chips" style="margin-top:6px">${cuentas.map(c => `<button type="button" class="chip" data-cta="${esc(c.acceso)}">${esc(String(c.nombre || c.acceso).split(' ')[0])}</button>`).join('')}</div><div class="hint" style="margin-top:2px">Quienes ya entraron en este teléfono.</div>` : ''}`}
@@ -1284,10 +1370,12 @@ function pantallaInicio(){
     cuerpo = `${borrador}<button class="accion" onclick="ir('#nuevo')"><span class="ic">＋</span><span>Nuevo folio<small>Captura y manda el script</small></span></button>
       ${kpis}<div class="tablero">${folios}${USER.cuadrilla ? inventario : ''}${docs}${idrVisible() ? mi('#idr', '📣', 'Reportar anomalía (IDR)', (n => n ? n + ' reporte(s) tuyo(s) sin atender' : 'Fibra holgada, gaza caída…')(idrAbiertos().length)) : ''}</div>`;
   }
-  $('#app').innerHTML = `<div class="hola"><b>Hola, ${esc(USER.nombre.split(' ')[0].charAt(0) + USER.nombre.split(' ')[0].slice(1).toLowerCase())}</b>
+  const tab = usaTablero();
+  $('#app').innerHTML = `${franjaInicio()}<div class="hola"><b>Hola, ${esc(USER.nombre.split(' ')[0].charAt(0) + USER.nombre.split(' ')[0].slice(1).toLowerCase())}</b>
      <span>${esPrev() ? 'Preventivo · ' : ''}${esc({ADMIN:'Administrador', INGRED:'Ing. de red', COORD:'Coordinación', SUPERVISOR:'Supervisor', TECNICO:'Técnico', AUXILIAR:'Auxiliar', DEMO:'Demostración: puedes ver y probar todo; nada se guarda'}[rol] || rol)}${USER.cuadrilla ? ' · ' + esc(USER.cuadrilla) : ''}</span></div>
-   ${rol === 'TECNICO' || rol === 'AUXILIAR' ? '' : borrador}${cuerpo}
+   ${rol === 'TECNICO' || rol === 'AUXILIAR' ? '' : borrador}${tab ? tableroEscritorio(cuerpo) : cuerpo}
    <div class="pie">Versión ${APP_VERSION}</div>`;
+  if(tab){ activarTablero(); PREFS.bajar(); }
   const bd = $('#bDesc'); if(bd) bd.onclick = async () => { if(await preguntar('¿Descartar el folio sin terminar?','Descartar')){ LS.del(CLAVE_BORRADOR()); router(); } };
 }
 
@@ -1311,7 +1399,7 @@ function pantallaLista(){
      <div class="f"><b>${esc(f.d['FOLIO/OS'])}</b><span class="estado ${f.estado}">${{pendiente:'Por enviar',enviado:'Enviado',error:'Error'}[f.estado]}</span></div>
      <div class="hint">${esc(f.d['CLUSTER']||'')} · ${esc(fmtFecha(f.d['FECHA Y HORA DE LLEGADA']))}${f.editado?' · corregido':''}${!esMio(f)&&f.usuario?' · '+esc(nombreDe(f.usuario)):''}</div>
      ${f.estado==='error'?`<div class="hint err">${esc(f.error)}</div>`:''}</div>`).join('')
-   : `<div class="card"><div class="hint">${filtro ? 'No hay folios aquí.' : 'Aún no hay folios.'}</div></div>`);
+   : `<div class="card">${filtro === 'pendientes' ? coco('pulgar', 'Todo enviado', 'No tienes folios pendientes.') : filtro ? coco('lupa', 'No hay folios aquí') : coco('durmiendo', 'Aún no hay folios', 'Cuando captures uno aparecerá aquí.')}</div>`);
   const t = LS.get('remotosT', 0), hace = t ? Math.round((Date.now() - t) / 60000) : null;
   if(!filtro && !demo()) $('#app').insertAdjacentHTML('afterbegin', `<div class="hint" id="hRem" style="margin:0 4px 10px">${pantallaLista.bajando ? 'Actualizando desde el servidor…'
     : hace === null ? (navigator.onLine ? 'Actualizando desde el servidor…' : 'Sin señal: aún no se han descargado folios del servidor.')
@@ -1792,7 +1880,7 @@ function pantallaMasivas(sinBajar){
       <div class="f"><b>${esc(m.folio || 'Sin folio')}</b><span style="display:flex;gap:4px">${paso(m,1)}${paso(m,2)}${paso(m,3)}</span></div>
       <div class="hint">${esc(m.olt||'')}${m.puerto ? ' ' + esc(m.puerto) : ''} · ${esc(m.cluster||'')} · ${esc(m.clientesTP||0)} clientes · ${esc(fmtFecha(m.asignacion))}</div>
       <div class="hint">${esc((m.tecnicos||[]).join(', ') || 'Sin técnico asignado')}${m.estado==='CERRADA'?' · CERRADA':''}${m.origen === 'cierre pegado' ? ' · cierre pegado' : ''}${(p => p ? ` · <b style="color:#e0a400">⏸ en pausa${p.regreso ? ' hasta ' + esc(fmtLarga(p.regreso).slice(11)) : ''}</b>` : '')(m.estado !== 'CERRADA' && pausaActiva(m))}</div></div>`).join('')
-    : '<div class="card"><div class="hint">No hay masivas. Toca "+ Nueva" y pega el mensaje de asignación.</div></div>';
+    : `<div class="card">${coco('pulgar', 'No hay masivas', 'Toca "+ Nueva masiva" y pega el mensaje de asignación.')}</div>`;
   $('#fab').innerHTML = `<button class="fab" id="bNuevaM">+ Nueva masiva</button>`;
   $('#bNuevaM').onclick = nuevaMasiva;
   $('#app').insertAdjacentHTML('afterbegin', `<div class="row" style="margin-bottom:10px"><button class="btn sec" id="bMdr">📊 Meta del mes</button><button class="btn ghost" id="bPegarC">📋 Pegar cierre</button></div>${(r => `<div class="card" style="padding:10px 14px"><div class="hint" style="margin:0">Índice ${esc(pct(r.ind))} de ${esc(pct(r.cfg.indice / 100))} · ${esc(r.horas.toFixed(2))} h promedio · <b style="color:${r.logI ? 'var(--ok,#1f8a4c)' : 'var(--err)'}">${esc(r.bono)}</b></div></div>`)(calcMdr(mesDe(hoyISO()), [...MASIVAS]))}`);
@@ -3912,7 +4000,7 @@ function pantallaInventario(sinBajar){
    ${al.length ? `<div class="card"><h2 style="color:var(--err)">${al.length} material(es) bajo mínimo</h2>${al.slice(0, 8).map(a => `<div class="item" data-ir="${esc(a.u)}" style="cursor:pointer"><span class="nom">${esc(a.m.n)}<small>${esc(nombreU(a.u))}</small></span><b style="color:var(--err)">${fmtQ(a.stock)}</b><span class="hint" style="margin:0">de ${fmtQ(a.min)}</span></div>`).join('')}
       ${al.length > 8 ? `<div class="hint">y ${al.length - 8} más.</div>` : ''}
       <button class="btn ghost sm" id="iAvisoWa" style="margin-top:8px">📤 Avisar por WhatsApp</button></div>` : ''}
-   <div class="tira" id="iUb">${us.map(x => `<button type="button" class="chip ${x === u ? 'on' : ''}" data-u="${esc(x)}">${esc(cortoU(x))}${stockDe(x).sinConteo ? ' ·' : ''}</button>`).join('')}</div>
+   <div class="tira" id="iUb">${us.map(x => `<button type="button" class="chip ${x === u ? 'on' : ''}" data-u="${esc(x)}">${esc(cortoU(x))}${stockDe(x).sinConteo ? ' <span class="punto" title="Sin conteo"></span>' : ''}</button>`).join('')}</div>
    <div class="card"><h2>${esc(nombreU(u))}</h2>
      <div class="hint ${st.sinConteo ? 'warn' : ''}" style="margin:0 0 6px">${st.sinConteo ? 'Sin conteo todavía.' : 'Último conteo: ' + esc(fmtFecha(local(st.conteo)).slice(0, 16))}</div>
      ${tablaStock(u)}${avisoPorConfirmar(u)}
@@ -6499,11 +6587,12 @@ function textoWA(f){
   return L.join('\n');
 }
 
+const cocoEstado = f => esMio(f) && Date.now() - new Date(f.editado || f.creado).getTime() < 36e5 ? `<div class="cocoFila"><img src="coco/${{enviado: 'pulgar', pendiente: 'sinsenal', error: 'duda'}[f.estado] || 'tablet'}.webp" alt="" onerror="this.remove()"><span>${{enviado: '¡Listo! El folio ya está en el Sheets.', pendiente: 'Guardado en el teléfono. Se envía solo al haber señal.', error: 'No se pudo enviar. Revisa el aviso y reintenta.'}[f.estado] || ''}</span></div>` : '';
 function pantallaVer(id){
   const f = buscarFolio(id); if(!f || !(verFolios() || esMio(f) || miCuadrilla(f) || f.remoto)){ reemplazar('#folios'); return; }
   $('#titulo').textContent = 'Folio ' + f.d['FOLIO/OS'];
   const txt = textoWA(f), ed = puedeEditar(f);
-  $('#app').innerHTML = `<div class="card"><div class="lista"><div class="f"><b>${esc(f.d['FOLIO/OS'])}</b><span class="estado ${f.estado}">${{pendiente:'Por enviar',enviado:'Enviado a Sheets',error:'Error al enviar'}[f.estado]}</span></div></div>
+  $('#app').innerHTML = `<div class="card">${cocoEstado(f)}<div class="lista"><div class="f"><b>${esc(f.d['FOLIO/OS'])}</b><span class="estado ${f.estado}">${{pendiente:'Por enviar',enviado:'Enviado a Sheets',error:'Error al enviar'}[f.estado]}</span></div></div>
      ${f.estado==='error'?`<div class="hint err">${esc(f.error)}</div>`:''}${f.aviso?`<div class="hint warn">${esc(f.aviso)}</div>`:''}${f.usuario && !esMio(f) ? `<div class="hint">Capturó: ${esc(nombreDe(f.usuario))}${f.cuadrilla ? ' · ' + esc(f.cuadrilla) : ''}</div>` : ''}
      ${f.estado==='pendiente'?'<div class="hint">Está guardado en el teléfono. Se envía solo cuando haya señal.</div>':''}</div>
    <div class="card"><h2>Texto para WhatsApp</h2><pre class="wa" id="wa">${esc(txt)}</pre>
@@ -6678,8 +6767,214 @@ async function convertirCredsViejas(){
     try{ const j = await api('login', {dispNombre: nombreDisp()}, {id, pin: v}); cr[id] = j.token; await BOV.agregarPin(id, v); }catch(e){ delete cr[id]; } }
   LS.set('creds', cr);
 }
+
+/* ===== 0.45: íconos de línea, Coco, imágenes de la empresa y tablero de escritorio ===== */
+// Los emojis que se ven en botones, títulos y menús se cambian por íconos de línea (el texto que se copia a WhatsApp no cambia)
+const ICO_EXTRA = {
+  mas: 'M12 5v14 M5 12h14', camara: 'M4 8h3l2-3h6l2 3h3v11H4z M12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z',
+  bajar: 'M12 4v11 M7 10l5 5 5-5 M5 20h14', subir: 'M12 20V9 M7 14l5-5 5 5 M5 4h14', porta: 'M9 3h6v3H9z M9 4.5H6V21h12V4.5h-3 M9 11h6 M9 15h4',
+  check: 'M5 12l5 5 9-10', linea: 'M4 19h16 M5 15l4-4 3 3 7-7', clip: 'M20 11l-8 8a5 5 0 0 1-7-7l8-8a3.5 3.5 0 0 1 5 5l-8 8a2 2 0 0 1-3-3l7-7',
+  carpeta: 'M3 6h6l2 2h10v11H3z', enchufe: 'M9 3v5 M15 3v5 M6 8h12v3a6 6 0 0 1-12 0z M12 17v4', compartir: 'M12 15V3 M7 8l5-5 5 5 M5 13v8h14v-8',
+  recargar: 'M20 12a8 8 0 1 1-2.3-5.6 M20 4v5h-5', candado: 'M6 11h12v10H6z M8 11V8a4 4 0 0 1 8 0v3', regla: 'M3 17L17 3l4 4L7 21z M7 13l2 2 M10 10l2 2 M13 7l2 2',
+  huella: 'M12 11v4 M8.5 12a3.5 3.5 0 0 1 7 0v3 M5.5 12a6.5 6.5 0 0 1 13 0v2 M9 19c1.500-1.500 3-3 3-5', x: 'M6 6l12 12 M18 6L6 18',
+  lapiz: 'M4 20l4-1 11-11-3-3L5 16z M14 6l3 3', pausa: 'M9 5v14 M15 5v14', tel: 'M8 3h8v18H8z M11 18h2',
+  imagen: 'M4 5h16v14H4z M4 16l5-5 4 4 3-3 4 4 M15 9.500h.01', enlace: 'M10 14l4-4 M8 11l-2 2a3.500 3.500 0 0 0 5 5l2-2 M16 13l2-2a3.500 3.500 0 0 0-5-5l-2 2',
+  lluvia: 'M7 15a4 4 0 1 1 1-7.900A5 5 0 0 1 18 9a3 3 0 0 1 0 6z M8 18l-1 2 M12 18l-1 2 M16 18l-1 2', brujula: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M15 9l-2 4-4 2 2-4z',
+  antena: 'M12 13v8 M8 21h8 M8.500 9.500a5 5 0 0 1 7 0 M5.500 6.500a9 9 0 0 1 13 0 M12 13h.01', calendario: 'M4 6h16v14H4z M4 10h16 M8 3v5 M16 3v5',
+  lupa: 'M10.500 17a6.500 6.500 0 1 0 0-13 6.500 6.500 0 0 0 0 13z M15.500 15.500L20 20', linterna: 'M8 3h8l-1 6H9z M9 9h6v12H9z M12 13v2',
+  ayuda: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.700.300-1 .800-1 1.500 M12 17h.01', asa: 'M9 6h.01 M15 6h.01 M9 12h.01 M15 12h.01 M9 18h.01 M15 18h.01',
+  ojo: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z'};
+Object.assign(ICONOS, ICO_EXTRA);
+const EMO_ICO = {'＋': 'mas', '➕': 'mas', '🗺': 'mapa', '📷': 'camara', '📍': 'pin', '⬇': 'bajar', '📋': 'porta', '📣': 'mega', '⚠': 'alerta', '🛠': 'llave', '🔧': 'llave', '🧰': 'llave',
+  '🏗': 'obra', '✓': 'check', '✔': 'check', '📈': 'linea', '📊': 'barras', '📎': 'clip', '🗂': 'carpeta', '🔌': 'enchufe', '📤': 'compartir', '⟳': 'recargar', '🚨': 'alerta', '📦': 'caja',
+  '💬': 'chat', '🔒': 'candado', '📄': 'doc', '🧾': 'doc', '📐': 'regla', '📏': 'regla', '👥': 'gente', '👆': 'huella', '✕': 'x', '❌': 'x', '✏': 'lapiz', '⏸': 'pausa', '📱': 'tel',
+  '🖼': 'imagen', '🔗': 'enlace', '⚙': 'ajustes', '🌧': 'lluvia', '🧭': 'brujula', '📡': 'antena', '🗓': 'calendario', '🔍': 'lupa', '🔦': 'linterna', '❓': 'ayuda', '⬆': 'subir'};
+const EMO_RE = new RegExp('(' + Object.keys(EMO_ICO).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')\\uFE0F?', 'g');
+const svgIe = k => `<svg class="ie" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONOS[k]}"/></svg>`;
+const NO_ICO = 'pre,textarea,input,select,option,script,style,.wa,.noico,[contenteditable],svg,.mv,.toast';
+function iconizar(raiz){
+  if(!raiz || raiz.nodeType !== 1 && raiz.nodeType !== 3) return;
+  const nodos = [];
+  if(raiz.nodeType === 3) nodos.push(raiz);
+  else { if(raiz.closest && raiz.closest(NO_ICO)) return; const w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT); let n; while((n = w.nextNode())) nodos.push(n); }
+  nodos.forEach(n => {
+    const p = n.parentElement; if(!p || !n.nodeValue || !EMO_RE.test(n.nodeValue)) return; EMO_RE.lastIndex = 0;
+    if(p.closest(NO_ICO)) return;
+    const f = document.createElement('template');
+    f.innerHTML = n.nodeValue.replace(/[&<>]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;'})[c]).replace(EMO_RE, (m, e) => svgIe(EMO_ICO[e]));
+    n.replaceWith(f.content);
+  });
+}
+new MutationObserver(ms => { for(const m of ms){ if(m.type === 'characterData') iconizar(m.target); else m.addedNodes.forEach(iconizar); } })
+  .observe(document.body, {subtree: true, childList: true, characterData: true});
+iconizar(document.body);
+
+// Coco: aparece en pantallas vacías, avisos, sin señal y éxito (nunca dentro de los formularios)
+const COCO_POSES = ['saludo', 'tablet', 'pulgar', 'duda', 'sinsenal', 'cargando', 'lupa', 'durmiendo', 'fibra', 'senalando'];
+const coco = (pose, titulo, texto = '', chico) => `<div class="coco${chico ? ' chico' : ''}"><img src="coco/${pose}.webp" alt="" loading="lazy" onerror="this.remove()">${titulo ? `<b>${esc(titulo)}</b>` : ''}${texto ? `<span>${texto}</span>` : ''}</div>`;
+const caraCoco = t => `<img class="cara" src="coco/cara_${t}.webp" alt="" onerror="this.remove()">`;
+(function(){ const b = document.getElementById('bOff'); if(b && !b.querySelector('.cara')) b.insertAdjacentHTML('afterbegin', caraCoco('preocupado')); })();
+
+// Imágenes de la empresa: viven en el Drive del servidor (no en el repositorio). Se guardan en el teléfono y abren sin señal.
+const MARCA = {
+  urls: {}, cache: 'nodo-marca', claves: ['movil', 'escritorio', 'logo'],
+  async leer(){
+    try{ const c = await caches.open(this.cache);
+      for(const k of this.claves){ const r = await c.match('./marca/' + k); if(r){ if(this.urls[k]) URL.revokeObjectURL(this.urls[k]); this.urls[k] = URL.createObjectURL(await r.blob()); } else delete this.urls[k]; } }catch(e){}
+  },
+  async cargar(){
+    await this.leer(); this.aplicar();
+    if(demo() || !navigator.onLine) return;
+    try{
+      const j = await api('marca', {v: localStorage.getItem('fo.marcaV') || ''}, {});
+      if(j.igual) return;
+      const c = await caches.open(this.cache);
+      for(const k of this.claves){ const im = (j.imgs || {})[k];
+        if(im && im.b64){ const bin = atob(im.b64), u8 = new Uint8Array(bin.length); for(let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+          await c.put('./marca/' + k, new Response(new Blob([u8], {type: im.tipo || 'image/webp'}))); }
+        else await c.delete('./marca/' + k); }
+      localStorage.setItem('fo.marcaV', j.version || '');
+      await this.leer(); this.aplicar(); if(USER && (location.hash === '' || location.hash === '#') && !MODALES.length) router();
+    }catch(e){ console.log('marca', e); }
+  },
+  fondo(){ return matchMedia('(min-width:1000px)').matches ? (this.urls.escritorio || this.urls.movil) : (this.urls.movil || this.urls.escritorio); },
+  aplicar(){
+    const f = this.fondo(), b = document.body;
+    b.classList.toggle('conimg', !!f); b.classList.toggle('conlogo', !!this.urls.logo);
+    if(f) document.documentElement.style.setProperty('--imgEntrada', `url("${f}")`);
+    let l = document.querySelector('.logoEntrada');
+    if(this.urls.logo){ if(!l){ l = document.createElement('img'); l.className = 'logoEntrada'; l.alt = ''; document.body.appendChild(l); } l.src = this.urls.logo; } else if(l) l.remove();
+  }
+};
+matchMedia('(min-width:1000px)').addEventListener('change', () => MARCA.aplicar());
+function franjaInicio(){
+  const f = MARCA.fondo(), esc2 = matchMedia('(min-width:1000px)').matches;
+  const pos = f && f === MARCA.urls.escritorio ? 'center 78%' : 'center 30%';
+  return `<div class="franja${f ? '' : ' sin'}"${f ? ` style="background-image:url('${f}');background-position:${pos}"` : ''}>
+    ${MARCA.urls.logo ? `<img class="lg" src="${MARCA.urls.logo}" alt="">` : ''}
+    ${f ? '' : `<img class="cc" src="coco/saludo.webp" alt="" onerror="this.remove()">`}
+    <div class="tx"><b>${esc2 ? 'Centro de operaciones' : 'NODO'}</b><span>Fibra óptica · Puerto Vallarta</span></div></div>`;
+}
+
+// Preferencias por usuario (orden del tablero): se guardan en el teléfono y en el servidor
+const PREFS = {
+  get(){ return USER ? LS.get('prefs.' + USER.id, {}) : {}; },
+  set(p){ if(!USER) return; LS.set('prefs.' + USER.id, p); clearTimeout(this.t); this.t = setTimeout(() => this.subir(), 1500); },
+  async subir(){ if(demo() || !USER || !navigator.onLine) return; try{ await api('guardarPrefs', {prefs: this.get()}); }catch(e){ console.log('prefs', e); } },
+  async bajar(){ if(demo() || !USER || !navigator.onLine || this.bajadas === USER.id) return;
+    try{ const j = await api('prefs', {}); this.bajadas = USER.id; const antes = JSON.stringify(this.get());
+      if(j.prefs && JSON.stringify(j.prefs) !== antes && Object.keys(j.prefs).length){ LS.set('prefs.' + USER.id, j.prefs); if((location.hash === '' || location.hash === '#') && !MODALES.length) router(); } }catch(e){} }
+};
+
+/* --- Tablero de escritorio: paneles que se arrastran, se ocultan y se guardan por usuario --- */
+const usaTablero = () => !!USER && matchMedia('(min-width:1000px)').matches && !['TECNICO', 'AUXILIAR', 'EXTERNO'].includes(USER.rol);
+const PANELES = {
+  nums: {t: 'Resumen', ancho: true}, masivas: {t: 'Masivas abiertas'}, stock: {t: 'Material bajo mínimo'},
+  folios: {t: 'Últimos folios'}, grafica: {t: 'Folios de los últimos 30 días'}, accesos: {t: 'Accesos', ancho: true}};
+const ORDEN_BASE = ['nums', 'masivas', 'stock', 'folios', 'grafica', 'accesos'];
+function foliosTodos(){
+  const m = new Map(); REMOTOS.concat(FOLIOS).forEach(f => m.set(f.id, f));
+  return [...m.values()].filter(f => verFolios() || esMio(f) || miCuadrilla(f));
+}
+function panelesDisponibles(){
+  const ok = {nums: true, accesos: true, masivas: esAdmin(), stock: verInv(), folios: verFolios(), grafica: verFolios()};
+  return ORDEN_BASE.filter(k => ok[k]);
+}
+function contenidoPanel(k, accesos){
+  const hoy = hoyISO();
+  if(k === 'accesos') return accesos;
+  if(k === 'nums'){
+    const fs = foliosTodos(), semana = new Date(Date.now() - 6 * 864e5).toISOString().slice(0, 10);
+    const pend = FOLIOS.filter(esMio).filter(f => f.estado !== 'enviado').length, abiertas = MASIVAS.filter(m => m.estado !== 'CERRADA').length;
+    const cel = (n, t, h, cls = '') => `<button class="dnum ${cls}" onclick="ir('${h}')"><b>${n}</b><span>${t}</span></button>`;
+    const c = [cel(fs.filter(f => local(f.creado).slice(0, 10) === hoy).length, 'Folios hoy', '#folios'),
+      cel(fs.filter(f => local(f.creado).slice(0, 10) >= semana).length, 'Folios en 7 días', '#folios'),
+      cel(pend, 'Por enviar', '#folios/pendientes', pend ? 'warn' : 'ok')];
+    if(esAdmin()) c.splice(2, 0, cel(abiertas, 'Masivas abiertas', '#masivas', abiertas ? 'err' : ''));
+    if(prevVisible()) c.push(cel(PREV.ots.filter(o => String(o.termino || '').startsWith(hoy.slice(0, 7))).length, 'OTs preventivo del mes', '#prev'));
+    if(idrVisible()) c.push((n => cel(n, 'IDR por atender', '#idr', n ? 'warn' : ''))(idrAbiertos().length));
+    if(verInv()) c.push((n => cel(n, 'Material bajo mínimo', '#inventario', n ? 'err' : 'ok'))(alertasInv().length));
+    return `<div class="dnums">${c.join('')}</div>`;
+  }
+  if(k === 'masivas'){
+    const ab = MASIVAS.filter(m => m.estado !== 'CERRADA').sort((a, b) => String(a.asignacion || '').localeCompare(String(b.asignacion || '')));
+    if(!ab.length) return coco('pulgar', 'Sin masivas abiertas', 'Todo en orden por ahora.', true);
+    return `<div class="dlista">${ab.slice(0, 8).map(m => { const min = m.asignacion ? Math.max(0, Math.round((Date.now() - new Date(m.asignacion)) / 60000)) : null;
+      return `<div class="item" onclick="ir('#masivas')"><span class="nom"><b>${esc(m.folio || 'Sin folio')}</b> · ${esc(m.cluster || m.olt || '')}<small>${m.clientes ? esc(String(m.clientes)) + ' clientes · ' : ''}${esc(m.tecnico || m.ingeniero || '')}</small></span>
+        <span class="estado ${min > 240 ? 'error' : 'pendiente'}">${min == null ? 'en curso' : esc(durTexto(min))}</span></div>`; }).join('')}</div>`;
+  }
+  if(k === 'stock'){
+    const al = alertasInv();
+    if(!al.length) return coco('fibra', 'Material completo', 'Nada por debajo del mínimo.', true);
+    return `<div class="dlista">${al.slice(0, 10).map(a => `<div class="item" onclick="ir('#inventario')"><span class="nom">${esc(a.m.n)}<small>${esc(nombreU(a.u))}</small></span>
+      <span class="estado error">${esc(fmtQ(a.stock))} de ${esc(fmtQ(a.min))}${a.m.u === 'm' ? ' m' : ''}</span></div>`).join('')}${al.length > 10 ? `<div class="hint">y ${al.length - 10} más…</div>` : ''}</div>`;
+  }
+  if(k === 'folios'){
+    const fs = foliosTodos().sort((a, b) => (b.creado || '').localeCompare(a.creado || '')).slice(0, 10);
+    if(!fs.length) return coco('durmiendo', 'Aún no hay folios', 'Aquí verás los últimos que se capturen.', true);
+    const est = {pendiente: 'Por enviar', enviado: 'Enviado', error: 'Error'};
+    return `<table class="dtab"><thead><tr><th>Folio</th><th>Cluster</th><th>Cuadrilla</th><th>Fecha</th><th>Estado</th></tr></thead><tbody>${fs.map(f => `<tr onclick="ir('#ver/${esc(f.id)}')">
+      <td><b>${esc(f.d['FOLIO/OS'] || '')}</b></td><td>${esc(f.d['CLUSTER'] || '')}</td><td>${esc(f.cuadrilla ? cortoU(f.cuadrilla) : nombreDe(f.usuario) || '')}</td>
+      <td>${esc(fmtFecha(local(f.creado)).slice(0, 16))}</td><td><span class="estado ${f.estado}">${est[f.estado] || ''}</span></td></tr>`).join('')}</tbody></table>`;
+  }
+  if(k === 'grafica'){
+    const modo = PREFS.get().grafica || 'dia', fs = foliosTodos(), desde = new Date(Date.now() - 29 * 864e5).toISOString().slice(0, 10);
+    const rec = fs.filter(f => local(f.creado).slice(0, 10) >= desde);
+    const seg = `<div class="seg"><button class="${modo === 'dia' ? 'on' : ''}" onclick="cambiaGrafica('dia')">Por día</button><button class="${modo === 'cua' ? 'on' : ''}" onclick="cambiaGrafica('cua')">Por cuadrilla</button></div>`;
+    if(!rec.length) return seg + coco('lupa', 'Sin folios en 30 días', '', true);
+    let filas;
+    if(modo === 'dia'){
+      filas = []; for(let i = 29; i >= 0; i--){ const d = new Date(Date.now() - i * 864e5).toISOString().slice(0, 10); filas.push([d, rec.filter(f => local(f.creado).slice(0, 10) === d).length]); }
+      const W = 600, H = 180, max = Math.max(...filas.map(x => x[1]), 1), bw = W / filas.length;
+      const marcas = [0, Math.ceil(max / 2), max].filter((v, i, a) => a.indexOf(v) === i);
+      return seg + `<div class="dgraf"><svg viewBox="0 0 ${W} ${H + 22}" role="img" aria-label="Folios por día">
+        ${marcas.map(v => `<line x1="0" x2="${W}" y1="${H - v / max * (H - 18)}" y2="${H - v / max * (H - 18)}" stroke="var(--linea)"/><text x="2" y="${Math.max(11, H - v / max * (H - 18) - 3)}" font-size="11" fill="var(--gris)">${v}</text>`).join('')}
+        ${filas.map(([d, n], i) => `<rect x="${i * bw + 2}" y="${H - n / max * (H - 18)}" width="${bw - 4}" height="${n / max * (H - 18)}" rx="3" fill="var(--azul)"><title>${d.slice(8, 10)}/${d.slice(5, 7)}: ${n} folio(s)</title></rect>`).join('')}
+        ${filas.map(([d], i) => i % 5 === 4 || i === 29 ? `<text x="${i * bw + bw / 2}" y="${H + 16}" font-size="11" text-anchor="middle" fill="var(--gris)">${d.slice(8, 10)}/${d.slice(5, 7)}</text>` : '').join('')}
+      </svg></div>`;
+    }
+    const cuenta = {}; rec.forEach(f => { const c = f.cuadrilla ? cortoU(f.cuadrilla) : (nombreDe(f.usuario) || 'Sin cuadrilla'); cuenta[c] = (cuenta[c] || 0) + 1; });
+    filas = Object.entries(cuenta).sort((a, b) => b[1] - a[1]).slice(0, 10); const max = Math.max(...filas.map(x => x[1]), 1);
+    return seg + `<div class="dgraf" style="margin-top:8px">${filas.map(([c, n]) => `<div style="display:grid;grid-template-columns:110px 1fr 36px;gap:8px;align-items:center;margin:5px 0;font-size:13px">
+      <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c)}</span><span style="height:14px;border-radius:4px;background:var(--azul);width:${Math.max(3, n / max * 100)}%"></span><b style="text-align:right">${n}</b></div>`).join('')}</div>`;
+  }
+  return '';
+}
+function cambiaGrafica(m){ PREFS.set({...PREFS.get(), grafica: m}); router(); }
+function ordenTablero(){
+  const disp = panelesDisponibles(), p = PREFS.get(), ocultos = (p.ocultos || []).filter(k => disp.includes(k));
+  const orden = (p.orden || []).filter(k => disp.includes(k)); disp.forEach(k => { if(!orden.includes(k)) orden.push(k); });
+  return {orden, ocultos};
+}
+function tableroEscritorio(accesos){
+  const {orden, ocultos} = ordenTablero(), vis = orden.filter(k => !ocultos.includes(k));
+  const pers = `<div class="dpers"><span class="hint">Arrastra los paneles por ${svgIe('asa')} para acomodarlos; ${svgIe('x')} los oculta.</span>
+    ${ocultos.map(k => `<button class="chip add" onclick="mostrarPanel('${k}')">${svgIe('mas')} ${esc(PANELES[k].t)}</button>`).join('')}
+    ${(PREFS.get().orden || ocultos.length) ? `<button class="chip" onclick="restablecerTablero()">Restablecer</button>` : ''}</div>`;
+  return pers + `<div class="dash" id="dash">${vis.map(k => `<section class="panel${PANELES[k].ancho ? ' ancho' : ''}" data-p="${k}">
+    <div class="ph"><span class="asa" draggable="true" title="Arrastrar para acomodar">${svgIe('asa')}</span><b>${esc(PANELES[k].t)}</b>
+    <button class="px" title="Ocultar este panel" onclick="ocultarPanel('${k}')">${svgIe('x')}</button></div>${contenidoPanel(k, accesos)}</section>`).join('')}</div>`;
+}
+function guardarOrden(orden){ PREFS.set({...PREFS.get(), orden}); }
+function ocultarPanel(k){ const p = PREFS.get(); PREFS.set({...p, ocultos: [...new Set([...(p.ocultos || []), k])]}); router(); }
+function mostrarPanel(k){ const p = PREFS.get(); PREFS.set({...p, ocultos: (p.ocultos || []).filter(x => x !== k)}); router(); }
+function restablecerTablero(){ const p = PREFS.get(); delete p.orden; delete p.ocultos; PREFS.set(p); router(); }
+function activarTablero(){
+  const d = $('#dash'); if(!d) return; let arr = null;
+  d.querySelectorAll('.asa').forEach(a => a.addEventListener('dragstart', e => { arr = a.closest('.panel'); arr.classList.add('arrastrando');
+    e.dataTransfer.effectAllowed = 'move'; try{ e.dataTransfer.setData('text/plain', arr.dataset.p); e.dataTransfer.setDragImage(arr, 20, 20); }catch(x){} }));
+  d.addEventListener('dragover', e => { if(!arr) return; e.preventDefault(); const p = e.target.closest('.panel'); d.querySelectorAll('.destino').forEach(x => x.classList.remove('destino'));
+    if(p && p !== arr){ p.classList.add('destino'); const r = p.getBoundingClientRect(), antes = PANELES[p.dataset.p].ancho ? e.clientY < r.top + r.height / 2 : (e.clientX < r.left + r.width / 2 && e.clientY < r.bottom);
+      if(antes) p.before(arr); else p.after(arr); } });
+  const fin = () => { if(!arr) return; arr.classList.remove('arrastrando'); d.querySelectorAll('.destino').forEach(x => x.classList.remove('destino')); arr = null;
+    const {orden, ocultos} = ordenTablero(), vistos = [...d.querySelectorAll('.panel')].map(p => p.dataset.p);
+    guardarOrden(vistos.concat(orden.filter(k => !vistos.includes(k)))); };
+  d.addEventListener('drop', e => { e.preventDefault(); fin(); }); d.addEventListener('dragend', fin);
+}
+
 if(USER) USER.nombre = MAY(USER.nombre);
 if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost')) navigator.serviceWorker.register('sw.js').catch(()=>{});
+MARCA.cargar();
 const HASH_INICIAL = location.hash, BASE = location.href.split('#')[0];
 if(HASH_INICIAL === '#compartido' && !USER) sessionStorage.setItem('fo.irCompartido', '1');   // llegó un archivo antes de entrar   // al recargar (jalar para actualizar) se queda en la misma pantalla
 history.replaceState({n:0, raiz:1}, '', BASE + '#');
