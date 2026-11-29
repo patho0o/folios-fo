@@ -367,6 +367,39 @@ body.entrada.conlogo .logoEntrada{display:block;position:absolute;left:16px;top:
 @media (max-width:400px){.fh{gap:6px}.fh input{padding-left:8px;padding-right:6px;font-size:15px}.fh .btn.sm,.fh button{padding-left:8px;padding-right:8px}}
 @media (min-width:1000px){body.entrada.conimg::before{background:linear-gradient(90deg,rgba(10,15,44,0) 40%,rgba(10,15,44,.55) 62%,rgba(10,15,44,.92) 80%)}
   body.entrada.conimg main{padding-top:22vh;max-width:420px;margin-right:5vw;margin-left:auto}body.entrada.conlogo .logoEntrada{top:72px;left:28px;max-height:72px}}
+/* 0.47 · Usuarios y permisos */
+.ustats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.ustats div{background:var(--sup);border:1px solid var(--borde);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;box-shadow:var(--sombra)}
+.ustats b{font-size:22px}.ustats span{font-size:13px;color:var(--gris)}
+.ugrid{display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:6px}
+@media(min-width:700px){.ugrid{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1200px){.ugrid{grid-template-columns:repeat(3,1fr)}}
+.ucard{display:flex;align-items:center;gap:12px;text-align:left;width:100%;background:var(--sup);border:1px solid var(--borde);border-radius:14px;padding:10px 12px;color:var(--txt);cursor:pointer;font:inherit;box-shadow:var(--sombra)}
+.ucard:hover{border-color:var(--azul)}.ucard.inact{opacity:.55}
+.uav{flex:none;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent);border:1.5px solid color-mix(in srgb,var(--c) 55%,transparent)}
+.uav.grande{width:52px;height:52px;font-size:18px}
+.uinfo{display:flex;flex-direction:column;min-width:0;gap:2px}.uinfo b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.uinfo small{color:var(--gris);font-size:13px;overflow:hidden;text-overflow:ellipsis}
+.ubadges{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
+.ubadge{font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;color:var(--c,var(--gris));background:color-mix(in srgb,var(--c,var(--gris)) 14%,transparent)}
+.ubadge.aj{--c:var(--azul)}
+.uhead{display:flex;align-items:center;gap:12px;margin:2px 0 10px}.uhead small{display:block;color:var(--gris);font-size:13px}
+.utabs{display:flex;gap:4px;background:var(--fondo);border-radius:999px;padding:4px;margin-bottom:10px;position:sticky;top:-14px;z-index:2}
+.utab{flex:1;border:0;background:none;color:var(--gris);font:inherit;font-size:14px;padding:8px 6px;border-radius:999px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.utab.on{background:var(--sup);color:var(--txt);font-weight:650;box-shadow:var(--sombra)}
+.ures{background:var(--azul2);border-radius:12px;padding:10px 12px;margin-bottom:10px;display:flex;flex-direction:column;gap:3px;font-size:14px}.ures span{color:var(--txt);line-height:1.4}
+.uacc{display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap}.uacc .btn{flex:0 0 auto;width:auto;margin:0}.uacc select{flex:1;min-width:160px;margin:0}
+.pgrp{border:1px solid var(--borde);border-radius:14px;padding:4px 12px 8px;margin:10px 0;background:var(--sup)}
+.pgt{display:flex;align-items:center;gap:8px;padding:8px 0 4px;color:var(--gris)}.pgt b{color:var(--txt);font-size:15px}.pgt small{margin-left:auto;font-size:12px}
+.prow{display:flex;flex-direction:column;gap:6px;padding:8px 0;border-top:1px solid var(--linea)}
+.pnom{font-size:14px;display:flex;flex-direction:column}.pnom small{color:var(--azul);font-size:12px}.pnom a{color:var(--azul)}
+.prow.aj .pnom{color:var(--azul);font-weight:600}
+.pseg{display:flex;flex-wrap:wrap;gap:4px;background:var(--fondo);border-radius:12px;padding:3px}
+.pseg button{flex:1 1 auto;border:0;background:none;color:var(--gris);font:inherit;font-size:13px;padding:7px 10px;border-radius:9px;cursor:pointer;min-height:34px}
+.pseg button.on{background:var(--sup);color:var(--txt);font-weight:650;box-shadow:var(--sombra)}
+.prow.aj .pseg button.on{background:var(--azul);color:#fff}
+.pseg button:disabled{cursor:not-allowed;opacity:.45}.pseg button.on:disabled{opacity:.9}
+@media(min-width:700px){.prow{flex-direction:row;align-items:center;justify-content:space-between}.pnom{flex:0 0 38%}.pseg{flex:1;max-width:60%}}
+#bDemo .chip{min-height:0;padding:3px 10px;margin-left:6px;font-size:13px}
 </style>
 </head>
 <body>
@@ -381,7 +414,7 @@ body.entrada.conlogo .logoEntrada{display:block;position:absolute;left:16px;top:
 <script>
 /* ===== Configuración ===== */
 const API_URL = 'https://script.google.com/macros/s/AKfycbzI9uNq8muKRdLWnrY6StHGs8bfSvacPbXsOTxjHJPNpU4ZHK_CaRrfD4PDAmNcbt-kHQ/exec';            // URL de la implementación de Apps Script (termina en /exec). Vacío = modo demo.
-const APP_VERSION = '0.46.1';
+const APP_VERSION = '0.47.0';
 const HORAS_EDICION = 48;      // horas que un técnico puede corregir su folio
 const CENTRO_MAPA = [20.66, -105.24];   // donde abre el mapa si aún no hay coordenadas
 const DIAS_HISTORIAL = 30;     // los folios ya enviados se borran del teléfono después de estos días (siguen en Sheets)
@@ -619,7 +652,7 @@ const CAMBIO_SERVIDOR = (() => {
   return habia;
 })();
 try{ if(localStorage.getItem('fo.espacio') === 'demo') ESPACIO = 'fo.demo.'; }catch(e){}
-const esDemoUser = () => !!USER && USER.rol === 'DEMO';
+const esDemoUser = () => !!USER && (USER.rol === 'DEMO' || !!USER.simulado);   // 0.47: también la vista previa y "ver como"
 const esAdmin = () => !!USER && (USER.rol === 'ADMIN' || USER.rol === 'DEMO');      // la demostración ve lo mismo que el administrador
 // Lo que el usuario de demostración "guarda" se queda en su espacio del teléfono; el servidor nunca lo recibe
 const SIMULADO = {
@@ -712,33 +745,118 @@ let FOLIOS = LS.get('folios', []);   // {id, usuario, d:{...campos}, estado, cre
 const CLAVE_BORRADOR = () => 'borrador.' + (USER ? USER.id : '');
 // Un folio "es mío" si yo lo capturé o fui el último en corregirlo (así cuento mis pendientes)
 const esMio = f => (f.editor || f.usuario || (USER && USER.id)) === (USER && USER.id);
-const veTodo = () => USER && (esAdmin() || USER.rol === 'SUPERVISOR' || USER.rol === 'SUPINT');
-// 0.46: SUPERVISOR = supervisor GTB (proveedor): ve lo de campo pero no corrige ni borra lo de otros. SUPINT = supervisor interno: manda y ve masivas y la meta.
+/* ---- 0.47 · Permisos por usuario (el mismo bloque va en Code.gs y en la app) ----
+ * Cada cuenta tiene un nivel por permiso (0 = nada). El rol solo SUGIERE: su plantilla da el punto de partida y la
+ * columna PERMISOS de USUARIOS guarda solo lo que se le cambió a esa persona. TOPES_ROL pone el máximo que un rol puede tener. */
+const PERMISOS = [   // [clave, grupo, nombre, opciones (el índice es el nivel)]
+  ['folVer', 'Folios', 'Ver folios', ['Su cuadrilla', 'Todos']],
+  ['folCap', 'Folios', 'Capturar folios', ['No', 'Sí']],
+  ['folCor', 'Folios', 'Corregir folios', ['No', 'Propios en plazo', 'Todos']],
+  ['folBor', 'Folios', 'Borrar folios', ['No', 'Sí']],
+  ['folXls', 'Folios', 'Descargar Excel', ['No', 'Sí']],
+  ['mas', 'Masivas', 'Masivas y meta del mes', ['No', 'Ver', 'Editar']],
+  ['masAdm', 'Masivas', 'Ajustes de la meta e importar', ['No', 'Sí']],
+  ['mdr', 'Masivas', 'Panel MDR', ['No', 'Sí']],
+  ['docCap', 'Documentación', 'Documentar 2N', ['No', 'Sí']],
+  ['docVer', 'Documentación', 'Ver lo documentado', ['Solo pendientes', 'Ver', 'Ver y descargar KMZ']],
+  ['docEdit', 'Documentación', 'Corregir, borrar y cargar KMZ', ['No', 'Sí']],
+  ['proy', 'Proyectos', 'Proyectos y validación', ['No', 'Ver', 'Descargar', 'Editar']],
+  ['prevVer', 'Preventivo', 'Ver preventivo', ['Su cuadrilla', 'Todo', 'Todo y descargar', 'Descargar y cargar ID']],
+  ['prevCap', 'Preventivo', 'Registrar OTs y recorrido', ['No', 'Su cuadrilla', 'Todas y crear recorridos']],
+  ['idrVer', 'Preventivo', 'Ver IDR', ['Los suyos', 'Todos']],
+  ['idrCap', 'Preventivo', 'Reportar IDR', ['No', 'Reportar', 'Reportar y atender']],
+  ['inv', 'Inventario', 'Inventario', ['No', 'Su cuadrilla', 'Ver todo', 'Todo (mover y mínimos)']],
+  ['semanal', 'Reportes', 'Reporte semanal GTB', ['No', 'Sí']],
+  ['repCoord', 'Reportes', 'Reportes de coordinación', ['No', 'Ver', 'Descargar']],
+  ['lev', 'Campo', 'Levantamientos', ['No', 'Sí']],
+  ['jump', 'Campo', 'Jumpeos', ['No', 'Ver', 'Editar']],
+  ['cat', 'Campo', 'Catálogos', ['No', 'Sí']],
+  ['tablero', 'Pantalla', 'Tablero de escritorio', ['No', 'Sí']],
+  ['usr', 'Administración', 'Usuarios', ['No', 'Gente de campo', 'Todos']],
+  ['usrPerm', 'Administración', 'Ajustar permisos de otros', ['No', 'Sí']],
+  ['seg', 'Administración', 'Seguridad de cuentas', ['No', 'Sí']],
+  ['avisos', 'Administración', 'Avisos de la app', ['No', 'Sí']]
+];
+const PERM_CLAVES = PERMISOS.map(p => p[0]);
+const PERM_MAX = PERMISOS.reduce((o, p) => (o[p[0]] = p[3].length - 1, o), {});
+const PLANTILLAS = {   // lo que cada rol hacía en la 0.46.1 (y lo que confirmó Patho el 29 nov 2026)
+  ADMIN: PERM_MAX,
+  SUPINT: { folVer: 1, folCap: 1, folCor: 2, folBor: 1, folXls: 1, mas: 1, mdr: 1, docCap: 1, docVer: 2, docEdit: 1, proy: 3, prevVer: 3, prevCap: 2,
+    idrVer: 1, idrCap: 2, inv: 3, semanal: 1, repCoord: 2, lev: 1, jump: 2, cat: 1, tablero: 1, usr: 1, usrPerm: 1 },
+  SUPERVISOR: { folVer: 1, folCap: 1, folCor: 1, folXls: 1, docCap: 1, prevVer: 2, idrVer: 1, inv: 3, semanal: 1, jump: 2, tablero: 1 },
+  INGRED: { folVer: 1, folXls: 1, mas: 1, mdr: 1, docCap: 1, docVer: 2, docEdit: 1, proy: 3, prevVer: 3, idrVer: 1, inv: 2, semanal: 1, repCoord: 2, jump: 2, cat: 1, tablero: 1 },
+  COORD: { folVer: 1, folXls: 1, mdr: 1, docCap: 1, docVer: 2, proy: 2, prevVer: 3, idrVer: 1, inv: 2, semanal: 1, repCoord: 2, tablero: 1 },
+  TECNICO: { folCap: 1, folCor: 1, docCap: 1, idrCap: 1, inv: 1 },
+  AUXILIAR: { folCap: 1, folCor: 1, docCap: 1, idrCap: 1, inv: 1 },
+  EXTERNO: { docCap: 1 },
+  DEMO: PERM_MAX
+};
+const AREA_PREVENTIVO = { prevCap: 1, idrVer: 1, idrCap: 2 };   // cuadrillas de preventivo: sus OTs, su recorrido mensual y atender IDR
+const ROLES_AREA = ['TECNICO', 'AUXILIAR', 'SUPERVISOR'];
+const SOLO_ADMIN = { usr: 1, seg: 0, avisos: 0, masAdm: 0 };    // máximo para quien no es administrador
+function topesRol_(rol) {
+  if (rol === 'ADMIN' || rol === 'DEMO') return PERM_MAX;
+  if (rol === 'EXTERNO') return { docCap: 1 };                  // póliza: solo documenta 2N
+  const t = Object.assign({}, PERM_MAX, SOLO_ADMIN);
+  if (rol !== 'SUPINT') { t.usr = 0; t.usrPerm = 0; }           // usuarios: solo administrador y supervisor interno
+  return t;
+}
+function plantillaRol_(rol, area) {
+  const b = Object.assign({}, PLANTILLAS[rol] || {});
+  if (area === 'PREVENTIVO' && ROLES_AREA.indexOf(rol) >= 0) Object.keys(AREA_PREVENTIVO).forEach(k => { b[k] = Math.max(b[k] || 0, AREA_PREVENTIVO[k]); });
+  const out = {}; PERM_CLAVES.forEach(k => { out[k] = b[k] || 0; }); return out;
+}
+// Ajustes guardados antes de la 0.47 (oficina: folios, docs, proyectos, prev, inventario, reporte, masivas en 0-3) al formato nuevo
+function ajustesViejos_(ex, rol) {
+  const o = {}, n = k => Math.max(0, Math.min(3, Number(ex[k]) || 0)), h = k => ex[k] !== undefined;
+  if (h('folios')) { o.folVer = n('folios') >= 1 ? 1 : 0; o.folXls = n('folios') >= 2 ? 1 : 0; }
+  if (h('docs')) { const d = n('docs'); o.docCap = d >= 1 ? 1 : 0; o.docVer = Math.min(d, 2); o.docEdit = d >= 3 ? 1 : 0; if (rol === 'INGRED') o.jump = d >= 3 ? 2 : d >= 1 ? 1 : 0; }
+  if (h('proyectos')) o.proy = n('proyectos');
+  if (h('prev')) { o.prevVer = n('prev') >= 2 ? 3 : n('prev'); o.idrVer = n('prev') >= 1 ? 1 : 0; }
+  if (h('inventario')) o.inv = n('inventario') === 0 ? 0 : n('inventario') < 3 ? 2 : 3;
+  if (h('reporte')) { o.semanal = n('reporte') >= 2 ? 1 : 0; o.repCoord = n('reporte'); if (o.repCoord > 2) o.repCoord = 2; }
+  if (h('masivas')) o.mas = Math.min(n('masivas'), 1);
+  return o;
+}
+function leerAjustes_(u) {
+  let ex = {};
+  try { ex = typeof u.permisosExtra === 'string' ? JSON.parse(u.permisosExtra || '{}') : (u.permisosExtra || {}); } catch (e) {}
+  if (!ex || typeof ex !== 'object') ex = {};
+  const viejo = ['folios', 'docs', 'proyectos', 'prev', 'inventario', 'reporte', 'masivas'].some(k => ex[k] !== undefined);
+  const aj = viejo ? ajustesViejos_(ex, u.rol) : {};
+  PERM_CLAVES.forEach(k => { if (!viejo && ex[k] !== undefined && isFinite(Number(ex[k]))) aj[k] = Number(ex[k]); });
+  return aj;
+}
+// Permisos finales de una cuenta: plantilla de su rol + sus ajustes, sin pasar el tope del rol
+function permisos_(u) {
+  if (!u) return {};
+  const base = plantillaRol_(u.rol, u.area), aj = leerAjustes_(u), tope = topesRol_(u.rol), out = {};
+  PERM_CLAVES.forEach(k => { const v = aj[k] !== undefined ? aj[k] : base[k]; out[k] = Math.max(0, Math.min(tope[k] || 0, Math.round(v) || 0)); });
+  return out;
+}
+// Solo lo distinto de la plantilla (lo que se guarda en la columna PERMISOS)
+function ajustesDe_(rol, area, perm) {
+  const base = plantillaRol_(rol, area), tope = topesRol_(rol), out = {};
+  PERM_CLAVES.forEach(k => { if (!perm || perm[k] === undefined || !isFinite(Number(perm[k]))) return;
+    const v = Math.max(0, Math.min(tope[k] || 0, Math.round(Number(perm[k])))); if (v !== base[k]) out[k] = v; });
+  return out;
+}
+const nivel_ = (u, k) => ((u && (u.permisos && u.permisos.folVer !== undefined ? u.permisos : permisos_(u))) || {})[k] || 0;
+/* ---- fin del bloque de permisos ---- */
+const P = k => USER ? nivel_(USER, k) : 0;          // nivel del permiso k del usuario actual (el servidor manda; esto solo arma la pantalla)
+const veTodo = () => P('folVer') >= 1;                  // folios de todas las cuadrillas
+// SUPERVISOR = supervisor GTB (proveedor). SUPINT = supervisor interno. Desde la 0.47 el rol solo acomoda la pantalla; lo que se puede hacer lo dicen los permisos.
 const esInterno = () => !!USER && USER.rol === 'SUPINT';
 const esSuper = () => !!USER && (USER.rol === 'SUPERVISOR' || USER.rol === 'SUPINT');
-const mando = () => esAdmin() || esInterno();
-const verMasivas = () => esAdmin() || esInterno();
-/* Perfiles de oficina (Ing. de red, Coordinador): permisos por sección 0 nada · 1 ver · 2 ver y descargar · 3 editar.
-   Las mismas reglas que Code.gs; el servidor es el que manda. Oficina nunca captura folios, OTs ni scripts. */
-const SECCIONES = [['folios', 'Folios'], ['docs', 'Documentación (2N, ingeniería, KMZ)'], ['proyectos', 'Proyectos y validación'], ['prev', 'Preventivo e IDR'],
-  ['inventario', 'Inventario'], ['reporte', 'Reporte semanal de material'], ['masivas', 'Seguimiento de masivas']];
-const NIVELES = ['Nada', 'Ver', 'Descargar', 'Editar'];
-const PERM_SUPINT = {folios: 3, docs: 3, proyectos: 3, prev: 3, inventario: 3, reporte: 2, masivas: 1, lev: 3, usuarios: 0};
-const PERM_ROL = {INGRED: {folios: 2, docs: 3, proyectos: 3, prev: 2, inventario: 1, reporte: 2}, COORD: {folios: 2, docs: 2, proyectos: 2, prev: 2, inventario: 2, reporte: 2}};
+const mando = () => P('folCor') >= 2;                   // corrige folios de todos
+const verMasivas = () => P('mas') >= 1, editaMasivas = () => P('mas') >= 2;
 const oficina = u => !!u && (u.rol === 'INGRED' || u.rol === 'COORD');
-function permisosDe(u){
-  if(!u) return {}; if(u.rol === 'SUPINT') return {...PERM_SUPINT}; if(u.permisos && Object.keys(u.permisos).length) return u.permisos;
-  let ex = {}; try{ ex = typeof u.permisosExtra === 'string' ? JSON.parse(u.permisosExtra || '{}') : (u.permisosExtra || {}); }catch(e){}
-  const o = {}; SECCIONES.forEach(([k]) => { o[k] = oficina(u) ? +(ex[k] !== undefined ? ex[k] : (PERM_ROL[u.rol] || {})[k] || 0) : 0; }); if(oficina(u)) o.masivas = Math.min(o.masivas, 1); return o;
-}
-const puede = (sec, n) => !!USER && (esAdmin() || ((oficina(USER) || USER.rol === 'SUPINT') && (permisosDe(USER)[sec] || 0) >= n));
-const comoAdmin = () => esAdmin() || esInterno();     // lo que el supervisor interno hace igual que el administrador
 const esOficina = () => oficina(USER);
-const admDocs = () => esAdmin() || puede('docs', 3);          // cargar KMZ, rutas, ingeniería, borrar, ligar
-const verProy = () => esAdmin() || puede('proyectos', 1), editaProy = () => esAdmin() || puede('proyectos', 3);
-const verFolios = () => veTodo() || puede('folios', 1);
-const verInv = () => veTodo() || puede('inventario', 1), editaInv = () => veTodo() || puede('inventario', 3);
-const verPrevTodo = () => veTodo() || puede('prev', 1);
+const admDocs = () => P('docEdit') >= 1;              // cargar KMZ, rutas, ingeniería, borrar, ligar
+const verProy = () => P('proy') >= 1, editaProy = () => P('proy') >= 3;
+const verFolios = () => P('folVer') >= 1;
+const verInv = () => P('inv') >= 2, editaInv = () => P('inv') >= 3, invJefe = () => P('inv') >= 3;
+const verPrevTodo = () => P('prevVer') >= 1, mandaPrev = () => P('prevCap') >= 2;
 const deCampo = r => r === 'TECNICO' || r === 'AUXILIAR';
 const miCuadrilla = f => !!(USER && USER.cuadrilla && f.cuadrilla === USER.cuadrilla);
 let REMOTOS = LS.get('remotos', []);  // folios recientes que manda el servidor (de toda la cuadrilla, o de todos para jefes)
@@ -828,6 +946,7 @@ async function api(accion, datos, cred){
   if(esDemoUser()){
     if(SIMULADO[accion]){ await new Promise(r => setTimeout(r, 150)); return {ok: true, ...SIMULADO[accion](datos || {})}; }
     if(NO_EN_DEMO.includes(accion)) throw new Error('Usuario de demostración: esto no se guarda.');
+    if(USER.simulado) throw new Error('Vista previa: aquí no se consulta el servidor.');   // nunca sale nada con una identidad de prueba
   }
   cred = cred || {id: USER && USER.id, token: USER && USER.token};
   const ctl = new AbortController(), reloj = setTimeout(() => ctl.abort(), ESPERA_SERVIDOR);
@@ -950,12 +1069,12 @@ $('#btnAtras').onclick = () => volver(padreDe(location.hash));
 // Barra de abajo: Inicio, Folios, Mapa y Ajustes. Se esconde sola cuando la pantalla tiene sus propios botones (formularios).
 const escritorio = () => matchMedia('(min-width:1000px)').matches;
 function entradasMenu(){                 // menú lateral de escritorio: lo mismo que el tablero de inicio, según el perfil
-  const r = USER.rol, adm = r === 'ADMIN' || r === 'DEMO', ofi = esOficina();
+  const r = USER.rol;
   if(r === 'EXTERNO') return [['#docs', 'mapa', 'Documentación'], ['#ajustes', 'ajustes', 'Ajustes']];
   const e = [['#', 'casa', 'Inicio']];
-  if(!ofi && !esPrev()) e.push(['#nuevo', '＋', 'Nuevo folio']);
-  if(ofi ? verFolios() : !esPrev()) e.push(['#folios', '📄', verFolios() ? 'Folios' : 'Mis folios']);
-  if(adm || puede('masivas', 1)) e.push(['#masivas', '🚨', 'Masivas']);   // el interno entra por puede('masivas', 1)
+  if(P('folCap') && !esPrev()) e.push(['#nuevo', '＋', 'Nuevo folio']);
+  if(verFolios() || (P('folCap') && !esPrev())) e.push(['#folios', '📄', verFolios() ? 'Folios' : 'Mis folios']);
+  if(verMasivas()) e.push(['#masivas', '🚨', 'Masivas']);
   e.push(['-', 'Red']);
   if(puedeDoc()) e.push(['#docs', '📍', 'Documentación'], ['mapa', 'mapa', 'Mapa de 2N']);
   if(verProy()) e.push(['#proyectos', '🏗️', 'Proyectos']);
@@ -963,11 +1082,14 @@ function entradasMenu(){                 // menú lateral de escritorio: lo mism
   if(idrVisible() || prevVisible()) e.push(['#idr', '📣', 'IDR']);
   if(verInformes()) e.push(['#informes', '📈', 'Reportes']);
   e.push(['-', 'Material']);
-  if(verInv() || USER.cuadrilla) e.push(['#inventario', '📦', 'Inventario']);
-  if(adm || esSuper() || puede('reporte', 1)) e.push(['#reporte', '📊', 'Reporte semanal']);
-  if(adm) e.push(['-', 'Administración'], ['#lev', '📐', 'Levantamientos'], ['#usuarios', '👥', 'Usuarios'], ['#catalogos', '🗂️', 'Catálogos'], ['#jumpeos', '🔌', 'Jumpeos en OLT'], ['#reportes', '💬', 'Avisos de la app']);
-  else if(esInterno()) e.push(['-', 'Administración'], ['#lev', '📐', 'Levantamientos'], ['#usuarios', '👥', 'Usuarios'], ['#catalogos', '🗂️', 'Catálogos'], ['#jumpeos', '🔌', 'Jumpeos en OLT']);
-  else if(puedeCat()) e.push(['-', 'Administración'], ['#catalogos', '🗂️', 'Catálogos'], ['#jumpeos', '🔌', 'Jumpeos en OLT']);
+  if(verInv() || (P('inv') && USER.cuadrilla)) e.push(['#inventario', '📦', 'Inventario']);
+  if(P('semanal')) e.push(['#reporte', '📊', 'Reporte semanal']);
+  e.push(['-', 'Administración']);
+  if(P('lev')) e.push(['#lev', '📐', 'Levantamientos']);
+  if(P('usr')) e.push(['#usuarios', '👥', 'Usuarios']);
+  if(puedeCat()) e.push(['#catalogos', '🗂️', 'Catálogos']);
+  if(P('jump')) e.push(['#jumpeos', '🔌', 'Jumpeos en OLT']);
+  if(P('avisos')) e.push(['#reportes', '💬', 'Avisos de la app']);
   e.push(['-', ''], ['#ajustes', 'ajustes', 'Ajustes']);
   return e.filter((x, i, a) => x[0] !== '-' || (a[i + 1] && a[i + 1][0] !== '-'));
 }
@@ -999,7 +1121,10 @@ function esqueletoSiFalta(){              // la primera vez que se abre una secc
 function rutaBase(){
   if(location.hash !== ultimaRuta){ ultimaRuta = location.hash; const a = $('#app'); a.classList.remove('entra'); void a.offsetWidth; a.classList.add('entra'); }
   $('#bDemo').classList.toggle('hidden', !demo() && !esDemoUser());
-  $('#bDemo').textContent = esDemoUser() ? 'Usuario de demostración: puedes ver y probar todo, pero nada se guarda en el Sheets.' : 'Modo demostración: los folios se guardan solo en este teléfono.';
+  const bd = $('#bDemo'), sim = esSimulado() && USER.simulado;
+  bd.innerHTML = sim ? `${sim.previa ? 'Vista previa' : 'Viendo como'}: <b>${esc(sim.etiqueta)}</b>${sim.previa ? ` (${esc(ROL_NOM[USER.rol] || USER.rol)})` : ''} · nada se guarda <button type="button" class="chip" id="bSimCam">${sim.previa ? 'Salir' : 'Cambiar'}</button>`
+    : esDemoUser() ? 'Usuario de demostración: puedes ver y probar todo, pero nada se guarda en el Sheets. <button type="button" class="chip" id="bSimCam">Ver como…</button>' : 'Modo demostración: los folios se guardan solo en este teléfono.';
+  const bc = $('#bSimCam'); if(bc) bc.onclick = () => sim && sim.previa ? salirSimulado() : elegirVerComo();
   $('#bar').classList.add('hidden'); $('#bar').innerHTML=''; $('#fab').innerHTML = '';
   const logged = !!USER;
   $('#app').classList.toggle('ro', !!USER && /^#(proyecto|inc)/.test(location.hash) && !editaProy());    // proyectos de solo consulta
@@ -1050,7 +1175,7 @@ function rutaBase(){
   if(h.startsWith('#reporte')) return pantallaReporte();
   if(h.startsWith('#masivas')) return pantallaMasivas();
   if(h === '#mdr') return pantallaMdr();
-  if(h.startsWith('#masiva/')){ pantallaMasiva(h.slice(8)); if(!esAdmin()) soloLectura('#masivas', 'Masivas'); return; }
+  if(h.startsWith('#masiva/')){ pantallaMasiva(h.slice(8)); if(!editaMasivas()) soloLectura('#masivas', 'Masivas'); return; }
   return pantallaInicio();
 }
 
@@ -1351,30 +1476,31 @@ function pantallaInicio(){
     : mi('#inventario', '📦', 'Material de mi cuadrilla', nConf ? `<span style="color:var(--warn)">Tienes ${nConf} entrega(s) por confirmar</span>` : 'Lo que tienes y lo que has recibido', num(nConf));
   let cuerpo;
   if(rol === 'ADMIN' || rol === 'DEMO' || rol === 'SUPINT'){        // el supervisor interno ve lo mismo, menos Usuarios y los avisos de la app
-    cuerpo = `<div class="tablero">${mi('#masivas', '🚨', 'Seguimiento de masivas', abiertas.length ? abiertas.slice(0,3).map(m => esc(m.folio + ' · ' + (m.cluster||''))).join('<br>') : 'Sin masivas abiertas', num(abiertas.length))}
-        ${mi('#proyectos', '🏗️', 'Proyectos y validación', (n => n ? n + ' incidencia(s) abierta(s)' : 'Recorridos, incidencias y material')(PROY.incidencias.filter(i => i.estado === 'ABIERTA').length),
+    cuerpo = `<div class="tablero">${!verMasivas() ? '' : mi('#masivas', '🚨', 'Seguimiento de masivas', abiertas.length ? abiertas.slice(0,3).map(m => esc(m.folio + ' · ' + (m.cluster||''))).join('<br>') : 'Sin masivas abiertas', num(abiertas.length))}
+        ${!verProy() ? '' : mi('#proyectos', '🏗️', 'Proyectos y validación', (n => n ? n + ' incidencia(s) abierta(s)' : 'Recorridos, incidencias y material')(PROY.incidencias.filter(i => i.estado === 'ABIERTA').length),
             num(PROY.proyectos.filter(x => x.estado !== 'VALIDADO').length))}
-        ${docs}</div>
-      <div class="seccion">Operación</div><div class="tablero">${inventario}${folios}${reporte}${mi('#nuevo', '＋', 'Nuevo folio', 'Capturar un folio')}</div>
+        ${puedeDoc() ? docs : ''}</div>
+      <div class="seccion">Operación</div><div class="tablero">${P('inv') ? inventario : ''}${folios}${P('semanal') ? reporte : ''}${P('folCap') ? mi('#nuevo', '＋', 'Nuevo folio', 'Capturar un folio') : ''}</div>
       ${prevVisible() ? `<div class="seccion">Preventivo${PREV_PUBLICO ? '' : ' · en construcción'}</div><div class="tablero">${mi('#prev', '🛠️', 'OTs de preventivo', (n => n + ' OT(s) este mes')(PREV.ots.filter(o => String(o.termino || '').startsWith(hoyISO().slice(0, 7))).length))}
         ${mi('#idr', '📣', 'IDR · Inspector de red', (v => v ? `<span style="color:var(--err)">${v} fuera de plazo</span>` : idrAbiertos().length + ' por atender')(idrAbiertos().filter(idrVencido).length), num(idrAbiertos().length))}</div>` : ''}
-      <div class="seccion">Administración</div><div class="tablero">${mi('#lev', '📐', 'Levantamientos', (n => n ? n + ' levantamiento(s)' : 'Postes, registros y conexiones')(LEV.lista.length))}${mi('#informes', '📈', 'Reportes de coordinación', 'Avance, reporte GTB, material e IDR')}${comoAdmin() ? mi('#usuarios', '👥', 'Usuarios', esAdmin() ? 'Altas, PIN y cuadrillas' : 'Técnicos, auxiliares, GTB y externos') : ''}${mi('#catalogos', '🗂️', 'Catálogos', 'Clusters, OLT, coberturas y listas')}${mi('#jumpeos', '🔌', 'Jumpeos en OLT', 'F/S/P, troncal y posición en DFO')}
-        ${!esAdmin() ? '' : mi('#reportes', '💬', 'Reportes', (n => n ? `<span style="color:var(--err)">${n} nuevo(s) por revisar</span>` : 'Problemas que avisan desde la app')(repNuevos()), num(repNuevos()))}</div>`;
+      <div class="seccion">Administración</div><div class="tablero">${!P('lev') ? '' : mi('#lev', '📐', 'Levantamientos', (n => n ? n + ' levantamiento(s)' : 'Postes, registros y conexiones')(LEV.lista.length))}${mi('#informes', '📈', 'Reportes de coordinación', 'Avance, reporte GTB, material e IDR')}${P('usr') ? mi('#usuarios', '👥', 'Usuarios', P('usr') >= 2 ? 'Altas, PIN, cuadrillas y permisos' : 'Técnicos, auxiliares, GTB y externos') : ''}${mi('#catalogos', '🗂️', 'Catálogos', 'Clusters, OLT, coberturas y listas')}${mi('#jumpeos', '🔌', 'Jumpeos en OLT', 'F/S/P, troncal y posición en DFO')}
+        ${!P('avisos') ? '' : mi('#reportes', '💬', 'Reportes', (n => n ? `<span style="color:var(--err)">${n} nuevo(s) por revisar</span>` : 'Problemas que avisan desde la app')(repNuevos()), num(repNuevos()))}</div>`;
   } else if(esOficina()){                            // Ing. de red y Coordinador: solo lo que su perfil deja ver
     const t = [], pre = PREV.ots.filter(o => String(o.termino || '').startsWith(hoyISO().slice(0, 7))).length;
-    if(puede('docs', 1)) t.push(docs);
-    if(puede('proyectos', 1)) t.push(mi('#proyectos', '🏗️', 'Proyectos y validación', (n => n ? n + ' incidencia(s) abierta(s)' : 'Recorridos, incidencias y material')(PROY.incidencias.filter(i => i.estado === 'ABIERTA').length), num(PROY.proyectos.filter(x => x.estado !== 'VALIDADO').length)));
+    if(puedeDoc()) t.push(docs);
+    if(verProy()) t.push(mi('#proyectos', '🏗️', 'Proyectos y validación', (n => n ? n + ' incidencia(s) abierta(s)' : 'Recorridos, incidencias y material')(PROY.incidencias.filter(i => i.estado === 'ABIERTA').length), num(PROY.proyectos.filter(x => x.estado !== 'VALIDADO').length)));
     if(verInformes()) t.push(mi('#informes', '📈', 'Reportes de coordinación', 'Avance, reporte GTB, material e IDR'));
-    if(puede('prev', 1)) t.push(mi('#prev', '🛠️', 'Preventivo: recorrido y OTs', pre + ' OT(s) este mes'), mi('#idr', '📣', 'IDR · Inspector de red', (v => v ? `<span style="color:var(--err)">${v} fuera de plazo</span>` : idrAbiertos().length + ' por atender')(idrAbiertos().filter(idrVencido).length), num(idrAbiertos().length)));
-    if(puede('inventario', 1)) t.push(inventario);
-    if(puede('reporte', 1)) t.push(reporte);
-    if(puede('folios', 1)) t.push(folios);
-    if(puede('masivas', 1)) t.push(mi('#masivas', '🚨', 'Seguimiento de masivas', abiertas.length + ' abierta(s)', num(abiertas.length)));
-    if(puedeCat()) t.push(mi('#catalogos', '🗂️', 'Catálogos', 'Clusters, OLT, coberturas y listas'), mi('#jumpeos', '🔌', 'Jumpeos en OLT', 'F/S/P, troncal y posición en DFO'));
+    if(verPrevTodo()) t.push(mi('#prev', '🛠️', 'Preventivo: recorrido y OTs', pre + ' OT(s) este mes'), mi('#idr', '📣', 'IDR · Inspector de red', (v => v ? `<span style="color:var(--err)">${v} fuera de plazo</span>` : idrAbiertos().length + ' por atender')(idrAbiertos().filter(idrVencido).length), num(idrAbiertos().length)));
+    if(P('inv')) t.push(inventario);
+    if(P('semanal')) t.push(reporte);
+    if(verFolios()) t.push(folios);
+    if(verMasivas()) t.push(mi('#masivas', '🚨', 'Seguimiento de masivas', abiertas.length + ' abierta(s)', num(abiertas.length)));
+    if(puedeCat()) t.push(mi('#catalogos', '🗂️', 'Catálogos', 'Clusters, OLT, coberturas y listas'));
+    if(P('jump')) t.push(mi('#jumpeos', '🔌', 'Jumpeos en OLT', 'F/S/P, troncal y posición en DFO'));
     cuerpo = t.length ? `<div class="tablero">${t.join('')}</div>` : '<div class="card"><div class="hint">Tu usuario aún no tiene secciones asignadas. Pide al administrador que revise tus permisos.</div></div>';
   } else if(rol === 'SUPERVISOR'){                 // supervisor GTB
-    cuerpo = `<div class="tablero">${inventario}${reporte}</div>
-      ${kpis}<div class="tablero">${folios}${docs}${mi('#nuevo', '＋', 'Nuevo folio', 'Capturar un folio')}</div>
+    cuerpo = `<div class="tablero">${P('inv') ? inventario : ''}${P('semanal') ? reporte : ''}</div>
+      ${kpis}<div class="tablero">${folios}${puedeDoc() ? docs : ''}${P('folCap') ? mi('#nuevo', '＋', 'Nuevo folio', 'Capturar un folio') : ''}</div>
       <div class="seccion">Preventivo</div><div class="tablero">${mi('#prev', '🛠️', 'OTs y recorrido', (n => n + ' OT(s) este mes')(PREV.ots.filter(o => String(o.termino || '').startsWith(hoyISO().slice(0, 7))).length))}
         ${mi('#idr', '📣', 'IDR · Inspector de red', (v => v ? `<span style="color:var(--err)">${v} fuera de plazo</span>` : idrAbiertos().length + ' por atender')(idrAbiertos().filter(idrVencido).length), num(idrAbiertos().length))}</div>`;
   } else if(esPrev() && prevVisible()){
@@ -1384,9 +1510,10 @@ function pantallaInicio(){
         <div class="card" style="cursor:pointer" onclick="ir('#prev')"><div class="big" style="color:${pp ? 'var(--warn)' : 'var(--ok)'}">${pp}</div><div class="hint">Por enviar ›</div></div></div>
       <div class="tablero">${mi('#idr', '📣', 'IDR por atender', idrAbiertos().length + ' anomalía(s)', num(idrAbiertos().length))}${mi('#prev', '🛠️', 'Recorrido y OTs', (rs => rs.length ? rs.reduce((s, x) => s + x.brazos.filter(b => b.estado === 'CONCLUIDO').length, 0) + ' de ' + rs.reduce((s, x) => s + x.brazos.length, 0) + ' brazos concluidos' : 'Las de mi cuadrilla')(recsDelMes(hoyISO().slice(0, 7))))}${USER.cuadrilla ? inventario : ''}</div>`;
   } else {
-    cuerpo = `${borrador}<button class="accion" onclick="ir('#nuevo')"><span class="ic">＋</span><span>Nuevo folio<small>Captura y manda el script</small></span></button>
-      ${kpis}<div class="tablero">${folios}${USER.cuadrilla ? inventario : ''}${docs}${idrVisible() ? mi('#idr', '📣', 'Reportar anomalía (IDR)', (n => n ? n + ' reporte(s) tuyo(s) sin atender' : 'Fibra holgada, gaza caída…')(idrAbiertos().length)) : ''}</div>`;
+    cuerpo = `${borrador}${P('folCap') ? `<button class="accion" onclick="ir('#nuevo')"><span class="ic">＋</span><span>Nuevo folio<small>Captura y manda el script</small></span></button>` : ''}
+      ${kpis}<div class="tablero">${folios}${USER.cuadrilla && P('inv') ? inventario : ''}${puedeDoc() ? docs : ''}${idrVisible() ? mi('#idr', '📣', 'Reportar anomalía (IDR)', (n => n ? n + ' reporte(s) tuyo(s) sin atender' : 'Fibra holgada, gaza caída…')(idrAbiertos().length)) : ''}</div>`;
   }
+  cuerpo += accesosExtra(cuerpo, mi);                    // 0.47: lo que sus permisos le dan y su rol no acomoda
   const tab = usaTablero();
   $('#app').innerHTML = `${franjaInicio()}<div class="hola"><b>Hola, ${esc(USER.nombre.split(' ')[0].charAt(0) + USER.nombre.split(' ')[0].slice(1).toLowerCase())}</b>
      <span>${esPrev() ? 'Preventivo · ' : ''}${esc({ADMIN:'Administrador', INGRED:'Ing. de red', COORD:'Coordinación', SUPERVISOR:'Supervisor GTB', SUPINT:'Supervisor interno', TECNICO:'Técnico', AUXILIAR:'Auxiliar', DEMO:'Demostración: puedes ver y probar todo; nada se guarda'}[rol] || rol)}${USER.cuadrilla ? ' · ' + esc(USER.cuadrilla) : ''}</span></div>
@@ -1396,6 +1523,19 @@ function pantallaInicio(){
   const bd = $('#bDesc'); if(bd) bd.onclick = async () => { if(await preguntar('¿Descartar el folio sin terminar?','Descartar')){ LS.del(CLAVE_BORRADOR()); router(); } };
 }
 
+// Secciones que el usuario tiene por permiso pero que el inicio de su rol no trae: se agregan al final
+function accesosExtra(cuerpo, mi){
+  const ya = h => cuerpo.includes(`'${h}'`) || cuerpo.includes(`"${h}"`), t = [];
+  [[verMasivas(), '#masivas', '🚨', 'Seguimiento de masivas', 'Masivas abiertas y meta del mes'], [verProy(), '#proyectos', '🏗️', 'Proyectos y validación', 'Recorridos, incidencias y material'],
+   [puedeDoc(), '#docs', '📍', 'Documentación', '2N, 1N y cierres de derivación'], [verFolios(), '#folios', '📄', 'Folios de todos', 'Últimos 30 días'],
+   [P('folCap') && !esPrev(), '#nuevo', '＋', 'Nuevo folio', 'Capturar un folio'], [P('inv') && (verInv() || USER.cuadrilla), '#inventario', '📦', 'Inventario', 'Stock de almacén y cuadrillas'],
+   [P('semanal'), '#reporte', '📊', 'Reporte semanal de material', 'Formato GTB, de lunes a domingo'], [prevVisible(), '#prev', '🛠️', 'Preventivo', 'Recorrido y OTs'],
+   [idrVisible(), '#idr', '📣', 'IDR · Inspector de red', 'Anomalías de la red'], [verInformes(), '#informes', '📈', 'Reportes de coordinación', 'Avance, reporte GTB, material e IDR'],
+   [P('lev'), '#lev', '📐', 'Levantamientos', 'Postes, registros y conexiones'], [P('usr'), '#usuarios', '👥', 'Usuarios', 'Altas, cambios y permisos'],
+   [puedeCat(), '#catalogos', '🗂️', 'Catálogos', 'Clusters, OLT, coberturas y listas'], [P('jump'), '#jumpeos', '🔌', 'Jumpeos en OLT', 'F/S/P, troncal y posición en DFO'],
+   [P('avisos'), '#reportes', '💬', 'Avisos de la app', 'Problemas que avisan desde la app']].forEach(([si, h, e, n, d]) => { if(si && !ya(h)) t.push(mi(h, e, n, d)); });
+  return t.length ? `<div class="seccion">Otros accesos</div><div class="tablero">${t.join('')}</div>` : '';
+}
 function puedeEditar(f){
   if(mando()) return true;
   if(!(f.usuario === USER.id || esMio(f) || miCuadrilla(f))) return false;
@@ -1615,7 +1755,7 @@ async function bajarMasivas(){
       Object.entries(r).forEach(([k, v]) => { if(typeof loc[k] === 'string' && loc[k] && (v === '' || v == null) && !/^pausa|^motivoPausa$/.test(k)){ guardo = true; return; } loc[k] = v; });
       if(guardo) loc.actualizado = new Date().toISOString(); });   // lo que solo estaba aquí se vuelve a subir
     guardarMasivas();
-    if(esAdmin()) MASIVAS.filter(m => m.subida !== m.actualizado).forEach(subirMasiva);   // lo que se cambió sin señal
+    if(editaMasivas()) MASIVAS.filter(m => m.subida !== m.actualizado).forEach(subirMasiva);   // lo que se cambió sin señal
     if(location.hash === '#masivas' && !MODALES.length) pantallaMasivas(true);
   }catch(e){ console.log('masivas', e); }
 }
@@ -1712,7 +1852,7 @@ function pantallaMdr(){
     try{ await guardarCat('guardarListas', {cambios: {META_MDR: l}}, c => { c.listas.META_MDR = l; }); toast('Ajustes guardados'); pantallaMdr(); }catch(e){ toast(e.message); } };
   $('#mdXls').onclick = () => exportarMdr(anio, todas);
   $('#mdImp').onclick = () => importarMdr(anio);
-  if(!esAdmin()){ $('#cGuarda').closest('.card').remove(); $('#mdImp').remove(); $('#mdImpH').remove(); }   // el supervisor interno ve y simula; los ajustes son del administrador
+  if(!P('masAdm')){ $('#cGuarda').closest('.card').remove(); $('#mdImp').remove(); $('#mdImpH').remove(); }   // el supervisor interno ve y simula; los ajustes son del administrador
 }
 // Pantalla solo para ver (supervisor interno en una masiva): nada se puede cambiar ni enviar
 function soloLectura(regreso, txt){
@@ -1825,7 +1965,7 @@ function solicitarPausa(m, alGuardar){
 }
 // Avisos mientras la app está abierta: evidencia cada 30 min si la pausa es por lluvia, y la hora de regreso
 setInterval(() => {
-  if(!USER || !esAdmin()) return; let cambio = false; const ah = ahoraLocal();
+  if(!USER || !editaMasivas()) return; let cambio = false; const ah = ahoraLocal();
   MASIVAS.forEach(m => { const p = pausaActiva(m); if(!p) return;
     if(/LLUVIA/i.test(p.motivo) && durMin(p.avisoEvid || p.ini, ah) >= 30){ p.avisoEvid = ah; cambio = true; toast(`🌧️ Masiva ${m.folio}: toca mandar evidencia de la lluvia`); try{ navigator.vibrate && navigator.vibrate([200, 100, 200]); }catch(e){} }
     if(p.regreso && !p.avisoReg && ah >= p.regreso){ p.avisoReg = ah; cambio = true; toast(`⏰ Masiva ${m.folio}: es la hora de regreso de la pausa`); try{ navigator.vibrate && navigator.vibrate(300); }catch(e){} } });
@@ -1906,11 +2046,11 @@ function pantallaMasivas(sinBajar){
       <div class="hint">${esc(m.olt||'')}${m.puerto ? ' ' + esc(m.puerto) : ''} · ${esc(m.cluster||'')} · ${esc(m.clientesTP||0)} clientes · ${esc(fmtFecha(m.asignacion))}</div>
       <div class="hint">${esc((m.tecnicos||[]).join(', ') || 'Sin técnico asignado')}${m.estado==='CERRADA'?' · CERRADA':''}${m.origen === 'cierre pegado' ? ' · cierre pegado' : ''}${(p => p ? ` · <b style="color:#e0a400">⏸ en pausa${p.regreso ? ' hasta ' + esc(fmtLarga(p.regreso).slice(11)) : ''}</b>` : '')(m.estado !== 'CERRADA' && pausaActiva(m))}</div></div>`).join('')
     : `<div class="card">${coco('pulgar', 'No hay masivas', 'Toca "+ Nueva masiva" y pega el mensaje de asignación.')}</div>`;
-  $('#fab').innerHTML = esAdmin() ? `<button class="fab" id="bNuevaM">+ Nueva masiva</button>` : '';
-  if(esAdmin()) $('#bNuevaM').onclick = nuevaMasiva;
+  $('#fab').innerHTML = editaMasivas() ? `<button class="fab" id="bNuevaM">+ Nueva masiva</button>` : '';
+  if(editaMasivas()) $('#bNuevaM').onclick = nuevaMasiva;
   $('#app').insertAdjacentHTML('afterbegin', `<div class="row" style="margin-bottom:10px"><button class="btn sec" id="bMdr">📊 Meta del mes</button><button class="btn ghost" id="bPegarC">📋 Pegar cierre</button></div>${(r => `<div class="card" style="padding:10px 14px"><div class="hint" style="margin:0">Índice ${esc(pct(r.ind))} de ${esc(pct(r.cfg.indice / 100))} · ${esc(r.horas.toFixed(2))} h promedio · <b style="color:${r.logI ? 'var(--ok,#1f8a4c)' : 'var(--err)'}">${esc(r.bono)}</b></div></div>`)(calcMdr(mesDe(hoyISO()), [...MASIVAS]))}`);
   $('#bMdr').onclick = () => ir('#mdr');
-  if(esAdmin()) $('#bPegarC').onclick = pegarCierre; else $('#bPegarC').remove();
+  if(editaMasivas()) $('#bPegarC').onclick = pegarCierre; else $('#bPegarC').remove();
   if(!sinBajar) bajarMasivas();
 }
 function nuevaMasiva(){
@@ -2150,7 +2290,7 @@ function pantallaMasiva(id){
 function semanaISO(d){ d = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const dia = d.getUTCDay() || 7;
   d.setUTCDate(d.getUTCDate() + 4 - dia); const ini = new Date(Date.UTC(d.getUTCFullYear(), 0, 1)); return {anio: d.getUTCFullYear(), semana: Math.ceil(((d - ini) / 864e5 + 1) / 7)}; }
 function pantallaReporte(){
-  if(!(veTodo() || puede('reporte', 1))){ reemplazar('#'); return; }
+  if(!P('semanal')){ reemplazar('#'); return; }
   $('#titulo').textContent = 'Reporte semanal';
   const meses = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'], ops = [];
   for(let k = 1; k <= 8; k++){                                   // semana pasada y 7 anteriores
@@ -2174,7 +2314,7 @@ function pantallaReporte(){
       res.innerHTML = `<div style="margin-top:12px"><b>${esc(r.nombre)}</b> · ${esc(r.desde)} al ${esc(r.hasta)}<div class="hint">${r.folios} folio(s)</div>
         ${r.sinHoraFinal.length ? `<div class="hint warn">Sin hora final (se tomó la llegada): ${esc(r.sinHoraFinal.join(', '))}</div>` : ''}
         <div class="card" style="margin:10px 0;padding:6px 14px">${usados.length ? usados.map(([n,c]) => `<div class="item"><span class="nom">${esc(n)}</span><b>${c}</b></div>`).join('') : '<div class="vacio">Sin material usado esta semana.</div>'}</div>
-        <button class="btn verde" id="rDesc">Descargar Excel</button>${esAdmin() ? `<a class="btn ghost" style="text-align:center;text-decoration:none;display:block" href="${esc(r.url)}" target="_blank" rel="noopener">Abrir en Google Sheets</a>` : ''}</div>`;
+        ${P('folXls') ? '<button class="btn verde" id="rDesc">Descargar Excel</button>' : ''}${esAdmin() ? `<a class="btn ghost" style="text-align:center;text-decoration:none;display:block" href="${esc(r.url)}" target="_blank" rel="noopener">Abrir en Google Sheets</a>` : ''}</div>`;
       $('#rDesc').onclick = () => { if(!r.xlsx) return toast('En la demostración no se descarga el archivo.');
         const bytes = Uint8Array.from(atob(r.xlsx), ch => ch.charCodeAt(0));
         const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
@@ -2185,140 +2325,222 @@ function pantallaReporte(){
   };
 }
 
-/* ===== Usuarios (solo ADMIN) ===== */
-let LISTA_US = null;
-const ROLES = [['INGRED','Ing. de red (oficina): edita documentación y proyectos'],['COORD','Coordinador (oficina): ve y descarga reportes'],['TECNICO','Técnico'],['AUXILIAR','Auxiliar'],['SUPINT','Supervisor interno: ve todo, masivas y la meta del mes'],['SUPERVISOR','Supervisor GTB (proveedor): ve folios, inventario y preventivo; corrige solo lo suyo'],['ADMIN','Administrador'],['EXTERNO','Externo (póliza): solo documenta 2N'],['DEMO','Demostración: ve todo, no guarda nada']];
+/* ===== Usuarios y permisos (0.47) =====
+   El rol solo sugiere: al elegirlo se marcan sus permisos y luego se ajustan uno por uno. El servidor vuelve a revisar todo
+   (nadie da un permiso que no tiene, nadie cambia los suyos, y cada acción pide su permiso). */
+let LISTA_US = null, FILTRO_US = 'todos';
+const ROLES = [['TECNICO','Técnico'],['AUXILIAR','Auxiliar'],['SUPERVISOR','Supervisor GTB (proveedor)'],['EXTERNO','Externo / póliza: solo documenta 2N'],['SUPINT','Supervisor interno'],['INGRED','Ing. de red (oficina)'],['COORD','Coordinador (oficina)'],['ADMIN','Administrador'],['DEMO','Demostración']];
+const ROL_NOM = {ADMIN:'Administrador', SUPINT:'Supervisor interno', SUPERVISOR:'Supervisor GTB', INGRED:'Ing. de red', COORD:'Coordinador', TECNICO:'Técnico', AUXILIAR:'Auxiliar', EXTERNO:'Externo', DEMO:'Demostración'};
+const ROL_COLOR = {ADMIN:'#8b5cf6', SUPINT:'#3d6bff', SUPERVISOR:'#0ea5a4', INGRED:'#e0a400', COORD:'#f97316', TECNICO:'#1fa855', AUXILIAR:'#5cb85c', EXTERNO:'#8a94a0', DEMO:'#64748b'};
+const ROLES_CAMPO_APP = ['TECNICO','AUXILIAR','SUPERVISOR','EXTERNO'];
+const ICO_GRUPO = {Folios:'doc', Masivas:'alerta', 'Documentación':'pin', Proyectos:'obra', Preventivo:'llave', Inventario:'caja', Reportes:'barras', Campo:'poste', Pantalla:'casa', 'Administración':'gente'};
 const telWA = t => { t = String(t||'').replace(/\D/g,''); return t.length === 10 ? '52' + t : t; };
+const iniciales = n => String(n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(x => x[0]).join('');
+const permDe = u => u && u.permisos && u.permisos.folVer !== undefined ? u.permisos : permisos_(u || {});
+const nAjustes = u => { const b = plantillaRol_(u.rol, u.area), p = permDe(u); return PERM_CLAVES.filter(k => p[k] !== b[k]).length; };
+function resumenPermisos(p){
+  const t = [], de = (n, ops) => ops[n] || '';
+  if(p.folVer || p.folCap) t.push(p.folVer ? 've folios de todos' : 've los folios de su cuadrilla');
+  if(p.folCap) t.push('captura'); if(p.folCor) t.push(p.folCor === 2 ? 'corrige los de todos' : 'corrige los suyos'); if(p.folBor) t.push('borra folios');
+  if(p.mas) t.push(p.mas === 2 ? 'edita masivas' : 've masivas'); if(p.mdr) t.push('panel MDR');
+  if(p.docVer) t.push(p.docEdit ? 'documentación completa' : 've la documentación'); else if(p.docCap) t.push('documenta 2N');
+  if(p.proy) t.push(de(p.proy, ['', 've', 'descarga', 'edita']) + ' proyectos');
+  if(p.prevCap) t.push(p.prevCap === 2 ? 'manda preventivo' : 'registra OTs de su cuadrilla'); else if(p.prevVer) t.push('ve preventivo');
+  if(p.idrCap) t.push(p.idrCap === 2 ? 'atiende IDR' : 'reporta IDR');
+  if(p.inv) t.push(de(p.inv, ['', 'material de su cuadrilla', 've el inventario', 'inventario completo']));
+  if(p.semanal) t.push('reporte semanal'); if(p.repCoord) t.push('reportes de coordinación');
+  if(p.lev) t.push('levantamientos'); if(p.jump) t.push(p.jump === 2 ? 'edita jumpeos' : 've jumpeos'); if(p.cat) t.push('catálogos');
+  if(p.usr) t.push(p.usr === 2 ? 'todos los usuarios' : 'usuarios de campo'); if(p.usrPerm) t.push('ajusta permisos'); if(p.seg) t.push('seguridad'); if(p.avisos) t.push('avisos');
+  const s = t.join(', '); return s ? s.charAt(0).toUpperCase() + s.slice(1) + '.' : 'Sin accesos.';
+}
 async function pantallaUsuarios(){
-  if(!comoAdmin()){ reemplazar('#'); return; }
+  if(!P('usr')){ reemplazar('#'); return; }
   $('#titulo').textContent = 'Usuarios';
   $('#fab').innerHTML = `<button class="fab" id="bNuevoU">+ Nuevo usuario</button>`;
   $('#bNuevoU').onclick = () => editarUsuario(null);
-  if(!demo() && !navigator.onLine){ $('#app').innerHTML = '<div class="card"><div class="hint warn">Para ver y cambiar usuarios necesitas señal.</div></div>'; return; }
+  const local = demo() || esDemoUser();
+  if(!local && !navigator.onLine){ $('#app').innerHTML = `<div class="card">${coco('sinsenal', 'Sin señal', 'Para ver y cambiar usuarios necesitas señal.')}</div>`; return; }
   $('#app').innerHTML = esqueleto('Cargando usuarios…');
   try{
-    LISTA_US = demo() ? (CFG.usuarios||[]).filter(u => esAdmin() || ['TECNICO','AUXILIAR','SUPERVISOR','EXTERNO'].includes(u.rol)).map(u => ({...u, pin: u.pin || '1234', activo: u.activo !== false})) : (await api('usuarios', {})).usuarios;
-  }catch(e){ $('#app').innerHTML = `<div class="card"><div class="hint err">${esc(e.message)}</div></div>`; return; }
+    LISTA_US = local ? (CFG.usuarios||[]).filter(u => P('usr') >= 2 || ROLES_CAMPO_APP.includes(u.rol)).map(u => ({...u, pin: u.pin || (demo() ? '1234' : ''), activo: u.activo !== false})) : (await api('usuarios', {})).usuarios;
+  }catch(e){ $('#app').innerHTML = `<div class="card">${coco('duda', 'No se pudo cargar', esc(e.message))}</div>`; return; }
   pintarUsuarios('');
 }
 function pintarUsuarios(q){
   if(!location.hash.startsWith('#usuarios')) return;
-  const qq = q.toLowerCase(), us = LISTA_US.filter(u => !qq || (u.nombre+' '+u.cuadrilla+' '+u.rol).toLowerCase().includes(qq));
-  const grupos = {}; us.forEach(u => { const g = deCampo(u.rol) ? (u.cuadrilla || 'SIN CUADRILLA') : (u.rol==='ADMIN' ? 'ADMINISTRACIÓN' : oficina(u) ? 'OFICINA' : 'SUPERVISIÓN'); (grupos[g] = grupos[g] || []).push(u); });
-  const rango = g => ({'SIN CUADRILLA':1, 'SUPERVISIÓN':2, 'ADMINISTRACIÓN':3}[g] || 0);   // cuadrillas primero
-  const orden = Object.keys(grupos).sort((a,b) => rango(a) - rango(b) || a.localeCompare(b, 'es', {numeric:true}));
+  const grupoDe = u => !u.activo ? 'inactivos' : deCampo(u.rol) || u.rol === 'EXTERNO' ? 'campo' : u.rol === 'ADMIN' || u.rol === 'DEMO' ? 'admin' : oficina(u) ? 'oficina' : 'super';
+  const FILTROS = [['todos', 'Todos'], ['campo', 'Campo'], ['super', 'Supervisión'], ['oficina', 'Oficina'], ['admin', 'Administración'], ['ajustados', 'Con ajustes'], ['inactivos', 'Inactivos']];
+  const cuenta = f => LISTA_US.filter(u => f === 'todos' ? u.activo : f === 'ajustados' ? nAjustes(u) > 0 : grupoDe(u) === f).length;
+  if(!FILTROS.some(([f]) => f === FILTRO_US) || (FILTRO_US !== 'todos' && !cuenta(FILTRO_US))) FILTRO_US = 'todos';
+  const qq = q.toLowerCase(), us = LISTA_US.filter(u => (!qq || (u.nombre + ' ' + u.cuadrilla + ' ' + (ROL_NOM[u.rol] || u.rol) + ' ' + (u.acceso || u.id)).toLowerCase().includes(qq))
+    && (qq || (FILTRO_US === 'todos' ? u.activo : FILTRO_US === 'ajustados' ? nAjustes(u) > 0 : grupoDe(u) === FILTRO_US)));
+  const grupos = {}; us.forEach(u => { const g = !u.activo ? 'INACTIVOS' : deCampo(u.rol) ? (u.cuadrilla || 'SIN CUADRILLA') : u.rol === 'EXTERNO' ? 'EXTERNOS' : (u.rol === 'ADMIN' || u.rol === 'DEMO') ? 'ADMINISTRACIÓN' : oficina(u) ? 'OFICINA' : 'SUPERVISIÓN'; (grupos[g] = grupos[g] || []).push(u); });
+  const rango = g => ({'SIN CUADRILLA': 1, EXTERNOS: 2, 'SUPERVISIÓN': 3, OFICINA: 4, 'ADMINISTRACIÓN': 5, INACTIVOS: 6}[g] || 0);   // cuadrillas primero
+  const orden = Object.keys(grupos).sort((a, b) => rango(a) - rango(b) || a.localeCompare(b, 'es', {numeric: true}));
   const pendD = LISTA_US.flatMap(u => (u.dispositivos || []).filter(d => d.estado === 'PENDIENTE').map(d => ({u, d})));
-  $('#app').innerHTML = `${pendD.length && !q ? `<div class="card" style="border-left:4px solid var(--warn)"><h2>📱 Teléfonos por aprobar</h2>${pendD.map(({u, d}) => `<div class="item"><span class="nom"><b>${esc(u.nombre)}</b><small>${esc(d.nombre || 'Teléfono')} · ${esc(String(d.alta || '').slice(0, 16))}</small></span>
+  const activos = LISTA_US.filter(u => u.activo), nCua = new Set(activos.filter(u => deCampo(u.rol) && u.cuadrilla).map(u => u.cuadrilla)).size, nAj = LISTA_US.filter(u => nAjustes(u) > 0).length;
+  const tarjeta = u => { const n = nAjustes(u), c = ROL_COLOR[u.rol] || 'var(--gris)';
+    return `<button type="button" class="ucard${u.activo ? '' : ' inact'}" data-u="${esc(u.id)}"><span class="uav" style="--c:${c}">${esc(iniciales(u.nombre))}</span>
+      <span class="uinfo"><b>${esc(u.nombre)}</b><small>${esc(u.acceso && u.acceso !== u.id ? u.acceso : u.id)}${u.cuadrilla ? ' · ' + esc(u.cuadrilla) : ''}${u.telefono ? ' · ' + esc(u.telefono) : ''}</small>
+      <span class="ubadges"><span class="ubadge" style="--c:${c}">${esc(ROL_NOM[u.rol] || u.rol)}</span>${u.area === 'PREVENTIVO' && deCampo(u.rol) ? '<span class="ubadge" style="--c:#1fa855">Preventivo</span>' : ''}${n ? `<span class="ubadge aj">${n} ajuste${n > 1 ? 's' : ''}</span>` : ''}${(u.dispositivos || []).some(d => d.estado === 'PENDIENTE') ? '<span class="ubadge" style="--c:var(--warn)">Teléfono por aprobar</span>' : ''}</span></span></button>`; };
+  $('#app').innerHTML = `<div class="ustats"><div><b>${activos.length}</b><span>activos</span></div><div><b>${nCua}</b><span>cuadrillas</span></div><div><b>${nAj}</b><span>con ajustes</span></div></div>
+    ${pendD.length && !q ? `<div class="card" style="border-left:4px solid var(--warn)"><h2>📱 Teléfonos por aprobar</h2>${pendD.map(({u, d}) => `<div class="item"><span class="nom"><b>${esc(u.nombre)}</b><small>${esc(d.nombre || 'Teléfono')} · ${esc(String(d.alta || '').slice(0, 16))}</small></span>
       <button class="btn verde sm" data-dap="${esc(u.id)}|${esc(d.id)}" style="flex:0 0 auto;width:auto">Aprobar</button><button class="btn ghost sm" data-dbl="${esc(u.id)}|${esc(d.id)}" style="flex:0 0 auto;width:auto">Bloquear</button></div>`).join('')}
       <div class="hint">Apruébalo solo si sabes que es el celular nuevo de esa persona.</div></div>` : ''}
-    <input id="uBus" placeholder="Buscar por nombre o cuadrilla…" value="${esc(q)}" style="margin-bottom:12px">
-    ${demo()?'<div class="card"><div class="hint">Modo demo: los cambios se guardan solo en este teléfono.</div></div>':''}
-    ${orden.map(g => `<div class="grp">${esc(g)} · ${grupos[g].length}</div><div class="card" style="padding:4px 14px">${grupos[g].map(u => `
-      <div class="item" data-u="${esc(u.id)}" style="cursor:pointer;${u.activo?'':'opacity:.5'}"><div class="nom"><b>${esc(u.nombre)}</b><small>${esc(u.acceso && u.acceso !== u.id ? u.acceso : u.id)} · ${esc((ROLES.find(r=>r[0]===u.rol)||[,u.rol])[1])}${u.area === 'PREVENTIVO' && deCampo(u.rol) ? ' · Preventivo' : ''}${u.telefono?' · '+esc(u.telefono):''}${(u.dispositivos||[]).some(d => d.estado === 'PENDIENTE') ? ' · <span style="color:var(--warn)">📱 por aprobar</span>' : ''}${['ADMIN','INGRED','COORD'].includes(u.rol) && u.dosPasos === false ? ' · <span style="color:var(--gris)">sin 2 pasos aún</span>' : ''}${u.activo?'':' · INACTIVO'}</small></div><span style="color:var(--gris)">›</span></div>`).join('')}</div>`).join('')
-    || '<div class="card"><div class="hint">Sin resultados.</div></div>'}`;
+    <input id="uBus" placeholder="Buscar por nombre, cuadrilla, rol o usuario…" value="${esc(q)}" style="margin-bottom:10px">
+    ${q ? '' : `<div class="tira" id="uFil">${FILTROS.filter(([f]) => f === 'todos' || cuenta(f)).map(([f, t]) => `<button type="button" class="chip ${FILTRO_US === f ? 'on' : ''}" data-f="${f}">${t} · ${cuenta(f)}</button>`).join('')}</div>`}
+    ${demo() ? '<div class="hint" style="margin:0 4px 8px">Modo demo: los cambios se guardan solo en este teléfono.</div>' : ''}
+    ${orden.map(g => `<div class="grp">${esc(g)} · ${grupos[g].length}</div><div class="ugrid">${grupos[g].map(tarjeta).join('')}</div>`).join('')
+    || `<div class="card">${coco('lupa', 'Sin resultados', 'Prueba con otro nombre o cuadrilla.')}</div>`}`;
   const b = $('#uBus'); b.oninput = () => { const pos = b.selectionStart; pintarUsuarios(b.value); const n = $('#uBus'); n.focus(); n.setSelectionRange(pos, pos); };
+  document.querySelectorAll('#uFil [data-f]').forEach(c => c.onclick = () => { FILTRO_US = c.dataset.f; pintarUsuarios(''); });
   document.querySelectorAll('[data-u]').forEach(el => el.onclick = () => editarUsuario(LISTA_US.find(u => u.id === el.dataset.u)));
   document.querySelectorAll('[data-dap],[data-dbl]').forEach(b => b.onclick = async () => { const [id, d] = (b.dataset.dap || b.dataset.dbl).split('|');
     b.disabled = true; try{ await api('estadoDispositivo', {id, dispositivo: d, estado: b.dataset.dap ? 'APROBADO' : 'BLOQUEADO'}); toast(b.dataset.dap ? 'Teléfono aprobado' : 'Teléfono bloqueado'); pantallaUsuarios(); }catch(e){ toast(e.message); b.disabled = false; } });
 }
 function editarUsuario(u){
-  const nuevo = !u; u = u || {nombre:'', rol:'TECNICO', cuadrilla:'', telefono:'', activo:true};
+  const nuevo = !u; u = u || {nombre:'', rol:'TECNICO', cuadrilla:'', telefono:'', activo:true, area: 'CORRECTIVO'};
   // cuadrillas existentes (con sus integrantes) + la siguiente disponible, para no escribirlas a mano
-  const integrantes = {}; (LISTA_US||[]).filter(x => x.cuadrilla && x.activo !== false).forEach(x => (integrantes[x.cuadrilla] = integrantes[x.cuadrilla] || []).push(x.nombre + (x.rol === 'AUXILIAR' ? ' (aux.)' : '')));
-  if(u.cuadrilla && !integrantes[u.cuadrilla]) integrantes[u.cuadrilla] = [];
+  const integrantes = {}; (LISTA_US||[]).filter(x => x.cuadrilla && x.activo !== false && deCampo(x.rol)).forEach(x => (integrantes[x.cuadrilla] = integrantes[x.cuadrilla] || []).push(x.nombre + (x.rol === 'AUXILIAR' ? ' (aux.)' : '')));
+  if(u.cuadrilla && u.rol !== 'EXTERNO' && !integrantes[u.cuadrilla]) integrantes[u.cuadrilla] = [];
   const cuads = Object.keys(integrantes).sort((a,b) => a.localeCompare(b, 'es', {numeric:true}));
-  const usados = cuads.map(c => (c.match(/^CUADRILLA (\d+)$/)||[])[1]).filter(Boolean).map(Number);
-  let sig = 1; while(usados.includes(sig)) sig++;
-  const siguiente = 'CUADRILLA ' + sig;
-  const usadosP = cuads.map(c => (c.match(/^PREVENTIVO (\d+)$/)||[])[1]).filter(Boolean).map(Number);
-  let sigP = 1; while(usadosP.includes(sigP)) sigP++;
-  const siguienteP = 'PREVENTIVO ' + sigP;
+  const sigDe = pre => { const us = cuads.map(c => (c.match(new RegExp('^' + pre + ' (\\d+)$')) || [])[1]).filter(Boolean).map(Number); let n = 1; while(us.includes(n)) n++; return pre + ' ' + n; };
+  const siguiente = sigDe('CUADRILLA'), siguienteP = sigDe('PREVENTIVO');
   let area = u.area === 'PREVENTIVO' ? 'PREVENTIVO' : 'CORRECTIVO';
-  const yo = u.id === USER.id;
-  const {o, cerrar} = ventana(nuevo ? 'Nuevo usuario' : 'Editar usuario', `<div class="mbody">
+  const yo = u.id === USER.id, soyAdmin = esAdmin();
+  const ajusta = !yo && (soyAdmin || P('usrPerm') >= 1);       // ¿puede ajustar los permisos de esta persona?
+  const veSeg = !nuevo && !demo() && !esDemoUser() && P('seg') >= 1;
+  const original = nuevo ? null : {...permDe(u)};
+  let perm = nuevo ? plantillaRol_(u.rol, area) : {...permDe(u)}, rolPrev = u.rol, areaPrev = area;
+  const {o, cerrar} = ventana(nuevo ? 'Nuevo usuario' : u.nombre, `<div class="mbody">
+    ${nuevo ? '' : `<div class="uhead"><span class="uav grande" style="--c:${ROL_COLOR[u.rol] || 'var(--gris)'}">${esc(iniciales(u.nombre))}</span><div><b>${esc(u.nombre)}</b><small>${esc(u.id)} · ${esc(ROL_NOM[u.rol] || u.rol)}${u.cuadrilla ? ' · ' + esc(u.cuadrilla) : ''}${u.activo ? '' : ' · inactivo'}</small></div></div>`}
+    <div class="utabs" role="tablist"><button type="button" class="utab on" data-t="d">Datos</button><button type="button" class="utab" data-t="p">Permisos <span class="ubadge aj hidden" id="uAjN"></span></button>${veSeg ? '<button type="button" class="utab" data-t="s">Seguridad</button>' : ''}</div>
+    <div data-tp="d">
     <label>Nombre completo <span class="req">*</span></label><input id="uNom" value="${esc(u.nombre)}" autocapitalize="characters">
-    <label>Rol</label><select id="uRol" ${yo?'disabled':''}>${ROLES.filter(([v]) => esAdmin() || ['TECNICO','AUXILIAR','SUPERVISOR','EXTERNO'].includes(v)).map(([v,t]) => `<option value="${v}" ${v===u.rol?'selected':''}>${t}</option>`).join('')}</select>
-    ${yo?'<div class="hint">No puedes cambiar tu propio rol.</div>':''}
-    <div id="uPermW" class="hidden"><label>Permisos por sección</label><div class="hint" style="margin-top:0">Ver · Descargar (Excel, KMZ) · Editar. Nunca captura folios, OTs ni scripts.</div><div id="uPerm"></div></div>
+    <label>Rol</label><select id="uRol" ${yo?'disabled':''}>${ROLES.filter(([v]) => (v !== 'DEMO' || u.rol === 'DEMO' || soyAdmin) && (P('usr') >= 2 || ROLES_CAMPO_APP.includes(v))).map(([v,t]) => `<option value="${v}" ${v===u.rol?'selected':''}>${t}</option>`).join('')}</select>
+    <div class="hint">${yo ? 'No puedes cambiar tu propio rol ni tus permisos.' : 'El rol sugiere los permisos; en la pestaña Permisos los ajustas uno por uno.'}</div>
     <div id="uAreaW"><label>Área</label><div class="chips" id="uArea"><button type="button" class="chip" data-a="CORRECTIVO">Correctivo</button><button type="button" class="chip" data-a="PREVENTIVO">Preventivo</button></div>
       <label>No. de empleado</label><input id="uNoEmp" value="${esc(u.noEmpleado || '')}" placeholder="El que da la empresa" autocapitalize="characters"></div>
-    <label>Cuadrilla</label><select id="uCua">
+    <div id="uCuaW"><label>Cuadrilla</label><select id="uCua">
       <option value="" ${!u.cuadrilla?'selected':''}>Sin cuadrilla (supervisor, administrador)</option>
       ${cuads.map(c => { const m = (integrantes[c]||[]).filter(n => !n.startsWith(u.nombre) || !u.nombre); return `<option value="${esc(c)}" ${c===u.cuadrilla?'selected':''}>${esc(c)}${m.length?' — '+esc(m.join(', ')):''}</option>`; }).join('')}
       <option value="${esc(siguiente)}" id="uCuaNueva">＋ Nueva: ${esc(siguiente)}</option></select>
-    <div class="hint" id="uCuaH">Técnico y auxiliar van en la misma cuadrilla.</div>
+    <div class="hint">Técnico y auxiliar van en la misma cuadrilla.</div></div>
     <div id="uEmpW" class="hidden"><label>Empresa</label><input id="uEmp" value="${esc(u.rol === 'EXTERNO' ? u.cuadrilla : '')}" placeholder="Ej. PÓLIZA" autocapitalize="characters"></div>
-    <label>Teléfono (WhatsApp)</label><input id="uTel" inputmode="tel" value="${esc(u.telefono)}" placeholder="10 dígitos">
+    <label>Teléfono (WhatsApp)</label><input id="uTel" inputmode="tel" value="${esc(u.telefono || '')}" placeholder="10 dígitos">
     <label>Usuario para entrar</label><input id="uAcc" value="${esc(u.acceso || '')}" placeholder="Vacío = su No. de empleado o ${esc(u.id || 'su ID')}" autocapitalize="characters" spellcheck="false">
     <div class="hint">Con esto entra a NODO. Si no tiene No. de empleado de la empresa, ponle uno tuyo (ej. AUX-003): no sale en scripts ni reportes.</div>
     <label style="display:flex;align-items:center;gap:10px;color:var(--txt);font-size:15px;margin-top:14px"><input type="checkbox" id="uAct" style="width:22px;height:22px" ${u.activo?'checked':''} ${yo?'disabled':''}> Activo (puede entrar a la app)</label>
     <label>PIN</label>
     ${nuevo ? `<input id="uPin" inputmode="numeric" maxlength="6" placeholder="Vacío = se genera solo">`
-            : `<div class="row"><div style="flex:1;font-size:20px;font-weight:700;letter-spacing:3px" id="uPinVer">${demo() ? esc(u.pin||'') : u.pinProtegido ? '<span style="font-size:15px;letter-spacing:0">🔒 Protegido</span>' : u.tienePin ? '<span style="font-size:15px;letter-spacing:0">Se protege cuando entre</span>' : '<span style="font-size:15px;letter-spacing:0">Sin PIN</span>'}</div><button type="button" class="btn sm sec" id="uPinGen" style="flex:0 0 auto">Generar nuevo</button></div>
+            : `<div class="row"><div style="flex:1;font-size:20px;font-weight:700;letter-spacing:3px" id="uPinVer">${demo() ? esc(u.pin||'') : u.pinProtegido ? '<span style="font-size:15px;letter-spacing:0">🔒 Protegido</span>' : u.tienePin ? '<span style="font-size:15px;letter-spacing:0">Se protege cuando entre</span>' : '<span style="font-size:15px;letter-spacing:0">Sin PIN</span>'}</div><button type="button" class="btn ghost sm" id="uPinGen" style="flex:0 0 auto;width:auto">Generar nuevo</button></div>
                <input id="uPin" inputmode="numeric" maxlength="6" placeholder="o escribe uno nuevo (4 a 6 números)" style="margin-top:8px">
                <div class="hint">Si cambias el PIN, esa persona tendrá que volver a entrar con el nuevo.</div>`}
-    ${!nuevo && !demo() && esAdmin() ? `<details class="card" style="margin-top:14px" id="uSeg"><summary><b>Seguridad de la cuenta</b></summary>
+    </div>
+    <div data-tp="p" class="hidden">
+      <div class="ures" id="uRes"></div>
+      ${ajusta ? `<div class="uacc"><button type="button" class="btn ghost sm" id="uPlant">↺ Volver a la plantilla</button>
+        <select id="uCopia2"><option value="">Copiar permisos de…</option>${(LISTA_US || []).filter(x => x.id !== u.id && x.activo).map(x => `<option value="${esc(x.id)}">${esc(x.nombre)} · ${esc(ROL_NOM[x.rol] || x.rol)}</option>`).join('')}</select></div>`
+      : `<div class="hint warn" style="margin:0 0 10px">${yo ? 'Tus permisos solo los cambia otro administrador.' : 'Solo el administrador ajusta permisos. Aquí ves lo que tiene.'}</div>`}
+      <button type="button" class="btn sec" id="uPrevia">👁 Vista previa: ver NODO como esta persona</button>
+      <div id="uPerm"></div>
+      <div class="hint">Lo marcado en azul es distinto de lo que trae su rol. El servidor revisa cada permiso: quitar algo aquí lo quita también en el Sheets.</div>
+    </div>
+    ${veSeg ? `<div data-tp="s" class="hidden">
       ${['ADMIN','INGRED','COORD'].includes(u.rol) ? `<div class="item"><span class="nom">Verificación en dos pasos<small>${u.dosPasos ? 'Activa' : 'Se activa la próxima vez que entre'}</small></span>${u.dosPasos && !yo ? '<button type="button" class="btn ghost sm" id="u2p" style="flex:0 0 auto;width:auto">Reiniciar</button>' : ''}</div>` : ''}
       <div class="item"><span class="nom">Aviso de privacidad<small>${u.privacidad ? 'Aceptado' : 'Aún no lo acepta'}</small></span></div>
       <div style="margin-top:8px;font-weight:650">Teléfonos</div>
       ${(u.dispositivos || []).length ? u.dispositivos.map(d => `<div class="item"><span class="nom">${esc(d.nombre || 'Teléfono')} · ${esc(d.id.slice(0, 6))}<small>${esc({APROBADO:'Autorizado', PENDIENTE:'Por aprobar', BLOQUEADO:'Bloqueado', BORRAR:'Dado de baja'}[d.estado] || d.estado)} · último uso ${esc(String(d.ultimo || '').slice(0, 16))}${d.version ? ' · v' + esc(d.version) : ''}</small></span>
-        ${d.estado !== 'APROBADO' && d.estado !== 'BORRAR' ? `<button type="button" class="btn verde sm" data-ude="${esc(d.id)}|APROBADO" style="flex:0 0 auto;width:auto">Aprobar</button>` : ''}${d.estado === 'APROBADO' || d.estado === 'PENDIENTE' ? `<button type="button" class="btn ghost sm" data-ude="${esc(d.id)}|BLOQUEADO" style="flex:0 0 auto;width:auto">Bloquear</button>` : ''}</div>`).join('') : '<div class="hint">Aún no ha entrado desde ningún teléfono.</div>'}
+        ${d.estado !== 'APROBADO' && d.estado !== 'BORRAR' ? `<button type="button" class="btn verde sm" data-ude="${esc(d.id)}|APROBADO" style="flex:0 0 auto;width:auto">Aprobar</button>` : ''}${d.estado === 'APROBADO' || d.estado === 'PENDIENTE' ? `<button type="button" class="btn ghost sm" data-ude="${esc(d.id)}|BLOQUEADO" style="flex:0 0 auto;width:auto">Bloquear</button>` : ''}</div>`).join('') : '<div class="hint">Aún no entra desde ningún teléfono.</div>'}
       ${yo ? '' : `<button type="button" class="btn sec" id="uCerrarS" style="margin-top:10px">Cerrar sus sesiones</button>
       <button type="button" class="btn ghost" id="uBorrarD" style="color:var(--err)">Dar de baja sus teléfonos y borrar datos</button>
-      <div class="hint">Cerrar sesiones: tendrá que volver a entrar con su PIN. Dar de baja: para un teléfono perdido o robado; al conectarse, la app borra todo lo de NODO de ese teléfono (también lo de otros usuarios en ese mismo teléfono).</div>`}</details>` : ''}
+      <div class="hint">Cerrar sesiones: tendrá que volver a entrar con su PIN. Dar de baja: para un teléfono perdido o robado; al conectarse, la app borra todo lo de NODO de ese teléfono (también lo de otros usuarios en ese mismo teléfono).</div>`}</div>` : ''}
     <div id="uErr" class="hint err"></div></div>`,
     `<button class="btn verde" id="uGuardar">${nuevo ? 'Dar de alta' : 'Guardar cambios'}</button>`);
+  o.classList.add('uficha');
+  const rolAct = () => o.querySelector('#uRol').value;
+  o.querySelectorAll('.utab').forEach(t => t.onclick = () => { o.querySelectorAll('.utab').forEach(x => x.classList.toggle('on', x === t)); o.querySelectorAll('[data-tp]').forEach(p => p.classList.toggle('hidden', p.dataset.tp !== t.dataset.t)); o.querySelector('.mbody').scrollTop = 0; });
   const accSeg = async (accion, datos, msg, pregunta) => { if(pregunta && !(await preguntar(pregunta, 'Sí'))) return; try{ await api(accion, {id: u.id, ...datos}); toast(msg); cerrar(); setTimeout(pantallaUsuarios, 50); }catch(e){ toast(e.message); } };
   o.querySelectorAll('[data-ude]').forEach(b => b.onclick = () => { const [d, e] = b.dataset.ude.split('|'); accSeg('estadoDispositivo', {dispositivo: d, estado: e}, e === 'APROBADO' ? 'Teléfono aprobado' : 'Teléfono bloqueado'); });
   if(o.querySelector('#u2p')) o.querySelector('#u2p').onclick = () => accSeg('reiniciarDosPasos', {}, 'Listo: al entrar verá un código QR nuevo', `¿Reiniciar la verificación en dos pasos de ${u.nombre}? Úsalo si cambió o perdió su celular.`);
   if(o.querySelector('#uCerrarS')) o.querySelector('#uCerrarS').onclick = () => accSeg('cerrarSesiones', {}, 'Sesiones cerradas', `¿Cerrar todas las sesiones de ${u.nombre}? Tendrá que volver a entrar con su PIN.`);
   if(o.querySelector('#uBorrarD')) o.querySelector('#uBorrarD').onclick = () => accSeg('cerrarSesiones', {borrar: true}, 'Teléfonos dados de baja', `¿Dar de baja TODOS los teléfonos de ${u.nombre}? Al conectarse se borra todo lo de NODO en esos teléfonos, incluido lo que no se haya enviado.`);
+  // ---- Permisos ----
+  const tope = () => topesRol_(rolAct());
+  const permitido = (k, i) => { if(i > (tope()[k] || 0)) return false; if(soyAdmin) return true;
+    return i <= P(k) || (original ? i === original[k] : i === plantillaRol_(rolAct(), area)[k]); };   // nadie da lo que no tiene
+  const ajustar = () => { const t = tope(); PERM_CLAVES.forEach(k => { perm[k] = Math.min(perm[k] || 0, t[k] || 0); }); };
+  const pintarPerm = () => {
+    const base = plantillaRol_(rolAct(), area), t = tope(), difs = PERM_CLAVES.filter(k => perm[k] !== base[k]).length;
+    o.querySelector('#uRes').innerHTML = `<b>${esc(ROL_NOM[rolAct()] || rolAct())}${difs ? ` con ${difs} ajuste${difs > 1 ? 's' : ''}` : ''}</b><span>${esc(resumenPermisos(perm))}</span>`;
+    const n = o.querySelector('#uAjN'); n.textContent = difs; n.classList.toggle('hidden', !difs);
+    o.querySelector('#uPerm').innerHTML = [...new Set(PERMISOS.map(p => p[1]))].map(g => {
+      const filas = PERMISOS.filter(p => p[1] === g), vivas = filas.filter(([k]) => (t[k] || 0) > 0);
+      return `<div class="pgrp"><div class="pgt">${icono(ICO_GRUPO[g] || 'doc', 'currentColor', 18)}<b>${esc(g)}</b>${vivas.length ? '' : '<small>No aplica para este rol</small>'}</div>${vivas.map(([k, , nom, ops]) => {
+        const aj = perm[k] !== base[k];
+        return `<div class="prow${aj ? ' aj' : ''}"><div class="pnom">${esc(nom)}${aj ? `<small>Su rol trae: ${esc(ops[base[k]])}${ajusta ? ` · <a href="javascript:void 0" data-rk="${k}">volver</a>` : ''}</small>` : ''}</div>
+          <div class="pseg" data-pk="${k}">${ops.map((x, i) => i > (t[k] || 0) ? '' : `<button type="button" class="${perm[k] === i ? 'on' : ''}" data-n="${i}" ${!ajusta || !permitido(k, i) ? 'disabled' : ''}>${esc(x)}</button>`).join('')}</div></div>`; }).join('')}</div>`; }).join('');
+    o.querySelectorAll('.pseg button').forEach(b => b.onclick = () => { perm[b.parentElement.dataset.pk] = +b.dataset.n; pintarPerm(); });
+    o.querySelectorAll('[data-rk]').forEach(a => a.onclick = () => { perm[a.dataset.rk] = base[a.dataset.rk]; pintarPerm(); }); };
+  const plantillaNueva = async () => {      // cambió el rol o el área: la plantilla cambia
+    const antes = plantillaRol_(rolPrev, areaPrev), difs = PERM_CLAVES.filter(k => perm[k] !== antes[k]).length;
+    if(ajusta && difs && !(await preguntar(`Tiene ${difs} permiso(s) ajustado(s). ¿Aplicar lo que trae ${ROL_NOM[rolAct()] || rolAct()}${area === 'PREVENTIVO' ? ' (preventivo)' : ''} y quitar los ajustes?`, 'Aplicar plantilla', 'Conservar ajustes'))) ajustar();
+    else perm = plantillaRol_(rolAct(), area);
+    rolPrev = rolAct(); areaPrev = area; pintarPerm(); };
+  if(ajusta){
+    o.querySelector('#uPlant').onclick = () => { perm = plantillaRol_(rolAct(), area); pintarPerm(); toast('Permisos de ' + (ROL_NOM[rolAct()] || rolAct()) + ' aplicados'); };
+    o.querySelector('#uCopia2').onchange = e => { const x = (LISTA_US || []).find(y => y.id === e.target.value); e.target.value = ''; if(!x) return;
+      const px = permDe(x); PERM_CLAVES.forEach(k => { const v = Math.min(px[k] || 0, tope()[k] || 0); if(permitido(k, v)) perm[k] = v; }); pintarPerm(); toast('Permisos copiados de ' + x.nombre); };
+  }
+  o.querySelector('#uPrevia').onclick = () => vistaPrevia({...u, nombre: MAY(o.querySelector('#uNom').value).trim() || u.nombre || 'USUARIO NUEVO', rol: rolAct(), area: deCampo(rolAct()) ? area : 'CORRECTIVO',
+    cuadrilla: rolAct() === 'EXTERNO' ? MAY(o.querySelector('#uEmp').value).trim() : o.querySelector('#uCua').value}, perm);
   let pinNuevo = '';
   const areaUI = () => { o.querySelectorAll('#uArea .chip').forEach(b => b.classList.toggle('on', b.dataset.a === area));
     const nv = o.querySelector('#uCuaNueva'), sel = nv.selected, nom = area === 'PREVENTIVO' ? siguienteP : siguiente; nv.value = nom; nv.textContent = '＋ Nueva: ' + nom; nv.selected = sel; };
-  o.querySelectorAll('#uArea .chip').forEach(b => b.onclick = () => { area = b.dataset.a; areaUI(); }); areaUI();
+  o.querySelectorAll('#uArea .chip').forEach(b => b.onclick = () => { if(area === b.dataset.a) return; area = b.dataset.a; areaUI(); plantillaNueva(); }); areaUI();
   o.querySelector('#uNoEmp').addEventListener('input', e => { const p = e.target.selectionStart; e.target.value = e.target.value.toUpperCase(); e.target.setSelectionRange(p,p); });
-  let perm = null;                                  // permisos de la cuenta de oficina
-  const pintarPerm = () => { o.querySelector('#uPerm').innerHTML = SECCIONES.map(([k, t]) => `<div style="margin:8px 0 2px;font-size:14px">${t}</div><div class="chips" data-ps="${k}">${NIVELES.slice(0, k === 'masivas' ? 2 : 4).map((n, i) => `<button type="button" class="chip ${perm[k] === i ? 'on' : ''}" data-n="${i}">${n}</button>`).join('')}</div>`).join('');
-    o.querySelectorAll('[data-ps] .chip').forEach(b => b.onclick = () => { perm[b.parentElement.dataset.ps] = +b.dataset.n; pintarPerm(); }); };
-  const rolUI = () => { const r = o.querySelector('#uRol').value, ext = r === 'EXTERNO', ofi = r === 'INGRED' || r === 'COORD';
+  const rolUI = () => { const r = rolAct(), ext = r === 'EXTERNO', ofi = r === 'INGRED' || r === 'COORD';
     o.querySelector('#uAreaW').classList.toggle('hidden', !deCampo(r));
-    ['#uCua', '#uCuaH'].forEach(k => o.querySelector(k).classList.toggle('hidden', ext || ofi)); o.querySelector('#uCua').previousElementSibling.classList.toggle('hidden', ext || ofi);
-    o.querySelector('#uEmpW').classList.toggle('hidden', !ext);
-    o.querySelector('#uPermW').classList.toggle('hidden', !ofi);
-    if(ofi){ perm = permisosDe(r === u.rol ? u : {rol: r}); perm = {...perm}; pintarPerm(); } };
-  o.querySelector('#uRol').addEventListener('change', rolUI); rolUI();
+    o.querySelector('#uCuaW').classList.toggle('hidden', ext || ofi);
+    o.querySelector('#uEmpW').classList.toggle('hidden', !ext); };
+  o.querySelector('#uRol').addEventListener('change', () => { rolUI(); plantillaNueva(); }); rolUI(); pintarPerm();
   o.querySelector('#uNom').addEventListener('input', e => { const p = e.target.selectionStart; e.target.value = e.target.value.toUpperCase(); e.target.setSelectionRange(p,p); });
   o.querySelector('#uPin').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g,''); });
   const g = o.querySelector('#uPinGen'); if(g) g.onclick = () => { pinNuevo = 'auto'; o.querySelector('#uPinVer').textContent = 'nuevo al guardar'; g.disabled = true; };
   o.querySelector('#uGuardar').onclick = async () => {
     const pinEsc = o.querySelector('#uPin').value.trim(), err = o.querySelector('#uErr');
-    if(pinEsc && !/^\d{4,6}$/.test(pinEsc)){ err.textContent = 'El PIN debe ser de 4 a 6 números.'; return; }
-    const datos = {id: u.id || '', nombre: o.querySelector('#uNom').value, rol: yo ? u.rol : o.querySelector('#uRol').value,
-      cuadrilla: o.querySelector('#uRol').value === 'EXTERNO' && !yo ? MAY(o.querySelector('#uEmp').value).trim() : o.querySelector('#uCua').value, telefono: o.querySelector('#uTel').value, activo: yo ? true : o.querySelector('#uAct').checked, pinNuevo: pinEsc || pinNuevo,
-      acceso: MAY(o.querySelector('#uAcc').value).replace(/\s+/g, ''), area: deCampo(o.querySelector('#uRol').value) ? area : 'CORRECTIVO', noEmpleado: deCampo(o.querySelector('#uRol').value) ? MAY(o.querySelector('#uNoEmp').value).trim() : ''};
-    if(oficina({rol: datos.rol})){ datos.permisos = perm; datos.cuadrilla = ''; }
-    if(!datos.nombre.trim()){ err.textContent = 'Escribe el nombre.'; return; }
-    if(datos.rol === 'EXTERNO' && !datos.cuadrilla){ err.textContent = 'Escribe la empresa (ej. PÓLIZA).'; return; }
+    const verDatos = () => o.querySelector('.utab[data-t="d"]').click();
+    if(pinEsc && !/^\d{4,6}$/.test(pinEsc)){ verDatos(); err.textContent = 'El PIN debe ser de 4 a 6 números.'; return; }
+    const rol = yo ? u.rol : rolAct();
+    const datos = {id: u.id || '', nombre: o.querySelector('#uNom').value, rol,
+      cuadrilla: rol === 'EXTERNO' && !yo ? MAY(o.querySelector('#uEmp').value).trim() : o.querySelector('#uCua').value, telefono: o.querySelector('#uTel').value, activo: yo ? true : o.querySelector('#uAct').checked, pinNuevo: pinEsc || pinNuevo,
+      acceso: MAY(o.querySelector('#uAcc').value).replace(/\s+/g, ''), area: deCampo(rol) ? area : 'CORRECTIVO', noEmpleado: deCampo(rol) ? MAY(o.querySelector('#uNoEmp').value).trim() : ''};
+    if(oficina({rol: datos.rol})) datos.cuadrilla = '';
+    if(ajusta){ ajustar(); datos.permisos = {...perm}; }
+    if(!datos.nombre.trim()){ verDatos(); err.textContent = 'Escribe el nombre.'; return; }
+    if(datos.rol === 'EXTERNO' && !datos.cuadrilla){ verDatos(); err.textContent = 'Escribe la empresa (ej. PÓLIZA).'; return; }
     const otro = LISTA_US.find(x => x.id !== u.id && MAY(x.nombre).trim() === MAY(datos.nombre).trim().replace(/\s+/g,' '));
-    if(otro){ err.textContent = `Ya existe ${otro.nombre} (${otro.id}). Edita ese usuario en lugar de crear otro.`; return; }
+    if(otro){ verDatos(); err.textContent = `Ya existe ${otro.nombre} (${otro.id}). Edita ese usuario en lugar de crear otro.`; return; }
     const bt = o.querySelector('#uGuardar'); bt.disabled = true; bt.textContent = 'Guardando…'; err.textContent = '';
     try{
       let r;
-      if(demo()){
-        const pre = {TECNICO:'T', AUXILIAR:'AX', SUPERVISOR:'S', ADMIN:'A', EXTERNO:'E', DEMO:'D'}[datos.rol];
+      if(demo() || esDemoUser()){
+        const pre = {TECNICO:'T', AUXILIAR:'AX', SUPERVISOR:'S', ADMIN:'A', EXTERNO:'E', DEMO:'D', INGRED:'IR', COORD:'C', SUPINT:'SI'}[datos.rol];
         const id = datos.id || pre + String(Math.max(0, ...LISTA_US.filter(x => new RegExp('^'+pre+'\\d+$').test(x.id)).map(x => +x.id.slice(pre.length))) + 1).padStart(2,'0');
-        r = {...datos, id, nombre: MAY(datos.nombre.trim()), cuadrilla: MAY(datos.cuadrilla.trim()), pin: pinEsc || (datos.pinNuevo || !u.pin ? String(1000 + Math.floor(Math.random()*9000)) : u.pin)};
+        const aj = datos.permisos ? ajustesDe_(datos.rol, datos.area, datos.permisos) : leerAjustes_(u), extra = Object.keys(aj).length ? JSON.stringify(aj) : '';
+        r = {...datos, id, nombre: MAY(datos.nombre.trim()), cuadrilla: MAY(datos.cuadrilla.trim()), permisosExtra: extra, pin: pinEsc || (datos.pinNuevo || !u.pin ? String(1000 + Math.floor(Math.random()*9000)) : u.pin)};
+        r.permisos = permisos_(r); delete r.pinNuevo;
         const c = LS.get('config', null) || structuredClone(CONFIG_DEMO); const i = c.usuarios.findIndex(x => x.id === id);
-        const pub = {id, nombre:r.nombre, rol:r.rol, cuadrilla:r.cuadrilla, telefono:r.telefono, activo:r.activo, area:r.area, noEmpleado:r.noEmpleado, permisos: datos.permisos ? {...datos.permisos} : undefined};
-        if(i >= 0) c.usuarios[i] = pub; else c.usuarios.push(pub); LS.set('config', c); CFG = normalizarConfig(c);
+        const pub = {id, nombre:r.nombre, rol:r.rol, cuadrilla:r.cuadrilla, telefono:r.telefono, activo:r.activo, area:r.area, noEmpleado:r.noEmpleado, permisosExtra: extra, permisos: r.permisos};
+        if(i >= 0) c.usuarios[i] = {...c.usuarios[i], ...pub}; else c.usuarios.push(pub); LS.set('config', c); CFG = normalizarConfig(c);
       } else r = (await api('guardarUsuario', {datos})).usuario;
-      const i = LISTA_US.findIndex(x => x.id === r.id); if(i >= 0) LISTA_US[i] = r; else LISTA_US.push(r);
-      bajarConfig();                                   // la lista de entrada y los técnicos del folio se actualizan
+      const i = LISTA_US.findIndex(x => x.id === r.id); if(i >= 0) LISTA_US[i] = {...LISTA_US[i], ...r}; else LISTA_US.push(r);
+      if(!demo() && !esDemoUser()) bajarConfig();         // la lista de entrada y los técnicos del folio se actualizan
       const url = location.origin + location.pathname;
-      const msg = `Hola ${r.nombre}, ya tienes acceso a NODO, la app de folios FO.\n\n1. Abre en Chrome: ${url}\n2. Menú ⋮ > Agregar a pantalla principal\n3. Entra con tu usuario: ${r.acceso || r.noEmpleado || r.id} y ${r.pin ? 'tu PIN: ' + r.pin : 'el PIN que ya tienes'}${['ADMIN','INGRED','COORD'].includes(r.rol) ? '\n4. Ten a la mano Google Authenticator: la primera vez te pide escanear un código' : ''}\n\nNo compartas tu PIN.`;
-      o.querySelector('.mbody').innerHTML = `<div class="card"><h2>${nuevo ? 'Usuario dado de alta' : 'Cambios guardados'}</h2>
-        <div><b>${esc(r.nombre)}</b> · ${esc(r.id)}</div><div style="margin-top:6px">Usuario: <b style="font-size:18px">${esc(r.acceso || r.noEmpleado || r.id)}</b></div><div class="hint">${esc(r.cuadrilla || 'Sin cuadrilla')}${r.activo ? '' : ' · INACTIVO'}</div>
+      const msg = `Hola ${r.nombre}, ya tienes acceso a NODO, la app de folios FO.\n\n1. Abre en Chrome: ${url}\n2. Menú ⋮ > Agregar a pantalla principal\n3. Entra con tu usuario: ${r.acceso || r.noEmpleado || r.id} y ${r.pin ? 'tu PIN: ' + r.pin : 'el PIN que ya tienes'}${['ADMIN','INGRED','COORD'].includes(r.rol) ? '\n4. Ten a la mano Google Authenticator: la primera vez te pide escanear un código.' : ''}`;
+      o.querySelector('.mbody').innerHTML = `<div class="card">${coco('pulgar', nuevo ? 'Usuario dado de alta' : 'Cambios guardados', '', true)}
+        <div><b>${esc(r.nombre)}</b> · ${esc(r.id)} · ${esc(ROL_NOM[r.rol] || r.rol)}</div><div style="margin-top:6px">Usuario: <b style="font-size:18px">${esc(r.acceso || r.noEmpleado || r.id)}</b></div><div class="hint">${esc(r.cuadrilla || 'Sin cuadrilla')}${r.activo ? '' : ' · INACTIVO'}</div>
+        <div class="ures" style="margin-top:10px"><span>${esc(resumenPermisos(permDe(r)))}</span></div>
         ${r.pin ? `<div style="margin-top:10px">PIN: <b style="font-size:22px;letter-spacing:3px">${esc(r.pin)}</b></div><div class="hint">Anótalo o envíalo ahora: por seguridad ya no se podrá ver después.</div>` : ''}</div>
         ${r.telefono ? `<a class="btn verde" style="text-align:center;text-decoration:none" href="https://wa.me/${telWA(r.telefono)}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Enviar acceso por WhatsApp</a>` : '<div class="hint">Sin teléfono: copia el mensaje y envíaselo.</div>'}
         <button class="btn ghost" id="uCopia">Copiar mensaje de acceso</button>`;
@@ -2330,6 +2552,48 @@ function editarUsuario(u){
   };
 }
 
+/* ===== 0.47 · Probar cómo ve NODO cada rol o cada persona, sin tocar el servidor =====
+   - Usuario de demostración: "Ver como" cambia de rol con los datos de ejemplo.
+   - Vista previa desde Usuarios: abre NODO con el rol y los permisos de esa persona. En la app real se abre en el espacio
+     aparte de la demostración (sin datos del Sheets: solo los catálogos y nombres) y nada sale al servidor. */
+const esSimulado = () => !!USER && !!USER.simulado;
+function verComo(rol){
+  const base = USER.simulado ? USER.simulado.base : USER; if(!base || base.rol !== 'DEMO') return;
+  if(rol === 'DEMO') USER = base;
+  else { const ej = (CFG.usuarios || []).find(u => u.rol === rol && u.activo !== false && (u.cuadrilla || !deCampo(rol))) || {};
+    USER = {...base, rol, cuadrilla: ej.cuadrilla || '', area: ej.area || 'CORRECTIVO', permisosExtra: '', simulado: {base, etiqueta: ROL_NOM[rol] || rol}};
+    USER.permisos = permisos_(USER); }
+  LS.set('usuario', USER); reemplazar('#'); toast(rol === 'DEMO' ? 'De regreso a la demostración' : 'Viendo NODO como ' + (ROL_NOM[rol] || rol));
+}
+function elegirVerComo(){
+  const {o, cerrar} = ventana('Ver NODO como…', `<div class="mbody"><div class="hint" style="margin-top:0">Cambia de rol para revisar qué menús, botones y paneles ve cada uno. Usa los mismos datos de ejemplo; nada se guarda en el Sheets.</div>
+    <div class="ugrid">${ROLES.filter(([v]) => v !== 'DEMO').map(([v]) => `<button type="button" class="ucard" data-vc="${v}"><span class="uav" style="--c:${ROL_COLOR[v]}">${esc(iniciales(ROL_NOM[v]))}</span><span class="uinfo"><b>${esc(ROL_NOM[v])}</b><small>${esc(resumenPermisos(plantillaRol_(v, 'CORRECTIVO')))}</small></span></button>`).join('')}</div>
+    ${esSimulado() ? '<button type="button" class="btn ghost" data-vc="DEMO">Regresar a la demostración</button>' : ''}</div>`, '', true);
+  o.querySelectorAll('[data-vc]').forEach(b => b.onclick = () => { const r = b.dataset.vc; cerrar(); setTimeout(() => verComo(r), 60); });
+}
+async function vistaPrevia(u, perm){
+  const p = {rol: u.rol, area: u.area || 'CORRECTIVO'}; p.permisosExtra = JSON.stringify(ajustesDe_(p.rol, p.area, perm));
+  const vista = {...p, id: u.id || 'VISTA', nombre: u.nombre, cuadrilla: u.cuadrilla || '', telefono: '', simulado: {previa: true, etiqueta: u.nombre}};
+  vista.permisos = permisos_(vista);
+  if(demo() || esDemoUser()){             // en la demo: se cambia en el momento, con los datos de ejemplo
+    const base = USER.simulado && USER.simulado.base ? USER.simulado.base : USER;
+    MODALES.splice(0).forEach(f => { try{ f(); }catch(e){} });
+    USER = {...vista, id: base.id, simulado: {previa: true, base, etiqueta: u.nombre}}; LS.set('usuario', USER);
+    location.replace(location.pathname + '#'); router(); toast('Vista previa: así ve NODO ' + u.nombre); return;
+  }
+  if(!(await preguntar(`Se abre NODO como lo vería ${u.nombre} (${ROL_NOM[u.rol] || u.rol}), sin datos del Sheets y sin enviar nada. Para regresar toca "Salir" en la franja de arriba y entra con tu PIN. ¿Abrir la vista previa?`, 'Abrir vista previa'))) return;
+  const c = LS.get('config', {}) || {};
+  const min = {listas: c.listas || {}, clusters: c.clusters || {}, sugerencias: c.sugerencias, coberturas: c.coberturas, usuarios: (c.usuarios || []).map(x => ({id: x.id, nombre: x.nombre, rol: x.rol, cuadrilla: x.cuadrilla, area: x.area, activo: true}))};
+  try{ Object.keys(localStorage).filter(k => k.startsWith('fo.demo.')).forEach(k => localStorage.removeItem(k)); }catch(e){}
+  ESPACIO = 'fo.demo.'; LS.set('usuario', vista); LS.set('config', min);
+  localStorage.setItem('fo.espacio', 'demo'); location.replace(location.pathname + '#'); location.reload();
+}
+function salirSimulado(){
+  if(USER && USER.simulado && USER.simulado.base){ USER = USER.simulado.base; LS.set('usuario', USER); reemplazar(P('usr') ? '#usuarios' : '#'); toast('Fin de la vista previa'); return; }
+  try{ Object.keys(localStorage).filter(k => k.startsWith('fo.demo.') || k === 'fo.espacio').forEach(k => localStorage.removeItem(k)); indexedDB.deleteDatabase('folios-fo-demo'); }catch(e){}
+  location.replace(location.pathname + '#'); location.reload();
+}
+
 /* ===== Documentación de 2N =====
    Cada 2N: QR, capacidad de puertos, brazo y dónde quedó. El administrador carga el KMZ del proyecto
    (sus 2N quedan como pendientes) y descarga el mismo KMZ con lo documentado escrito en cada 2N.
@@ -2337,7 +2601,6 @@ function editarUsuario(u){
 const CAPACIDADES_2N = ['1x8', '1x16'];
 const RADIO_LIGA = 30;          // m: lo capturado a esta distancia de un 2N pendiente del KMZ se liga a él
 const COLOR_DOC = {DOCUMENTADO:'#1f8a4c', PENDIENTE:'#d93025', LOCAL:'#e0a400'};
-const ROLES_DOC = ['ADMIN','SUPERVISOR','SUPINT','TECNICO','AUXILIAR','EXTERNO'];
 /* ---- Documentación de 2N: reglas compartidas (las usa el servidor y el modo demo de la app) ---- */
 const RADIO_CAPA_ = 20;    // m: al cargar un KMZ, un 2N ya documentado a esta distancia de un 2N del KMZ se liga a él
 function docNorm_(s) { return String(s || '').toUpperCase().replace(/[\s-]/g, ''); }
@@ -2349,7 +2612,7 @@ function potNorm_(v) {
   if (!/^[-+]?\d{1,2}(\.\d{1,2})?$/.test(t) || Number(t) < -50 || Number(t) > 10) throw new Error('La potencia (POT) no es válida: escribe los dBm, por ejemplo -19.');
   return String(Number(t));
 }
-const docAdmin_ = u => u.rol === 'ADMIN' || Number((u.permisos || {}).docs) >= 3;    // administrador o ingeniero de red
+const docAdmin_ = u => nivel_(u, 'docEdit') >= 1;    // corregir, borrar y cargar KMZ
 function ingAplicar_(lista, id, ing, user) {
   if (!docAdmin_(user)) throw new Error('Solo el administrador puede hacer esto.');
   const r = lista.find(x => x.id === String(id));
@@ -2430,7 +2693,7 @@ function capaAplicar_(lista, capa, puntos, ahora) {
 let DOCS = LS.get('docs', {lista:[], capas:[], t:''});
 let MIS_DOCS = LS.get('misDocs', []);         // capturados en este teléfono; se borran ya confirmados por el servidor
 const guardarMisDocs = () => { LS.set('misDocs', MIS_DOCS); pintarPendientes(); };
-const puedeDoc = () => !!USER && (ROLES_DOC.includes(USER.rol) || puede('docs', 1));
+const puedeDoc = () => !!USER && (P('docCap') >= 1 || P('docVer') >= 1);
 const docsPorEnviar = () => MIS_DOCS.filter(x => !x.subido && x.usuario === (USER && USER.id)).length;
 
 let ING_PEND = LS.get('ingPend', []);          // cambios de ingeniería del administrador que aún no llegan al servidor
@@ -2448,7 +2711,7 @@ function vistaDocs(){
     m.set(x.id, {...(base||{}), ...x, lat:+x.lat, lng:+x.lng, estado:'DOCUMENTADO', _local: !x.subido});
   }
   ING_PEND.forEach(c => { const y = m.get(c.id); if(y) m.set(c.id, {...y, ...c.ing, _ingPend: true}); });
-  const ciego = !(admDocs() || puede('docs', 1));      // 0.46: las cuadrillas no ven lo ya documentado (solo lo suyo mientras se envía)
+  const ciego = !(admDocs() || P('docVer') >= 1);      // 0.46: las cuadrillas no ven lo ya documentado (solo lo suyo mientras se envía)
   return [...m.values()].filter(x => !ciego || x.estado !== 'DOCUMENTADO' || x._local);
 }
 function pendientesCerca(lat, lng, radio){
@@ -2569,8 +2832,8 @@ const textoDoc = x => `<b>${esc(x.qr || tituloDoc(x) || nomCierre(x) || x.nombre
 function pantallaDocs(sinBajar){
   if(!puedeDoc()) return reemplazar('#');
   $('#titulo').textContent = 'Documentación';
-  const admin = admDocs(), baja = admin || puede('docs', 2), v = vistaDocs();
-  const ciego = !(admin || puede('docs', 1));     // 0.46: las cuadrillas documentan y ven el mapa de pendientes, pero no lo ya documentado
+  const admin = admDocs(), baja = admin || P('docVer') >= 2, v = vistaDocs();
+  const ciego = !(admin || P('docVer') >= 1);     // 0.46: las cuadrillas documentan y ven el mapa de pendientes, pero no lo ya documentado
   const hechos = v.filter(x => x.estado === 'DOCUMENTADO' && (!ciego || x._local)), pend = v.filter(x => x.estado === 'PENDIENTE');
   const ancho = escritorio();
   $('#app').innerHTML = `<div class="dcols"><div>
@@ -2644,7 +2907,7 @@ function verDoc(id){
   const x = vistaDocs().find(y => y.id === id); if(!x) return;
   const corrige = admDocs() || x._local, puedeBorrar = admDocs() || (x._local && x.usuario === USER.id);
   const {o, cerrar} = ventana(x.qr || nomCierre(x) || '2N', `<div class="mbody">
-     ${x.mini ? `<img src="${x.mini}" alt="" class="fotoDoc" style="margin-bottom:8px">` : ''}${x.foto && x.foto !== '#' && (esAdmin() || puede('docs', 1)) ? `<a class="btn ghost sm" href="${esc(x.foto)}" target="_blank" rel="noopener" style="text-align:center;display:block;margin-bottom:8px">📷 Ver foto del cierre</a>` : ''}
+     ${x.mini ? `<img src="${x.mini}" alt="" class="fotoDoc" style="margin-bottom:8px">` : ''}${x.foto && x.foto !== '#' && P('docVer') >= 1 ? `<a class="btn ghost sm" href="${esc(x.foto)}" target="_blank" rel="noopener" style="text-align:center;display:block;margin-bottom:8px">📷 Ver foto del cierre</a>` : ''}
      <div class="card" style="margin:0">${textoDoc(x)}
        <div class="hint" style="margin-top:6px">${x.lat.toFixed(6)}, ${x.lng.toFixed(6)}${x.nombreKmz ? ' · en el KMZ: ' + esc(x.nombreKmz) : x.capa === '' ? ' · nuevo (no estaba en el KMZ)' : ''}</div>
        ${x.notas ? `<div style="margin-top:6px">${esc(x.notas)}</div>` : ''}
@@ -3903,7 +4166,7 @@ const MAT_CLAVE = MATERIALES.map(([h, n, u, g]) => ({k: invClave_(h), h, n, u, g
 const fmtQ = n => String(Math.round((Number(n) || 0) * 100) / 100);
 let INV = LS.get('inv', {movs:[], minimos:{alm:{}, cua:{}}, consumos:[], t:''});
 const guardarInv = () => { memoInv = null; LS.set('inv', INV); pintarPendientes(); };
-const invPorSubir = () => !USER || USER.rol === 'EXTERNO' ? 0 : INV.movs.filter(m => m.subida !== m.actualizado && (veTodo() || m.de === USER.cuadrilla)).length + (veTodo() && INV.minPend ? 1 : 0);
+const invPorSubir = () => !USER || !P('inv') ? 0 : INV.movs.filter(m => m.subida !== m.actualizado && (invJefe() || m.de === USER.cuadrilla)).length + (invJefe() && INV.minPend ? 1 : 0);
 const ordenU = (a, b) => (a !== ALMACEN) - (b !== ALMACEN) || a.localeCompare(b, 'es', {numeric:true});
 function ubicaciones(){
   const s = new Set([ALMACEN]);
@@ -3949,7 +4212,7 @@ const porConfirmar = cua => INV.movs.filter(m => !m.anulado && !m.conf && m.a ==
 async function apiInv(accion, datos){
   if(!demo()) return api(accion, datos);
   const s = LS.get('demoInv', {movs:{}, minimos:{alm:{}, cua:{}}}), r = (() => {
-    if(accion === 'inventario') return {movs: Object.values(s.movs).filter(m => veTodo() || m.de === USER.cuadrilla || m.a === USER.cuadrilla), minimos: s.minimos, consumos: []};
+    if(accion === 'inventario') return {movs: Object.values(s.movs).filter(m => verInv() || m.de === USER.cuadrilla || m.a === USER.cuadrilla), minimos: s.minimos, consumos: []};
     if(accion === 'guardarMov'){ const m = datos.mov, y = s.movs[m.id]; if(!y || String(y.actualizado) <= String(m.actualizado)) s.movs[m.id] = {...m, conf: m.conf || (y && y.conf)}; return {}; }
     if(accion === 'guardarMinimos'){ s.minimos = datos.minimos; return {}; }
     if(accion === 'confirmarMov'){ const m = s.movs[datos.id]; if(!m) throw new Error('No encontré esa entrega.');
@@ -3960,13 +4223,13 @@ async function apiInv(accion, datos){
 }
 let sincInvEnCurso = null;
 async function sincInv(){
-  if(!USER || USER.rol === 'EXTERNO' || (!demo() && !navigator.onLine)) return;
+  if(!USER || !P('inv') || (!demo() && !navigator.onLine)) return;
   if(sincInvEnCurso) return sincInvEnCurso;
   sincInvEnCurso = (async () => {
     try{
-      for(const m of INV.movs.filter(m => m.subida !== m.actualizado && (veTodo() || m.de === USER.cuadrilla))){
+      for(const m of INV.movs.filter(m => m.subida !== m.actualizado && (invJefe() || m.de === USER.cuadrilla))){
         try{ const v = m.actualizado, {subida, error, ...mov} = m; await apiInv('guardarMov', {mov}); m.subida = v; m.error = ''; }catch(e){ m.error = String(e.message || e); } }
-      if(veTodo()){
+      if(invJefe()){
         if(INV.minPend){ try{ await apiInv('guardarMinimos', {minimos: INV.minimos}); INV.minPend = false; }catch(e){} }
       }
       const j = await apiInv('inventario', {});
@@ -4058,7 +4321,7 @@ function pantallaInventario(sinBajar){
 
 /* --- Conteo de una ubicación (el inicial y los de cada mes) --- */
 function pantallaConteo(u, id){
-  if(!veTodo()) return reemplazar('#inventario');
+  if(!invJefe()) return reemplazar('#inventario');
   const prev = id ? INV.movs.find(x => x.id === id) : null;
   if(prev) u = prev.a;
   $('#titulo').textContent = 'Conteo · ' + nombreU(u);
@@ -4089,7 +4352,7 @@ function pantallaConteo(u, id){
 
 /* --- Movimiento: entrada, entrega, traspaso, devolución o merma --- */
 function pantallaMov(id){
-  if(!veTodo()) return reemplazar('#inventario');
+  if(!invJefe()) return reemplazar('#inventario');
   const prev = id ? INV.movs.find(x => x.id === id) : null; if(id && !prev) return reemplazar('#inv/movs');
   if(prev && prev.tipo === 'CONTEO') return pantallaConteo(prev.a, prev.id);
   const us = ubicaciones(), cuas = us.filter(x => x !== ALMACEN), uSel = sessionStorage.getItem('fo.invU'), enCua = cuas.includes(uSel);
@@ -4157,7 +4420,7 @@ function pantallaMovs(sinBajar){
   if(!sinBajar && invViejo()) sincInv().then(() => { if(location.hash === '#inv/movs' && !MODALES.length) pantallaMovs(true); });
 }
 function pantallaMinimos(){
-  if(!veTodo()) return reemplazar('#inventario');
+  if(!invJefe()) return reemplazar('#inventario');
   $('#titulo').textContent = 'Stock mínimo';
   const tab = sessionStorage.getItem('fo.invM') || 'alm';
   $('#app').innerHTML = `<div class="card"><div class="chips" id="nTab"><button type="button" class="chip ${tab === 'alm' ? 'on' : ''}" data-t="alm">Almacén</button><button type="button" class="chip ${tab === 'cua' ? 'on' : ''}" data-t="cua">Cada cuadrilla</button></div>
@@ -4196,7 +4459,7 @@ function pantallaMiMaterial(sinBajar){
 
 /* --- Traspaso hecho por la cuadrilla: de su material a otra cuadrilla (la otra confirma al recibir) --- */
 function pantallaTraspaso(){
-  const cua = USER && USER.cuadrilla; if(!cua || veTodo()) return reemplazar('#inventario');
+  const cua = USER && USER.cuadrilla; if(!cua || invJefe() || !P('inv')) return reemplazar('#inventario');
   $('#titulo').textContent = 'Pasar material';
   const st = stockDe(cua), otras = ubicaciones().filter(u => u !== ALMACEN && u !== cua);
   const con = MAT_CLAVE.filter(m => (st.stock[m.k] || 0) > 0);
@@ -4231,10 +4494,10 @@ function pantallaTraspaso(){
 const PREV_PUBLICO = true;
 const esPrev = () => !!USER && USER.area === 'PREVENTIVO' && deCampo(USER.rol);
 // OTs y recorrido: cuadrillas de preventivo, supervisor y administrador
-const prevVisible = () => !!USER && (esAdmin() || esPrev() || esSuper() || puede('prev', 1) || localStorage.getItem('fo.prevPrueba') === '1');
+const prevVisible = () => !!USER && (P('prevVer') >= 1 || P('prevCap') >= 1 || localStorage.getItem('fo.prevPrueba') === '1');
 // IDR: además lo reportan técnicos y auxiliares de GTB (solo ven lo suyo); póliza no
-const idrVisible = () => !!USER && (prevVisible() || deCampo(USER.rol));
-const atiendeIdr = () => !!USER && (esAdmin() || esPrev() || esInterno());   // el supervisor GTB solo los ve
+const idrVisible = () => !!USER && (P('idrCap') >= 1 || P('idrVer') >= 1);
+const atiendeIdr = () => P('idrCap') >= 2;   // el supervisor GTB solo los ve
 const INC_PREV_BASE = ['GASA CAÍDA', 'GAZA EN LOOP', 'GAZA SIN DISPOSITIVO', 'CIERRE CAÍDO'];
 const incPrev = () => (CFG.listas && CFG.listas.INC_PREV && CFG.listas.INC_PREV.length) ? CFG.listas.INC_PREV : INC_PREV_BASE;
 const MAT_PREV = [['RAQUETAS ', 'Raquetas', 'pza'], ['ETIQUETAS ', 'Etiquetas', 'pza'], ['ACERO', 'Acero', 'm']];   // salen del almacén
@@ -4242,7 +4505,7 @@ const FOTOS_PREV = [['antes', 'Antes'], ['durante', 'Durante'], ['despues', 'Des
 const ORIGEN_PREV = {RECORRIDO: 'Recorrido del mes', FUERA: 'Fuera del recorrido', IDR: 'IDR'};
 let PREV = LS.get('prev', {ots: [], t: ''});
 const guardarPrev = () => { memoInv = null; LS.set('prev', PREV); pintarPendientes(); };
-const prevPorSubir = () => USER ? PREV.ots.filter(o => o.subida !== o.actualizado && (veTodo() || o.cuadrilla === USER.cuadrilla)).length : 0;
+const prevPorSubir = () => USER ? PREV.ots.filter(o => o.subida !== o.actualizado && (mandaPrev() || o.cuadrilla === USER.cuadrilla)).length : 0;
 const consumoDeOt = o => ({cuadrilla: o.cuadrilla, fecha: o.fin, folio: 'OT ' + o.ot, items: o.mat || {}});
 const cuadrillasPrev = () => [...new Set((CFG.usuarios || []).filter(u => u.area === 'PREVENTIVO' && u.cuadrilla && deCampo(u.rol)).map(u => u.cuadrilla))].sort((a, b) => a.localeCompare(b, 'es', {numeric: true}));
 const fechaCorta = v => { if(!v) return ''; const [f, h] = String(v).split('T'), [y, m, d] = f.split('-'); return `${d}/${m}/${y.slice(2)} ${(h || '').slice(0, 5)}`.trim(); };
@@ -4267,7 +4530,7 @@ async function subirPrev(){
   if(subiendoPrev || !USER || (!demo() && !navigator.onLine)) return;
   subiendoPrev = true; let cambio = false;
   try{
-    for(const o of PREV.ots.filter(o => o.subida !== o.actualizado && (veTodo() || o.cuadrilla === USER.cuadrilla))){
+    for(const o of PREV.ots.filter(o => o.subida !== o.actualizado && (mandaPrev() || o.cuadrilla === USER.cuadrilla))){
       try{
         const v = o.actualizado, fotos = {};
         for(const [k] of FOTOS_PREV) if((o._pend || {})[k]){ const b = await IDB.traer(o._pend[k]); if(b) fotos[k] = await blobAb64(b); }
@@ -4302,7 +4565,7 @@ function pantallaPrev(sinBajar){
   const nomMes = m => { const [y, n] = m.split('-'); return ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'][+n - 1] + ' ' + y; };
   const porCua = {}; vis.forEach(o => { porCua[o.cuadrilla] = (porCua[o.cuadrilla] || 0) + 1; });
   $('#app').innerHTML = `${PREV_PUBLICO ? '' : '<div class="card"><div class="hint warn" style="margin:0">En construcción: por ahora solo tú ves esta sección.</div></div>'}
-   ${esOficina() || USER.rol === 'SUPERVISOR' ? '' : `<button class="accion" onclick="ir('#prev/nueva')"><span class="ic">＋</span><span>Nueva OT preventiva<small>Fotos, material y script para WhatsApp</small></span></button>`}
+   ${!P('prevCap') ? '' : `<button class="accion" onclick="ir('#prev/nueva')"><span class="ic">＋</span><span>Nueva OT preventiva<small>Fotos, material y script para WhatsApp</small></span></button>`}
    ${tarjetaRecorrido(mes)}
    <div class="card"><h2>OTs</h2><div class="row" style="align-items:center"><select id="pvMes" style="flex:1">${meses.map(m => `<option value="${m}" ${m === mes ? 'selected' : ''}>${nomMes(m)}</option>`).join('')}</select>
      <div style="flex:0 0 auto;text-align:right"><div class="big" style="font-size:26px">${vis.length}</div><div class="hint" style="margin:0">OTs</div></div></div>
@@ -4312,7 +4575,7 @@ function pantallaPrev(sinBajar){
          <span class="nom"><b>OT ${esc(o.ot)}</b> · ${esc(o.incidencia)}<small>${esc([o.brazo, fechaCorta(o.termino), verPrevTodo() ? o.cuadrilla : ''].filter(Boolean).join(' · '))}</small></span>
          <span class="estado ${o.error ? 'error' : o.subida === o.actualizado ? 'enviado' : 'pendiente'}">${o.error ? 'Error' : o.subida === o.actualizado ? 'Enviada' : 'Por enviar'}</span></div>`).join('')
        : '<div class="vacio">Sin OTs en este mes.</div>'}</div></div>
-   ${comoAdmin() ? `<div class="card"><h2>Incidencias de preventivo</h2><div class="hint">${esc(incPrev().join(', '))}</div><button class="btn ghost sm" id="pvInc">Editar lista</button></div>` : ''}`;
+   ${mandaPrev() ? `<div class="card"><h2>Incidencias de preventivo</h2><div class="hint">${esc(incPrev().join(', '))}</div><button class="btn ghost sm" id="pvInc">Editar lista</button></div>` : ''}`;
   $('#pvMes').onchange = e => { sessionStorage.setItem('fo.prevMes', e.target.value); pantallaPrev(true); };
   document.querySelectorAll('[data-o]').forEach(el => el.onclick = () => ir('#prev/ot/' + el.dataset.o));
   const bi = $('#pvInc'); if(bi) bi.onclick = editarIncPrev;
@@ -4461,7 +4724,7 @@ function pantallaOtPrev(id){
 function verOtPrev(id){
   const o = PREV.ots.find(x => x.id === id); if(!o || !prevVisible()) return reemplazar('#prev');
   $('#titulo').textContent = 'OT ' + o.ot;
-  const puede = mando() || (!esSuper() && o.cuadrilla === USER.cuadrilla);
+  const puede = mandaPrev() || (P('prevCap') >= 1 && o.cuadrilla === USER.cuadrilla);
   const foto = ([k, t]) => { const src = (o.minis || {})[k], url = (o.fotos || {})[k] && o.fotos[k].url !== '#' ? o.fotos[k].url : '';
     return `<div class="fslot ver">${src ? `<img src="${src}" alt="">` : '<span class="fmas">—</span>'}<b>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${t}</a>` : t}</b></div>`; };
   $('#app').innerHTML = `<div class="card"><div class="row" style="align-items:center"><div style="flex:1"><b style="font-size:18px">${esc(o.incidencia)}</b><div class="hint" style="margin:2px 0 0">${esc(ORIGEN_PREV[o.origen] || o.origen)} · ${esc(o.brazo)}</div></div>
@@ -4565,8 +4828,8 @@ function infoBrazo(b, r, mes){
 }
 function tarjetaRecorrido(mes){
   const rs = recsDelMes(mes);
-  if(!rs.length) return `<div class="card"><h2>Recorrido de ${NOM_MES(mes)}</h2><div class="hint" style="margin-top:0">${comoAdmin() ? 'Carga el KMZ de brazos del mes.' : 'Aún no se carga el recorrido de este mes.'}</div>
-    ${comoAdmin() ? '<label class="btn sec" style="text-align:center;display:block">⬆️ Cargar KMZ de brazos<input type="file" id="rcKmz" accept=".kmz,.kml,application/vnd.google-earth.kmz,application/zip,application/octet-stream" hidden></label>' : ''}</div>`;
+  if(!rs.length) return `<div class="card"><h2>Recorrido de ${NOM_MES(mes)}</h2><div class="hint" style="margin-top:0">${mandaPrev() ? 'Carga el KMZ de brazos del mes.' : 'Aún no se carga el recorrido de este mes.'}</div>
+    ${mandaPrev() ? '<label class="btn sec" style="text-align:center;display:block">⬆️ Cargar KMZ de brazos<input type="file" id="rcKmz" accept=".kmz,.kml,application/vnd.google-earth.kmz,application/zip,application/octet-stream" hidden></label>' : ''}</div>`;
   return rs.map(r => { const hechos = r.brazos.filter(b => b.estado === 'CONCLUIDO'), kmT = r.brazos.reduce((s, b) => s + b.km, 0), kmH = hechos.reduce((s, b) => s + b.km, 0);
     const grupo = t => { const bs = r.brazos.filter(b => b.t === t); return bs.length ? `<div class="seccion" style="margin:12px 0 2px">${t.charAt(0) + t.slice(1).toLowerCase()}</div>${bs.map(b => { const n = otsDeBrazo(b, mes).length;
       return `<div class="item" data-rb="${esc(r.id)}|${esc(b.n)}" style="cursor:pointer"><span style="width:10px;height:10px;border-radius:50%;background:${colorBrazo(b, mes)};flex:none"></span>
@@ -4576,8 +4839,8 @@ function tarjetaRecorrido(mes){
       <div style="height:8px;border-radius:4px;background:var(--fondo);overflow:hidden;margin:6px 0"><div style="height:100%;width:${Math.round(hechos.length / r.brazos.length * 100)}%;background:var(--ok)"></div></div>
       <div class="hint" style="margin:0">${hechos.length} de ${r.brazos.length} brazos concluidos · ${kmH.toFixed(1)} de ${kmT.toFixed(1)} km${REC.marcas.length ? ' · ' + REC.marcas.length + ' por enviar' : ''}</div>
       ${grupo('TRONCAL PRIMARIA')}${grupo('TRONCAL SECUNDARIA')}
-      <div class="row" style="margin-top:10px"><button class="btn ghost sm" data-rmapa="${esc(r.id)}" style="flex:1">🗺️ Mapa</button>${veTodo() || puede('prev', 2) ? `<button class="btn ghost sm" data-rxls="${esc(r.id)}" style="flex:1">⬇️ Excel</button><button class="btn ghost sm" data-rkmz="${esc(r.id)}" style="flex:1">⬇️ KMZ</button>` : ''}</div></div>`; }).join('')
-    + (comoAdmin() ? '<label class="btn ghost sm" style="text-align:center;display:block;margin-bottom:12px">⬆️ Cargar otro KMZ de brazos<input type="file" id="rcKmz" accept=".kmz,.kml,application/vnd.google-earth.kmz,application/zip,application/octet-stream" hidden></label>' : '');
+      <div class="row" style="margin-top:10px"><button class="btn ghost sm" data-rmapa="${esc(r.id)}" style="flex:1">🗺️ Mapa</button>${P('prevVer') >= 2 ? `<button class="btn ghost sm" data-rxls="${esc(r.id)}" style="flex:1">⬇️ Excel</button><button class="btn ghost sm" data-rkmz="${esc(r.id)}" style="flex:1">⬇️ KMZ</button>` : ''}</div></div>`; }).join('')
+    + (mandaPrev() ? '<label class="btn ghost sm" style="text-align:center;display:block;margin-bottom:12px">⬆️ Cargar otro KMZ de brazos<input type="file" id="rcKmz" accept=".kmz,.kml,application/vnd.google-earth.kmz,application/zip,application/octet-stream" hidden></label>' : '');
 }
 // KMZ de cierre del recorrido: brazos pintados por estado + las OTs del mes como puntos
 function kmlCierreRec(r, mes){
@@ -4649,7 +4912,7 @@ const CAMPOS_LEV = {
 const CONEX_LEV = {AEREO: ['Aéreo', '#2c3440'], SUBTERRANEO: ['Subterráneo', '#b45309']};
 let LEV = LS.get('lev', {lista: [], t: ''});
 const guardarLev = () => { LS.set('lev', LEV); pintarPendientes(); };
-const levPorSubir = () => comoAdmin() ? LEV.lista.filter(l => l.subida !== l.actualizado).length : 0;
+const levPorSubir = () => P('lev') ? LEV.lista.filter(l => l.subida !== l.actualizado).length : 0;
 const levDe = id => LEV.lista.find(l => l.id === id);
 const tocarLev = L => { L.actualizado = new Date().toISOString(); guardarLev(); };
 const metrosConex = (L, c) => { const a = L.puntos.find(p => p.id === c.a), b = L.puntos.find(p => p.id === c.b); return a && b ? Math.round(docMetros_(a.lat, a.lng, b.lat, b.lng)) : 0; };
@@ -4668,7 +4931,7 @@ async function apiLev(accion, datos){
 }
 let subiendoLev = false;
 async function subirLev(){
-  if(subiendoLev || !comoAdmin() || (!demo() && !navigator.onLine)) return;
+  if(subiendoLev || !P('lev') || (!demo() && !navigator.onLine)) return;
   subiendoLev = true; let cambio = false;
   try{ for(const L of LEV.lista.filter(l => l.subida !== l.actualizado)){
     try{
@@ -4683,7 +4946,7 @@ async function subirLev(){
   if(cambio){ guardarLev(); if(/^#lev/.test(location.hash) && !enFormulario() && !MODALES.length) router(); }
 }
 async function bajarLev(){
-  if(!comoAdmin() || (!demo() && !navigator.onLine)) return;
+  if(!P('lev') || (!demo() && !navigator.onLine)) return;
   try{ const j = await apiLev('levantamientos', {});
     for(const r of j.lista){ const k = LEV.lista.findIndex(x => x.id === r.id), loc = LEV.lista[k];
       if(loc && (loc.subida !== loc.actualizado || String(loc.actualizado) >= String(r.actualizado))) continue;
@@ -4692,7 +4955,7 @@ async function bajarLev(){
     LEV.t = new Date().toISOString(); guardarLev(); await subirLev(); }catch(e){ console.log('lev', e); }
 }
 function pantallaLevs(sinBajar){
-  if(!comoAdmin()) return reemplazar('#');
+  if(!P('lev')) return reemplazar('#');
   $('#titulo').textContent = 'Levantamientos';
   const ls = [...LEV.lista].sort((a, b) => String(b.actualizado).localeCompare(String(a.actualizado)));
   const cuenta = (L, t) => L.puntos.filter(p => p.tipo === t).length;
@@ -4723,7 +4986,7 @@ function gpsLev(){
   });
 }
 function pantallaLev(id){
-  const L = levDe(id); if(!comoAdmin()) return reemplazar('#'); if(!L) return reemplazar('#lev');
+  const L = levDe(id); if(!P('lev')) return reemplazar('#'); if(!L) return reemplazar('#lev');
   $('#titulo').textContent = L.nombre;
   const auto = LS.get('levAuto', true), ult = L.puntos[L.puntos.length - 1];
   const cuenta = t => L.puntos.filter(p => p.tipo === t).length, metros = L.conex.reduce((s, c) => s + metrosConex(L, c), 0);
@@ -4997,7 +5260,7 @@ function pantallaIdr(sinBajar){
         <span class="nom"><b>${esc(i.tipo)}</b>${i.brazo ? ' · ' + esc(i.brazo) : ''}<small style="color:${idrVencido(i) ? 'var(--err)' : 'inherit'}">${esc(plazoIdr(i))}${i.atiende ? ' · ' + esc(i.atiende) : ''}${i.subida !== i.actualizado ? ' · por enviar' : ''}</small></span>
         <span class="estado ${i.estado === 'ATENDIDO' ? 'enviado' : i.prioridad === 'CRITICA' || idrVencido(i) ? 'error' : 'pendiente'}">${i.estado === 'PENDIENTE' ? PRIO_IDR[i.prioridad][0] : EST_IDR[i.estado]}</span></div>`).join('') : '<div class="vacio">Nada aquí.</div>'}</div>
      ${vis.length && f === 'ABIERTOS' ? '<button class="btn ghost sm" id="idMapa" style="margin-top:8px">🗺️ Ver en el mapa</button>' : ''}</div>
-   ${comoAdmin() ? `<div class="card"><h2>Tipos de anomalía</h2><div class="hint">${esc(tiposIdr().map(([t, p]) => `${t} (${PRIO_IDR[p][0].toLowerCase()})`).join(', '))}</div><button class="btn ghost sm" id="idTipos">Editar lista</button></div>` : ''}`;
+   ${mandaPrev() ? `<div class="card"><h2>Tipos de anomalía</h2><div class="hint">${esc(tiposIdr().map(([t, p]) => `${t} (${PRIO_IDR[p][0].toLowerCase()})`).join(', '))}</div><button class="btn ghost sm" id="idTipos">Editar lista</button></div>` : ''}`;
   document.querySelectorAll('#idF .chip').forEach(b => b.onclick = () => { sessionStorage.setItem('fo.idrF', b.dataset.f); pantallaIdr(true); });
   document.querySelectorAll('[data-i]').forEach(el => el.onclick = () => ir('#idr/ver/' + el.dataset.i));
   const bm = $('#idMapa'); if(bm) bm.onclick = () => abrirMapa('', null, {soloVer: true, titulo: 'IDR por atender', puntos: vis.map(i => ({lat: +i.lat, lng: +i.lng, color: i.prioridad === 'CRITICA' || idrVencido(i) ? '#d93025' : '#e0a400',
@@ -5058,9 +5321,9 @@ function verIdr(id){
      ${i.nota ? `<div style="margin-top:8px">${esc(i.nota)}</div>` : ''}
      <div class="hint">${esc([i.cluster, i.brazo, coordsTexto([+i.lat, +i.lng])].filter(Boolean).join(' · '))}<br>Reportó ${esc(i.reporto)} · ${esc(fmtFecha(local(i.fecha)).slice(0, 16))}${i.atiende ? '<br>Atiende: ' + esc(i.atiende) : ''}${i.ot ? ' · OT ' + esc(i.ot) : ''}</div>
      <div class="row" style="margin-top:8px"><a class="btn ghost sm" style="flex:1;text-align:center;text-decoration:none" href="${mapsUrl(i.lat, i.lng)}" target="_blank" rel="noopener">🧭 Cómo llegar</a>
-       ${i.foto && i.foto.url !== '#' && comoAdmin() ? `<a class="btn ghost sm" style="flex:1;text-align:center;text-decoration:none" href="${esc(i.foto.url)}" target="_blank" rel="noopener">📷 Foto</a>` : ''}</div></div>`;
+       ${i.foto && i.foto.url !== '#' && P('idrVer') >= 1 ? `<a class="btn ghost sm" style="flex:1;text-align:center;text-decoration:none" href="${esc(i.foto.url)}" target="_blank" rel="noopener">📷 Foto</a>` : ''}</div></div>`;
   $('#bar').classList.remove('hidden');
-  $('#bar').innerHTML = i.estado === 'ATENDIDO' ? `<button class="btn ghost" onclick="volver('#idr')">Regresar</button>${mando() ? '<button class="btn ghost" id="ivRe">Reabrir</button>' : ''}`
+  $('#bar').innerHTML = i.estado === 'ATENDIDO' ? `<button class="btn ghost" onclick="volver('#idr')">Regresar</button>${mandaPrev() ? '<button class="btn ghost" id="ivRe">Reabrir</button>' : ''}`
     : !puedeAtender ? `<button class="btn ghost" onclick="volver('#idr')">Regresar</button>`
     : i.estado === 'PENDIENTE' ? `<button class="btn ghost" onclick="volver('#idr')" style="flex:.5">Regresar</button><button class="btn" id="ivTomar">Lo atiendo</button>`
     : `<button class="btn ghost" id="ivSoltar" style="flex:.6">Soltar</button><button class="btn verde" id="ivOt">Registrar OT</button>`;
@@ -5079,16 +5342,16 @@ let REP = LS.get('reportes', {lista: [], vistos: {}, t: ''});
 const firmaRep = () => REP.lista.map(r => r.id + r.actualizado + r.estado).join('|');
 const guardarRep = () => { LS.set('reportes', REP); pintarPendientes(); };
 const misReportes = () => REP.lista.filter(r => r.usuario === (USER && USER.id)).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
-const repPorSubir = () => USER ? REP.lista.filter(r => r.subida !== r.actualizado && (esAdmin() || r.usuario === USER.id)).length : 0;
+const repPorSubir = () => USER ? REP.lista.filter(r => r.subida !== r.actualizado && (P('avisos') || r.usuario === USER.id)).length : 0;
 const repNuevos = () => REP.lista.filter(r => r.estado === 'NUEVO').length;
 const repSinLeer = () => misReportes().filter(r => r.respuesta && REP.vistos[r.id] !== r.actualizado).length;     // respuestas que aún no ve quien reportó
 async function apiRep(accion, datos){
   if(!demo()) return api(accion, datos);
   const s = LS.get('demoRep', {}), r = (() => {
-    if(accion === 'reportes') return {reportes: Object.values(s).filter(x => esAdmin() || x.usuario === USER.id)};
+    if(accion === 'reportes') return {reportes: Object.values(s).filter(x => P('avisos') || x.usuario === USER.id)};
     const x = datos.reporte, y = s[x.id];
     if(!y) s[x.id] = {...x, usuario: USER.id, nombre: USER.nombre, rol: USER.rol, cuadrilla: USER.cuadrilla, estado: 'NUEVO', respuesta: '', foto: datos.foto ? {id: 'demo', url: '#'} : null};
-    else if(esAdmin()) s[x.id] = {...y, estado: x.estado, respuesta: x.respuesta, respondio: USER.nombre, actualizado: x.actualizado};
+    else if(P('avisos')) s[x.id] = {...y, estado: x.estado, respuesta: x.respuesta, respondio: USER.nombre, actualizado: x.actualizado};
     return {reporte: s[x.id]};
   })();
   LS.set('demoRep', s); return {ok: true, ...r};
@@ -5099,7 +5362,7 @@ async function sincRep(){
   if(sincRepEnCurso) return sincRepEnCurso;
   sincRepEnCurso = (async () => {
     try{
-      for(const r of REP.lista.filter(r => r.subida !== r.actualizado && (esAdmin() || r.usuario === USER.id))){
+      for(const r of REP.lista.filter(r => r.subida !== r.actualizado && (P('avisos') || r.usuario === USER.id))){
         try{ const v = r.actualizado, {subida, _foto, ...reporte} = r, datos = {reporte};
           if(_foto){ const b = await IDB.traer(_foto); if(b) datos.foto = await blobAb64(b); }
           const j = await apiRep('guardarReporte', datos); Object.assign(r, j.reporte, {subida: j.reporte.actualizado || v}); delete r._foto;
@@ -5159,7 +5422,7 @@ const filaRep = (r, conQuien) => `<div class="item" data-rep="${esc(r.id)}" styl
     ${r.respuesta ? `<small style="color:var(--txt);margin-top:4px">↳ ${esc(r.respuesta)}</small>` : ''}</span><span class="estado ${ESTADOS_REP[r.estado] ? ESTADOS_REP[r.estado][1] : 'pendiente'}">${ESTADOS_REP[r.estado] ? ESTADOS_REP[r.estado][0] : esc(r.estado)}</span></div>`;
 function verReporte(id){
   const r = REP.lista.find(x => x.id === id); if(!r) return;
-  const admin = esAdmin();
+  const admin = P('avisos') >= 1;
   if(r.usuario === USER.id && r.respuesta){ REP.vistos[r.id] = r.actualizado; guardarRep(); pintarAvisoRep(); }
   const {o, cerrar} = ventana('Reporte', `<div class="mbody"><div class="card" style="margin:0 0 12px"><div class="lista"><div class="f"><b>${esc(r.nombre || '')}</b><span class="estado ${ESTADOS_REP[r.estado][1]}">${ESTADOS_REP[r.estado][0]}</span></div></div>
       <div class="hint" style="margin:2px 0 8px">${esc([r.rol, r.cuadrilla, fmtFecha(local(r.fecha)).slice(0, 16)].filter(Boolean).join(' · '))}</div>
@@ -5180,7 +5443,7 @@ function verReporte(id){
     cerrar(); toast('Reporte actualizado'); setTimeout(() => { if(location.hash === '#reportes') pantallaReportes(true); }, 80); };
 }
 function pantallaReportes(sinBajar){
-  if(!esAdmin()) return reemplazar('#ajustes');
+  if(!P('avisos')) return reemplazar('#ajustes');
   $('#titulo').textContent = 'Reportes';
   const f = sessionStorage.getItem('fo.repF') || 'ABIERTOS';
   const lista = REP.lista.filter(r => f === 'TODOS' || (f === 'ABIERTOS' ? r.estado !== 'RESUELTO' : r.estado === 'RESUELTO')).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
@@ -5345,7 +5608,7 @@ async function bajarJumpeos(){
   }catch(e){ console.log('jumpeos', e); }
 }
 function pantallaJumpeos(sinBajar){
-  if(!puedeCat()){ reemplazar('#'); return; }
+  if(!P('jump')){ reemplazar('#'); return; }
   $('#titulo').textContent = 'Jumpeos';
   const q0 = (document.querySelector('#jBus') || {}).value || '';
   $('#app').innerHTML = `<div class="card"><input id="jBus" placeholder="Buscar OLT, F/S/P, troncal-posición o para qué" value="${esc(q0)}">
@@ -5440,7 +5703,7 @@ const LISTAS_CAT = [['CAUSA', 'Causas de daño'], ['FALLA', 'Fallas reportadas']
   ['SUPERVISOR', 'Supervisor del distrito'], ['POTENCIA', 'Potencias'], ['INC_PREV', 'Incidencias de preventivo'], ['INC_PROY', 'Incidencias de proyectos']];
 const baseLista = k => k === 'INC_PREV' ? INC_PREV_BASE : k === 'INC_PROY' ? TIPOS_INC : [];
 const listaCat = k => (CFG.listas && CFG.listas[k] && CFG.listas[k].length) ? CFG.listas[k] : baseLista(k);
-const puedeCat = () => esAdmin() || (!!USER && (USER.rol === 'INGRED' || USER.rol === 'SUPINT'));
+const puedeCat = () => P('cat') >= 1;
 const clusterBase = n => MAY(n).replace(/^AMPLIACION /, '').replace(/(_\d+)?_A$/, '').replace(/ \d+$/, '').trim();
 async function guardarCat(accion, datos, local){
   if(demo() || esDemoUser()){ const c = LS.get('config', null) || structuredClone(CONFIG_DEMO); local(c); LS.set('config', c); CFG = normalizarConfig(c); return; }
@@ -5667,7 +5930,7 @@ function xlsxRico(hojas){
    · Avance de preventivo en el formato de la coordinadora (ID del Excel mensual de brazos, USUARIO y CUADRILLA de quien lo concluyó).
    · Reporte semanal para GTB: hoja LAYAOUT con el avance y la gráfica de pastel, y la hoja de la semana con las OTs y sus fotos.
    · Material usado en las OTs de preventivo y reporte de IDR. Todo se arma en el teléfono o la computadora; las fotos las da el servidor. */
-const verInformes = () => !!USER && (mando() || puede('prev', 2) || puede('reporte', 2));
+const verInformes = () => P('repCoord') >= 1;
 const FALLA_GTB_BASE = {'GASA CAÍDA': 'GASA - GSA', 'GASA SIN DISPOSITIVOS': 'GASA - GSA', 'GAZA EN LOOP': 'GASA - GSA', 'GAZA SIN DISPOSITIVO': 'GASA - GSA', 'GASA EN LOOP': 'GASA - GSA'};
 function fallaGtb(inc){                  // código de falla de GTB para cada incidencia (Catálogos > Incidencias de preventivo)
   const k = MAY(inc).trim(), m = {}; ((CFG.listas || {}).INC_PREV_GTB || []).forEach(x => { const [a, b] = String(x).split('|'); if(a && b) m[MAY(a).trim()] = b.trim(); });
@@ -5713,7 +5976,7 @@ function pantallaInformes(){
    <div class="card"><h2>📈 Avance de preventivo</h2><div class="hint" style="margin-top:0">Formato de la coordinadora: ID, troncal, brazo, medidas, OTs, fechas, estatus, usuario y cuadrilla.</div>
      ${rs.length ? rs.map(r => { const con = r.brazos.filter(b => b.gid).length;
        return `<div class="item"><span class="nom"><b>${esc(r.nombre)}</b><small>${r.brazos.length} brazos · ${con ? `${con} con ID` : '<span style="color:var(--warn)">sin ID: carga el Excel de brazos</span>'}</small></span></div>
-       <div class="row">${puede('prev', 2) || mando() ? `<label class="btn ghost sm" style="text-align:center;flex:1">⬆️ Excel de brazos (ID)<input type="file" data-iids="${esc(r.id)}" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></label>` : ''}
+       <div class="row">${mandaPrev() || P('prevVer') >= 3 ? `<label class="btn ghost sm" style="text-align:center;flex:1">⬆️ Excel de brazos (ID)<input type="file" data-iids="${esc(r.id)}" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></label>` : ''}
          <button class="btn sm" data-iav="${esc(r.id)}" style="flex:1">⬇️ Avance</button></div>`; }).join('') : `<div class="hint">No hay recorrido cargado en ${NOM_MES(mes)}.</div>`}</div>
    <div class="card"><h2>🗓️ Reporte semanal para GTB</h2><div class="hint" style="margin-top:0">Hoja LAYAOUT con el avance y la gráfica, y la hoja de la semana con cada OT y sus 3 fotos.</div>
      <label>Semana</label><select id="iSem">${semanas.map(l => `<option value="${l.toISOString()}">${nomSem(l)}</option>`).join('')}</select>
@@ -6120,7 +6383,7 @@ function sugerenciasPara(causa){
 function tipico(h, causa){ const x = sugerenciasPara(causa).find(([k]) => k === h); return x ? x[1] : null; }
 
 function pantallaFolio(id){
-  if(esOficina()){ toast('Tu usuario es de consulta: no captura folios.'); return reemplazar('#'); }
+  if(id ? !P('folCor') : !P('folCap')){ toast(id ? 'Tu usuario no corrige folios.' : 'Tu usuario no captura folios.'); return reemplazar('#'); }
   let edit = id ? FOLIOS.find(f=>f.id===id) : null;
   if(id && !edit){                                  // folio del servidor: se trae una copia al teléfono para corregirlo
     const r = REMOTOS.find(f => f.id === id);
@@ -6240,7 +6503,7 @@ function pantallaFolio(id){
     if(t && !fd.value) fd.value = hoyISO();          // escribió la hora sin fecha: se toma hoy
     const f = fd.value;
     document.querySelector(`[data-c="${k}"]`).value = f ? `${f}T${t}` : ''; };
-  const jefe = esAdmin() || esSuper();
+  const jefe = P('folVer') >= 1;      // como en el servidor: quien ve los folios de todos puede guardar casos raros
   const limitesFecha = () => {          // el calendario no deja elegir días imposibles (técnicos)
     if(jefe) return; const a = String(d['FECHA Y HORA DE ASIGNACIÓN'] || '').slice(0, 10), hoyD = hoyISO();
     document.querySelectorAll('[data-fh]').forEach(box => { const fd = box.querySelector('[data-fd]'); fd.max = hoyD; if(box.dataset.fh !== 'FECHA Y HORA DE ASIGNACIÓN' && a) fd.min = a; });
@@ -6627,7 +6890,7 @@ function pantallaVer(id){
      <button class="btn ghost sm" id="bFotoV" style="margin-top:6px">📷 Agregar foto con fecha y coordenadas (opcional)</button><div id="fotoVBox"></div></div>
    ${ed?'':`<div class="card"><div class="hint">Ya pasaron ${HORAS_EDICION} h; para corregirlo pide al supervisor.</div></div>`}`;
   $('#bar').classList.remove('hidden');
-  $('#bar').innerHTML = `<button class="btn ghost" onclick="volver('#folios')">Regresar</button>${mando() ? '<button class="btn ghost" id="bBorrar" style="flex:.7;color:var(--err)">Borrar</button>' : ''}${ed?`<button class="btn" onclick="ir('#editar/${f.id}')">Corregir</button>`:''}`;
+  $('#bar').innerHTML = `<button class="btn ghost" onclick="volver('#folios')">Regresar</button>${P('folBor') ? '<button class="btn ghost" id="bBorrar" style="flex:.7;color:var(--err)">Borrar</button>' : ''}${ed?`<button class="btn" onclick="ir('#editar/${f.id}')">Corregir</button>`:''}`;
   const bb = $('#bBorrar'); if(bb) bb.onclick = () => borrarFolio(f);
   let fotoV = null;                                   // si se toma, se manda junto con el texto
   $('#bFotoV').onclick = () => fotoEvidencia(f.d, a => { fotoV = a; const u = URL.createObjectURL(a);
@@ -6649,6 +6912,8 @@ function pantallaVer(id){
 $('#btnSync').onclick = () => sincronizar(true);
 $('#btnAjustes').onclick = () => ir('#ajustes');
 async function cerrarSesion(){
+  if(esSimulado() && USER.simulado.previa){ if(await preguntar('¿Salir de la vista previa?', 'Salir')) salirSimulado(); return; }
+  if(esSimulado()){ USER = USER.simulado.base; LS.set('usuario', USER); }
   if(esDemoUser()){                      // al salir de la demostración se borra todo lo que se probó
     if(!(await preguntar('¿Salir de la demostración? Lo que probaste se borra de este teléfono.', 'Salir'))) return;
     try{ Object.keys(localStorage).filter(k => k.startsWith('fo.demo.') || k === 'fo.espacio').forEach(k => localStorage.removeItem(k)); indexedDB.deleteDatabase('folios-fo-demo'); }catch(e){}
@@ -6896,7 +7161,7 @@ const PREFS = {
 };
 
 /* --- Tablero de escritorio: paneles que se arrastran, se ocultan y se guardan por usuario --- */
-const usaTablero = () => !!USER && matchMedia('(min-width:1000px)').matches && !['TECNICO', 'AUXILIAR', 'EXTERNO'].includes(USER.rol);
+const usaTablero = () => !!USER && matchMedia('(min-width:1000px)').matches && P('tablero') >= 1;
 const PANELES = {
   nums: {t: 'Resumen', ancho: true}, masivas: {t: 'Masivas abiertas'}, stock: {t: 'Material bajo mínimo'},
   folios: {t: 'Últimos folios'}, grafica: {t: 'Folios de los últimos 30 días'}, accesos: {t: 'Accesos', ancho: true},
@@ -6974,7 +7239,7 @@ function contenidoPanel(k, accesos){
 }
 function cambiaGrafica(m){ PREFS.set({...PREFS.get(), grafica: m}); router(); }
 /* --- 0.46: panel MDR (deslizable) y panel Avance de preventivo --- */
-const verMdr = () => !!USER && (esAdmin() || esInterno() || oficina(USER));   // administrador, supervisor interno, ing. de red y coordinador
+const verMdr = () => P('mdr') >= 1;   // administrador, supervisor interno, ing. de red y coordinador
 const MDR_VISTAS = [['meta', 'Meta del mes'], ['hist', 'Historial de masivas'], ['top', 'Clusters y causas'], ['tiempos', 'Tiempos de atención'], ['prod', 'Productividad por cuadrilla'], ['mat', 'Material del mes']];
 let mdrPedido = false;
 function mdrDatos(){                        // masivas de este año y del anterior (para 12 meses hacia atrás)
@@ -7142,7 +7407,7 @@ if(USER && HASH_INICIAL.length > 1){
   if(FOLIOS.length !== antes) LS.set('folios', FOLIOS);
 })();
 if(CAMBIO_SERVIDOR) setTimeout(() => toast('La app se conectó a un servidor nuevo: entra de nuevo con tu PIN.'), 400);
-if(!demo() && USER && !USER.token){ USER = null; LS.del('usuario'); setTimeout(() => toast('Por seguridad, entra de nuevo con tu PIN (versión 0.38).'), 500); }   // venía de la 0.37
+if(!demo() && USER && !USER.token && !USER.simulado){ USER = null; LS.del('usuario'); setTimeout(() => toast('Por seguridad, entra de nuevo con tu PIN (versión 0.38).'), 500); }   // venía de la 0.37
 if(!demo() && BOV.existe()){
   $('#app').innerHTML = '<div class="card" style="margin-top:40px;text-align:center"><div class="hint">🔒 Abriendo…</div></div>';
   BOV.desdeCache().then(ok => { if(ok){ recargarEstado(); marcarActividad();
