@@ -60,6 +60,7 @@ textarea{min-height:80px;resize:vertical}
 .selbtn{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;font-size:16px;padding:11px 12px;border:1px solid var(--borde);border-radius:10px;background:var(--campo);color:var(--txt);font-family:inherit;cursor:pointer}
 .selbtn .ch{color:var(--gris);font-size:18px}
 .row{display:flex;gap:8px;align-items:flex-end}
+.row.arriba{align-items:flex-start}.row>[data-na]{align-self:stretch;min-height:0}.row.arriba label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row>*{flex:1;min-width:0}
 .btn{display:block;width:100%;padding:13px;border-radius:12px;border:0;font-size:16px;font-weight:600;background:var(--azul);color:var(--sobre);margin-top:10px;cursor:pointer}
 :root[data-tema="oscuro"] .btn,:root[data-tema="oscuro"] .accion{background:#2a6db0}
@@ -242,7 +243,7 @@ table.tdoc .p{color:var(--err)}table.tdoc .ok{color:var(--ok)}
 .segm{display:flex;gap:4px;background:var(--sup);border-radius:999px;padding:4px;margin-bottom:12px;box-shadow:var(--sombra);position:sticky;top:58px;z-index:4}
 .segm button{flex:1;border:0;background:none;color:var(--gris);font-size:13px;padding:9px 4px;border-radius:999px;white-space:nowrap}
 .segm button.on{background:var(--azul);color:#fff;font-weight:650}:root[data-tema="oscuro"] .segm button.on{background:#2a6db0}
-.pasos{display:flex;gap:2px;margin:0 0 12px;position:sticky;top:58px;z-index:4;background:var(--fondo);padding:6px 0}
+.pasos{display:flex;gap:2px;margin:0 0 12px;position:sticky;top:var(--hdrh,58px);z-index:4;background:var(--fondo);padding:6px 0}
 .pasos button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;color:var(--gris);font-size:11.5px;padding:2px 0;position:relative}
 .pasos button i{font-style:normal;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--sup);border:1.5px solid var(--borde);font-size:13px;font-weight:700;z-index:1}
 .pasos button::before{content:"";position:absolute;top:15px;left:-50%;width:100%;height:2px;background:var(--borde)}.pasos button:first-child::before{display:none}
@@ -394,12 +395,22 @@ body.entrada.conlogo .logoEntrada{display:block;position:absolute;left:16px;top:
 .pnom{font-size:14px;display:flex;flex-direction:column}.pnom small{color:var(--azul);font-size:12px}.pnom a{color:var(--azul)}
 .prow.aj .pnom{color:var(--azul);font-weight:600}
 .pseg{display:flex;flex-wrap:wrap;gap:4px;background:var(--fondo);border-radius:12px;padding:3px}
+.rmat{background:var(--fondo);box-shadow:none;border:1.5px solid var(--borde);margin:0 0 12px}.rmat.ok{border-color:var(--ok)}.rmat.mal{border-color:var(--warn)}.rmat h2{font-size:15px}
+.auto{display:inline-block;font-size:10.5px;font-weight:700;color:var(--azul);background:color-mix(in srgb,var(--azul) 14%,transparent);border-radius:6px;padding:0 5px;vertical-align:1px}
+.saltos{margin-top:12px;border:1px solid var(--borde);border-radius:12px;padding:8px 10px}.saltos summary{cursor:pointer;font-weight:600;font-size:14px}
+.tramo{margin-top:10px}.tramo b{font-size:13px;color:var(--gris);font-weight:600}
+.srow{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:6px}.srow input{width:74px;flex:0 0 auto;padding:9px 8px;text-align:center}.srow input.ncl{width:62px}
+.srow .sl{font-weight:700;color:var(--gris)}.srow .smas{width:auto;flex:0 0 auto;margin:0}
 .pseg button{flex:1 1 auto;border:0;background:none;color:var(--gris);font:inherit;font-size:13px;padding:7px 10px;border-radius:9px;cursor:pointer;min-height:34px}
 .pseg button.on{background:var(--sup);color:var(--txt);font-weight:650;box-shadow:var(--sombra)}
 .prow.aj .pseg button.on{background:var(--azul);color:#fff}
 .pseg button:disabled{cursor:not-allowed;opacity:.45}.pseg button.on:disabled{opacity:.9}
 @media(min-width:700px){.prow{flex-direction:row;align-items:center;justify-content:space-between}.pnom{flex:0 0 38%}.pseg{flex:1;max-width:60%}}
 #bDemo .chip{min-height:0;padding:3px 10px;margin-left:6px;font-size:13px}
+#bDemo:has(.rtabs){padding:6px 8px}
+.rtabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.rtabs::-webkit-scrollbar{display:none}
+.rtabs button{flex:none;border:1px solid transparent;background:none;color:inherit;font:inherit;font-size:13.5px;padding:6px 12px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.rtabs button.on{background:var(--sup);border-color:var(--borde);font-weight:650;box-shadow:var(--sombra)}
 </style>
 </head>
 <body>
@@ -413,8 +424,18 @@ body.entrada.conlogo .logoEntrada{display:block;position:absolute;left:16px;top:
 <nav id="nav" class="hidden" aria-label="Navegación"><button type="button" data-nav="#"></button><button type="button" data-nav="#folios"></button><button type="button" data-nav="mapa"></button><button type="button" data-nav="#ajustes"></button></nav>
 <script>
 /* ===== Configuración ===== */
+const PRESENTACION = /*PRESENTACION*/false;   // 0.47.1: liga de presentación (datos inventados, sin PIN, pestaña de roles arriba)
+// En la presentación todo lo guardado vive aparte (claves "pres."): nunca toca la app real que comparte el mismo sitio
+const localStorage = !PRESENTACION ? window.localStorage : (() => {
+  const S = window.localStorage, PX = 'pres.', llaves = () => Object.keys(S).filter(k => k.startsWith(PX)).map(k => k.slice(PX.length));
+  const t = {getItem: k => S.getItem(PX + k), setItem: (k, v) => S.setItem(PX + k, v), removeItem: k => S.removeItem(PX + k),
+    clear: () => llaves().forEach(k => S.removeItem(PX + k)), key: i => llaves()[i] ?? null, get length(){ return llaves().length; }};
+  return new Proxy(t, {ownKeys: () => llaves(), getOwnPropertyDescriptor: (o, k) => typeof k === 'string' && S.getItem(PX + k) !== null ? {enumerable: true, configurable: true, value: S.getItem(PX + k)} : undefined,
+    get: (o, k) => k in o ? o[k] : (typeof k === 'string' ? S.getItem(PX + k) : undefined)});
+})();
+const IDB_DEMO = PRESENTACION ? 'nodo-presentacion' : 'folios-fo-demo';
 const API_URL = 'https://script.google.com/macros/s/AKfycbzI9uNq8muKRdLWnrY6StHGs8bfSvacPbXsOTxjHJPNpU4ZHK_CaRrfD4PDAmNcbt-kHQ/exec';            // URL de la implementación de Apps Script (termina en /exec). Vacío = modo demo.
-const APP_VERSION = '0.47.0';
+const APP_VERSION = '0.47.1';
 const HORAS_EDICION = 48;      // horas que un técnico puede corregir su folio
 const CENTRO_MAPA = [20.66, -105.24];   // donde abre el mapa si aún no hay coordenadas
 const DIAS_HISTORIAL = 30;     // los folios ya enviados se borran del teléfono después de estos días (siguen en Sheets)
@@ -641,6 +662,7 @@ const demo = () => !API_URL;
 // Cambio de servidor (ej. del Sheets de pruebas al original): lo guardado en el teléfono era del otro servidor y no debe enviarse al nuevo.
 // Se borra todo lo de la app en este teléfono, menos tema y tamaño de letra; cada quien vuelve a entrar con su PIN.
 const CAMBIO_SERVIDOR = (() => {
+  if(PRESENTACION) return false;
   let antes = null; try{ antes = localStorage.getItem('fo.servidor'); }catch(e){}
   if(antes === JSON.stringify(API_URL)) return false;
   let habia = false;
@@ -760,6 +782,7 @@ const PERMISOS = [   // [clave, grupo, nombre, opciones (el índice es el nivel)
   ['docCap', 'Documentación', 'Documentar 2N', ['No', 'Sí']],
   ['docVer', 'Documentación', 'Ver lo documentado', ['Solo pendientes', 'Ver', 'Ver y descargar KMZ']],
   ['docEdit', 'Documentación', 'Corregir, borrar y cargar KMZ', ['No', 'Sí']],
+  ['mapa', 'Documentación', 'Mapa', ['No', 'Sí']],
   ['proy', 'Proyectos', 'Proyectos y validación', ['No', 'Ver', 'Descargar', 'Editar']],
   ['prevVer', 'Preventivo', 'Ver preventivo', ['Su cuadrilla', 'Todo', 'Todo y descargar', 'Descargar y cargar ID']],
   ['prevCap', 'Preventivo', 'Registrar OTs y recorrido', ['No', 'Su cuadrilla', 'Todas y crear recorridos']],
@@ -779,10 +802,10 @@ const PERMISOS = [   // [clave, grupo, nombre, opciones (el índice es el nivel)
 ];
 const PERM_CLAVES = PERMISOS.map(p => p[0]);
 const PERM_MAX = PERMISOS.reduce((o, p) => (o[p[0]] = p[3].length - 1, o), {});
-const PLANTILLAS = {   // lo que cada rol hacía en la 0.46.1 (y lo que confirmó Patho el 29 nov 2026)
+const PLANTILLAS = {   // lo que cada rol hacía en la 0.46.1 (y lo que confirmó Patho el 29 nov 2026); 0.47.1: Mapa solo admin y sup. interno
   ADMIN: PERM_MAX,
   SUPINT: { folVer: 1, folCap: 1, folCor: 2, folBor: 1, folXls: 1, mas: 1, mdr: 1, docCap: 1, docVer: 2, docEdit: 1, proy: 3, prevVer: 3, prevCap: 2,
-    idrVer: 1, idrCap: 2, inv: 3, semanal: 1, repCoord: 2, lev: 1, jump: 2, cat: 1, tablero: 1, usr: 1, usrPerm: 1 },
+    idrVer: 1, idrCap: 2, inv: 3, semanal: 1, repCoord: 2, lev: 1, jump: 2, cat: 1, tablero: 1, usr: 1, usrPerm: 1, mapa: 1 },
   SUPERVISOR: { folVer: 1, folCap: 1, folCor: 1, folXls: 1, docCap: 1, prevVer: 2, idrVer: 1, inv: 3, semanal: 1, jump: 2, tablero: 1 },
   INGRED: { folVer: 1, folXls: 1, mas: 1, mdr: 1, docCap: 1, docVer: 2, docEdit: 1, proy: 3, prevVer: 3, idrVer: 1, inv: 2, semanal: 1, repCoord: 2, jump: 2, cat: 1, tablero: 1 },
   COORD: { folVer: 1, folXls: 1, mdr: 1, docCap: 1, docVer: 2, proy: 2, prevVer: 3, idrVer: 1, inv: 2, semanal: 1, repCoord: 2, tablero: 1 },
@@ -1060,7 +1083,7 @@ setInterval(()=>sincronizar(false, false), 60000);
 
 // Botón ‹ del encabezado: regresa a la pantalla anterior (o a la que le corresponde si se abrió directo)
 function padreDe(h){
-  return h.startsWith('#idr/') ? '#idr' : h.startsWith('#lev/') ? '#lev' : h.startsWith('#pdoc/') ? '#proyecto/' + h.slice(6) : h.startsWith('#prev/') ? '#prev' : h.startsWith('#inv/') ? '#inventario' : h.startsWith('#inc/') || h.startsWith('#proyecto/') ? '#proyectos' : h.startsWith('#doc2n') ? '#docs'
+  return h.startsWith('#idr/') ? '#idr' : h.startsWith('#lev/') ? '#lev' : h.startsWith('#pdoc/') ? '#proyecto/' + h.slice(6) : h.startsWith('#prev/') ? '#prev' : h.startsWith('#inv/') ? '#inventario' : h.startsWith('#inc/') || h.startsWith('#proyecto/') ? '#proyectos' : h.startsWith('#doc2n') || h === '#docfol' ? '#docs'
     : h.startsWith('#masiva/') || h === '#mdr' ? '#masivas' : h.startsWith('#ver/') || h.startsWith('#editar/') ? '#folios' : USER && USER.rol === 'EXTERNO' ? '#docs' : '#';
 }
 $('#btnAtras').onclick = () => volver(padreDe(location.hash));
@@ -1076,7 +1099,9 @@ function entradasMenu(){                 // menú lateral de escritorio: lo mism
   if(verFolios() || (P('folCap') && !esPrev())) e.push(['#folios', '📄', verFolios() ? 'Folios' : 'Mis folios']);
   if(verMasivas()) e.push(['#masivas', '🚨', 'Masivas']);
   e.push(['-', 'Red']);
-  if(puedeDoc()) e.push(['#docs', '📍', 'Documentación'], ['mapa', 'mapa', 'Mapa de 2N']);
+  if(puedeDoc()) e.push(['#docs', '📍', 'Documentación']);
+  if(admDocs()) e.push(['#docfol', 'doc', 'Por documentar']);
+  if(P('mapa')) e.push(['mapa', 'mapa', 'Mapa']);
   if(verProy()) e.push(['#proyectos', '🏗️', 'Proyectos']);
   if(prevVisible()) e.push(['#prev', '🛠️', 'Preventivo']);
   if(idrVisible() || prevVisible()) e.push(['#idr', '📣', 'IDR']);
@@ -1095,7 +1120,7 @@ function entradasMenu(){                 // menú lateral de escritorio: lo mism
 }
 function pintarLado(logged){
   const l = $('#lado'); document.body.classList.toggle('conlado', logged); l.classList.toggle('hidden', !logged); if(!logged){ l.innerHTML = ''; return; }
-  const h = location.hash || '#', raiz = '#' + (h.slice(1).split('/')[0] || ''), alias = {'#ver':'#folios', '#editar':'#folios', '#doc2n':'#docs', '#pdoc':'#docs', '#proyecto':'#proyectos', '#inc':'#proyectos', '#inv':'#inventario'};
+  const h = location.hash || '#', raiz = '#' + (h.slice(1).split('/')[0] || ''), alias = {'#ver':'#folios', '#editar':'#folios', '#doc2n':'#docs', '#docfol':'#docs', '#pdoc':'#docs', '#proyecto':'#proyectos', '#inc':'#proyectos', '#inv':'#inventario'};
   const act = alias[raiz] || raiz;
   l.innerHTML = `<div class="marca">NODO<small>${esc(USER.nombre)}</small></div>` + entradasMenu().map(([k, ic, t]) => k === '-' ? `<div class="sep">${esc(ic)}</div>`
     : `<a data-l="${k}" class="${k === act ? 'on' : ''}">${t ? (([k2, c2]) => icono(k2, c2, 18))(ICO_TABLERO[ic] || [ic, 'currentColor']) : ''}<span>${esc(t)}</span></a>`).join('');
@@ -1105,9 +1130,11 @@ function pintarNav(logged){
   try{ pintarLado(logged); }catch(e){}
   const n = $('#nav'); n.classList.toggle('hidden', !logged); if(!logged) return;
   const h = location.hash, ext = USER.rol === 'EXTERNO', act = h.startsWith('#ajustes') ? '#ajustes' : /^#(folios|ver|editar)/.test(h) ? '#folios' : (h === '' || h === '#') ? '#' : '';
-  [['#', 'casa', 'Inicio'], ['#folios', 'doc', 'Folios'], ['mapa', 'mapa', 'Mapa'], ['#ajustes', 'ajustes', 'Ajustes']].forEach(([k, ic, t], i) => { const b = n.children[i];
+  const tercero = P('mapa') ? ['mapa', 'mapa', 'Mapa'] : P('folCap') && !esPrev() && !ext ? ['#nuevo', 'mas', 'Nuevo'] : ['#docs', 'mapa', 'Docs'];   // 0.47.1: sin mapa, el botón lleva a capturar
+  [['#', 'casa', 'Inicio'], ['#folios', 'doc', 'Folios'], tercero, ['#ajustes', 'ajustes', 'Ajustes']].forEach(([k, ic, t], i) => { const b = n.children[i];
     b.innerHTML = icono(ic, 'currentColor', 22) + `<span>${t}</span>`; b.classList.toggle('on', k === act); b.classList.toggle('hidden', (ext || (esOficina() && !verFolios())) && k === '#folios');
-    b.onclick = () => { if(k === 'mapa') return puedeDoc() ? mapaDocs() : toast('Tu usuario no tiene mapa.'); if(k === act) return; if(k === '#') return (h === '' || h === '#') ? null : reemplazar(ext ? '#docs' : '#'); ir(k); }; });
+    b.classList.toggle('hidden', (ext || (esOficina() && !verFolios())) && k === '#folios' || (k === '#docs' && !puedeDoc()));
+    b.onclick = () => { if(k === 'mapa') return mapaDocs(); if(k === act) return; if(k === '#') return (h === '' || h === '#') ? null : reemplazar(ext ? '#docs' : '#'); ir(k); }; });
 }
 let ultimaRuta = null;
 matchMedia('(min-width:1000px)').addEventListener('change', () => { if(USER && !MODALES.length) router(); });
@@ -1125,6 +1152,13 @@ function rutaBase(){
   bd.innerHTML = sim ? `${sim.previa ? 'Vista previa' : 'Viendo como'}: <b>${esc(sim.etiqueta)}</b>${sim.previa ? ` (${esc(ROL_NOM[USER.rol] || USER.rol)})` : ''} · nada se guarda <button type="button" class="chip" id="bSimCam">${sim.previa ? 'Salir' : 'Cambiar'}</button>`
     : esDemoUser() ? 'Usuario de demostración: puedes ver y probar todo, pero nada se guarda en el Sheets. <button type="button" class="chip" id="bSimCam">Ver como…</button>' : 'Modo demostración: los folios se guardan solo en este teléfono.';
   const bc = $('#bSimCam'); if(bc) bc.onclick = () => sim && sim.previa ? salirSimulado() : elegirVerComo();
+  if(PRESENTACION && USER && esDemoUser() && !(sim && sim.previa)){       // 0.47.1: pestaña de roles arriba
+    const act = sim ? USER.rol : 'DEMO';
+    bd.innerHTML = `<div class="rtabs" role="tablist">${PRES_ROLES.map(([r, t]) => `<button type="button" role="tab" class="${r === act ? 'on' : ''}" data-rt="${r}">${t}</button>`).join('')}</div>`;
+    bd.querySelectorAll('[data-rt]').forEach(b => b.onclick = () => { if(b.dataset.rt !== act) verComo(b.dataset.rt); });
+    const on = bd.querySelector('.on'); if(on) setTimeout(() => on.scrollIntoView({inline: 'center', block: 'nearest'}), 0);
+    if(!LS.get('semillaPres', false)) sembrarPresentacion();
+  }
   $('#bar').classList.add('hidden'); $('#bar').innerHTML=''; $('#fab').innerHTML = '';
   const logged = !!USER;
   $('#app').classList.toggle('ro', !!USER && /^#(proyecto|inc)/.test(location.hash) && !editaProy());    // proyectos de solo consulta
@@ -1167,6 +1201,7 @@ function rutaBase(){
   if(h.startsWith('#inc/')) return pantallaInc(h.slice(5));
   if(h.startsWith('#pdoc/')) return pantallaDoc2n(null, h.slice(6));         // documentar desde el recorrido de un proyecto
   if(h.startsWith('#doc2n')) return pantallaDoc2n(decodeURIComponent(h.slice(7)) || null);
+  if(h === '#docfol') return pantallaDocFolios();
   if(h.startsWith('#nuevo')) return pantallaFolio(null);
   if(h.startsWith('#editar/')) return pantallaFolio(h.slice(8));
   if(h.startsWith('#ver/')) return pantallaVer(h.slice(5));
@@ -1443,6 +1478,8 @@ function pantallaLogin(){
     }
     return exito(u, datos, clave, pin);
   };
+  if(PRESENTACION){                       // 0.47.1: la presentación entra sola con el usuario de demostración
+    const u = us().find(x => x.rol === 'DEMO'); if(u && $('#lu')){ $('#lu').value = u.id; $('#lp').value = '1234'; setTimeout(() => $('#lb').click(), 50); } }
 }
 
 /* Íconos propios (línea, 24×24): se ven igual en cualquier teléfono */
@@ -1476,14 +1513,15 @@ function pantallaInicio(){
     : mi('#inventario', '📦', 'Material de mi cuadrilla', nConf ? `<span style="color:var(--warn)">Tienes ${nConf} entrega(s) por confirmar</span>` : 'Lo que tienes y lo que has recibido', num(nConf));
   let cuerpo;
   if(rol === 'ADMIN' || rol === 'DEMO' || rol === 'SUPINT'){        // el supervisor interno ve lo mismo, menos Usuarios y los avisos de la app
-    cuerpo = `<div class="tablero">${!verMasivas() ? '' : mi('#masivas', '🚨', 'Seguimiento de masivas', abiertas.length ? abiertas.slice(0,3).map(m => esc(m.folio + ' · ' + (m.cluster||''))).join('<br>') : 'Sin masivas abiertas', num(abiertas.length))}
+    const nfPrimero = P('folCap') && !verMasivas() && !verProy();      // 0.47.1: con permisos de campo, "Nuevo folio" va primero
+    cuerpo = `<div class="tablero">${nfPrimero ? mi('#nuevo', '＋', 'Nuevo folio', 'Capturar un folio') : ''}${!verMasivas() ? '' : mi('#masivas', '🚨', 'Seguimiento de masivas', abiertas.length ? abiertas.slice(0,3).map(m => esc(m.folio + ' · ' + (m.cluster||''))).join('<br>') : 'Sin masivas abiertas', num(abiertas.length))}
         ${!verProy() ? '' : mi('#proyectos', '🏗️', 'Proyectos y validación', (n => n ? n + ' incidencia(s) abierta(s)' : 'Recorridos, incidencias y material')(PROY.incidencias.filter(i => i.estado === 'ABIERTA').length),
             num(PROY.proyectos.filter(x => x.estado !== 'VALIDADO').length))}
         ${puedeDoc() ? docs : ''}</div>
-      <div class="seccion">Operación</div><div class="tablero">${P('inv') ? inventario : ''}${folios}${P('semanal') ? reporte : ''}${P('folCap') ? mi('#nuevo', '＋', 'Nuevo folio', 'Capturar un folio') : ''}</div>
+      <div class="seccion">Operación</div><div class="tablero">${P('inv') ? inventario : ''}${folios}${P('semanal') ? reporte : ''}${P('folCap') && !nfPrimero ? mi('#nuevo', '＋', 'Nuevo folio', 'Capturar un folio') : ''}</div>
       ${prevVisible() ? `<div class="seccion">Preventivo${PREV_PUBLICO ? '' : ' · en construcción'}</div><div class="tablero">${mi('#prev', '🛠️', 'OTs de preventivo', (n => n + ' OT(s) este mes')(PREV.ots.filter(o => String(o.termino || '').startsWith(hoyISO().slice(0, 7))).length))}
-        ${mi('#idr', '📣', 'IDR · Inspector de red', (v => v ? `<span style="color:var(--err)">${v} fuera de plazo</span>` : idrAbiertos().length + ' por atender')(idrAbiertos().filter(idrVencido).length), num(idrAbiertos().length))}</div>` : ''}
-      <div class="seccion">Administración</div><div class="tablero">${!P('lev') ? '' : mi('#lev', '📐', 'Levantamientos', (n => n ? n + ' levantamiento(s)' : 'Postes, registros y conexiones')(LEV.lista.length))}${mi('#informes', '📈', 'Reportes de coordinación', 'Avance, reporte GTB, material e IDR')}${P('usr') ? mi('#usuarios', '👥', 'Usuarios', P('usr') >= 2 ? 'Altas, PIN, cuadrillas y permisos' : 'Técnicos, auxiliares, GTB y externos') : ''}${mi('#catalogos', '🗂️', 'Catálogos', 'Clusters, OLT, coberturas y listas')}${mi('#jumpeos', '🔌', 'Jumpeos en OLT', 'F/S/P, troncal y posición en DFO')}
+        ${!idrVisible() ? '' : mi('#idr', '📣', 'IDR · Inspector de red', (v => v ? `<span style="color:var(--err)">${v} fuera de plazo</span>` : idrAbiertos().length + ' por atender')(idrAbiertos().filter(idrVencido).length), num(idrAbiertos().length))}</div>` : ''}
+      <div class="seccion">Administración</div><div class="tablero">${!P('lev') ? '' : mi('#lev', '📐', 'Levantamientos', (n => n ? n + ' levantamiento(s)' : 'Postes, registros y conexiones')(LEV.lista.length))}${verInformes() ? mi('#informes', '📈', 'Reportes de coordinación', 'Avance, reporte GTB, material e IDR') : ''}${P('usr') ? mi('#usuarios', '👥', 'Usuarios', P('usr') >= 2 ? 'Altas, PIN, cuadrillas y permisos' : 'Técnicos, auxiliares, GTB y externos') : ''}${puedeCat() ? mi('#catalogos', '🗂️', 'Catálogos', 'Clusters, OLT, coberturas y listas') : ''}${P('jump') ? mi('#jumpeos', '🔌', 'Jumpeos en OLT', 'F/S/P, troncal y posición en DFO') : ''}
         ${!P('avisos') ? '' : mi('#reportes', '💬', 'Reportes', (n => n ? `<span style="color:var(--err)">${n} nuevo(s) por revisar</span>` : 'Problemas que avisan desde la app')(repNuevos()), num(repNuevos()))}</div>`;
   } else if(esOficina()){                            // Ing. de red y Coordinador: solo lo que su perfil deja ver
     const t = [], pre = PREV.ots.filter(o => String(o.termino || '').startsWith(hoyISO().slice(0, 7))).length;
@@ -1513,6 +1551,7 @@ function pantallaInicio(){
     cuerpo = `${borrador}${P('folCap') ? `<button class="accion" onclick="ir('#nuevo')"><span class="ic">＋</span><span>Nuevo folio<small>Captura y manda el script</small></span></button>` : ''}
       ${kpis}<div class="tablero">${folios}${USER.cuadrilla && P('inv') ? inventario : ''}${puedeDoc() ? docs : ''}${idrVisible() ? mi('#idr', '📣', 'Reportar anomalía (IDR)', (n => n ? n + ' reporte(s) tuyo(s) sin atender' : 'Fibra holgada, gaza caída…')(idrAbiertos().length)) : ''}</div>`;
   }
+  cuerpo = cuerpo.replace(/<div class="seccion">[^<]*<\/div><div class="tablero">\s*<\/div>/g, '');   // sin secciones vacías
   cuerpo += accesosExtra(cuerpo, mi);                    // 0.47: lo que sus permisos le dan y su rol no acomoda
   const tab = usaTablero();
   $('#app').innerHTML = `${franjaInicio()}<div class="hola"><b>Hola, ${esc(USER.nombre.split(' ')[0].charAt(0) + USER.nombre.split(' ')[0].slice(1).toLowerCase())}</b>
@@ -2557,13 +2596,42 @@ function editarUsuario(u){
    - Vista previa desde Usuarios: abre NODO con el rol y los permisos de esa persona. En la app real se abre en el espacio
      aparte de la demostración (sin datos del Sheets: solo los catálogos y nombres) y nada sale al servidor. */
 const esSimulado = () => !!USER && !!USER.simulado;
+const PRES_ROLES = [['DEMO', 'Todo'], ['TECNICO', 'Técnico'], ['AUXILIAR', 'Auxiliar'], ['SUPERVISOR', 'Sup. GTB'], ['SUPINT', 'Sup. interno'], ['INGRED', 'Ing. de red'], ['COORD', 'Coordinador'], ['EXTERNO', 'Externo'], ['ADMIN', 'Administrador']];
+// 0.47.1: datos inventados para la presentación (folios y documentación de ejemplo); se ponen una sola vez
+function sembrarPresentacion(){
+  LS.set('semillaPres', true);
+  const L = CFG.listas || {}, cl = Object.keys(CFG.clusters || {}), tecs = (CFG.usuarios || []).filter(u => u.rol === 'TECNICO');
+  const dia = n => { const d = new Date(Date.now() - n * 864e5); return d.toISOString().slice(0, 10); };
+  const pts = [[20.6801, -105.2412], [20.6732, -105.2365], [20.6455, -105.2301], [20.6213, -105.2287], [20.5821, -105.2402], [20.6888, -105.2803]];
+  const ej = pts.map((c, i) => { const t = tecs[i % Math.max(1, tecs.length)] || {nombre: 'TÉCNICO', id: 'T01', cuadrilla: 'CUADRILLA 1'}, cz = cl[i % Math.max(1, cl.length)] || 'ZONA CENTRO';
+    return {id: 'pres-f' + (i + 1), usuario: t.id, editor: t.id, estado: 'enviado', version: 1, cuadrilla: t.cuadrilla || '', creado: dia(i) + 'T15:00:00.000Z',
+      d: {'FOLIO/OS': String(880100 + i * 37), 'OT': 'N/A', 'ÁREA': (L.AREA || ['DISTRITO'])[0], 'FALLA REPORTADA': (L.FALLA || ['SIN SERVICIO'])[i % (L.FALLA || [1]).length],
+        'CAUSA DE DAÑO': (L.CAUSA || ['FIBRA DAÑADA'])[i % (L.CAUSA || [1]).length], 'CLUSTER': cz, 'OLT': ((CFG.clusters[cz] || {}).olts || ['OLT 1'])[0],
+        'COORDENADAS': c[0].toFixed(6) + ', ' + c[1].toFixed(6), 'FECHA Y HORA DE ASIGNACIÓN': dia(i) + 'T09:1' + i, 'FECHA Y HORA DE LLEGADA': dia(i) + 'T10:0' + i, 'HORA FINAL': dia(i) + 'T12:3' + i,
+        'TECNICO QUE ATIENDE': t.nombre, 'QR SEGUNDO NIVEL': i < 4 ? 'TP' + (500210 + i) : 'N/A', 'TIPO DE MANTENIMIENTO': (L.TIPO_MANT || ['CORRECTIVO'])[0],
+        'PROVEEDOR': (L.PROVEEDOR || [''])[0], 'SUPERVISOR DISTRITO': (L.SUPERVISOR || [''])[0], 'CIERRE 2N': i % 2 ? '' : '1', 'CAB-013 (INSTALACIÓN DE CIERRE AEREO)': i % 2 ? '' : '1',
+        'FO 24H': String(20 + i * 15), 'LASH-003 (INSTALACIÓN DE FO AEREA HASTA 144H)': String(20 + i * 15), _sug: []}}; });
+  FOLIOS = ej.concat(FOLIOS.filter(f => !String(f.id).startsWith('pres-'))); LS.set('folios', FOLIOS);
+  const ahora = new Date().toISOString(), doc = (id, qr, c, est, x) => ({id, qr, estado: est, capacidad: est === 'DOCUMENTADO' ? '1x8' : '', brazo: x.brazo || '', lat: c[0], lng: c[1], cluster: x.cluster || cl[0] || '',
+    origen: est === 'PENDIENTE' ? 'KMZ' : 'FOLIO 880100', capa: '', pm: '', nombreKmz: x.kmz || '', carpeta: x.carpeta || '', registradoPor: est === 'PENDIENTE' ? '' : (tecs[0] || {}).id || '',
+    quien: est === 'PENDIENTE' ? '' : (tecs[0] || {}).nombre || '', empresa: est === 'PENDIENTE' ? '' : (tecs[0] || {}).cuadrilla || '', fecha: est === 'PENDIENTE' ? '' : ahora, actualizado: ahora, notas: '', tipo: x.tipo || '2N',
+    foto: '', proyecto: '', pot: est === 'PENDIENTE' ? '' : '-19', direccion: '', titulo: '', ingenieria: x.ing || '', olt: '', frame: '', slot: '', puerto: '', core: '', pos: '', fibra: x.fibra || '', cap1n: x.cap1n || '', extra: ''});
+  LS.set('demoDoc', {capas: [], archivos: {}, lista: [
+    doc('pres-d1', 'TP500210', pts[0], 'DOCUMENTADO', {brazo: 'BRAZO 1', ing: 'PVN-3-12/1-1-2', fibra: '2'}),
+    doc('pres-d2', 'TP500212', pts[2], 'DOCUMENTADO', {brazo: 'BRAZO 2', ing: 'PVN-3-12/1-2-4', fibra: '4'}),
+    doc('pres-d3', '', [20.6512, -105.2333], 'DOCUMENTADO', {brazo: 'BRAZO 2', tipo: '1N', ing: 'PVN-3-12/1', cap1n: '8'}),
+    doc('pres-p1', '', [20.6620, -105.2350], 'PENDIENTE', {kmz: '2N-07', carpeta: 'PROYECTO DEMO / BRAZO 3'}),
+    doc('pres-p2', '', [20.6640, -105.2391], 'PENDIENTE', {kmz: '2N-08', carpeta: 'PROYECTO DEMO / BRAZO 3'}),
+    doc('pres-p3', '', [20.6701, -105.2420], 'PENDIENTE', {kmz: '2N-09', carpeta: 'PROYECTO DEMO / BRAZO 4'})]});
+  try{ bajarDocs(); }catch(e){}
+}
 function verComo(rol){
   const base = USER.simulado ? USER.simulado.base : USER; if(!base || base.rol !== 'DEMO') return;
   if(rol === 'DEMO') USER = base;
   else { const ej = (CFG.usuarios || []).find(u => u.rol === rol && u.activo !== false && (u.cuadrilla || !deCampo(rol))) || {};
     USER = {...base, rol, cuadrilla: ej.cuadrilla || '', area: ej.area || 'CORRECTIVO', permisosExtra: '', simulado: {base, etiqueta: ROL_NOM[rol] || rol}};
     USER.permisos = permisos_(USER); }
-  LS.set('usuario', USER); reemplazar('#'); toast(rol === 'DEMO' ? 'De regreso a la demostración' : 'Viendo NODO como ' + (ROL_NOM[rol] || rol));
+  LS.set('usuario', USER); reemplazar('#'); if(!PRESENTACION) toast(rol === 'DEMO' ? 'De regreso a la demostración' : 'Viendo NODO como ' + (ROL_NOM[rol] || rol));
 }
 function elegirVerComo(){
   const {o, cerrar} = ventana('Ver NODO como…', `<div class="mbody"><div class="hint" style="margin-top:0">Cambia de rol para revisar qué menús, botones y paneles ve cada uno. Usa los mismos datos de ejemplo; nada se guarda en el Sheets.</div>
@@ -2590,7 +2658,7 @@ async function vistaPrevia(u, perm){
 }
 function salirSimulado(){
   if(USER && USER.simulado && USER.simulado.base){ USER = USER.simulado.base; LS.set('usuario', USER); reemplazar(P('usr') ? '#usuarios' : '#'); toast('Fin de la vista previa'); return; }
-  try{ Object.keys(localStorage).filter(k => k.startsWith('fo.demo.') || k === 'fo.espacio').forEach(k => localStorage.removeItem(k)); indexedDB.deleteDatabase('folios-fo-demo'); }catch(e){}
+  try{ Object.keys(localStorage).filter(k => k.startsWith('fo.demo.') || k === 'fo.espacio').forEach(k => localStorage.removeItem(k)); indexedDB.deleteDatabase(IDB_DEMO); }catch(e){}
   location.replace(location.pathname + '#'); location.reload();
 }
 
@@ -2631,6 +2699,14 @@ function docAplicar_(lista, doc, user, ahora, out) {
   if (!isFinite(lat) || !isFinite(lng) || !lat || !lng) throw new Error('Faltan las coordenadas');
   let r = lista.find(x => x.id === doc.id);
   const otro = qr && lista.find(x => x !== r && x.id !== doc.liga && x.estado === 'DOCUMENTADO' && docNorm_(x.qr) === qr);
+  if (otro && doc.deFolio && !(admin && doc.forzar)) {   // 0.47.1: el folio tocó un 2N ya documentado: solo se completan los datos que le falten
+    ['ingenieria', 'fibra'].forEach(k => { if (doc[k] && !otro[k]) otro[k] = String(doc[k]).trim().toUpperCase().slice(0, 80); });
+    if (doc.foto && !otro.foto) otro.foto = String(doc.foto);
+    if (!otro.capacidad && doc.capacidad) otro.capacidad = String(doc.capacidad);
+    if (!otro.brazo && doc.brazo) otro.brazo = String(doc.brazo).toUpperCase().trim();
+    otro.actualizado = ahora; if (out) out.yaEstaba = true;
+    return otro;
+  }
   if (otro && !(admin && doc.forzar)) throw new Error('El QR ' + qr + ' ya está documentado (' + (otro.quien || '') + ', ' + String(otro.fecha || '').slice(0, 10) + ').');
   if (r && r.estado === 'DOCUMENTADO' && !admin && r.registradoPor !== user.id && (r.empresa || '') !== (user.cuadrilla || '-'))
     throw new Error('Ese 2N ya lo documentó ' + r.quien + '. Solo el administrador puede cambiarlo.');
@@ -2653,6 +2729,7 @@ function docAplicar_(lista, doc, user, ahora, out) {
   if (!r) { r = { id: doc.id, capa: '', pm: '', nombreKmz: '', carpeta: '' }; lista.push(r); }
   const nuevo = r.estado !== 'DOCUMENTADO', pot = doc.pot === undefined ? String(r.pot || '') : potNorm_(doc.pot);
   if (admin) ING_CAMPOS_.forEach(k => { if (doc[k] !== undefined) r[k] = String(doc[k] == null ? '' : doc[k]).trim().toUpperCase().slice(0, 80); });
+  else if (doc.deFolio) ['ingenieria', 'fibra'].forEach(k => { if (doc[k] && (!r[k] || r.registradoPor === user.id)) r[k] = String(doc[k]).trim().toUpperCase().slice(0, 80); });   // 0.47.1: fibra y saltos del cierre del folio
   Object.assign(r, { pot: pot, qr: qr, estado: 'DOCUMENTADO', capacidad: String(doc.capacidad || ''), brazo: String(doc.brazo || '').toUpperCase().trim(),
     lat: lat, lng: lng, cluster: String(doc.cluster || ''), origen: String(doc.origen || 'DOCUMENTACIÓN'), notas: String(doc.notas || ''), actualizado: ahora,
     tipo: tipo, foto: String(doc.foto || r.foto || ''), proyecto: String(doc.proyecto || r.proyecto || '') });
@@ -2711,9 +2788,10 @@ function vistaDocs(){
     m.set(x.id, {...(base||{}), ...x, lat:+x.lat, lng:+x.lng, estado:'DOCUMENTADO', _local: !x.subido});
   }
   ING_PEND.forEach(c => { const y = m.get(c.id); if(y) m.set(c.id, {...y, ...c.ing, _ingPend: true}); });
-  const ciego = !(admDocs() || P('docVer') >= 1);      // 0.46: las cuadrillas no ven lo ya documentado (solo lo suyo mientras se envía)
-  return [...m.values()].filter(x => !ciego || x.estado !== 'DOCUMENTADO' || x._local);
+  const ciego = !(admDocs() || P('docVer') >= 1);      // 0.46: las cuadrillas no ven lo documentado por otros; 0.47.1: sí lo suyo y de su cuadrilla
+  return [...m.values()].filter(x => !ciego || x.estado !== 'DOCUMENTADO' || docMio(x));
 }
+const docMio = x => !!x._local || (!!USER && (x.registradoPor === USER.id || (!!USER.cuadrilla && x.empresa === USER.cuadrilla)));
 function pendientesCerca(lat, lng, radio){
   return vistaDocs().filter(x => x.estado === 'PENDIENTE').map(x => ({...x, m: docMetros_(lat, lng, x.lat, x.lng)}))
     .filter(x => x.m <= radio).sort((a,b) => a.m - b.m);
@@ -2724,7 +2802,21 @@ async function apiDoc(accion, datos){
   if(!demo()) return api(accion, rest, _cred);
   const s = LS.get('demoDoc', {lista:[], capas:[], archivos:{}}), ahora = new Date().toISOString();
   const res = (() => {
-    if(accion === 'docs') return {lista:s.lista, capas:s.capas};
+    if(accion === 'porDocumentar' || accion === 'documentarDeFolios'){     // 0.47.1: igual que en Code.gs, con los folios del teléfono
+      if(!admDocs()) throw new Error('Tu usuario no corrige la documentación.');
+      const hq = new Set(s.lista.filter(x => x.estado === 'DOCUMENTADO').map(x => docNorm_(x.qr))), vistos = new Set(), cand = [];
+      [...FOLIOS, ...REMOTOS].forEach(f => { const q = docNorm_(f.d['QR SEGUNDO NIVEL']), c = parseCoords(f.d['COORDENADAS']);
+        if(!q || q === 'N/A' || !/\d{3,}/.test(q) || hq.has(q) || vistos.has(q) || !c || s.lista.some(x => x.id === 'fol-' + f.id)) return;
+        vistos.add(q); cand.push({id: f.id, folio: f.d['FOLIO/OS'] || '', qr: q, lat: c[0], lng: c[1], cluster: f.d['CLUSTER'] || '', tecnicos: f.d['TECNICO QUE ATIENDE'] || '', fecha: String(f.d['FECHA Y HORA DE LLEGADA'] || '').slice(0, 10)}); });
+      const cerca = x => s.lista.filter(y => y.estado === 'PENDIENTE').map(y => ({y, m: docMetros_(x.lat, x.lng, +y.lat, +y.lng)})).sort((a, b) => a.m - b.m).filter(z => z.m <= RADIO_LIGA)[0];
+      if(accion === 'porDocumentar') return {lista: cand.map(x => { const p = cerca(x); return p ? {...x, liga: p.y.id, ligaNombre: p.y.nombreKmz || '', ligaM: Math.round(p.m)} : x; })};
+      const quiero = new Set(datos.ids || []); let n = 0;
+      cand.filter(x => quiero.has(x.id)).forEach(x => { const p = cerca(x);
+        try{ const r = docAplicar_(s.lista, {id: 'fol-' + x.id, qr: x.qr, lat: x.lat, lng: x.lng, cluster: x.cluster, origen: 'FOLIO ' + x.folio, tipo: '2N', liga: p ? p.y.id : '', deFolio: true}, USER, ahora, {});
+          if(x.tecnicos) r.quien = String(x.tecnicos).split(' , ')[0]; n++; }catch(e){} });
+      return {hechos: n};
+    }
+    if(accion === 'docs') return {lista: admDocs() || P('docVer') >= 1 ? s.lista : s.lista.filter(x => x.estado === 'PENDIENTE' || docMio(x)), capas:s.capas};
     if(accion === 'capaDatos'){ const c = s.capas.find(x => x.id === datos.capa); if(!c) throw new Error('No existe ese KMZ');
       return {rutas: s.archivos[c.id + '.rutas'] || [], archivo: datos.archivo ? s.archivos[c.id] : undefined, tipo: c.tipo}; }
     if(accion === 'borrarDoc'){ if(!admDocs()) throw new Error('Solo el administrador puede hacer esto.');
@@ -2735,7 +2827,7 @@ async function apiDoc(accion, datos){
       const c = s.capas.find(x => x.id === datos.capa); if(!c) throw new Error('No existe ese KMZ');
       s.archivos[c.id + '.rutas'] = datos.rutas; c.actualizado = ahora; return {capa: c}; }
     if(accion === 'guardarIng') return {doc: ingAplicar_(s.lista, datos.id, datos.ing, USER)};
-    if(accion === 'guardarDoc'){ const out = {}; const doc = docAplicar_(s.lista, {...datos.doc, foto: datos.foto ? '#' : datos.doc.foto}, USER, ahora, out); return {doc, liberado: out.liberado || null}; }
+    if(accion === 'guardarDoc'){ const out = {}; const doc = docAplicar_(s.lista, {...datos.doc, foto: datos.foto ? '#' : datos.doc.foto}, USER, ahora, out); return {doc, liberado: out.liberado || null, yaEstaba: !!out.yaEstaba}; }
     if(accion === 'cargarCapa'){ if(!admDocs()) throw new Error('Solo el administrador puede hacer esto.');
       let c = s.capas.find(x => MAY(x.nombre) === MAY(datos.nombre));
       if(!c){ c = {id:'K' + Math.random().toString(36).slice(2,8), nombre:datos.nombre}; s.capas.push(c); }
@@ -2770,6 +2862,7 @@ async function subirDocs(){
       const j = await apiDoc('guardarDoc', {doc, foto: fotoB64, _cred: x.usuario === USER.id ? undefined : {id:x.usuario, token}});
       if(_fotoPend){ IDB.quitar(_fotoPend).catch(() => {}); delete x._fotoPend; }
       x.subido = true; x.error = ''; n++;
+      if(j.doc && j.doc.id !== x.id && j.yaEstaba) MIS_DOCS = MIS_DOCS.filter(y => y !== x);   // 0.47.1: completó un 2N ya documentado
       DOCS.lista = DOCS.lista.filter(y => y.id !== j.doc.id && y.id !== x.liga); DOCS.lista.push(j.doc); if(j.liberado) DOCS.lista.push(j.liberado); LS.set('docs', DOCS);
     }catch(e){ x.error = String(e.message || e); if(/ya está documentado|ya lo documentó/.test(x.error)) x.rechazado = true; }
   }
@@ -2783,16 +2876,91 @@ async function subirDocs(){
   if(n && /^#doc/.test(location.hash) && !enFormulario() && !MODALES.length) router();
   return n;
 }
-// Folio con "¿Instalaste un 2N nuevo? Sí": se documenta con el QR y las coordenadas del folio
+// 0.47.1: el cierre que tocó el folio (2N, 1N o derivación) se documenta con el QR, las coordenadas, la fibra y los saltos del folio
+const cierreDe = d => { const n = d._doc2n || {}; return n.tipo || (n.nuevo ? '2N' : ''); };
+function ingCierre(n){                          // saltos → ingeniería, mismo formato que el título: CL-TRONCAL-POS/DER-SALIDA-FIBRA/BYPASS
+  const num = v => String(v == null ? '' : v).trim(), ders = (n.ders || []).map(num).filter(Boolean), byp = (n.byp || []).map(num).filter(Boolean);
+  if(!num(n.cl) || !num(n.core) || !num(n.pos) || !ders.length) return '';
+  let t = `${MAY(n.cl).trim()}-${MAY(n.core).trim()}-${num(n.pos)}/${ders.join('/')}`;
+  if(n.tipo === '2N' && num(n.sal) && num(n.fib)) t += `-${num(n.sal)}-${num(n.fib)}` + byp.map(b => '/' + b).join('');
+  return parseIng(t) ? t : '';
+}
 function docDeFolio(fid, d){
-  const n = d._doc2n || {}, id = 'fol-' + fid, i = MIS_DOCS.findIndex(x => x.id === id);
-  if(!n.nuevo){ if(i >= 0 && !MIS_DOCS[i].subido){ MIS_DOCS.splice(i, 1); guardarMisDocs(); } return; }
+  const n = d._doc2n || {}, tipo = cierreDe(d), id = 'fol-' + fid, i = MIS_DOCS.findIndex(x => x.id === id);
+  if(!['2N', '1N', 'DERIVACION'].includes(tipo)){ if(i >= 0 && !MIS_DOCS[i].subido){ if(MIS_DOCS[i]._fotoPend) IDB.quitar(MIS_DOCS[i]._fotoPend).catch(() => {}); MIS_DOCS.splice(i, 1); guardarMisDocs(); } return; }
   const c = parseCoords(d['COORDENADAS']); if(!c) return;
-  const x = {id, qr: docNorm_(d['QR SEGUNDO NIVEL']), capacidad: n.capacidad, brazo: MAY(n.brazo).trim(), lat:c[0], lng:c[1], cluster: d['CLUSTER'] || '',
-    origen: 'FOLIO ' + d['FOLIO/OS'], notas: '', usuario: USER.id, quien: USER.nombre, registradoPor: USER.id, subido:false, error:'', rechazado:false};
+  const ing = ingCierre({...n, tipo});
+  const x = {id, tipo, qr: tipo === '2N' ? docNorm_(d['QR SEGUNDO NIVEL']) : '', capacidad: tipo === '2N' ? n.capacidad || '' : '', brazo: MAY(n.brazo || '').trim(), lat:c[0], lng:c[1], cluster: d['CLUSTER'] || '',
+    origen: 'FOLIO ' + d['FOLIO/OS'], notas: '', fibra: String(n.fibra || '').trim(), ingenieria: ing, deFolio: true,
+    usuario: USER.id, quien: USER.nombre, registradoPor: USER.id, subido:false, error:'', rechazado:false};
+  if(n.foto){ x.mini = n.foto.mini; x._fotoPend = n.foto.clave; }
   if(i < 0 || !MIS_DOCS[i].subido){ const p = pendientesCerca(c[0], c[1], RADIO_LIGA)[0]; x.liga = p ? p.id : ''; }
   if(i >= 0) MIS_DOCS[i] = {...MIS_DOCS[i], ...x}; else MIS_DOCS.push({...x, fecha: new Date().toISOString()});
   guardarMisDocs();
+}
+function faltaCierreFolio(d){
+  const n = d._doc2n || {}, t = cierreDe(d), q = docNorm_(d['QR SEGUNDO NIVEL']);
+  if(!t) return '¿qué cierre tocaste? (Cierre)';
+  if(t === '2N' && (!q || q === 'N/A')) return 'QR del 2N';
+  if((t === '2N' || t === '1N') && !String(n.fibra || '').trim()) return 'fibra con la que conecta';
+  const algo = ['core', 'pos', 'sal', 'fib'].some(k => String(n[k] || '').trim()) || (n.ders || []).some(Boolean);
+  if(algo && !ingCierre({...n, tipo: t})) return 'saltos completos (troncal, fibra de la OLT y derivación) o déjalos vacíos';
+  return '';
+}
+function htmlCierreFolio(d){
+  const n = d._doc2n || {}, t = cierreDe(d), ch = (v, txt) => `<button type="button" class="chip ${t === v ? 'on' : ''}" data-v="${v}">${txt}</button>`;
+  const ni = (k, ph, v) => `<input class="nsal" data-s="${k}" type="number" inputmode="numeric" min="0" placeholder="${ph}" value="${esc(v == null ? '' : v)}">`;
+  const lista = (k, ph) => (n[k] && n[k].length ? n[k] : ['']).map((v, i) => `<span class="sl">/</span>${ni(k + '.' + i, ph, v)}`).join('');
+  return `<div id="cieWrap"><label>¿Qué cierre tocaste? <span class="req">*</span></label><div class="chips" id="cCie">${ch('2N', '2N')}${ch('1N', '1N')}${ch('DERIVACION', 'Derivación')}${ch('NINGUNO', 'Ninguno')}</div>
+    <div id="cieBox" class="${['2N', '1N', 'DERIVACION'].includes(t) ? '' : 'hidden'}">
+      <div class="hint" id="cieLiga"></div>
+      <div id="cieFibBox" class="${t === 'DERIVACION' ? 'hidden' : ''}"><label>Fibra con la que conecta <span class="req">*</span></label><input id="cieFib" type="number" inputmode="numeric" min="1" placeholder="Ej. 3" value="${esc(n.fibra || '')}"></div>
+      <div id="cieCapBox" class="${t === '2N' ? '' : 'hidden'}"><label>Capacidad de puertos</label><div class="chips" id="c2nCap">${CAPACIDADES_2N.map(c => `<button type="button" class="chip ${n.capacidad === c ? 'on' : ''}" data-v="${c}">${c}</button>`).join('')}</div></div>
+      <label>Sección (brazo)</label><input id="f2nBrazo" value="${esc(n.brazo || '')}" placeholder="Ej. BRAZO 3" autocapitalize="characters" list="dl2n"><datalist id="dl2n">${[...new Set(vistaDocs().map(x => MAY(x.brazo).trim()).filter(Boolean))].sort().map(b => `<option value="${esc(b)}">`).join('')}</datalist>
+      <details class="saltos" ${ingCierre({...n, tipo: t}) || n.core ? 'open' : ''}><summary>Saltos (si los conoces)</summary>
+        <div class="tramo"><b>De la OLT al 1N</b><div class="srow"><input id="cieCl" class="ncl" placeholder="CL" autocapitalize="characters" maxlength="6" value="${esc(n.cl || '')}"><span class="sl">-</span>${ni('core', 'Troncal', n.core)}<span class="sl">-</span>${ni('pos', 'Fibra OLT', n.pos)}${lista('ders', 'Deriv.')}<button type="button" class="btn ghost sm smas" data-mas="ders">＋ /</button></div></div>
+        <div class="tramo ${t === '2N' ? '' : 'hidden'}" id="tramo2"><b>Del 1N al 2N</b><div class="srow">${ni('sal', 'Salida 1N', n.sal)}<span class="sl">-</span>${ni('fib', 'Fibra', n.fib)}${(n.byp || []).map((v, i) => `<span class="sl">/</span>${ni('byp.' + i, 'Bypass', v)}`).join('')}<button type="button" class="btn ghost sm smas" data-mas="byp">＋ /</button></div></div>
+        <div class="hint" id="cieIng"></div></details>
+      <label>Foto del cierre (opcional)</label><div id="cieFotoV">${n.foto ? `<img src="${n.foto.mini}" alt="" class="fotoDoc">` : ''}</div>
+      <label class="btn sec" style="text-align:center;display:block">📷 ${n.foto ? 'Cambiar foto' : 'Tomar foto'}<input type="file" id="cieFoto" accept="image/*" capture="environment" hidden></label>
+      <div class="hint">Se documenta con el QR y las coordenadas de este folio. Si ese 2N ya estaba documentado, solo se le completan los datos que le falten.</div></div></div>`;
+}
+function activarCierreFolio(d, autosave){
+  const n = d._doc2n = d._doc2n || {};
+  if(!n.tipo && n.nuevo) n.tipo = '2N';
+  const wrap = $('#cieWrap'), box = $('#cieBox'), q = s => box.querySelector(s);
+  const ligar = () => {                          // a qué 2N pendiente se liga y, si el KMZ trae su ingeniería, se proponen los saltos
+    const c = parseCoords(($('#fCoord') || {}).value || d['COORDENADAS']), h = q('#cieLiga'); if(!h) return;
+    const p = c ? pendientesCerca(c[0], c[1], RADIO_LIGA)[0] : null;
+    h.innerHTML = p ? `Se liga al pendiente <b>${esc(tituloDoc(p) || p.nombreKmz || '2N del KMZ')}</b>${p.carpeta ? ' · ' + esc(p.carpeta) : ''} · a ${Math.round(p.m)} m.` : c ? 'No hay un 2N pendiente cerca: se registra como cierre nuevo.' : 'Pon las coordenadas del folio para ligarlo.';
+    const i = p && parseIng(p.ingenieria), vacio = !n.cl && !n.core && !n.pos;
+    if(i && vacio){ Object.assign(n, {cl: i.cl, core: i.core, pos: String(i.pos), ders: i.ders.map(String)}); if(i.sal != null){ n.sal = String(i.sal); n.fib = String(i.fib); n.byp = i.byp.map(String); } repintar(); }
+    else if(!n.cl && c){ const cerca = vistaDocs().map(x => ({i: parseIng(x.ingenieria), m: docMetros_(c[0], c[1], +x.lat, +x.lng)})).filter(z => z.i && isFinite(z.m)).sort((a, b) => a.m - b.m)[0];
+      if(cerca && cerca.m < 5000){ n.cl = cerca.i.cl; q('#cieCl').value = n.cl; } }
+  };
+  const verIng = () => { const t = cierreDe(d), ing = ingCierre({...n, tipo: t}), h = q('#cieIng'); if(!h) return;
+    h.innerHTML = ing ? `Ingeniería: <b>${esc(ing)}</b>${t === '2N' ? ' · título ' + esc(tituloDoc({tipo: '2N', ingenieria: ing}) || '—') : t === '1N' ? ' · título ' + esc(tituloDoc({tipo: '1N', ingenieria: ing}) || '—') : ''}` : 'Llena troncal, fibra de la OLT y derivación' + (t === '2N' ? '; luego salida del 1N y fibra.' : '.');
+    const i = parseIng(ing), fi = q('#cieFib');           // la fibra se toma de los saltos mientras no la escriban a mano
+    if(i && fi && (t === '1N' || (t === '2N' && i.sal != null)) && (!fi.value || n._fibAuto)){ const f = fibraIng(i); if(f){ fi.value = f; n.fibra = f; n._fibAuto = true; } } };
+  const repintar = () => { if(!wrap.isConnected) return; wrap.outerHTML = htmlCierreFolio(d); activarCierreFolio(d, autosave); };
+  wrap.querySelectorAll('#cCie .chip').forEach(b => b.onclick = () => { n.tipo = b.dataset.v; delete n.nuevo; repintar(); autosave(); });
+  if(box.classList.contains('hidden')) return;
+  q('#cieFib').addEventListener('input', e => { n.fibra = e.target.value; delete n._fibAuto; autosave(); });
+  box.querySelectorAll('#c2nCap .chip').forEach(b => b.onclick = () => { n.capacidad = b.dataset.v; box.querySelectorAll('#c2nCap .chip').forEach(x => x.classList.toggle('on', x === b)); autosave(); });
+  q('#f2nBrazo').addEventListener('input', e => { const p = e.target.selectionStart; e.target.value = e.target.value.toUpperCase(); e.target.setSelectionRange(p, p); n.brazo = e.target.value.trim(); autosave(); });
+  q('#cieCl').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g, ''); n.cl = e.target.value; verIng(); autosave(); });
+  box.querySelectorAll('.nsal').forEach(el => el.addEventListener('input', () => { const [k, i] = el.dataset.s.split('.');
+    if(i === undefined) n[k] = el.value; else { n[k] = n[k] || []; n[k][+i] = el.value; } verIng(); autosave(); }));
+  box.querySelectorAll('[data-mas]').forEach(b => b.onclick = () => { const k = b.dataset.mas; n[k] = (n[k] && n[k].length ? n[k] : (k === 'ders' ? [''] : [])).concat(''); repintar(); autosave();
+    setTimeout(() => { const l = document.querySelectorAll(`#cieBox [data-s^="${k}."]`); if(l.length) l[l.length - 1].focus(); }, 30); });
+  q('#cieFoto').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if(!f) return;
+    q('#cieFotoV').innerHTML = '<div class="hint">Procesando la foto…</div>';
+    try{ const c = parseCoords(($('#fCoord') || {}).value || d['COORDENADAS']), ub = await ubicacionDeFoto(f).catch(() => null);
+      const sf = await sellarFoto(f, ub ? ub.pos : c, ub ? ub.origen : 'del cierre', [[cierreDe(d) === '2N' ? MAY(($('#fQr') || {}).value || '') : nomCierre({tipo: cierreDe(d)}), MAY(n.brazo || '')].filter(Boolean).join(' · ')]);
+      const clave = 'docf-' + uuid(); await IDB.poner(clave, sf.blob); if(n.foto && n.foto.clave) IDB.quitar(n.foto.clave).catch(() => {});
+      n.foto = {clave, mini: sf.mini}; q('#cieFotoV').innerHTML = `<img src="${sf.mini}" alt="" class="fotoDoc">`; autosave(); }
+    catch(er){ q('#cieFotoV').innerHTML = '<div class="hint err">No se pudo procesar la foto.</div>'; } });
+  ligar(); verIng();
 }
 const TIPOS_CIERRE = [['2N', '2N (con QR)'], ['1N', '1N'], ['DERIVACION', 'Cierre de derivación']];
 const nomCierre = x => x.tipo === '1N' ? '1N' : x.tipo === 'DERIVACION' ? 'Derivación' : '';
@@ -2834,13 +3002,14 @@ function pantallaDocs(sinBajar){
   $('#titulo').textContent = 'Documentación';
   const admin = admDocs(), baja = admin || P('docVer') >= 2, v = vistaDocs();
   const ciego = !(admin || P('docVer') >= 1);     // 0.46: las cuadrillas documentan y ven el mapa de pendientes, pero no lo ya documentado
-  const hechos = v.filter(x => x.estado === 'DOCUMENTADO' && (!ciego || x._local)), pend = v.filter(x => x.estado === 'PENDIENTE');
+  const hechos = v.filter(x => x.estado === 'DOCUMENTADO' && (!ciego || docMio(x))), pend = v.filter(x => x.estado === 'PENDIENTE');
   const ancho = escritorio();
   $('#app').innerHTML = `<div class="dcols"><div>
-   <div class="kpis" style="margin-bottom:12px">${ciego ? '' : `<div class="card"><div class="big" style="color:var(--ok)">${hechos.length}</div><div class="hint">Documentados</div></div>`}
+   <div class="kpis" style="margin-bottom:12px"><div class="card"><div class="big" style="color:var(--ok)">${hechos.length}</div><div class="hint">${ciego ? 'Documentados por ti o tu cuadrilla' : 'Documentados'}</div></div>
      <div class="card"><div class="big" style="color:${pend.length ? 'var(--err)' : 'var(--ok)'}">${pend.length}</div><div class="hint">Pendientes del KMZ</div></div></div>
    ${esOficina() && !admin ? '' : `<button class="btn" style="padding:18px;font-size:17px" onclick="ir('#doc2n')">📷 Documentar cierre</button>`}
-   <button class="btn sec" id="dMapa">🗺️ Ver mapa</button>
+   ${P('mapa') ? '<button class="btn sec" id="dMapa">🗺️ Ver mapa</button>' : ''}
+   ${admin ? `<button class="btn sec" onclick="ir('#docfol')">📋 Por documentar desde folios</button>` : ''}
    ${baja ? `<div class="card"><h2>KMZ del proyecto</h2>
       ${DOCS.capas.length ? DOCS.capas.map(c => { const p = v.filter(x => x.capa === c.id), h = p.filter(x => x.estado === 'DOCUMENTADO').length;
           return `<div class="item"><span class="nom">${esc(c.nombre)}<small>${h} de ${p.length} documentados · cambio ${esc(fmtFecha(local(c.actualizado)).slice(0,10))}</small></span>
@@ -2849,7 +3018,7 @@ function pantallaDocs(sinBajar){
       ${admin ? `<label class="btn sec" style="text-align:center;display:block;margin-top:10px">⬆️ Cargar KMZ<input type="file" id="dKmz" accept=".kmz,.kml,application/vnd.google-earth.kmz,application/vnd.google-earth.kml+xml,application/zip,application/octet-stream" hidden></label>` : ''}
       <button class="btn sec" id="dBajar">⬇️ Descargar KMZ actualizado</button>
       <button class="btn sec" id="dXlsQr">⬇️ Excel de QR de 2N</button></div>` : ''}
-   </div><div class="card"><h2>${ciego ? 'Por enviar' : ancho ? 'Cierres' : 'Documentados'}</h2>${ciego ? '<div class="hint" style="margin-top:0">Aquí solo quedan tus cierres mientras se envían. Para ubicar los 2N pendientes usa el mapa.</div>' : ''}
+   </div><div class="card"><h2>${ciego ? 'Lo que has documentado' : ancho ? 'Cierres' : 'Documentados'}</h2>${ciego ? '<div class="hint" style="margin-top:0">Tus cierres y los de tu cuadrilla. Al cerrar un folio, el cierre que tocaste se documenta solo y se liga al 2N pendiente más cercano.</div>' : ''}
      ${ancho ? `<div class="dfil"><input id="dBus" placeholder="Buscar QR, título, brazo, cluster o quién"><select id="fCl"><option value="">Todos los clusters</option>${[...new Set(v.map(x => x.cluster).filter(Boolean))].sort().map(c => `<option>${esc(c)}</option>`).join('')}</select>
         <select id="fBr"><option value="">Todos los brazos</option>${[...new Set(v.map(x => x.brazo).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es', {numeric:true})).map(c => `<option>${esc(c)}</option>`).join('')}</select>
         <select id="fTi"><option value="">2N, 1N y derivación</option><option value="2N">2N</option><option value="1N">1N</option><option value="DERIVACION">Derivación</option></select>
@@ -2893,7 +3062,7 @@ function pantallaDocs(sinBajar){
   };
   if(ancho){ tabla(); $('#dBus').addEventListener('input', tabla); ['#fCl', '#fBr', '#fTi', '#fEs'].forEach(k => $(k).onchange = tabla); }
   else { pintar(''); $('#dBus').addEventListener('input', e => pintar(e.target.value)); }
-  $('#dMapa').onclick = () => mapaDocs();
+  if($('#dMapa')) $('#dMapa').onclick = () => mapaDocs();
   if(baja){
     $('#dXlsQr').onclick = () => excelQr(v);
     document.querySelectorAll('[data-erutas]').forEach(b => b.onclick = () => editorRutas(DOCS.capas.find(c => c.id === b.dataset.erutas)));
@@ -2914,9 +3083,9 @@ function verDoc(id){
        ${x.pot ? `<div class="hint" style="margin-top:6px">POT ${esc(x.pot)} dBm</div>` : ''}
        ${(x.ingenieria || ingDe(x) || x.olt) ? `<div class="hint" style="margin-top:6px">🔧 ${esc([ingDe(x), x.olt && 'OLT ' + x.olt, x.puerto && 'puerto ' + x.puerto].filter(Boolean).join(' · '))}${x._ingPend ? ' · por enviar' : ''}</div>` : ''}
        ${x.error ? `<div class="hint err" style="margin-top:6px">${esc(x.error)}</div>` : ''}</div></div>`,
-    `${puedeBorrar ? '<button class="btn ghost" id="vBorrar" style="flex:.7;color:var(--err)">Borrar</button>' : ''}<button class="btn ghost" id="vMapa">🗺️ Mapa</button>${x.tipo !== 'DERIVACION' ? '<button class="btn ghost" id="vScript">📋 Script</button>' : ''}${admDocs() ? '<button class="btn ghost" id="vIng">🔧 Ingeniería</button>' : ''}${corrige ? '<button class="btn" id="vEdit">Corregir</button>' : ''}`);
+    `${puedeBorrar ? '<button class="btn ghost" id="vBorrar" style="flex:.7;color:var(--err)">Borrar</button>' : ''}${P('mapa') ? '<button class="btn ghost" id="vMapa">🗺️ Mapa</button>' : ''}${x.tipo !== 'DERIVACION' ? '<button class="btn ghost" id="vScript">📋 Script</button>' : ''}${admDocs() ? '<button class="btn ghost" id="vIng">🔧 Ingeniería</button>' : ''}${corrige ? '<button class="btn" id="vEdit">Corregir</button>' : ''}`);
   const vi = o.querySelector('#vIng'); if(vi) vi.onclick = () => { cerrar(); setTimeout(() => editarIng(x), 60); };
-  o.querySelector('#vMapa').onclick = () => mapaDocs(x);
+  if(o.querySelector('#vMapa')) o.querySelector('#vMapa').onclick = () => mapaDocs(x);
   const vs = o.querySelector('#vScript'); if(vs) vs.onclick = () => copiar(scriptDoc(x, vistaDocs()));
   const vb = o.querySelector('#vBorrar'); if(vb) vb.onclick = () => { cerrar(); setTimeout(() => borrarDoc(x), 60); };
   const e = o.querySelector('#vEdit'); if(e) e.onclick = () => { cerrar(); setTimeout(() => ir('#doc2n/' + encodeURIComponent(id)), 50); };
@@ -3167,8 +3336,38 @@ async function capasMapa(){
 }
 async function mapaDocs(foco){
   const c = await capasMapa();
-  abrirMapa(foco ? `${foco.lat}, ${foco.lng}` : '', null, {...c, soloVer:true, titulo:'Mapa de 2N',
+  abrirMapa(foco ? `${foco.lat}, ${foco.lng}` : '', null, {...c, soloVer:true, titulo:'Mapa',
     hint:'<span style="color:#1f8a4c">●</span> documentado · <span style="color:#d93025">●</span> pendiente · <span style="color:#e0a400">●</span> por enviar'});
+}
+
+/* --- 0.47.1: Por documentar desde folios (administrador) --- */
+async function pantallaDocFolios(){
+  if(!admDocs()) return reemplazar('#');
+  $('#titulo').textContent = 'Por documentar';
+  $('#app').innerHTML = esqueleto('Revisando los folios…');
+  let l;
+  try{ l = (await apiDoc('porDocumentar', {})).lista || []; }
+  catch(e){ if(location.hash === '#docfol') $('#app').innerHTML = `<div class="card"><div class="hint err">${esc(e.message || e)}</div></div>`; return; }
+  if(location.hash !== '#docfol') return;
+  const sel = new Set();
+  const pintar = () => {
+    $('#app').innerHTML = `<div class="card"><h2>Por documentar desde folios</h2><div class="hint" style="margin-top:0">Folios con QR de 2N y coordenadas cuyo QR aún no está documentado (incluye los folios viejos de Hoja 1).
+      Al documentarlos se ligan al 2N pendiente del KMZ que esté a ${RADIO_LIGA} m o menos; después se pueden corregir en Documentación.</div>
+      ${l.length ? `<div class="row" style="margin-top:10px"><button class="btn ghost sm" id="dfTodos" style="flex:1">${sel.size === l.length ? 'Quitar selección' : 'Seleccionar todos (' + l.length + ')'}</button></div>` : ''}</div>
+      <div class="card">${l.length ? l.map(x => `<div class="pick ${sel.has(x.id) ? 'on' : ''}" data-id="${esc(x.id)}" style="cursor:pointer"><span class="ck">✓</span><span class="nom"><b>${esc(x.qr)}</b> · folio ${esc(x.folio || '—')}
+          <small>${esc([x.cluster, x.tecnicos.split(' , ')[0], x.fecha].filter(Boolean).join(' · '))}${x.liga ? ` · se liga a ${esc(x.ligaNombre || 'un 2N del KMZ')} (${x.ligaM} m)` : ' · cierre nuevo'}</small></span></div>`).join('')
+        : '<div class="vacio">No hay folios por documentar. 🎉</div>'}</div>
+      ${l.length ? `<button class="btn verde" id="dfOk" ${sel.size ? '' : 'disabled'}>Documentar ${sel.size || ''} seleccionado(s)</button>` : ''}`;
+    document.querySelectorAll('#app .pick[data-id]').forEach(el => el.onclick = () => { const id = el.dataset.id; sel.has(id) ? sel.delete(id) : sel.add(id); pintar(); });
+    const t = $('#dfTodos'); if(t) t.onclick = () => { if(sel.size === l.length) sel.clear(); else l.forEach(x => sel.add(x.id)); pintar(); };
+    const ok = $('#dfOk'); if(ok) ok.onclick = async () => {
+      if(!demo() && !navigator.onLine) return toast('Necesitas señal', 'warn');
+      ok.disabled = true; ok.textContent = 'Documentando…';
+      try{ const j = await apiDoc('documentarDeFolios', {ids: [...sel]}); toast(`${j.hechos} cierre(s) documentado(s)`, 'ok'); await bajarDocs(); pantallaDocFolios(); }
+      catch(e){ toast(e.message || String(e), 'err'); ok.disabled = false; ok.textContent = 'Documentar'; }
+    };
+  };
+  pintar();
 }
 
 /* --- Capturar un 2N --- */
@@ -3661,7 +3860,7 @@ const mapsUrl = (la, lo) => `https://maps.google.com/?q=${(+la).toFixed(6)},${(+
 // Fotos sin enviar: se guardan en el teléfono (IndexedDB aguanta fotos; localStorage no)
 const IDB = (() => {
   let db = null;
-  const abrir = () => db ? Promise.resolve(db) : new Promise((ok, mal) => { const r = indexedDB.open(ESPACIO === 'fo.' ? 'folios-fo' : 'folios-fo-demo', 1);
+  const abrir = () => db ? Promise.resolve(db) : new Promise((ok, mal) => { const r = indexedDB.open(PRESENTACION ? IDB_DEMO : ESPACIO === 'fo.' ? 'folios-fo' : 'folios-fo-demo', 1);
     r.onupgradeneeded = () => r.result.createObjectStore('fotos'); r.onsuccess = () => ok(db = r.result); r.onerror = () => mal(r.error); });
   const tx = (modo, f) => abrir().then(d => new Promise((ok, mal) => { const t = d.transaction('fotos', modo), r = f(t.objectStore('fotos'));
     t.oncomplete = () => ok(r && r.result); t.onerror = () => mal(t.error); }));
@@ -6329,6 +6528,7 @@ function porPasos(raiz, pasos, op = {}){   // pasos: [[título, [elementos]], �
   const atras = document.createElement('button'), sig = document.createElement('button');
   atras.type = sig.type = 'button'; atras.className = 'btn ghost'; atras.style.flex = '.5'; atras.textContent = 'Atrás'; sig.className = 'btn'; bar.prepend(atras); bar.append(sig);
   const pintar = () => {
+    const hd = document.querySelector('header'); if(hd) document.documentElement.style.setProperty('--hdrh', hd.offsetHeight + 'px');   // 0.47.1: la barra de pasos queda justo debajo del encabezado
     cab.innerHTML = pasos.map(([t], i) => `<button type="button" class="${i < n ? 'ok' : i === n ? 'on' : ''}" data-i="${i}"><i>${i < n ? '✓' : i + 1}</i><span>${t}</span></button>`).join('');
     cab.querySelectorAll('button').forEach(b => b.onclick = async () => { const i = +b.dataset.i; if(i <= n || !(await faltan())) { n = i; pintar(); } });
     pasos.forEach(([, els], i) => els.forEach(el => { el.classList.toggle('hidden', i !== n); if(i === n && el.tagName === 'DETAILS') el.open = true; }));
@@ -6435,8 +6635,8 @@ function pantallaFolio(id){
     <label>FOLIO / OS <span class="req">*</span></label><div class="row"><input data-c="FOLIO/OS" data-num inputmode="numeric" value="${esc(d['FOLIO/OS']||'')}"><button type="button" class="btn sm sec" data-na="FOLIO/OS" style="flex:0 0 auto">N/A</button></div>
     <div class="row"><div><label>OT</label><div class="row"><input data-c="OT" data-num inputmode="numeric" value="${esc(d['OT']??'')}" placeholder="Número"><button type="button" class="btn sm sec" data-na="OT" style="flex:0 0 auto">N/A</button></div></div>
       <div><label>Área</label><select data-c="ÁREA">${opciones(L.AREA, d['ÁREA'])}</select></div></div>
-    <div class="row"><div><label>Falla reportada <span class="req">*</span></label><select data-c="FALLA REPORTADA" id="fFalla">${opciones(L.FALLA, d['FALLA REPORTADA'])}</select></div>
-      <div style="flex:.55"><label>Clientes afectados</label><input data-c="CLIENTES AFECTADOS" type="number" inputmode="numeric" value="${esc(d['CLIENTES AFECTADOS']??'')}"></div></div>
+    <div class="row arriba"><div style="min-width:0"><label>Falla reportada <span class="req">*</span></label><select data-c="FALLA REPORTADA" id="fFalla">${opciones(L.FALLA, d['FALLA REPORTADA'])}</select></div>
+      <div style="flex:.55;min-width:0"><label>Clientes</label><input data-c="CLIENTES AFECTADOS" type="number" inputmode="numeric" value="${esc(d['CLIENTES AFECTADOS']??'')}"></div></div>
     ${campoFecha('FECHA Y HORA DE ASIGNACIÓN','Fecha y hora de asignación',true)}
     <label>Tipo de mantenimiento</label><select data-c="TIPO DE MANTENIMIENTO">${opciones(L.TIPO_MANT, d['TIPO DE MANTENIMIENTO'])}</select>
   </details>
@@ -6466,11 +6666,9 @@ function pantallaFolio(id){
   <details class="card" open id="secMat"><summary>5. Material utilizado <span class="cnt" id="cntMat"></span></summary><div id="sugMat"></div><div id="lMat"></div>
     <div class="chips"><button type="button" class="chip add" data-agregar="mat">＋ Agregar material</button></div></details>
   <details class="card" open><summary>6. Cierre</summary>
+    <div id="rMat" class="card rmat"></div>
     <label>QR segundo nivel</label><div class="row"><input data-c="QR SEGUNDO NIVEL" id="fQr" value="${esc(d['QR SEGUNDO NIVEL']||'')}" placeholder="TP000000" autocapitalize="characters"><button type="button" class="btn sm sec" id="bQr" style="flex:0 0 auto;white-space:nowrap">📷 Escanear</button></div>
-    ${(n2 => `<label>¿Instalaste un 2N nuevo?</label><div class="chips" id="c2n"><button type="button" class="chip ${n2.nuevo ? '' : 'on'}" data-v="">No</button><button type="button" class="chip ${n2.nuevo ? 'on' : ''}" data-v="1">Sí, documentarlo</button></div>
-    <div id="d2n" class="${n2.nuevo ? '' : 'hidden'}"><label>Capacidad de puertos</label><div class="chips" id="c2nCap">${CAPACIDADES_2N.map(c => `<button type="button" class="chip ${n2.capacidad === c ? 'on' : ''}" data-v="${c}">${c}</button>`).join('')}</div>
-      <label>Sección (brazo)</label><input id="f2nBrazo" value="${esc(n2.brazo || '')}" placeholder="Ej. BRAZO 3" autocapitalize="characters" list="dl2n"><datalist id="dl2n">${[...new Set(vistaDocs().map(x => MAY(x.brazo).trim()).filter(Boolean))].sort().map(b => `<option value="${esc(b)}">`).join('')}</datalist>
-      <div class="hint">Se documenta con el QR y las coordenadas de este folio. Se puede ajustar después en Documentación.</div></div>`)(d._doc2n || {})}
+    ${htmlCierreFolio(d)}
     <label>Técnicos que atienden</label><div class="chips" id="cTec">${tecnicos.map(t=>`<button type="button" class="chip ${selTec.has(t)?'on':''}">${esc(t)}</button>`).join('')}</div>
     ${fijo('PROVEEDOR') && fijo('SUPERVISOR')
       ? `<div class="hint" style="margin-top:12px">Proveedor: <b>${esc(d['PROVEEDOR'])}</b> · Supervisor: <b>${esc(d['SUPERVISOR DISTRITO'])}</b></div>
@@ -6578,7 +6776,7 @@ function pantallaFolio(id){
   setTimeout(() => { const fo = $('#fo'); if(!fo) return; const d = [...fo.querySelectorAll(':scope > details.card')];
     porPasos(fo, [['Datos', [d[0]]], ['Ubicación', [d[1]]], ['Atención', [d[2]]], ['Material', [d[3], d[4]]], ['Cierre', d.slice(5).concat([...fo.querySelectorAll(':scope > :not(details):not(.pasos)')])]],
       {inicio: pasoActual, alCambiar: n => { pasoActual = n; autosave(); if(n >= 2 && !$('#fDir').value.trim()) buscarDir(); },
-       validar: async n => n === 0 ? revisarFechas(true) : n === 2 ? revisarFechas(false) : n === 3 ? revisarMaterial() : false}); }, 0);
+       validar: async n => n === 0 ? revisarFechas(true) : n === 2 ? revisarFechas(false) : false}); }, 0);
   $('#fo').addEventListener('input', autosave);       // en #fo (se crea nuevo cada vez), no en #app
   $('#fo').addEventListener('change', autosave);
   $('#fCluster').onchange = () => { pintarOlt(true); const xy = parseCoords($('#fCoord').value), r = xy && clusterDe(xy[0], xy[1]);
@@ -6608,13 +6806,50 @@ function pantallaFolio(id){
     const its = vis[t].map(h => CATALOGO[t].find(i => i.h === h)).filter(Boolean);
     cont.innerHTML = its.length ? its.map(it => { const v = d[it.h] ?? '', m = it.uni === 'm', t0 = tipico(it.h, causa), tp = t0 == null ? null : (m ? t0 : Math.max(1, Math.round(t0)));
       return `<div class="item ${parseFloat(v)>0?'con':''}"><button type="button" class="x" data-quitar="${esc(it.h)}" data-t="${t}" aria-label="Quitar">×</button>
-        <div class="nom">${esc(it.n)}<small>${esc(it.sub)}${tp?` · normalmente ${tp}${m?' m':''}`:''}${d._sug.includes(it.h)&&!(parseFloat(v)>0)?' · sugerido':''}</small></div>
+        <div class="nom">${esc(it.n)}<small>${esc(it.sub)}${tp?` · normalmente ${tp}${m?' m':''}`:''}${d._sug.includes(it.h)&&!(parseFloat(v)>0)?' · sugerido':''}${(d._auto||[]).includes(it.h)&&parseFloat(v)>0?' · <span class="auto">auto</span>':''}</small></div>
         <div class="step ${m?'m':''}">${m?'':'<button type="button" data-d="-1">−</button>'}<input type="number" inputmode="numeric" min="0" step="1" value="${esc(v)}" data-c="${esc(it.h)}" placeholder="0">${m?'':'<button type="button" data-d="1">+</button>'}</div></div>`; }).join('')
       : `<div class="vacio">Nada agregado todavía.</div>`;
     const usados = CATALOGO[t].filter(i => parseFloat(d[i.h]) > 0).length;
     $(t==='trab' ? '#cntTrab' : '#cntMat').textContent = usados ? `${usados} con cantidad` : '';
   }
-  const pintarListas = () => { pintarLista('trab'); pintarLista('mat'); };
+  const pintarListas = () => { pintarLista('trab'); pintarLista('mat'); pintarResumenMat(); };
+  // 0.47.1: material y trabajos se llenan solos uno con otro (lo llenado solo lleva "auto"; si lo cambias a mano, ya no se toca)
+  const sincronizaPar = h => {
+    const auto = new Set(d._auto || []); auto.delete(h); let otra = '';
+    for(const [tr, mats] of PARES_COHERENCIA){
+      const ms = mats.filter(x => CATALOGO.mat.some(i => i.h === x)); if(!ms.length) continue;
+      if(ms.includes(h) && (!(num(tr) > 0) || auto.has(tr))){
+        const m = ms.reduce((a, x) => a + num(x), 0); d[tr] = m > 0 ? String(m) : '';
+        if(m > 0){ auto.add(tr); if(!vis.trab.includes(tr)) vis.trab.push(tr); } else auto.delete(tr); otra = 'trab'; }
+      else if(h === tr && ms.every(x => !(num(x) > 0) || auto.has(x))){
+        ms.forEach(x => { if(auto.has(x)){ d[x] = ''; auto.delete(x); } });
+        const t = num(tr), dst = ms.find(x => vis.mat.includes(x)) || ms[0];
+        if(t > 0){ d[dst] = String(t); auto.add(dst); if(!vis.mat.includes(dst)) vis.mat.push(dst); } otra = 'mat'; }
+    }
+    d._auto = [...auto]; if(otra) pintarLista(otra); pintarResumenMat();
+  };
+  // 0.47.1: en Cierre, la lista de material y trabajos con "¿Es correcto?" (ya no hay aviso de pantalla completa)
+  const firmaMat = () => [...CATALOGO.trab, ...CATALOGO.mat].filter(i => num(i.h) > 0).map(i => i.h + '=' + num(i.h)).join('|');
+  function pintarResumenMat(){
+    const box = $('#rMat'); if(!box) return;
+    try{ descuadres; }catch(e){ return; }          // todavía no se arma el formulario
+    const l = descuadres(), ok = d._matOk && d._matOk === firmaMat(), causa = $('#fCausa').value;
+    const fila = i => `<div class="f" style="display:flex;justify-content:space-between;gap:10px;padding:2px 0"><span>${esc(i.n)}${(d._auto || []).includes(i.h) ? ' <span class="auto">auto</span>' : ''}</span><b>${num(i.h)}${i.uni === 'm' ? ' m' : ''}</b></div>`;
+    const tr = CATALOGO.trab.filter(i => num(i.h) > 0), mt = CATALOGO.mat.filter(i => num(i.h) > 0);
+    const mucho = CATALOGO.mat.filter(i => { const t = tipico(i.h, causa); return num(i.h) > 0 && t != null && num(i.h) > 5 * Math.max(t, 1); });
+    const bloquea = l.length && !jefe;
+    box.className = 'card rmat ' + (ok ? 'ok' : l.length ? 'mal' : '');
+    box.innerHTML = `<h2>Material y trabajos</h2>
+      <div class="hint" style="margin-top:0">Trabajos realizados</div>${tr.length ? tr.map(fila).join('') : '<div class="hint">Ninguno</div>'}
+      <div class="hint">Material utilizado</div>${mt.length ? mt.map(fila).join('') : '<div class="hint">Ninguno</div>'}
+      ${l.map(x => `<div class="hint err">${esc(x.txt)}</div>`).join('')}${l.some(x => x.m > 0) ? '<button type="button" class="btn ghost sm" id="rmIg" style="margin-top:6px">Igualar trabajos al material</button>' : ''}
+      ${mucho.length ? `<div class="hint warn">Es mucho más de lo normal para ${esc(causa)}: ${mucho.map(i => esc(i.n) + ' ' + num(i.h)).join(', ')}.</div>` : ''}
+      ${ok ? '<div class="hint" style="color:var(--ok)">✓ Confirmado</div>' : `<div class="hint"><b>¿Es correcto?</b>${bloquea ? ' Lo que usaste debe ser lo que instalaste: corrige lo de arriba.' : ''}</div>
+      <div class="row"><button type="button" class="btn ghost" id="rmNo" style="flex:.6">Corregir</button><button type="button" class="btn verde" id="rmSi" ${bloquea ? 'disabled' : ''}>Sí, es correcto</button></div>`}`;
+    const ig = box.querySelector('#rmIg'); if(ig) ig.onclick = () => { igualar(descuadres()); pintarResumenMat(); autosave(); };
+    const si = box.querySelector('#rmSi'); if(si) si.onclick = () => { d._matOk = firmaMat(); pintarResumenMat(); autosave(); };
+    const no = box.querySelector('#rmNo'); if(no) no.onclick = () => { const fo = $('#fo'); if(fo && fo._irPaso) fo._irPaso(3); else $('#secTrab').scrollIntoView({behavior: 'smooth'}); };
+  }
   function aplicarSugerencias(causa, avisar){
     // quita sugerencias anteriores que quedaron vacías y agrega las de la causa nueva
     ['trab','mat'].forEach(t => { vis[t] = vis[t].filter(h => !(d._sug.includes(h) && !(parseFloat(d[h])>0))); });
@@ -6631,11 +6866,11 @@ function pantallaFolio(id){
   for(const id of ['#lTrab','#lMat']) {
     $(id).addEventListener('click', e => {
       const b = e.target.closest('button'); if(!b) return;
-      if(b.dataset.quitar){ leer(); d[b.dataset.quitar] = ''; vis[b.dataset.t] = vis[b.dataset.t].filter(h => h !== b.dataset.quitar); pintarListas(); autosave(); return; }
+      if(b.dataset.quitar){ leer(); d[b.dataset.quitar] = ''; vis[b.dataset.t] = vis[b.dataset.t].filter(h => h !== b.dataset.quitar); sincronizaPar(b.dataset.quitar); pintarListas(); autosave(); return; }
       if(b.dataset.d){ const inp = b.parentNode.querySelector('input'); const v = Math.max(0, (parseFloat(inp.value)||0) + parseInt(b.dataset.d));
-        inp.value = v || ''; d[inp.dataset.c] = inp.value; b.closest('.item').classList.toggle('con', v>0); autosave(); }
+        inp.value = v || ''; d[inp.dataset.c] = inp.value; b.closest('.item').classList.toggle('con', v>0); sincronizaPar(inp.dataset.c); autosave(); }
     });
-    $(id).addEventListener('input', e => { const i = e.target; if(i.dataset.c){ d[i.dataset.c] = i.value; i.closest('.item').classList.toggle('con', parseFloat(i.value)>0); } });
+    $(id).addEventListener('input', e => { const i = e.target; if(i.dataset.c){ d[i.dataset.c] = i.value; i.closest('.item').classList.toggle('con', parseFloat(i.value)>0); sincronizaPar(i.dataset.c); } });
     $(id).addEventListener('change', () => pintarListas());
   }
   document.querySelectorAll('[data-agregar]').forEach(b => b.onclick = () => {
@@ -6670,30 +6905,11 @@ function pantallaFolio(id){
     const ms = mats.filter(h => CATALOGO.mat.some(i => i.h === h)), m = ms.reduce((a, h) => a + num(h), 0), t = num(tr);
     return (m > 0 || t > 0) && m !== t ? {tr, m, t, txt: m > 0 ? `Usaste ${m} ${nm} pero anotaste ${t} en ${nombreTrab(tr)}.` : `Anotaste ${t} en ${nombreTrab(tr)} pero no hay ${nm} en el material.`} : null; }).filter(Boolean); };
   const igualar = l => { l.filter(x => x.m > 0).forEach(x => { d[x.tr] = String(x.m); if(!vis.trab.includes(x.tr)) vis.trab.push(x.tr); }); pintarListas(); autosave(); };
-  const revisarMaterial = async (verbo = 'Seguir') => {
-    const l = descuadres();
-    if(l.length){
-      const sePuede = l.some(x => x.m > 0);
-      const r = await new Promise(res => { const {o, cerrar} = ventana('Material y trabajos no cuadran', `<div class="mbody"><div class="hint warn" style="margin-top:0">Lo que usaste debe ser lo que instalaste.</div>
-          ${l.map(x => `<div class="sug" style="margin-top:8px">${esc(x.txt)}</div>`).join('')}${l.some(x => !x.m) ? '<div class="hint">Donde no hay material: agrégalo o quita el trabajo.</div>' : ''}</div>`,
-          `${jefe ? `<button class="btn ghost" data-r="s" style="flex:.7">${verbo} así</button>` : ''}<button class="btn ghost" data-r="v" style="flex:.6">Revisar</button>${sePuede ? '<button class="btn" data-r="i">Igualar</button>' : ''}`);
-        o.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { cerrar(); res(b.dataset.r); }); o.addEventListener('cerrar', () => res('v')); });
-      if(r === 'i'){ igualar(l); const resto = descuadres(); if(resto.length){ toast(resto[0].txt, 'err'); return true; } toast('Trabajos igualados al material', 'ok'); }
-      else if(r !== 's') return true;
-    }
-    const causa = $('#fCausa').value, mucho = CATALOGO.mat.filter(i => { const t = tipico(i.h, causa); return num(i.h) > 0 && t != null && num(i.h) > 5 * Math.max(t, 1); });
-    if(mucho.length && !(await preguntar(`Es mucho más de lo normal para ${causa}: ${mucho.map(i => `${i.n} ${num(i.h)} (normalmente ${i.uni === 'm' ? tipico(i.h, causa) : Math.max(1, Math.round(tipico(i.h, causa)))})`).join(', ')}. ¿Es correcto?`, 'Sí, es correcto', 'Revisar'))) return true;
-    return false;
-  };
+  pintarResumenMat();
   /* --- cierre --- */
   $('#bQr').onclick = () => escanearQR(v => { $('#fQr').value = v; toast('QR leído: ' + v); autosave(); });
   $('#fQr').addEventListener('change', e => { e.target.value = e.target.value.toUpperCase(); });
-  const n2 = d._doc2n = d._doc2n || {nuevo:false, capacidad:'', brazo:''};
-  document.querySelectorAll('#c2n .chip').forEach(b => b.onclick = () => { n2.nuevo = !!b.dataset.v;
-    document.querySelectorAll('#c2n .chip').forEach(x => x.classList.toggle('on', x === b)); $('#d2n').classList.toggle('hidden', !n2.nuevo); autosave(); });
-  document.querySelectorAll('#c2nCap .chip').forEach(b => b.onclick = () => { n2.capacidad = b.dataset.v;
-    document.querySelectorAll('#c2nCap .chip').forEach(x => x.classList.toggle('on', x === b)); autosave(); });
-  $('#f2nBrazo').addEventListener('input', e => { const p = e.target.selectionStart; e.target.value = e.target.value.toUpperCase(); e.target.setSelectionRange(p, p); n2.brazo = e.target.value.trim(); autosave(); });
+  activarCierreFolio(d, autosave);
   document.querySelectorAll('#cTec .chip').forEach(b => b.onclick = () => { b.classList.toggle('on'); autosave(); });
   $('#bCanc').onclick = () => {
     if(edit && edit.remoto && edit.estado === 'enviado' && !edit.editor){ FOLIOS = FOLIOS.filter(f => f !== edit); guardarFolios(); }
@@ -6711,17 +6927,12 @@ function pantallaFolio(id){
     if(faltan.length){ $('#ferr').textContent = 'Falta: ' + faltan.join(', '); toast('Falta: '+faltan.join(', ')); return; }
     if(!/^(\d+|N\/A)$/.test(d['FOLIO/OS']) || !/^(\d+|N\/A)$/.test(d['OT'])){ toast('Folio y OT: solo números o N/A'); return; }
     if(!parseCoords(d['COORDENADAS'])){ toast('Coordenadas con formato incorrecto'); return; }
-    const n2v = d._doc2n || {};
-    if(n2v.nuevo){
-      const q = docNorm_(d['QR SEGUNDO NIVEL']), f2 = [(!q || q === 'N/A') && 'QR del 2N', !n2v.capacidad && 'capacidad del 2N', !n2v.brazo && 'brazo del 2N'].filter(Boolean);
-      if(f2.length){ $('#ferr').textContent = 'Falta: ' + f2.join(', '); toast('Falta: ' + f2.join(', ')); return; }
-      const dq = vistaDocs().find(x => x.estado === 'DOCUMENTADO' && x.id !== 'fol-' + (edit ? edit.id : '') && docNorm_(x.qr) === q);
-      if(dq){ $('#ferr').textContent = `El QR ${q} ya está documentado (${dq.quien || ''}). Revisa el QR o marca "No" en 2N nuevo.`; toast($('#ferr').textContent); return; }
-    }
+    const fc = faltaCierreFolio(d);
+    if(fc){ $('#ferr').textContent = 'Falta: ' + fc; toast('Falta: ' + fc); if($('#fo')._irPaso) $('#fo')._irPaso(4); return; }
     const fo = $('#fo');
     if(await revisarFechas(false, 'Guardar')){ const r = ordenFechas(); if(r && fo._irPaso) fo._irPaso(r[1] === 'FECHA Y HORA DE ASIGNACIÓN' ? 0 : 2); if(r) $('#ferr').textContent = r[0]; return; }
-    if(descuadres().length && fo._irPaso) fo._irPaso(3);
-    if(await revisarMaterial('Guardar')) return;
+    if(!(d._matOk && d._matOk === firmaMat())){ pintarResumenMat(); if(fo._irPaso) fo._irPaso(4); const r = $('#rMat'); if(r){ r.classList.add('mal'); r.scrollIntoView({block: 'center', behavior: 'smooth'}); }
+      $('#ferr').textContent = 'Confirma el material y los trabajos (¿Es correcto?).'; toast('Confirma el material y los trabajos', 'warn'); return; }
     leer(); if(!completa(d['HORA FINAL'])) d['HORA FINAL'] = ''; if(!d['OT']) d['OT'] = 'N/A';
     if(!edit && USER.cuadrilla){ const st = stockDe(USER.cuadrilla), corto = st.sinConteo ? [] : MAT_CLAVE.filter(m => parseFloat(d[m.h]) > (st.stock[m.k] || 0));
       if(corto.length && !(await preguntar(`Según el inventario no tienes suficiente: ${corto.map(m => `${m.n} (tienes ${fmtQ(st.stock[m.k] || 0)})`).join(', ')}. ¿Guardar de todos modos?`, 'Guardar', 'Revisar'))) return; }
@@ -6916,7 +7127,7 @@ async function cerrarSesion(){
   if(esSimulado()){ USER = USER.simulado.base; LS.set('usuario', USER); }
   if(esDemoUser()){                      // al salir de la demostración se borra todo lo que se probó
     if(!(await preguntar('¿Salir de la demostración? Lo que probaste se borra de este teléfono.', 'Salir'))) return;
-    try{ Object.keys(localStorage).filter(k => k.startsWith('fo.demo.') || k === 'fo.espacio').forEach(k => localStorage.removeItem(k)); indexedDB.deleteDatabase('folios-fo-demo'); }catch(e){}
+    try{ Object.keys(localStorage).filter(k => k.startsWith('fo.demo.') || k === 'fo.espacio').forEach(k => localStorage.removeItem(k)); indexedDB.deleteDatabase(IDB_DEMO); }catch(e){}
     location.replace(location.pathname + '#'); location.reload(); return;
   }
   const n = FOLIOS.filter(f=>f.estado!=='enviado' && esMio(f)).length;

@@ -1,6 +1,6 @@
 // NODO · service worker: guarda la app en el teléfono para que abra al instante y sin señal.
 // Al publicar una versión nueva, cambia el número de CACHE (igual que APP_VERSION en index.html).
-const CACHE = 'folios-fo-v0.47.0';
+const CACHE = 'folios-fo-v0.47.1';
 const MAPAS = 'folios-fo-mapas';          // pedazos de mapa ya vistos, para verlos sin señal
 const COMPARTIDO = 'nodo-compartido';     // archivo que llega desde "Compartir" (ej. un KMZ de WhatsApp)
 const MARCA = 'nodo-marca';               // logotipo de la empresa que llega del servidor (Drive)
