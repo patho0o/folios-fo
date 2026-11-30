@@ -435,7 +435,7 @@ const localStorage = !PRESENTACION ? window.localStorage : (() => {
 })();
 const IDB_DEMO = PRESENTACION ? 'nodo-presentacion' : 'folios-fo-demo';
 const API_URL = 'https://script.google.com/macros/s/AKfycbzI9uNq8muKRdLWnrY6StHGs8bfSvacPbXsOTxjHJPNpU4ZHK_CaRrfD4PDAmNcbt-kHQ/exec';            // URL de la implementación de Apps Script (termina en /exec). Vacío = modo demo.
-const APP_VERSION = '0.47.1';
+const APP_VERSION = '0.47.2';
 const HORAS_EDICION = 48;      // horas que un técnico puede corregir su folio
 const CENTRO_MAPA = [20.66, -105.24];   // donde abre el mapa si aún no hay coordenadas
 const DIAS_HISTORIAL = 30;     // los folios ya enviados se borran del teléfono después de estos días (siguen en Sheets)
@@ -802,9 +802,9 @@ const PERMISOS = [   // [clave, grupo, nombre, opciones (el índice es el nivel)
 ];
 const PERM_CLAVES = PERMISOS.map(p => p[0]);
 const PERM_MAX = PERMISOS.reduce((o, p) => (o[p[0]] = p[3].length - 1, o), {});
-const PLANTILLAS = {   // lo que cada rol hacía en la 0.46.1 (y lo que confirmó Patho el 29 nov 2026); 0.47.1: Mapa solo admin y sup. interno
+const PLANTILLAS = {   // lo que cada rol hacía en la 0.46.1 (y lo que confirmó Patho el 29 nov 2026); 0.47.1: Mapa solo admin y sup. interno; 0.47.2: sup. interno edita masivas
   ADMIN: PERM_MAX,
-  SUPINT: { folVer: 1, folCap: 1, folCor: 2, folBor: 1, folXls: 1, mas: 1, mdr: 1, docCap: 1, docVer: 2, docEdit: 1, proy: 3, prevVer: 3, prevCap: 2,
+  SUPINT: { folVer: 1, folCap: 1, folCor: 2, folBor: 1, folXls: 1, mas: 2, mdr: 1, docCap: 1, docVer: 2, docEdit: 1, proy: 3, prevVer: 3, prevCap: 2,
     idrVer: 1, idrCap: 2, inv: 3, semanal: 1, repCoord: 2, lev: 1, jump: 2, cat: 1, tablero: 1, usr: 1, usrPerm: 1, mapa: 1 },
   SUPERVISOR: { folVer: 1, folCap: 1, folCor: 1, folXls: 1, docCap: 1, prevVer: 2, idrVer: 1, inv: 3, semanal: 1, jump: 2, tablero: 1 },
   INGRED: { folVer: 1, folXls: 1, mas: 1, mdr: 1, docCap: 1, docVer: 2, docEdit: 1, proy: 3, prevVer: 3, idrVer: 1, inv: 2, semanal: 1, repCoord: 2, jump: 2, cat: 1, tablero: 1 },
@@ -815,6 +815,8 @@ const PLANTILLAS = {   // lo que cada rol hacía en la 0.46.1 (y lo que confirm�
   DEMO: PERM_MAX
 };
 const AREA_PREVENTIVO = { prevCap: 1, idrVer: 1, idrCap: 2 };   // cuadrillas de preventivo: sus OTs, su recorrido mensual y atender IDR
+// 0.47.2: técnico y auxiliar de preventivo tienen plantilla propia: preventivo, recorrido, IDR y sus folios (sin documentación ni folio general)
+const PLANTILLA_PREV = { folCap: 1, folCor: 1, prevCap: 1, idrVer: 1, idrCap: 2, inv: 1 };
 const ROLES_AREA = ['TECNICO', 'AUXILIAR', 'SUPERVISOR'];
 const SOLO_ADMIN = { usr: 1, seg: 0, avisos: 0, masAdm: 0 };    // máximo para quien no es administrador
 function topesRol_(rol) {
@@ -825,8 +827,9 @@ function topesRol_(rol) {
   return t;
 }
 function plantillaRol_(rol, area) {
-  const b = Object.assign({}, PLANTILLAS[rol] || {});
-  if (area === 'PREVENTIVO' && ROLES_AREA.indexOf(rol) >= 0) Object.keys(AREA_PREVENTIVO).forEach(k => { b[k] = Math.max(b[k] || 0, AREA_PREVENTIVO[k]); });
+  const prevCampo = area === 'PREVENTIVO' && (rol === 'TECNICO' || rol === 'AUXILIAR');
+  const b = Object.assign({}, prevCampo ? PLANTILLA_PREV : (PLANTILLAS[rol] || {}));
+  if (!prevCampo && area === 'PREVENTIVO' && ROLES_AREA.indexOf(rol) >= 0) Object.keys(AREA_PREVENTIVO).forEach(k => { b[k] = Math.max(b[k] || 0, AREA_PREVENTIVO[k]); });
   const out = {}; PERM_CLAVES.forEach(k => { out[k] = b[k] || 0; }); return out;
 }
 // Ajustes guardados antes de la 0.47 (oficina: folios, docs, proyectos, prev, inventario, reporte, masivas en 0-3) al formato nuevo
@@ -1096,7 +1099,7 @@ function entradasMenu(){                 // menú lateral de escritorio: lo mism
   if(r === 'EXTERNO') return [['#docs', 'mapa', 'Documentación'], ['#ajustes', 'ajustes', 'Ajustes']];
   const e = [['#', 'casa', 'Inicio']];
   if(P('folCap') && !esPrev()) e.push(['#nuevo', '＋', 'Nuevo folio']);
-  if(verFolios() || (P('folCap') && !esPrev())) e.push(['#folios', '📄', verFolios() ? 'Folios' : 'Mis folios']);
+  if(verFolios() || P('folCap')) e.push(['#folios', '📄', verFolios() ? 'Folios' : 'Mis folios']);
   if(verMasivas()) e.push(['#masivas', '🚨', 'Masivas']);
   e.push(['-', 'Red']);
   if(puedeDoc()) e.push(['#docs', '📍', 'Documentación']);
@@ -1104,6 +1107,7 @@ function entradasMenu(){                 // menú lateral de escritorio: lo mism
   if(P('mapa')) e.push(['mapa', 'mapa', 'Mapa']);
   if(verProy()) e.push(['#proyectos', '🏗️', 'Proyectos']);
   if(prevVisible()) e.push(['#prev', '🛠️', 'Preventivo']);
+  if(prevVisible() && esPrev() && P('folCap')) e.push(['#prev/folio', '📄', 'Folio del recorrido']);
   if(idrVisible() || prevVisible()) e.push(['#idr', '📣', 'IDR']);
   if(verInformes()) e.push(['#informes', '📈', 'Reportes']);
   e.push(['-', 'Material']);
@@ -1130,7 +1134,7 @@ function pintarNav(logged){
   try{ pintarLado(logged); }catch(e){}
   const n = $('#nav'); n.classList.toggle('hidden', !logged); if(!logged) return;
   const h = location.hash, ext = USER.rol === 'EXTERNO', act = h.startsWith('#ajustes') ? '#ajustes' : /^#(folios|ver|editar)/.test(h) ? '#folios' : (h === '' || h === '#') ? '#' : '';
-  const tercero = P('mapa') ? ['mapa', 'mapa', 'Mapa'] : P('folCap') && !esPrev() && !ext ? ['#nuevo', 'mas', 'Nuevo'] : ['#docs', 'mapa', 'Docs'];   // 0.47.1: sin mapa, el botón lleva a capturar
+  const tercero = P('mapa') ? ['mapa', 'mapa', 'Mapa'] : esPrev() && prevVisible() ? ['#prev', 'llave', 'Preventivo'] : P('folCap') && !ext ? ['#nuevo', 'mas', 'Nuevo'] : ['#docs', 'mapa', 'Docs'];   // 0.47.1: sin mapa, el botón lleva a capturar
   [['#', 'casa', 'Inicio'], ['#folios', 'doc', 'Folios'], tercero, ['#ajustes', 'ajustes', 'Ajustes']].forEach(([k, ic, t], i) => { const b = n.children[i];
     b.innerHTML = icono(ic, 'currentColor', 22) + `<span>${t}</span>`; b.classList.toggle('on', k === act); b.classList.toggle('hidden', (ext || (esOficina() && !verFolios())) && k === '#folios');
     b.classList.toggle('hidden', (ext || (esOficina() && !verFolios())) && k === '#folios' || (k === '#docs' && !puedeDoc()));
@@ -1153,11 +1157,11 @@ function rutaBase(){
     : esDemoUser() ? 'Usuario de demostración: puedes ver y probar todo, pero nada se guarda en el Sheets. <button type="button" class="chip" id="bSimCam">Ver como…</button>' : 'Modo demostración: los folios se guardan solo en este teléfono.';
   const bc = $('#bSimCam'); if(bc) bc.onclick = () => sim && sim.previa ? salirSimulado() : elegirVerComo();
   if(PRESENTACION && USER && esDemoUser() && !(sim && sim.previa)){       // 0.47.1: pestaña de roles arriba
-    const act = sim ? USER.rol : 'DEMO';
+    const act = sim ? USER.rol + (deCampo(USER.rol) && USER.area === 'PREVENTIVO' ? ':PREVENTIVO' : '') : 'DEMO';
     bd.innerHTML = `<div class="rtabs" role="tablist">${PRES_ROLES.map(([r, t]) => `<button type="button" role="tab" class="${r === act ? 'on' : ''}" data-rt="${r}">${t}</button>`).join('')}</div>`;
     bd.querySelectorAll('[data-rt]').forEach(b => b.onclick = () => { if(b.dataset.rt !== act) verComo(b.dataset.rt); });
     const on = bd.querySelector('.on'); if(on) setTimeout(() => on.scrollIntoView({inline: 'center', block: 'nearest'}), 0);
-    if(!LS.get('semillaPres', false)) sembrarPresentacion();
+    if(!(LS.get('semillaPres', 0) >= SEMILLA_PRES)) sembrarPresentacion();
   }
   $('#bar').classList.add('hidden'); $('#bar').innerHTML=''; $('#fab').innerHTML = '';
   const logged = !!USER;
@@ -1192,6 +1196,7 @@ function rutaBase(){
   if(h === '#idr/nuevo') return pantallaIdrNuevo();
   if(h.startsWith('#idr/ver/')) return verIdr(h.slice(9));
   if(h === '#prev') return pantallaPrev();
+  if(h === '#prev/folio') return pantallaFolioRec();
   if(h === '#prev/nueva') return pantallaOtPrev(null);
   if(h.startsWith('#prev/ot/')) return verOtPrev(h.slice(9));
   if(h.startsWith('#prev/editar/')) return pantallaOtPrev(h.slice(13));
@@ -1546,7 +1551,7 @@ function pantallaInicio(){
     cuerpo = `<button class="accion" onclick="ir('#prev/nueva')"><span class="ic">＋</span><span>Nueva OT preventiva<small>Fotos, material y script</small></span></button>
       <div class="kpis" style="margin-bottom:12px"><div class="card" style="cursor:pointer" onclick="ir('#prev')"><div class="big">${mes.length}</div><div class="hint">OTs del mes ›</div></div>
         <div class="card" style="cursor:pointer" onclick="ir('#prev')"><div class="big" style="color:${pp ? 'var(--warn)' : 'var(--ok)'}">${pp}</div><div class="hint">Por enviar ›</div></div></div>
-      <div class="tablero">${mi('#idr', '📣', 'IDR por atender', idrAbiertos().length + ' anomalía(s)', num(idrAbiertos().length))}${mi('#prev', '🛠️', 'Recorrido y OTs', (rs => rs.length ? rs.reduce((s, x) => s + x.brazos.filter(b => b.estado === 'CONCLUIDO').length, 0) + ' de ' + rs.reduce((s, x) => s + x.brazos.length, 0) + ' brazos concluidos' : 'Las de mi cuadrilla')(recsDelMes(hoyISO().slice(0, 7))))}${USER.cuadrilla ? inventario : ''}</div>`;
+      <div class="tablero">${P('folCap') ? mi('#prev/folio', '📄', 'Folio del recorrido', 'Detecta el brazo y la OT que lo generó') : ''}${mi('#idr', '📣', 'IDR por atender', idrAbiertos().length + ' anomalía(s)', num(idrAbiertos().length))}${mi('#prev', '🛠️', 'Recorrido y OTs', (rs => rs.length ? rs.reduce((s, x) => s + x.brazos.filter(b => b.estado === 'CONCLUIDO').length, 0) + ' de ' + rs.reduce((s, x) => s + x.brazos.length, 0) + ' brazos concluidos' : 'Las de mi cuadrilla')(recsDelMes(hoyISO().slice(0, 7))))}${P('folCap') ? folios : ''}${USER.cuadrilla ? inventario : ''}</div>`;
   } else {
     cuerpo = `${borrador}${P('folCap') ? `<button class="accion" onclick="ir('#nuevo')"><span class="ic">＋</span><span>Nuevo folio<small>Captura y manda el script</small></span></button>` : ''}
       ${kpis}<div class="tablero">${folios}${USER.cuadrilla && P('inv') ? inventario : ''}${puedeDoc() ? docs : ''}${idrVisible() ? mi('#idr', '📣', 'Reportar anomalía (IDR)', (n => n ? n + ' reporte(s) tuyo(s) sin atender' : 'Fibra holgada, gaza caída…')(idrAbiertos().length)) : ''}</div>`;
@@ -1601,7 +1606,7 @@ function pantallaLista(){
     : hace === null ? (navigator.onLine ? 'Actualizando desde el servidor…' : 'Sin señal: aún no se han descargado folios del servidor.')
     : `Folios del servidor actualizados ${hace < 1 ? 'hace un momento' : 'hace ' + hace + ' min'}${navigator.onLine ? '' : ' (sin señal)'}.`}</div>`);
   if(filtro === 'pendientes' && fs.length && navigator.onLine) $('#app').insertAdjacentHTML('afterbegin', '<button class="btn sec" style="margin:0 0 12px" onclick="sincronizar(true)">⟳ Reintentar envío ahora</button>');
-  $('#fab').innerHTML = `<button class="fab" onclick="ir('#nuevo')">+ Nuevo</button>`;
+  $('#fab').innerHTML = P('folCap') && !esPrev() ? `<button class="fab" onclick="ir('#nuevo')">+ Nuevo</button>` : '';   // 0.47.2: preventivo llena sus folios desde el IDR o el recorrido
   if(!filtro && !demo() && navigator.onLine && !pantallaLista.bajando && Date.now() - LS.get('remotosT', 0) > 60000) bajarFolios();
 }
 async function bajarFolios(){
@@ -2084,7 +2089,7 @@ function pantallaMasivas(sinBajar){
       <div class="f"><b>${esc(m.folio || 'Sin folio')}</b><span style="display:flex;gap:4px">${paso(m,1)}${paso(m,2)}${paso(m,3)}</span></div>
       <div class="hint">${esc(m.olt||'')}${m.puerto ? ' ' + esc(m.puerto) : ''} · ${esc(m.cluster||'')} · ${esc(m.clientesTP||0)} clientes · ${esc(fmtFecha(m.asignacion))}</div>
       <div class="hint">${esc((m.tecnicos||[]).join(', ') || 'Sin técnico asignado')}${m.estado==='CERRADA'?' · CERRADA':''}${m.origen === 'cierre pegado' ? ' · cierre pegado' : ''}${(p => p ? ` · <b style="color:#e0a400">⏸ en pausa${p.regreso ? ' hasta ' + esc(fmtLarga(p.regreso).slice(11)) : ''}</b>` : '')(m.estado !== 'CERRADA' && pausaActiva(m))}</div></div>`).join('')
-    : `<div class="card">${coco('pulgar', 'No hay masivas', 'Toca "+ Nueva masiva" y pega el mensaje de asignación.')}</div>`;
+    : `<div class="card">${coco('pulgar', 'No hay masivas', editaMasivas() ? 'Toca "+ Nueva masiva" y pega el mensaje de asignación.' : 'Cuando el supervisor registre una, aparecerá aquí.')}</div>`;
   $('#fab').innerHTML = editaMasivas() ? `<button class="fab" id="bNuevaM">+ Nueva masiva</button>` : '';
   if(editaMasivas()) $('#bNuevaM').onclick = nuevaMasiva;
   $('#app').insertAdjacentHTML('afterbegin', `<div class="row" style="margin-bottom:10px"><button class="btn sec" id="bMdr">📊 Meta del mes</button><button class="btn ghost" id="bPegarC">📋 Pegar cierre</button></div>${(r => `<div class="card" style="padding:10px 14px"><div class="hint" style="margin:0">Índice ${esc(pct(r.ind))} de ${esc(pct(r.cfg.indice / 100))} · ${esc(r.horas.toFixed(2))} h promedio · <b style="color:${r.logI ? 'var(--ok,#1f8a4c)' : 'var(--err)'}">${esc(r.bono)}</b></div></div>`)(calcMdr(mesDe(hoyISO()), [...MASIVAS]))}`);
@@ -2596,10 +2601,11 @@ function editarUsuario(u){
    - Vista previa desde Usuarios: abre NODO con el rol y los permisos de esa persona. En la app real se abre en el espacio
      aparte de la demostración (sin datos del Sheets: solo los catálogos y nombres) y nada sale al servidor. */
 const esSimulado = () => !!USER && !!USER.simulado;
-const PRES_ROLES = [['DEMO', 'Todo'], ['TECNICO', 'Técnico'], ['AUXILIAR', 'Auxiliar'], ['SUPERVISOR', 'Sup. GTB'], ['SUPINT', 'Sup. interno'], ['INGRED', 'Ing. de red'], ['COORD', 'Coordinador'], ['EXTERNO', 'Externo'], ['ADMIN', 'Administrador']];
+const PRES_ROLES = [['DEMO', 'Todo'], ['TECNICO', 'Téc. correctivo'], ['TECNICO:PREVENTIVO', 'Téc. preventivo'], ['AUXILIAR', 'Aux. correctivo'], ['AUXILIAR:PREVENTIVO', 'Aux. preventivo'], ['SUPERVISOR', 'Sup. GTB'], ['SUPINT', 'Sup. interno'], ['INGRED', 'Ing. de red'], ['COORD', 'Coordinador'], ['EXTERNO', 'Externo'], ['ADMIN', 'Administrador']];
 // 0.47.1: datos inventados para la presentación (folios y documentación de ejemplo); se ponen una sola vez
+const SEMILLA_PRES = 2;   // 0.47.2: masivas, recorrido, OTs e IDR de ejemplo (se vuelve a sembrar si la semilla es más vieja)
 function sembrarPresentacion(){
-  LS.set('semillaPres', true);
+  LS.set('semillaPres', SEMILLA_PRES);
   const L = CFG.listas || {}, cl = Object.keys(CFG.clusters || {}), tecs = (CFG.usuarios || []).filter(u => u.rol === 'TECNICO');
   const dia = n => { const d = new Date(Date.now() - n * 864e5); return d.toISOString().slice(0, 10); };
   const pts = [[20.6801, -105.2412], [20.6732, -105.2365], [20.6455, -105.2301], [20.6213, -105.2287], [20.5821, -105.2402], [20.6888, -105.2803]];
@@ -2623,15 +2629,42 @@ function sembrarPresentacion(){
     doc('pres-p1', '', [20.6620, -105.2350], 'PENDIENTE', {kmz: '2N-07', carpeta: 'PROYECTO DEMO / BRAZO 3'}),
     doc('pres-p2', '', [20.6640, -105.2391], 'PENDIENTE', {kmz: '2N-08', carpeta: 'PROYECTO DEMO / BRAZO 3'}),
     doc('pres-p3', '', [20.6701, -105.2420], 'PENDIENTE', {kmz: '2N-09', carpeta: 'PROYECTO DEMO / BRAZO 4'})]});
+  // masivas de ejemplo: una abierta y una cerrada
+  const hace = h => new Date(Date.now() - h * 36e5).toISOString().slice(0, 16), cm = cl[0] || 'ZONA CENTRO', ol = ((CFG.clusters[cm] || {}).olts || ['OLT 1'])[0];
+  const mas = (id, folio, h, est, x) => Object.assign({id, folio, olt: ol, puerto: x.puerto, puertos: [x.puerto], cluster: cm, clientesTP: x.cl, clientesEnlace: '0', clientesTFE: '0', ingeniero: 'NOC DEMO', link: '', asignacion: hace(h),
+    estado: est, edo: '', tipo: 'CORRECTIVO', proveedor: 'GTB', potIni: 'Low', potFin: 'Activos', calibre: '48H', tecnicos: x.tec, enviados: x.env, folios: [{folio, olt: ol, puertos: [x.puerto], clientesTP: x.cl, clientesEnlace: '0', clientesTFE: '0'}],
+    causa: x.causa || '', actualizado: ahora, subida: ahora, pausas: []}, x.mas || {});
+  const tn = tecs.slice(0, 2).map(t => t.nombre);
+  MASIVAS = [mas('pres-m1', '990412', 3, 'ABIERTA', {puerto: '0/3/7', cl: '64', tec: tn, env: {1: ahora}, causa: 'FIBRA DAÑADA'}),
+    mas('pres-m2', '990377', 30, 'CERRADA', {puerto: '0/2/1', cl: '41', tec: tn.slice(0, 1), env: {1: ahora, 2: ahora, 3: ahora}, causa: 'VANDALISMO', mas: {llegada: hace(29), horaFinal: hace(26)}})]
+    .concat(MASIVAS.filter(m => !String(m.id).startsWith('pres-'))); LS.set('masivas', MASIVAS);
+  // preventivo: recorrido del mes con tres brazos, OTs de la cuadrilla y un IDR por atender
+  const mesH = hoyISO().slice(0, 7), cuaP = ((CFG.usuarios || []).find(u => u.area === 'PREVENTIVO' && u.cuadrilla) || {}).cuadrilla || 'PREVENTIVO 1';
+  const tramo = (a, b) => [0, .25, .5, .75, 1].map(t => [+(a[0] + (b[0] - a[0]) * t).toFixed(5), +(a[1] + (b[1] - a[1]) * t).toFixed(5)]);
+  const br = (n, a, b, est) => ({n, t: 'TRONCAL SECUNDARIA', km: 1.2, c: tramo(a, b), estado: est, por: est === 'CONCLUIDO' ? cuaP : '', cuando: est === 'CONCLUIDO' ? ahora : ''});
+  LS.set('demoRec', {'pres-r1': {id: 'pres-r1', mes: mesH, nombre: 'RECORRIDO DEMO', actualizado: ahora, brazos: [br('BRAZO 1', [20.6801, -105.2412], [20.6732, -105.2365], 'CONCLUIDO'),
+    br('BRAZO 2', [20.6732, -105.2365], [20.6455, -105.2301], 'PENDIENTE'), br('BRAZO 3', [20.6738, -105.2372], [20.6620, -105.2450], 'PENDIENTE')]}});
+  const ot = (id, n, brazo, dias, inc) => ({id, ot: n, origen: 'RECORRIDO', asignacion: dia(dias) + 'T08:00', inicio: dia(dias) + 'T09:00', termino: dia(dias) + 'T13:00', incidencia: inc, brazo, coords: '', ubicacion: '', cluster: cm,
+    cuadrilla: cuaP, tecnico: '', auxiliar: '', noEmpleado: '', trabajo: '', comentarios: '', mat: {}, cinchos: '', minis: {}, fotos: {}, actualizado: ahora});
+  const pv = LS.get('demoPrev', {ots: {}}); Object.keys(pv.ots).filter(k => k.startsWith('pres-')).forEach(k => delete pv.ots[k]);
+  [ot('pres-o1', '40112233', 'BRAZO 1', 6, 'FIBRA HOLGADA'), ot('pres-o2', '40112290', 'BRAZO 2', 2, 'GAZA CAÍDA'), ot('pres-o3', '40112301', 'BRAZO 2', 1, 'CIERRE ABIERTO')].forEach(o => { pv.ots[o.id] = o; });
+  LS.set('demoPrev', pv);
+  const di = LS.get('demoIdr', {}); Object.keys(di).filter(k => k.startsWith('pres-')).forEach(k => delete di[k]);
+  di['pres-i1'] = {id: 'pres-i1', tipo: 'FIBRA HOLGADA', prioridad: Object.keys(PRIO_IDR)[1] || Object.keys(PRIO_IDR)[0], estado: 'ATENCION', lat: 20.6590, lng: -105.2333, cluster: (clusterDe(20.6590, -105.2333) || {}).cluster || cm, brazo: 'BRAZO 2', nota: 'Fibra colgando sobre la calle',
+    reporto: (tecs[0] || {}).nombre || 'TÉCNICO', capturo: (tecs[0] || {}).id || '', atiende: cuaP, ot: '', fecha: hace(20), limite: new Date(Date.now() + 52 * 36e5).toISOString(), actualizado: ahora};
+  LS.set('demoIdr', di);
   try{ bajarDocs(); }catch(e){}
+  try{ PREV.t = ''; IDR.t = ''; bajarPrev(); sincRec(); bajarIdr(); }catch(e){}
 }
-function verComo(rol){
+function verComo(clave){                 // clave: ROL o ROL:PREVENTIVO (0.47.2: técnico y auxiliar por área)
   const base = USER.simulado ? USER.simulado.base : USER; if(!base || base.rol !== 'DEMO') return;
+  const [rol, areaPedida] = String(clave).split(':'), prev = areaPedida === 'PREVENTIVO';
   if(rol === 'DEMO') USER = base;
-  else { const ej = (CFG.usuarios || []).find(u => u.rol === rol && u.activo !== false && (u.cuadrilla || !deCampo(rol))) || {};
-    USER = {...base, rol, cuadrilla: ej.cuadrilla || '', area: ej.area || 'CORRECTIVO', permisosExtra: '', simulado: {base, etiqueta: ROL_NOM[rol] || rol}};
+  else { const ej = (CFG.usuarios || []).find(u => u.rol === rol && u.activo !== false && (u.cuadrilla || !deCampo(rol)) && (!deCampo(rol) || (u.area === 'PREVENTIVO') === prev)) || {};
+    const etq = (ROL_NOM[rol] || rol) + (deCampo(rol) ? (prev ? ' de preventivo' : ' de correctivo') : '');
+    USER = {...base, rol, cuadrilla: ej.cuadrilla || (prev ? 'PREVENTIVO 1' : ''), area: prev ? 'PREVENTIVO' : (ej.area || 'CORRECTIVO'), permisosExtra: '', simulado: {base, etiqueta: etq}};
     USER.permisos = permisos_(USER); }
-  LS.set('usuario', USER); reemplazar('#'); if(!PRESENTACION) toast(rol === 'DEMO' ? 'De regreso a la demostración' : 'Viendo NODO como ' + (ROL_NOM[rol] || rol));
+  LS.set('usuario', USER); reemplazar('#'); if(!PRESENTACION) toast(rol === 'DEMO' ? 'De regreso a la demostración' : 'Viendo NODO como ' + USER.simulado.etiqueta);
 }
 function elegirVerComo(){
   const {o, cerrar} = ventana('Ver NODO como…', `<div class="mbody"><div class="hint" style="margin-top:0">Cambia de rol para revisar qué menús, botones y paneles ve cada uno. Usa los mismos datos de ejemplo; nada se guarda en el Sheets.</div>
@@ -4765,6 +4798,7 @@ function pantallaPrev(sinBajar){
   const porCua = {}; vis.forEach(o => { porCua[o.cuadrilla] = (porCua[o.cuadrilla] || 0) + 1; });
   $('#app').innerHTML = `${PREV_PUBLICO ? '' : '<div class="card"><div class="hint warn" style="margin:0">En construcción: por ahora solo tú ves esta sección.</div></div>'}
    ${!P('prevCap') ? '' : `<button class="accion" onclick="ir('#prev/nueva')"><span class="ic">＋</span><span>Nueva OT preventiva<small>Fotos, material y script para WhatsApp</small></span></button>`}
+   ${P('prevCap') && P('folCap') ? `<button class="accion" onclick="ir('#prev/folio')"><span class="ic">📄</span><span>Folio del recorrido<small>La app detecta el brazo y tú eliges la OT que lo generó</small></span></button>` : ''}
    ${tarjetaRecorrido(mes)}
    <div class="card"><h2>OTs</h2><div class="row" style="align-items:center"><select id="pvMes" style="flex:1">${meses.map(m => `<option value="${m}" ${m === mes ? 'selected' : ''}>${nomMes(m)}</option>`).join('')}</select>
      <div style="flex:0 0 auto;text-align:right"><div class="big" style="font-size:26px">${vis.length}</div><div class="hint" style="margin:0">OTs</div></div></div>
@@ -4991,6 +5025,56 @@ async function sincRec(){
       REC.marcas.shift(); guardarRec(); }
     if(!REC.marcas.length){ const j = await apiRec('recorridos', {}); REC.lista = j.lista; REC.t = new Date().toISOString(); guardarRec(); }
   }catch(e){ console.log('recorridos', e); } finally { sincRecOcupado = false; }
+}
+/* --- 0.47.2: folio preventivo. Desde el IDR (botón en el hallazgo) o desde el recorrido: la app detecta el brazo por GPS
+   (si hay varios cerca, la cuadrilla elige) y luego la OT preventiva que lo generó. El folio sale como PREVENTIVO con BRAZO e ID IDR. --- */
+async function llenarFolioDe(o){
+  const b = LS.get(CLAVE_BORRADOR(), null);
+  if(b && b.d && b.d['FOLIO/OS'] && !(await preguntar(`Tienes un folio sin terminar (${b.d['FOLIO/OS']}). ¿Descartarlo y llenar este?`, 'Descartar', 'Cancelar'))) return;
+  LS.del(CLAVE_BORRADOR()); sessionStorage.setItem('fo.folioDe', JSON.stringify(o)); ir('#nuevo');
+}
+function pantallaFolioRec(){
+  if(!prevVisible() || !P('folCap')) return reemplazar('#prev');
+  $('#titulo').textContent = 'Folio del recorrido';
+  const mes = hoyISO().slice(0, 7), recs = recsDelMes(mes).length ? recsDelMes(mes) : REC.lista;
+  const todos = recs.flatMap(r => r.brazos.filter(b => b.c && b.c.length).map(b => ({b, r})));
+  const s = pantallaFolioRec.s && pantallaFolioRec.s.mes === mes ? pantallaFolioRec.s : (pantallaFolioRec.s = {mes, pos: null, de: '', cands: null, sel: '', ot: ''});
+  const mio = o => !esPrev() || o.cuadrilla === USER.cuadrilla;
+  const otsDe = n => PREV.ots.filter(o => mio(o) && o.ot && normBrazo(o.brazo) === normBrazo(n)).sort((a, c) => String(c.termino || '').localeCompare(String(a.termino || ''))).slice(0, 8);
+  const hechos = FOLIOS.filter(f => f.d && f.d['BRAZO'] && esMio(f) && local(f.creado).slice(0, 7) === mes).sort((a, c) => String(c.creado).localeCompare(String(a.creado)));
+  const pintar = () => {
+    const c = s.cands, lista = c && c.length ? c : c ? todos.map(x => ({...x, m: metrosARuta(s.pos[0], s.pos[1], x.b.c)})).sort((a, z) => a.m - z.m) : [];
+    const sel = lista.find(x => x.r.id + '|' + x.b.n === s.sel), ots = sel ? otsDe(sel.b.n) : [];
+    $('#app').innerHTML = `<div id="frec"><div class="card"><h2>1. ¿En qué brazo estás?</h2>
+       <div class="hint" style="margin-top:0">La app busca en el recorrido del mes el brazo más cercano al punto del daño.</div>
+       <div class="row"><button type="button" class="btn sec" id="frGps" style="margin:0">📍 Mi ubicación</button><button type="button" class="btn sec" id="frMapa" style="margin:0">🗺️ Marcar en mapa</button></div>
+       <div class="hint" id="frH">${s.pos ? esc(coordsTexto(s.pos)) + (s.de ? ' · ' + esc(s.de) : '') : todos.length ? '' : '<span class="warn">Aún no hay recorrido cargado este mes.</span>'}</div>
+       ${!c ? '' : c.length > 1 ? `<div class="hint">Hay ${c.length} brazos cerca; elige el tuyo.</div>` : c.length ? '' : `<div class="hint warn">Ningún brazo a menos de ${RADIO_BRAZO} m. Elige de la lista (del más cercano al más lejano).</div>`}
+       <div class="chips" id="frB">${lista.map(x => `<button type="button" class="chip ${s.sel === x.r.id + '|' + x.b.n ? 'on' : ''}" data-b="${esc(x.r.id + '|' + x.b.n)}">${esc(x.b.n)} · ${x.m < 1000 ? Math.round(x.m) + ' m' : (x.m / 1000).toFixed(1) + ' km'}</button>`).join('')}</div></div>
+     ${sel ? `<div class="card"><h2>2. ¿Qué OT preventiva lo generó?</h2>
+       ${ots.length ? `<div class="chips" id="frO">${ots.map(o => `<button type="button" class="chip ${s.ot === String(o.ot) ? 'on' : ''}" data-o="${esc(o.ot)}">OT ${esc(o.ot)}<small style="display:block;font-size:11px;opacity:.8">${esc([o.incidencia, fechaCorta(o.termino)].filter(Boolean).join(' · '))}</small></button>`).join('')}</div>`
+         : `<div class="hint">No hay OTs registradas en el brazo ${esc(sel.b.n)}. Escribe el número.</div>`}
+       <label>${ots.length ? 'U otra OT' : 'OT'}</label><input id="frOt" inputmode="numeric" maxlength="12" placeholder="Número" value="${esc(ots.some(o => String(o.ot) === s.ot) ? '' : s.ot)}"></div>` : ''}
+     <div id="frE" class="hint err"></div>
+     ${hechos.length ? `<div class="card"><h2>Folios del recorrido este mes</h2>${hechos.map(f => `<div class="item" style="cursor:pointer" onclick="ir('#ver/${f.id}')"><span class="nom"><b>${esc(f.d['FOLIO/OS'])}</b><small>${esc(['Brazo ' + f.d['BRAZO'], f.d['OT'] && f.d['OT'] !== 'N/A' ? 'OT ' + f.d['OT'] : '', fechaCorta(f.creado)].filter(Boolean).join(' · '))}</small></span></div>`).join('')}</div>` : ''}</div>`;
+    $('#bar').classList.remove('hidden');
+    $('#bar').innerHTML = `<button class="btn ghost" id="frCanc" style="flex:.5">Regresar</button><button class="btn verde" id="frOk" ${sel ? '' : 'disabled'}>Llenar folio</button>`;
+    $('#frCanc').onclick = () => volver('#prev');
+    const poner = (la, lo, de) => { s.pos = [la, lo]; s.de = de; s.cands = todos.map(x => ({...x, m: metrosARuta(la, lo, x.b.c)})).filter(x => x.m <= RADIO_BRAZO).sort((a, z) => a.m - z.m);
+      s.sel = s.cands.length === 1 ? s.cands[0].r.id + '|' + s.cands[0].b.n : ''; s.ot = ''; pintar(); };
+    pantallaFolioRec.poner = poner;
+    $('#frGps').onclick = () => { $('#frH').textContent = 'Buscando GPS…'; navigator.geolocation && navigator.geolocation.getCurrentPosition(p => poner(p.coords.latitude, p.coords.longitude, `GPS ±${Math.round(p.coords.accuracy)} m`), () => { $('#frH').textContent = 'No se obtuvo el GPS; usa el mapa.'; }, {enableHighAccuracy: true, timeout: 15000}); };
+    $('#frMapa').onclick = () => abrirMapa(coordsTexto(s.pos), (la, lo) => poner(la, lo, 'marcado en el mapa'), {titulo: 'Toca dónde está el daño', lineas: todos.map(x => ({n: x.b.n, color: colorBrazo(x.b, mes), c: x.b.c}))});
+    document.querySelectorAll('#frB [data-b]').forEach(el => el.onclick = () => { s.sel = el.dataset.b; s.ot = ''; pintar(); });
+    document.querySelectorAll('#frO [data-o]').forEach(el => el.onclick = () => { s.ot = el.dataset.o; pintar(); });
+    const io = $('#frOt'); if(io) io.addEventListener('input', () => { io.value = io.value.replace(/\D/g, ''); s.ot = io.value; document.querySelectorAll('#frO .chip').forEach(x => x.classList.remove('on')); });
+    $('#frOk').onclick = () => {
+      if(!sel){ $('#frE').textContent = 'Elige el brazo.'; return; }
+      if(!/^\d+$/.test(s.ot)){ $('#frE').textContent = 'Elige o escribe la OT que generó el folio.'; toast('Falta la OT'); return; }
+      const o = {origen: 'RECORRIDO', brazo: sel.b.n, ot: s.ot, lat: s.pos[0], lng: s.pos[1]}; pantallaFolioRec.s = null; llenarFolioDe(o);
+    };
+  };
+  pintar();
 }
 function marcarBrazo(r, b, estado){
   const cuando = new Date().toISOString();
@@ -5518,7 +5602,8 @@ function verIdr(id){
    <div class="card"><div class="row" style="align-items:center"><div style="flex:1"><b style="font-size:18px">${esc(i.tipo)}</b><div class="hint" style="margin:2px 0 0;color:${idrVencido(i) ? 'var(--err)' : ''}">${PRIO_IDR[i.prioridad][0]} · ${esc(plazoIdr(i))}</div></div>
      <span class="estado ${i.estado === 'ATENDIDO' ? 'enviado' : idrVencido(i) ? 'error' : 'pendiente'}">${EST_IDR[i.estado]}</span></div>
      ${i.nota ? `<div style="margin-top:8px">${esc(i.nota)}</div>` : ''}
-     <div class="hint">${esc([i.cluster, i.brazo, coordsTexto([+i.lat, +i.lng])].filter(Boolean).join(' · '))}<br>Reportó ${esc(i.reporto)} · ${esc(fmtFecha(local(i.fecha)).slice(0, 16))}${i.atiende ? '<br>Atiende: ' + esc(i.atiende) : ''}${i.ot ? ' · OT ' + esc(i.ot) : ''}</div>
+     <div class="hint">${esc([i.cluster, i.brazo, coordsTexto([+i.lat, +i.lng])].filter(Boolean).join(' · '))}<br>Reportó ${esc(i.reporto)} · ${esc(fmtFecha(local(i.fecha)).slice(0, 16))}${i.atiende ? '<br>Atiende: ' + esc(i.atiende) : ''}${i.ot ? ' · OT ' + esc(i.ot) : ''}${i.folio ? ' · Folio ' + esc(i.folio) : ''}</div>
+     ${puedeAtender && P('folCap') && !i.folio ? '<button type="button" class="btn sec" id="ivFolio" style="margin-top:10px">📝 Llenar folio</button><div class="hint" style="margin-top:4px">Se llena con la ubicación, el cluster y el brazo de este hallazgo.</div>' : ''}
      <div class="row" style="margin-top:8px"><a class="btn ghost sm" style="flex:1;text-align:center;text-decoration:none" href="${mapsUrl(i.lat, i.lng)}" target="_blank" rel="noopener">🧭 Cómo llegar</a>
        ${i.foto && i.foto.url !== '#' && P('idrVer') >= 1 ? `<a class="btn ghost sm" style="flex:1;text-align:center;text-decoration:none" href="${esc(i.foto.url)}" target="_blank" rel="noopener">📷 Foto</a>` : ''}</div></div>`;
   $('#bar').classList.remove('hidden');
@@ -5531,6 +5616,7 @@ function verIdr(id){
   on('ivSoltar', () => { i.estado = 'PENDIENTE'; i.atiende = ''; cambio(); });
   on('ivRe', () => { i.estado = 'PENDIENTE'; i.atiende = ''; i.ot = ''; cambio(); });
   on('ivOt', () => { sessionStorage.setItem('fo.idrOt', i.id); ir('#prev/nueva'); });
+  on('ivFolio', () => llenarFolioDe({origen: 'IDR', idr: i.id, brazo: i.brazo || '', ot: /^\d+$/.test(String(i.ot || '')) ? String(i.ot) : '', lat: i.lat, lng: i.lng}));
 }
 
 /* ===== Reportes de problemas =====
@@ -6593,21 +6679,27 @@ function pantallaFolio(id){
   if(id && !edit) { reemplazar('#folios'); return; }
   if(edit && !puedeEditar(edit)){ toast(`Solo se puede corregir durante ${HORAS_EDICION} h`); reemplazar('#ver/'+id); return; }
   const borr = !edit ? LS.get(CLAVE_BORRADOR(), null) : null;
+  // 0.47.2: folio preventivo que viene de un IDR o del recorrido (brazo y OT); preventivo no captura folios sueltos
+  const orig = !edit ? (() => { try{ return JSON.parse(sessionStorage.getItem('fo.folioDe') || 'null'); }catch(e){ return null; } })() : null; sessionStorage.removeItem('fo.folioDe');
+  if(!edit && !orig && esPrev() && !(borr && borr.d && borr.d['TIPO DE MANTENIMIENTO'] === 'PREVENTIVO')){ toast('Tus folios se llenan desde el IDR o desde el recorrido.'); return reemplazar(prevVisible() ? '#prev/folio' : '#'); }
   const hoy = hoyISO();
-  const d = edit ? structuredClone(edit.d) : (borr ? borr.d : {
+  const d = edit ? structuredClone(edit.d) : (borr && !orig ? borr.d : {
     'ÁREA':'DISTRITO','PROVEEDOR':(CFG.listas.PROVEEDOR||[''])[0],'TIPO DE MANTENIMIENTO':'CORRECTIVO',
     'SUPERVISOR DISTRITO': CFG.supervisorDefault || (CFG.listas.SUPERVISOR||[''])[0],
     'TECNICO QUE ATIENDE': USER.rol==='TECNICO' ? USER.nombre
       : USER.rol==='AUXILIAR' ? (CFG.usuarios||[]).filter(u => u.rol==='TECNICO' && u.activo!==false && USER.cuadrilla && u.cuadrilla===USER.cuadrilla).map(u => u.nombre).join(' , ') : '',
     'FECHA Y HORA DE ASIGNACIÓN': hoy+'T', 'FECHA Y HORA DE LLEGADA': ahoraLocal(), 'HORA FINAL': hoy+'T', _llegAuto: 1});
-  let pasoActual = borr && borr.paso || 0;
+  if(orig){ const la = parseFloat(orig.lat), lo = parseFloat(orig.lng), hay = isFinite(la) && isFinite(lo), cl = hay ? clusterDe(la, lo) : null;
+    Object.assign(d, {'TIPO DE MANTENIMIENTO': 'PREVENTIVO', 'OT': orig.ot || '', 'BRAZO': MAY(orig.brazo || ''), 'ID IDR': orig.idr || ''}, hay ? {'COORDENADAS': coordsTexto([la, lo])} : {}, cl ? {'CLUSTER': cl.cluster, 'CLUSTER EXACTO': cl.zona} : {}); }
+  const prevF = d['TIPO DE MANTENIMIENTO'] === 'PREVENTIVO';
+  let pasoActual = borr && !orig && borr.paso || 0;
   // qué renglones se ven en trabajos / materiales: los que tienen cantidad + los agregados o sugeridos
   const vis = d._vis || {trab:[], mat:[]};
   ['trab','mat'].forEach(t => CATALOGO[t].forEach(it => { if(parseFloat(d[it.h])>0 && !vis[t].includes(it.h)) vis[t].push(it.h); }));
   d._vis = vis; d._sug = d._sug || [];
   const L = CFG.listas;
   $('#titulo').textContent = edit ? 'Corregir folio' : 'Nuevo folio';
-  const tecnicos = (CFG.usuarios||[]).filter(u=>u.rol==='TECNICO' && u.activo!==false && u.area!=='PREVENTIVO').map(u=>u.nombre);
+  const tecnicos = (CFG.usuarios||[]).filter(u=>u.rol==='TECNICO' && u.activo!==false && (prevF || u.area!=='PREVENTIVO')).map(u=>u.nombre);
   if(USER.rol==='TECNICO' && !tecnicos.includes(USER.nombre)) tecnicos.unshift(USER.nombre);
   const fijo = k => (L[k]||[]).length <= 1;       // proveedor / supervisor con un solo valor: no se pregunta
   if(fijo('PROVEEDOR') && !edit) d['PROVEEDOR'] = (L.PROVEEDOR||[''])[0];
@@ -6631,14 +6723,16 @@ function pantallaFolio(id){
      <input type="hidden" data-c="${esc(k)}" value="${esc(d[k]||'')}">`; };
   $('#app').innerHTML = `<div id="fo">
   <details class="card" open><summary>1. Datos del folio</summary>
-    ${edit ? '' : '<button type="button" class="btn sec" id="bMasiva" style="margin:0 0 4px">📋 Llenar con masiva</button><div class="hint" style="margin-top:0">Si el supervisor ya hizo el script, se llena solo y tú agregas la OT y el material.</div>'}
+    ${prevF ? `<div class="hint ok" id="fPrevO" style="margin-top:0">Folio preventivo${d['ID IDR'] ? ' · desde un IDR' : ''}${d['BRAZO'] ? ' · brazo ' + esc(d['BRAZO']) : ''}</div>
+      <input type="hidden" data-c="BRAZO" value="${esc(d['BRAZO'] || '')}"><input type="hidden" data-c="ID IDR" value="${esc(d['ID IDR'] || '')}">` : ''}
+    ${edit || prevF ? '' : '<button type="button" class="btn sec" id="bMasiva" style="margin:0 0 4px">📋 Llenar con masiva</button><div class="hint" style="margin-top:0">Si el supervisor ya hizo el script, se llena solo y tú agregas la OT y el material.</div>'}
     <label>FOLIO / OS <span class="req">*</span></label><div class="row"><input data-c="FOLIO/OS" data-num inputmode="numeric" value="${esc(d['FOLIO/OS']||'')}"><button type="button" class="btn sm sec" data-na="FOLIO/OS" style="flex:0 0 auto">N/A</button></div>
     <div class="row"><div><label>OT</label><div class="row"><input data-c="OT" data-num inputmode="numeric" value="${esc(d['OT']??'')}" placeholder="Número"><button type="button" class="btn sm sec" data-na="OT" style="flex:0 0 auto">N/A</button></div></div>
       <div><label>Área</label><select data-c="ÁREA">${opciones(L.AREA, d['ÁREA'])}</select></div></div>
     <div class="row arriba"><div style="min-width:0"><label>Falla reportada <span class="req">*</span></label><select data-c="FALLA REPORTADA" id="fFalla">${opciones(L.FALLA, d['FALLA REPORTADA'])}</select></div>
       <div style="flex:.55;min-width:0"><label>Clientes</label><input data-c="CLIENTES AFECTADOS" type="number" inputmode="numeric" value="${esc(d['CLIENTES AFECTADOS']??'')}"></div></div>
     ${campoFecha('FECHA Y HORA DE ASIGNACIÓN','Fecha y hora de asignación',true)}
-    <label>Tipo de mantenimiento</label><select data-c="TIPO DE MANTENIMIENTO">${opciones(L.TIPO_MANT, d['TIPO DE MANTENIMIENTO'])}</select>
+    <input type="hidden" data-c="TIPO DE MANTENIMIENTO" value="${esc(d['TIPO DE MANTENIMIENTO'] || 'CORRECTIVO')}">
   </details>
   <details class="card" open><summary>2. Ubicación</summary>
     <div class="row"><button type="button" class="btn sec" id="bGps" style="margin:0">📍 Mi ubicación</button><button type="button" class="btn sec" id="bMapa" style="margin:0">🗺️ Marcar en mapa</button></div>
@@ -6829,7 +6923,7 @@ function pantallaFolio(id){
     d._auto = [...auto]; if(otra) pintarLista(otra); pintarResumenMat();
   };
   // 0.47.1: en Cierre, la lista de material y trabajos con "¿Es correcto?" (ya no hay aviso de pantalla completa)
-  const firmaMat = () => [...CATALOGO.trab, ...CATALOGO.mat].filter(i => num(i.h) > 0).map(i => i.h + '=' + num(i.h)).join('|');
+  const firmaMat = () => 'm:' + [...CATALOGO.trab, ...CATALOGO.mat].filter(i => num(i.h) > 0).map(i => i.h + '=' + num(i.h)).join('|');   // 0.47.2: con prefijo, para que un folio sin material también se pueda confirmar
   function pintarResumenMat(){
     const box = $('#rMat'); if(!box) return;
     try{ descuadres; }catch(e){ return; }          // todavía no se arma el formulario
@@ -6916,6 +7010,7 @@ function pantallaFolio(id){
     volver(edit ? '#ver/'+edit.id : '#'); };
 
   /* --- guardar --- */
+  if(orig) autosave();                               // lo que vino del IDR o del recorrido queda en el borrador
   $('#bGuardar').onclick = async () => {
     leer();
     if(!completa(d['HORA FINAL'])) d['HORA FINAL'] = '';
@@ -6947,6 +7042,7 @@ function pantallaFolio(id){
     else FOLIOS.push({id:uuid(), usuario:USER.id, editor:USER.id, d, estado:'pendiente', creado:new Date().toISOString(), version:1, cuadrilla:USER.cuadrilla});
     const fid = edit ? edit.id : FOLIOS[FOLIOS.length-1].id;
     guardarFolios(); LS.del(CLAVE_BORRADOR());
+    if(d['ID IDR']){ const ii = IDR.lista.find(x => x.id === d['ID IDR']); if(ii && ii.folio !== d['FOLIO/OS']){ ii.folio = d['FOLIO/OS']; ii.actualizado = new Date().toISOString(); guardarIdr(); subirIdr(); } }
     docDeFolio(fid, d); subirDocs();
     toast(navigator.onLine ? 'Guardado. Enviando…' : 'Guardado en el teléfono. Se enviará con señal.');
     if(edit) volver('#ver/'+fid); else reemplazar('#ver/'+fid);
