@@ -160,6 +160,11 @@ details.gr .cnt{margin-left:auto;font-weight:400;font-size:13px;color:var(--gris
 .mhint{position:absolute;left:10px;top:10px;right:64px;z-index:2;background:rgba(255,255,255,.95);color:#1c2127;border-radius:8px;padding:8px 10px;font-size:13px;box-shadow:0 1px 4px rgba(0,0,0,.15)}
 .mzoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px;z-index:2}
 .mzoom button{width:44px;height:44px;border-radius:8px;border:1px solid #d5dbe0;background:#fff;font-size:22px;color:#1f5f99}
+.mqb{position:absolute;left:10px;bottom:22px;z-index:3;display:flex;gap:6px}.mqb button{border:1px solid #ccd;background:#fff;color:#1c2127;border-radius:8px;padding:6px 10px;font:inherit;font-size:13px;font-weight:650;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.18)}.mqb button.on{background:#1a73e8;color:#fff;border-color:#1a73e8}
+.mqp{position:absolute;left:10px;top:56px;bottom:64px;width:min(300px,calc(100% - 80px));z-index:3;background:rgba(255,255,255,.97);color:#1c2127;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.25);display:flex;flex-direction:column;font-size:13px;user-select:auto;-webkit-user-select:auto}
+.mqp input[type=search]{margin:8px;padding:7px 9px;border:1px solid #ccd;border-radius:7px;font:inherit;background:#fff;color:#1c2127;user-select:text;-webkit-user-select:text}.mqp .arb{overflow:auto;flex:1;padding:0 8px 8px}.mqp details{margin-left:10px}.mqp summary{cursor:pointer;padding:3px 0;list-style:none;display:flex;align-items:center;gap:6px}.mqp summary::-webkit-details-marker{display:none}
+.mqp summary::before{content:'▸';color:#888;width:10px}.mqp details[open]>summary::before{content:'▾'}.mqp .hoja{display:flex;align-items:center;gap:6px;padding:2px 0 2px 26px}.mqp input[type=checkbox]{margin:0;width:16px;height:16px}.mqp .n{color:#777;font-size:11.5px;margin-left:auto}.mqp a{cursor:pointer;color:#1a5fb4}.mqp .sw{width:10px;height:10px;border-radius:50%;display:inline-block}
+.mqp .solo{padding:6px 8px;border-top:1px solid #e3e3ea;display:flex;gap:8px;align-items:center}
 .mattr{position:absolute;right:4px;bottom:2px;font-size:10px;color:#555;background:rgba(255,255,255,.7);padding:1px 4px;z-index:2}
 .minfo{padding:10px 12px;font-size:14px;border-top:1px solid var(--borde)}
 video.qr{width:100%;border-radius:12px;background:#000;max-height:60vh;object-fit:cover}
@@ -461,7 +466,7 @@ const localStorage = !PRESENTACION ? window.localStorage : (() => {
 })();
 const IDB_DEMO = PRESENTACION ? 'nodo-presentacion' : 'folios-fo-demo';
 const API_URL = 'https://script.google.com/macros/s/AKfycbzI9uNq8muKRdLWnrY6StHGs8bfSvacPbXsOTxjHJPNpU4ZHK_CaRrfD4PDAmNcbt-kHQ/exec';            // URL de la implementación de Apps Script (termina en /exec). Vacío = modo demo.
-const APP_VERSION = '0.48.7';
+const APP_VERSION = '0.48.8';
 const HORAS_EDICION = 48;      // horas que un técnico puede corregir su folio
 const CENTRO_MAPA = [20.66, -105.24];   // donde abre el mapa si aún no hay coordenadas
 const DIAS_HISTORIAL = 30;     // los folios ya enviados se borran del teléfono después de estos días (siguen en Sheets)
@@ -3470,9 +3475,11 @@ async function capasMapa(){
     color: x.estado === 'PENDIENTE' ? COLOR_DOC.PENDIENTE : x._local ? COLOR_DOC.LOCAL : COLOR_DOC.DOCUMENTADO, info: textoDoc(x)}));
   return {lineas, puntos};
 }
-async function mapaDocs(foco){
+async function mapaDocs(foco, qrSolo){
   const c = await capasMapa();
-  abrirMapa(foco ? `${foco.lat}, ${foco.lng}` : '', null, {...c, soloVer:true, titulo:'Mapa',
+  if(P('jump')) await cargarDfoLocal();
+  const qr = P('jump') && DFO.qr.length ? {solo: qrSolo || ''} : null;
+  abrirMapa(foco ? `${foco.lat}, ${foco.lng}` : '', null, {...c, qr, soloVer:true, titulo:'Mapa',
     hint:'<span style="color:#1f8a4c">●</span> documentado · <span style="color:#d93025">●</span> pendiente · <span style="color:#e0a400">●</span> por enviar'});
 }
 
@@ -5884,7 +5891,8 @@ function abrirMapa(coordsTxt, alElegir, opts = {}){   // opts: titulo, hint, lin
     <div class="mv" id="mv"><div id="mt"></div><svg id="ms"><g id="mg"></g></svg><div class="yo hidden" id="myo"></div>
        <svg class="pin hidden" id="mpin" viewBox="0 0 30 40" aria-hidden="true"><path d="M15 39C15 39 2 23 2 14a13 13 0 0 1 26 0c0 9-13 25-13 25z" fill="#d93025" stroke="#a50e0e" stroke-width="1.5"/><circle cx="15" cy="14" r="5" fill="#fff"/></svg>
        <div class="mhint" id="mhint">${opts.hint || 'Toca el mapa donde está el daño.'}</div>
-       <div class="mzoom"><button id="mzi" aria-label="Acercar">+</button><button id="mzo" aria-label="Alejar">−</button></div><div class="mattr">© OpenStreetMap</div></div>
+       <div class="mzoom"><button id="mzi" aria-label="Acercar">+</button><button id="mzo" aria-label="Alejar">−</button></div><div class="mattr">© OpenStreetMap</div>
+       ${opts.qr ? '<svg id="mqs" style="z-index:1"><g id="mqg"></g></svg><div class="mqb"><button type="button" id="mqOn">QR</button><button type="button" id="mqCar" hidden>📁 Carpetas</button></div><div class="mqp" id="mqp" hidden></div>' : ''}</div>
      <div class="minfo" id="minf"></div>`,
     `<button class="btn ghost" id="mgps" style="${opts.soloVer ? '' : 'flex:0 0 auto;width:auto;'}white-space:nowrap;padding:14px 12px">📍 Mi ubicación</button>${opts.soloVer ? '<button class="hidden" id="mok"></button>' : '<button class="btn verde" id="mok">Usar este punto</button>'}`, true);
   const mv = o.querySelector('#mv'), mt = o.querySelector('#mt'), mg = o.querySelector('#mg'), pin = o.querySelector('#mpin'), yoEl = o.querySelector('#myo');
@@ -5915,6 +5923,7 @@ function abrirMapa(coordsTxt, alElegir, opts = {}){   // opts: titulo, hint, lin
     pin.classList.toggle('hidden', !pp);
     if(pp){ pin.style.left = (wx(pp[1],z) - x0) + 'px'; pin.style.top = (wy(pp[0],z) - y0) + 'px'; }
     if(yo){ yoEl.classList.remove('hidden'); yoEl.style.left = (wx(yo[1],z) - x0) + 'px'; yoEl.style.top = (wy(yo[0],z) - y0) + 'px'; }
+    if(Q) Q.pintar(x0, y0, W, H);
   }
   function info(){
     const el = o.querySelector('#minf');
@@ -5936,7 +5945,7 @@ function abrirMapa(coordsTxt, alElegir, opts = {}){   // opts: titulo, hint, lin
     const lat = ilat(cy, z), lon = ilon(cx, z); z = nz; cx = wx(lon, z); cy = wy(lat, z); zonas(); pintar();
   }
   const ptrs = new Map(); let ini = null, pinch = null;
-  mv.addEventListener('pointerdown', e => { if(e.target.closest('.mzoom,.mhint')) return; mv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+  mv.addEventListener('pointerdown', e => { if(e.target.closest('.mzoom,.mhint,.mqb,.mqp')) return; mv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]);
     if(ptrs.size === 1) ini = {x:e.clientX, y:e.clientY, cx, cy, mov:false};
     if(ptrs.size === 2){ const [a,b] = [...ptrs.values()]; pinch = Math.hypot(a[0]-b[0], a[1]-b[1]); if(ini) ini.mov = true; } });
   mv.addEventListener('pointermove', e => { if(!ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId, [e.clientX, e.clientY]);
@@ -5950,6 +5959,7 @@ function abrirMapa(coordsTxt, alElegir, opts = {}){   // opts: titulo, hint, lin
     if(ptrs.size === 0){ if(ini && !ini.mov && e.type === 'pointerup'){ const r = mv.getBoundingClientRect();
         const px = cx - r.width/2 + (e.clientX - r.left), py = cy - r.height/2 + (e.clientY - r.top);
         let cerca = null, dmin = 22; pts.forEach(p => { const dd = Math.hypot(wx(p.lng,z) - px, wy(p.lat,z) - py); if(dd < dmin){ dmin = dd; cerca = p; } });
+        if(Q){ const t = Q.tocar(px - (cx - r.width/2), py - (cy - r.height/2)); if(t === 'zoom') { ini = null; pinch = null; return; } if(t && (!cerca || t.d < dmin)) cerca = t; }
         if(opts.soloVer && !cerca){ let lm = null, dl = 18; (opts.lineas || []).forEach(l => { if(!l.info) return;      // tocar un brazo: se resalta y muestra sus datos
             for(let i = 1; i < l.c.length; i++){ const ax = wx(l.c[i-1][1],z), ay = wy(l.c[i-1][0],z), bx = wx(l.c[i][1],z), by = wy(l.c[i][0],z), dx = bx - ax, dy = by - ay;
               const t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy || 1))), d = Math.hypot(px - ax - t * dx, py - ay - t * dy); if(d < dl){ dl = d; lm = l; } } });
@@ -5987,7 +5997,72 @@ function abrirMapa(coordsTxt, alElegir, opts = {}){   // opts: titulo, hint, lin
   if(!escritorio()) buscarYo(false);                // al abrir (solo teléfono): muestra el punto azul de dónde estás
   o.querySelector('#mok').onclick = () => { if(opts.soloVer) return cerrar(); if(!pt) return toast('Toca el mapa para marcar el punto'); alElegir(pt[0], pt[1]); cerrar(); };
   addEventListener('resize', pintar); o.addEventListener('cerrar', () => removeEventListener('resize', pintar));
-  zonas(); requestAnimationFrame(() => { pintar(); info(); });
+  // 0.48.8: capa de QR (KMZ de QR por OLT) que se prende y apaga, con carpetas OLT → Frame/Slot → Puerto
+  var Q = opts.qr ? capaQr(o, opts.qr, {get z(){ return z; }, wx, wy, ilat, ilon, ir: (la, lo, nz) => { z = nz || Math.max(z, 17); cx = wx(lo, z); cy = wy(la, z); zonas(); pintar(); },
+    encuadrar: c => { encuadrar(c); zonas(); pintar(); }, zoomEn: (px, py) => { const la = ilat(cy - mv.clientHeight / 2 + py, z), lo = ilon(cx - mv.clientWidth / 2 + px, z); z = Math.min(19, z + 2); cx = wx(lo, z); cy = wy(la, z); zonas(); pintar(); },
+    elegir: s2 => { sel = s2; zonas(); pintar(); info(); }, repintar: () => pintar(), cerrar}) : null;
+  zonas(); requestAnimationFrame(() => { pintar(); info(); if(Q) Q.listo(); });
+}
+const QR_COL = ['#e6194b', '#3cb44b', '#4363d8', '#f58231', '#911eb4', '#42d4f4', '#f032e6', '#9a6324', '#469990', '#800000', '#808000', '#000075'];
+function capaQr(o, cfg, m){
+  const q = k => o.querySelector(k), olts = [...new Set(DFO.qr.map(r => r[1]).filter(Boolean))].sort(), color = Object.fromEntries(olts.map((x, i) => [x, QR_COL[i % QR_COL.length]]));
+  const fsDe = fsp => String(fsp || '').split('/').slice(0, 2).join('/');
+  let on = !!cfg.solo || LS.get('mapa.qr', false), panel = !!cfg.solo, solo = cfg.solo || '', apag = new Set(), vis = [], burb = [], pend = 0;
+  const pasa = r => { const o1 = r[1] || 'SIN OLT', fs = o1 + '|' + fsDe(r[2]), pu = o1 + '|' + r[2];
+    if(apag.has(o1) || apag.has(fs) || apag.has(pu)) return false;
+    if(!solo) return true; const [so, sf] = solo.split('|');
+    return (so === '*' || so === o1) && (!sf || sf === r[2] || sf === fsDe(r[2])); };
+  const lista = () => DFO.qr.filter(r => +r[3] && pasa(r));
+  // Carpetas como en el KMZ: OLT > Frame/Slot > Puerto (con cuántos QR)
+  const arbol = () => { const t = {}; DFO.qr.forEach(r => { const o1 = r[1] || 'SIN OLT', fs = fsDe(r[2]) || '—'; ((t[o1] = t[o1] || {})[fs] = t[o1][fs] || {})[r[2] || '—'] = ((t[o1][fs] || {})[r[2] || '—'] || 0) + 1; }); return t; };
+  const pintaPanel = () => { const p = q('#mqp'); p.hidden = !(on && panel); q('#mqCar').hidden = !on; q('#mqOn').classList.toggle('on', on); q('#mqCar').classList.toggle('on', on && panel);
+    if(p.hidden) return; const t = arbol(), n = o2 => Object.values(o2).reduce((a, v) => a + (typeof v === 'number' ? v : n(v)), 0);
+    const ck = (k, txt, cnt, extra) => `<input type="checkbox" data-k="${esc(k)}" ${apag.has(k) ? '' : 'checked'}>${extra || ''}<a data-solo="${esc(k)}" title="Ver solo esto">${esc(txt)}</a><span class="n">${cnt}</span>`;
+    const ord = l => l.sort((a, b) => a.localeCompare(b, 'es', {numeric: true}));
+    p.innerHTML = `<input type="search" id="mqBus" placeholder="F/S/P (0/3/7) o código QR" value="">
+      <div class="arb">${ord(Object.keys(t)).map(o1 => `<details ${solo.split('|')[0] === o1 ? 'open' : ''}><summary>${ck(o1, o1, n(t[o1]), `<span class="sw" style="background:${color[o1] || '#777'}"></span>`)}</summary>
+        ${ord(Object.keys(t[o1])).map(fs => `<details ${solo === o1 + '|' + fs || (solo.startsWith(o1 + '|' + fs + '/')) ? 'open' : ''}><summary>${ck(o1 + '|' + fs, fs, n(t[o1][fs]))}</summary>
+          ${ord(Object.keys(t[o1][fs])).map(pu => `<div class="hoja">${ck(o1 + '|' + pu, pu, t[o1][fs][pu])}</div>`).join('')}</details>`).join('')}</details>`).join('')}</div>
+      ${solo ? `<div class="solo"><span>Solo: <b>${esc(solo.replace('*|', '').replace('|', ' '))}</b> · ${lista().length} QR</span><a id="mqTodo">Ver todos</a></div>` : ''}`;
+    p.querySelectorAll('[data-k]').forEach(c => c.onchange = () => { c.checked ? apag.delete(c.dataset.k) : apag.add(c.dataset.k); m.repintar(); });
+    p.querySelectorAll('[data-solo]').forEach(a => a.onclick = e => { e.preventDefault(); verSolo(a.dataset.solo); });
+    const tt = q('#mqTodo'); if(tt) tt.onclick = () => { solo = ''; pintaPanel(); m.repintar(); };
+    const b = q('#mqBus'); b.addEventListener('keydown', e => { if(e.key === 'Enter') buscar(b.value); }); b.addEventListener('search', () => buscar(b.value)); };
+  const verSolo = k => { solo = k; apag = new Set(); pintaPanel(); const l = lista(); if(l.length) m.encuadrar(l.map(r => [+r[3], +r[4]])); else toast('Sin QR con ese filtro', 'warn'); };
+  const buscar = v => { const t = MAY(String(v || '').trim()).replace(/\s+/g, ''); if(!t) return;
+    if(/^\d{1,2}\/\d{1,2}(\/\d{1,3})?$/.test(t)) return verSolo('*|' + t);
+    const r = DFO.qrPorCod && DFO.qrPorCod.get(t); if(!r) return toast('No encontré ese QR ni F/S/P', 'warn');
+    if(!pasa(r)){ solo = ''; apag = new Set(); pintaPanel(); }
+    m.ir(+r[3], +r[4], 18); m.elegir({lat: +r[3], lng: +r[4], info: infoQr(r)}); };
+  const infoQr = r => { const col = colTxt(r[1], r[2], 3), hilo = fspOk(r[2]) && DFO.porFsp ? (DFO.porFsp.get(llaveP(r[1], r[2])) || [])[0] : null;
+    return `<b>${esc(r[0])}</b> · <span style="color:${color[r[1]] || '#777'}">●</span> ${esc(r[1] || 'SIN OLT')} · <b>${esc(r[2] || 'sin F/S/P')}</b>
+      <div class="hint" style="margin:2px 0 0">${esc([r[5] && 'capacidad ' + r[5], r[6], r[7], col, hilo && `${hilo.hoja} pos ${hilo.pos}${hilo.va ? ' · ' + hilo.va : ''}`].filter(Boolean).join(' · '))}</div>
+      ${fspOk(r[2]) && P('jump') ? `<button type="button" class="btn ghost sm" data-vp="${esc(r[1])}|${esc(r[2])}" style="margin-top:6px">Ver puerto</button>` : ''}`; };
+  // Dibuja solo lo que cabe en pantalla; alejado, junta en burbujas con el número de QR
+  let ult = [0, 0, 0, 0];
+  const pintar = (...a) => { ult = a; if(pend) return; pend = requestAnimationFrame(() => { pend = 0; const [x0, y0, W, H] = ult, g = q('#mqg'); if(!g) return;
+    vis = []; burb = []; if(!on){ g.innerHTML = ''; return; }
+    const z = m.z, celdas = new Map(), agrupa = z < 16, tam = 46;
+    for(const r of DFO.qr){ if(!+r[3] || !pasa(r)) continue; const x = m.wx(+r[4], z) - x0, y = m.wy(+r[3], z) - y0; if(x < -20 || y < -20 || x > W + 20 || y > H + 20) continue;
+      if(agrupa){ const k = Math.floor(x / tam) + ',' + Math.floor(y / tam); const c = celdas.get(k) || celdas.set(k, {n: 0, x: 0, y: 0, ol: {}}).get(k); c.n++; c.x += x; c.y += y; c.ol[r[1]] = (c.ol[r[1]] || 0) + 1; c.r = r; }
+      else vis.push({x, y, r}); }
+    let h = '';
+    celdas.forEach(c => { const x = c.x / c.n, y = c.y / c.n, ol = Object.entries(c.ol).sort((a, b) => b[1] - a[1])[0][0];
+      if(c.n === 1){ vis.push({x, y, r: c.r}); return; }
+      const rr = Math.min(22, 9 + Math.log2(c.n) * 2.4); burb.push({x, y, rr});
+      h += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rr.toFixed(1)}" fill="${color[ol] || '#777'}" fill-opacity=".82" stroke="#fff" stroke-width="2"/><text x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">${c.n}</text>`; });
+    h += vis.map(v => `<rect x="${(v.x - 5).toFixed(1)}" y="${(v.y - 5).toFixed(1)}" width="10" height="10" rx="2" fill="${color[v.r[1]] || '#777'}" stroke="#fff" stroke-width="1.5"/>`).join('');
+    g.innerHTML = h; }); };
+  const tocar = (x, y) => { if(!on) return null;
+    const b = burb.find(c => Math.hypot(c.x - x, c.y - y) <= c.rr + 4); if(b){ m.zoomEn(b.x, b.y); return 'zoom'; }
+    let best = null, d = 14; vis.forEach(v => { const dd = Math.hypot(v.x - x, v.y - y); if(dd < d){ d = dd; best = v; } });
+    return best ? {lat: +best.r[3], lng: +best.r[4], info: infoQr(best.r), d} : null; };
+  q('#mqOn').onclick = () => { on = !on; panel = on; LS.set('mapa.qr', on); if(on && !DFO.qr.length) toast('Aún no hay KMZ de QR cargado (Jumpeos → DFO).', 'warn'); pintaPanel(); m.repintar(); };
+  q('#mqCar').onclick = () => { panel = !panel; pintaPanel(); };
+  ['pointerdown', 'wheel'].forEach(ev => q('#mqp').addEventListener(ev, e => e.stopPropagation()));
+  q('#minf').addEventListener('click', e => { const b = e.target.closest('[data-vp]'); if(!b) return; const [o1, f1] = b.dataset.vp.split('|');
+    m.cerrar(); sessionStorage.setItem('fo.jTab', 'olt'); sessionStorage.setItem('fo.oltS', o1); setTimeout(() => { ir('#jumpeos'); setTimeout(() => verPuerto(o1, f1), 500); }, 120); });
+  return {pintar, tocar, listo: () => { pintaPanel(); if(cfg.solo) verSolo(cfg.solo); }};
 }
 
 /* ===== Jumpeos en OLT (administrador e ingeniero de red) =====
@@ -6658,7 +6733,7 @@ function verPuerto(olt, fsp){
     ${e.avisos.length ? `<div class="hint" style="color:var(--warn)">${e.avisos.map(a => '⚠️ ' + esc(a)).join('<br>')}</div>` : ''}
     ${coloniasDe(olt, fsp).length || e.hilos.some(f => f.va) ? `<div class="item"><span class="nom"><small>A dónde va</small><b>${esc([...new Set(e.hilos.map(f => f.va).filter(Boolean))].join(', ') || '—')}</b><small>${esc(colTxt(olt, fsp, 5))}</small></span></div>` : ''}
     ${e.hilos.length ? `<label>Hilo en el DFO</label>${e.hilos.map(f => `<a class="mi" data-h="${esc(f.id)}" style="margin-bottom:4px"><span class="tx"><b>${esc(f.sitio)} · ${esc(f.hoja)} · pos ${f.pos}</b><small>${esc([`secundaria ${secDe(f.pos)} hilo ${f.sec || hiloSec(f.pos)}`, f.trazo && 'trazo ' + f.trazo, f.nota, f.tx && 'prestado TX'].filter(Boolean).join(' · '))}</small></span><span class="ch">›</span></a>`).join('')}` : ''}
-    ${e.qrs.length ? `<label>QR que cuelgan (${e.qrs.length}${cap ? ' · capacidad ' + cap : ''})</label>${e.qrs.slice(0, 30).map(r => `<div class="hint">${esc(r[0])} · ${esc(r[5] || '')} · ${esc(r[6] || '')} <a href="${esc(mapsUrl(r[3], r[4]))}" target="_blank" rel="noopener">mapa</a></div>`).join('')}${e.qrs.length > 30 ? `<div class="hint">y ${e.qrs.length - 30} más</div>` : ''}` : ''}
+    ${e.qrs.length ? `<button type="button" class="btn ghost sm" id="ptM" style="margin-top:8px">🗺️ Ver en mapa</button><label>QR que cuelgan (${e.qrs.length}${cap ? ' · capacidad ' + cap : ''})</label>${e.qrs.slice(0, 30).map(r => `<div class="hint">${esc(r[0])} · ${esc(r[5] || '')} · ${esc(r[6] || '')} <a href="${esc(mapsUrl(r[3], r[4]))}" target="_blank" rel="noopener">mapa</a></div>`).join('')}${e.qrs.length > 30 ? `<div class="hint">y ${e.qrs.length - 30} más</div>` : ''}` : ''}
     ${docs.length ? `<label>Ingenierías y cierres</label>${docs.slice(0, 12).map(d => `<div class="hint">${esc(ingX(d) || '—')} · QR ${esc(d.qr || '—')}</div>`).join('')}` : ''}
     ${js.length ? `<label>Jumpeos</label>${js.map(j => `<div class="hint">${esc(String(j.fecha || '').slice(0, 10))} · ${esc(j.estado.toLowerCase())} · ${esc(j.hoja || 'T' + j.troncal)} pos ${esc(j.pos)}${j.para ? ' · ' + esc(j.para) : ''}</div>`).join('')}` : ''}
     ${tgs.length ? `<label>TENGIGA</label>${tgs.map(c => `<div class="hint">${esc(String(c.fecha || c.fechaSol || '').slice(0, 10))} · ${c.tipo === 'MIGRACION' ? `migración ${esc(c.fsp)} → ${esc(c.fspDest)}` : 'cambio de GBIC'} · ${esc((TG_EST[c.estado] || [c.estado])[0])}</div>`).join('')}` : ''}
@@ -6666,6 +6741,7 @@ function verPuerto(olt, fsp){
     ${!e.hilos.length && !e.qrs.length && !docs.length ? '<div class="hint">Sin hilo en el DFO ni QR.</div>' : ''}</div>`,
     ed ? `<button class="btn ghost" id="ptH">${e.hilos.length ? 'Editar hilo' : 'Ligar hilo'}</button>` + (e.estado === 'CORTE' ? '<button class="btn" id="ptC">Quitar "En corte"</button>' : '<button class="btn ghost" id="ptC" style="color:var(--err)">Marcar En corte</button>') : null);
   const hb = o.querySelector('#ptH'); if(hb) hb.onclick = () => { cerrar(); setTimeout(() => editarHiloPuerto(olt, fsp), 80); };
+  const mb = o.querySelector('#ptM'); if(mb) mb.onclick = () => { cerrar(); setTimeout(() => mapaDocs(null, oltN(olt) + '|' + fsp), 80); };
   o.querySelectorAll('[data-h]').forEach(a => a.onclick = () => { cerrar(); setTimeout(() => verHiloDfo(DFO.filas.find(f => f.id === a.dataset.h)), 80); });
   const b = o.querySelector('#ptC'); if(b) b.onclick = () => { cerrar(); setTimeout(() => marcarCorte(olt, fsp, e.pto, e.estado !== 'CORTE'), 80); };
 }
