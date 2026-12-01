@@ -435,7 +435,7 @@ const localStorage = !PRESENTACION ? window.localStorage : (() => {
 })();
 const IDB_DEMO = PRESENTACION ? 'nodo-presentacion' : 'folios-fo-demo';
 const API_URL = 'https://script.google.com/macros/s/AKfycbzI9uNq8muKRdLWnrY6StHGs8bfSvacPbXsOTxjHJPNpU4ZHK_CaRrfD4PDAmNcbt-kHQ/exec';            // URL de la implementación de Apps Script (termina en /exec). Vacío = modo demo.
-const APP_VERSION = '0.48.0';
+const APP_VERSION = '0.48.1';
 const HORAS_EDICION = 48;      // horas que un técnico puede corregir su folio
 const CENTRO_MAPA = [20.66, -105.24];   // donde abre el mapa si aún no hay coordenadas
 const DIAS_HISTORIAL = 30;     // los folios ya enviados se borran del teléfono después de estos días (siguen en Sheets)
@@ -2612,7 +2612,7 @@ function editarUsuario(u){
 const esSimulado = () => !!USER && !!USER.simulado;
 const PRES_ROLES = [['DEMO', 'Todo'], ['TECNICO', 'Téc. correctivo'], ['TECNICO:PREVENTIVO', 'Téc. preventivo'], ['AUXILIAR', 'Aux. correctivo'], ['AUXILIAR:PREVENTIVO', 'Aux. preventivo'], ['SUPERVISOR', 'Sup. GTB'], ['SUPINT', 'Sup. interno'], ['INGRED', 'Ing. de red'], ['COORD', 'Coordinador'], ['EXTERNO', 'Externo'], ['ADMIN', 'Administrador']];
 // 0.47.1: datos inventados para la presentación (folios y documentación de ejemplo); se ponen una sola vez
-const SEMILLA_PRES = 3;   // 0.47.2: masivas, recorrido, OTs e IDR de ejemplo (se vuelve a sembrar si la semilla es más vieja); 0.48.0: TENGIGA
+const SEMILLA_PRES = 4;   // 0.47.2: masivas, recorrido, OTs e IDR de ejemplo (se vuelve a sembrar si la semilla es más vieja); 0.48.0: TENGIGA
 function sembrarPresentacion(){
   LS.set('semillaPres', SEMILLA_PRES);
   const L = CFG.listas || {}, cl = Object.keys(CFG.clusters || {}), tecs = (CFG.usuarios || []).filter(u => u.rol === 'TECNICO');
@@ -2664,6 +2664,7 @@ function sembrarPresentacion(){
   LS.set('demoIdr', di);
   // TENGIGA de ejemplo: un sitio con dos OLT, una reserva de 6 GBIC y cambios en cada estado (datos inventados)
   const olP = [...new Set(Object.values(CFG.clusters || {}).flatMap(c => c.olts || []))].slice(0, 2), o1 = olP[0] || 'OLT_DEMO_1', o2 = olP[1] || 'OLT_DEMO_2', ser = i => 'DEMO0CLD' + String(100 + i).padStart(6, '0');
+  TG.ajustes = {ingNombre: 'ING. DEMOSTRACIÓN', ingTel: ''};
   TG.sitios = [{id: 'pres-ts1', sitio: 'SITIO DEMO', cms: '100200', olts: [o1, o2], actualizado: ahora, subido: ahora}];
   TG.gbics = [1, 2, 3, 4, 5, 6].map(i => ({id: 'g-' + ser(i), serie: ser(i), reserva: '4000001', llegada: dia(20), entregadoA: i < 3 ? (tecs[0] || {}).nombre || '' : '', nota: '', actualizado: ahora, subido: ahora}));
   const tc = (id, e, olt, fsp, i, d, x) => Object.assign({id, estado: e, rfc: String(370100 + i), sitio: 'SITIO DEMO', cms: '100200', olt, fsp, ot: e === 'SOLICITADO' ? '' : String(40200100 + i), os: e === 'SOLICITADO' ? '' : 'OS-' + (60100200 + i),
@@ -5998,8 +5999,8 @@ function editarJumpeo(j){
    Solicitud de previas (RFC, sitio, CMS, OLT y F/S/P → script), cambio hecho (OT, OS y número de serie escaneado), stock por serie con su reserva,
    y estados: SOLICITADO → COLOCADO → PORTAL (uso registrado en el portal) → REGRESADO (el GBIC retirado volvió al almacén principal).
    Permiso tg: 1 ver · 2 corrige OT y OS · 3 stock, llegadas, entregas y portal · 4 todo. */
-const TG = {cambios: LS.get('tg.cambios', []), gbics: LS.get('tg.gbics', []), sitios: LS.get('tg.sitios', [])};
-const guardarTG = () => { LS.set('tg.cambios', TG.cambios); LS.set('tg.gbics', TG.gbics); LS.set('tg.sitios', TG.sitios); };
+const TG = {cambios: LS.get('tg.cambios', []), gbics: LS.get('tg.gbics', []), sitios: LS.get('tg.sitios', []), ajustes: LS.get('tg.ajustes', {})};
+const guardarTG = () => { LS.set('tg.cambios', TG.cambios); LS.set('tg.gbics', TG.gbics); LS.set('tg.sitios', TG.sitios); LS.set('tg.ajustes', TG.ajustes || {}); };
 const TG_EST = {SOLICITADO: ['Solicitado', 'var(--azul)'], COLOCADO: ['Colocado · falta portal', 'var(--warn)'], PORTAL: ['En portal · falta regresar', '#8b5cf6'], REGRESADO: ['Regresado', 'var(--ok)'], DISPONIBLE: ['Disponible', 'var(--ok)']};
 const tgSerie = v => MAY(v).replace(/[^A-Z0-9]/g, '');
 const tgOlts = () => [...new Set([...Object.values(CFG.clusters || {}).flatMap(c => c.olts || []), ...TG.sitios.flatMap(s => s.olts || [])].map(MAY).filter(Boolean))].sort();
@@ -6008,8 +6009,10 @@ const tgCambioDe = serie => TG.cambios.find(c => c.serie && c.serie === serie &&
 const tgEstadoGbic = g => { const c = tgCambioDe(g.serie); return c ? c.estado : 'DISPONIBLE'; };
 const tgDisponibles = () => TG.gbics.filter(g => tgEstadoGbic(g) === 'DISPONIBLE');
 const telFmt = t => { const d = String(t || '').replace(/\D/g, '').slice(-10); return d.length === 10 ? `${d.slice(0, 3)} ${d.slice(3, 6)} ${d.slice(6)}` : String(t || ''); };
-const scriptTengiga = c => ['Solicitud de previas', '', `* RFC: ${c.rfc || ''}`, `* Nombre del sitio: ${c.sitio || ''}`, `* CMS del sitio: ${c.cms || ''}`, `* Nombre de la OLT: ${c.olt || ''}`,
-  '* Actividad: Migración para tengiga', `* F/S/P : ${c.fsp || ''} ${c.olt || ''}`, `* Nombre del ing. ejecutor: ${c.ingNombre || ''}`, `* Teléfono del ing. ejecutor: ${telFmt(c.ingTel)}`].join('\n');
+// 0.48.1: solo el cuerpo (Patho le pone el título según el uso); el ing. ejecutor y su teléfono son fijos (TENGIGA → Sitios), guardados en el Sheets
+const tgIng = c => ({n: (TG.ajustes || {}).ingNombre || (c || {}).ingNombre || '', t: (TG.ajustes || {}).ingTel || (c || {}).ingTel || ''});
+const scriptTengiga = c => [`* RFC: ${c.rfc || ''}`, `* Nombre del sitio: ${c.sitio || ''}`, `* CMS del sitio: ${c.cms || ''}`, `* Nombre de la OLT: ${c.olt || ''}`,
+  '* Actividad: Migración para tengiga', `* F/S/P : ${c.fsp || ''} ${c.olt || ''}`, `* Nombre del ing. ejecutor: ${tgIng(c).n}`, `* Teléfono del ing. ejecutor: ${telFmt(tgIng(c).t)}`].join('\n');
 const tgBadge = e => `<span class="estado" style="background:transparent;border:1px solid ${(TG_EST[e] || ['', 'var(--gris)'])[1]};color:${(TG_EST[e] || ['', 'var(--gris)'])[1]}">${esc((TG_EST[e] || [e])[0])}</span>`;
 function tgGuardar(k, lista){                // guarda en el teléfono y lo manda al Sheets
   const ahora = new Date().toISOString();
@@ -6035,6 +6038,7 @@ async function subirTG(){                    // de 40 en 40 (el historial son m�
 async function bajarTG(){
   if(demo() || !navigator.onLine) return;
   try{ await subirTG(); const r = await api('tengiga', {});
+    if(r.ajustes) TG.ajustes = r.ajustes;
     ['cambios', 'gbics', 'sitios'].forEach(k => { const srv = r[k] || [], ids = new Set(srv.map(x => x.id));
       TG[k] = TG[k].filter(x => ids.has(x.id) || (!x.error && x.subido !== x.actualizado));      // lo que no llegó al Sheets por error se descarta
       srv.forEach(x => { x.subido = x.actualizado; const i = TG[k].findIndex(y => y.id === x.id);
@@ -6050,11 +6054,32 @@ function pantallaTengiga(sinBajar){
   const kpi = (v, t, c, h) => `<div class="card" style="cursor:pointer" onclick="${h.startsWith('#') ? `ir('${h}')` : `tgFiltro('${h}')`}"><div class="big" style="color:${c}">${v}</div><div class="hint">${t} ›</div></div>`;
   $('#app').innerHTML = `<div class="kpis tgk" style="margin-bottom:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">${kpi(disp, 'GBIC disponibles', disp ? 'var(--ok)' : 'var(--err)', '#tengiga/stock')}${kpi(n('SOLICITADO'), 'Solicitados', 'var(--azul)', 'SOLICITADO')}
       ${kpi(n('COLOCADO'), 'Falta portal', n('COLOCADO') ? 'var(--warn)' : 'var(--ok)', 'COLOCADO')}${kpi(n('PORTAL'), 'Por regresar', n('PORTAL') ? '#8b5cf6' : 'var(--ok)', 'PORTAL')}</div>
-    <div class="row" style="margin-bottom:10px">${[['cambios', 'Cambios'], ['stock', 'Stock'], ['sitios', 'Sitios']].map(([k, t]) => `<button class="btn ${tab === k ? '' : 'ghost'} sm" data-tgt="${k}">${t}</button>`).join('')}</div><div id="tgCuerpo"></div>`;
+    <div class="row" style="margin-bottom:10px">${[['cambios', 'Cambios'], ['uso', 'Uso'], ['stock', 'Stock'], ['sitios', 'Sitios']].map(([k, t]) => `<button class="btn ${tab === k ? '' : 'ghost'} sm" data-tgt="${k}">${t}</button>`).join('')}</div><div id="tgCuerpo"></div>`;
   document.querySelectorAll('[data-tgt]').forEach(b => b.onclick = () => reemplazar('#tengiga' + (b.dataset.tgt === 'cambios' ? '' : '/' + b.dataset.tgt)));
   $('#fab').innerHTML = '';
-  if(tab === 'stock') tgStock(nv); else if(tab === 'sitios') tgSitios(nv); else tgCambios(nv);
+  if(tab === 'stock') tgStock(nv); else if(tab === 'sitios') tgSitios(nv); else if(tab === 'uso') tgUso(); else tgCambios(nv);
   if(!sinBajar) bajarTG();
+}
+// 0.48.1: uso de GBIC clase D: por OLT, por mes y puertos de una OLT
+const tgColocados = () => TG.cambios.filter(c => c.estado !== 'SOLICITADO' && c.serie);
+const tgPorOlt = () => { const m = {}; tgColocados().forEach(c => { const k = c.olt || 'SIN OLT'; m[k] = (m[k] || 0) + 1; }); return Object.entries(m).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])); };
+const tgFspOrden = (a, b) => { const x = String(a).split('/').map(Number), y = String(b).split('/').map(Number); return (x[1] - y[1]) || (x[2] - y[2]) || String(a).localeCompare(String(b)); };
+function tgUso(){
+  const col = tgColocados(), porOlt = tgPorOlt(), mm = {}, sinF = col.filter(c => !String(c.fecha || '').slice(0, 7)).length;
+  col.forEach(c => { const k = String(c.fecha || '').slice(0, 7); if(k) mm[k] = (mm[k] || 0) + 1; });
+  const meses = Object.entries(mm).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 12).map(([k, n]) => [NOM_MES(k), n]);
+  const o0 = sessionStorage.getItem('fo.tgOlt') || (porOlt[0] || [''])[0];
+  $('#tgCuerpo').innerHTML = `<div class="card"><h2>GBIC clase D por OLT</h2><div class="hint" style="margin-top:0">${col.length} colocados en ${porOlt.length} OLT. Toca una barra para ver sus puertos.</div>
+      <div id="tgBarOlt">${porOlt.length ? barrasH(porOlt) : '<div class="hint">Aún no hay GBIC colocados.</div>'}</div></div>
+    <div class="card"><h2>Cambios por mes</h2>${meses.length ? barrasH(meses) : '<div class="hint">Sin cambios con fecha.</div>'}${sinF ? `<div class="hint">${sinF} cambio(s) del historial sin fecha no entran aquí.</div>` : ''}</div>
+    <div class="card"><h2>Puertos con GBIC clase D</h2><select id="tgUOlt">${[...new Set([...porOlt.map(x => x[0]), ...tgOlts()])].map(v => `<option value="${esc(v)}" ${v === o0 ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select><div id="tgUPu"></div></div>`;
+  const pintar = () => { const olt = $('#tgUOlt').value; sessionStorage.setItem('fo.tgOlt', olt);
+    const l = TG.cambios.filter(c => (c.olt || 'SIN OLT') === olt).sort((a, b) => tgFspOrden(a.fsp, b.fsp)), hechos = l.filter(c => c.estado !== 'SOLICITADO');
+    $('#tgUPu').innerHTML = `<div class="hint">${hechos.length} puerto(s) con GBIC clase D${l.length > hechos.length ? ` · ${l.length - hechos.length} solicitado(s) por hacer` : ''}</div>` + (l.length ? l.map(c => `<div class="item" data-tgc="${esc(c.id)}" style="cursor:pointer"><span class="nom"><b>${esc(c.fsp || '¿F/S/P?')}</b>
+      <small>${esc([c.serie, String(c.fecha || c.fechaSol || '').slice(0, 10), c.rfc ? 'RFC ' + c.rfc : ''].filter(Boolean).join(' · '))}</small></span>${tgBadge(c.estado)}</div>`).join('') : '<div class="hint">Esta OLT aún no tiene cambios.</div>');
+    document.querySelectorAll('#tgUPu [data-tgc]').forEach(x => x.onclick = () => verCambioTG(TG.cambios.find(c => c.id === x.dataset.tgc))); };
+  $('#tgUOlt').onchange = pintar; pintar();
+  document.querySelectorAll('#tgBarOlt .dbar').forEach((b, i) => { b.style.cursor = 'pointer'; b.onclick = () => { $('#tgUOlt').value = porOlt[i][0]; pintar(); $('#tgUPu').scrollIntoView({behavior: 'smooth', block: 'start'}); }; });
 }
 function tgFiltro(e){ sessionStorage.setItem('fo.tgE', e); if(location.hash === '#tengiga') pantallaTengiga(true); else reemplazar('#tengiga'); }
 function tgCambios(nv){
@@ -6070,7 +6095,7 @@ function tgCambios(nv){
       <div class="f"><b>${esc(c.olt || 'SIN OLT')} · ${esc(c.fsp || '¿F/S/P?')}</b>${tgBadge(c.estado)}</div>
       <div class="hint">${c.rfc ? 'RFC ' + esc(c.rfc) : '<span style="color:var(--warn)">sin RFC</span>'}${c.ot ? ' · OT ' + esc(c.ot) : ''}${c.os ? ' · OS ' + esc(c.os) : ''}${c.serie ? ' · ' + esc(c.serie) : ''}</div>
       <div class="hint">${esc(fmtLarga(c.fecha || c.fechaSol) || String(c.fecha || c.fechaSol || '').slice(0, 10))}${c.incompleto ? ' · <span style="color:var(--warn)">datos incompletos</span>' : ''}${c.error ? ' · <span style="color:var(--err)">' + esc(c.error) + '</span>' : (!demo() && c.subido !== c.actualizado ? ' · por enviar' : '')}</div></div>`).join('')
-      : `<div class="card"><div class="hint">${TG.cambios.length ? 'Nada coincide.' : 'Aún no hay cambios.' + (nv >= 4 ? ' Toca "+ Nueva solicitud" o carga tu historial en Stock.' : '')}</div></div>`;
+      : `<div class="card"><div class="hint">${TG.cambios.length ? 'Nada coincide.' : 'Aún no hay cambios.' + (nv >= 2 ? ' Toca "+ Nueva solicitud".' : '')}</div></div>`;
     document.querySelectorAll('[data-tgc]').forEach(x => x.onclick = () => verCambioTG(TG.cambios.find(c => c.id === x.dataset.tgc))); };
   $('#tgBus').addEventListener('input', pintar); $('#tgEst').onchange = pintar; pintar();
   $('#tgXls').onclick = () => { const {o} = ventana('Excel de TENGIGA', '<div class="mbody"></div>'), res = s => (TG.gbics.find(g => g.serie === s) || {}).reserva || '';
@@ -6078,7 +6103,7 @@ function tgCambios(nv){
       filas: [...TG.cambios].sort((a, b) => String(b.fecha || b.fechaSol || '').localeCompare(String(a.fecha || a.fechaSol || ''))).map(c => [fmtLarga(c.fechaSol) || c.fechaSol || '', fmtLarga(c.fecha) || c.fecha || '', (TG_EST[c.estado] || [c.estado])[0], c.rfc, c.sitio, c.cms, c.olt, c.fsp, c.ot, c.os, c.serie, res(c.serie),
         String(c.portalFecha || '').slice(0, 10), String(c.regresadoFecha || '').slice(0, 10), c.registro || '', c.nota || '']),
       anchos: [16, 16, 22, 10, 14, 10, 16, 9, 12, 14, 20, 12, 11, 11, 20, 30]}]), `TENGIGA ${hoyISO()}.xlsx`, o, {t: 'Excel listo', h: 'cambios de GBIC'}); };
-  if(nv >= 4){ $('#fab').innerHTML = '<button class="fab" id="bNuevoTG">+ Nueva solicitud</button>'; $('#bNuevoTG').onclick = () => editarCambioTG(null); }
+  if(nv >= 2){ $('#fab').innerHTML = '<button class="fab" id="bNuevoTG">+ Nueva solicitud</button>'; $('#bNuevoTG').onclick = () => editarCambioTG(null); }
 }
 function verCambioTG(c){
   if(!c) return; const nv = P('tg'), g = TG.gbics.find(x => x.serie === c.serie), txt = scriptTengiga(c);
@@ -6088,29 +6113,25 @@ function verCambioTG(c){
   if(nv >= 3 && c.estado === 'COLOCADO') acc.push('<button class="btn" id="tgPortal">Ya está registrado en portal</button>');
   if(nv >= 3 && c.estado === 'PORTAL') acc.push('<button class="btn" id="tgReg">El GBIC retirado ya se regresó</button>');
   const sec = [];
-  if(nv >= 2 && nv < 4 && c.estado !== 'SOLICITADO') sec.push('<button class="btn ghost sm" id="tgOtos">OT y OS</button>');
   if(nv >= 3 && (c.estado === 'PORTAL' || c.estado === 'REGRESADO')) sec.push('<button class="btn ghost sm" id="tgAtras">Regresar un paso</button>');
-  if(nv >= 4) sec.push('<button class="btn ghost sm" id="tgEd">Editar</button>');
+  if(nv >= 2) sec.push('<button class="btn ghost sm" id="tgEd">Editar</button>');   // 0.48.1: nivel 2 y 3 editan la solicitud, o solo OT y OS ya hecho el cambio
   const {o, cerrar} = ventana(`${c.olt || 'Cambio'} · ${c.fsp || ''}`, `<div class="mbody">
     <div style="margin-bottom:8px">${tgBadge(c.estado)}${c.incompleto ? ' <span class="hint" style="color:var(--warn)">Datos incompletos: falta completar RFC, OLT o F/S/P.</span>' : ''}</div>
     ${fila('RFC', c.rfc)}${fila('Sitio · CMS', [c.sitio, c.cms].filter(Boolean).join(' · '))}${fila('OT', c.ot)}${fila('OS', c.os)}${fila('Serie del GBIC clase D', c.serie && (c.serie + (g && g.reserva ? ' · reserva ' + g.reserva : '')))}
     ${fila('Solicitud', fmtLarga(c.fechaSol) || c.fechaSol)}${fila('Cambio', fmtLarga(c.fecha) || c.fecha)}${fila('Portal', c.portalFecha && (String(c.portalFecha).slice(0, 10) + ' · ' + (c.portalPor || '')))}
     ${fila('Regresado', c.regresadoFecha && (String(c.regresadoFecha).slice(0, 10) + ' · ' + (c.regresadoPor || '')))}${fila('Nota', c.nota)}
-    ${c.rfc ? `<label>Solicitud de previas</label><pre class="wa">${esc(txt)}</pre><div class="row"><button class="btn ghost sm" id="tgCop">Copiar</button><button class="btn ghost sm" id="tgSh">Compartir</button></div>` : ''}
+    ${c.rfc ? `<label>Script</label><pre class="wa">${esc(txt)}</pre><div class="row"><button class="btn ghost sm" id="tgCop">Copiar</button><button class="btn ghost sm" id="tgSh">Compartir</button></div>` : ''}
     ${(c.historial || []).length ? `<label>Historial</label>${c.historial.slice(-10).reverse().map(h => `<div class="hint">${esc(fmtLarga(local(h.f)) || '')} · ${esc(h.q || '')}: ${esc(h.t || '')}</div>`).join('')}` : ''}
     ${sec.length ? `<div class="row" style="margin-top:10px">${sec.join('')}</div>` : ''}</div>`, acc.join('') || null);
   const q = k => o.querySelector(k), on = (k, f) => { const b = q(k); if(b) b.onclick = f; };
   on('#tgCop', () => copiar(txt)); on('#tgSh', () => compartir(txt));
   on('#tgHecho', () => { cerrar(); setTimeout(() => editarCambioTG(c, true), 80); });
-  on('#tgEd', () => { cerrar(); setTimeout(() => editarCambioTG(c), 80); });
+  on('#tgEd', () => { cerrar(); setTimeout(() => editarCambioTG(c, false, nv < 4 && c.estado !== 'SOLICITADO'), 80); });
   const paso = (e, extra) => { tgGuardar('cambios', Object.assign({...c}, {estado: e}, extra)); cerrar(); pantallaTengiga(true); };
   on('#tgPortal', () => paso('PORTAL', {portalFecha: ahoraLocal(), portalPor: USER.nombre}));
   on('#tgReg', () => paso('REGRESADO', {regresadoFecha: ahoraLocal(), regresadoPor: USER.nombre}));
   on('#tgAtras', async () => { const e = c.estado === 'REGRESADO' ? 'PORTAL' : 'COLOCADO';
     if(await preguntar(`¿Regresar este cambio a "${TG_EST[e][0]}"?`, 'Sí, regresar')) paso(e, e === 'COLOCADO' ? {portalFecha: '', portalPor: '', regresadoFecha: '', regresadoPor: ''} : {regresadoFecha: '', regresadoPor: ''}); });
-  on('#tgOtos', () => { cerrar(); setTimeout(() => { const v = ventana('OT y OS', `<div class="mbody"><label style="margin-top:0">OT</label><input id="tgOt" inputmode="numeric" value="${esc(c.ot || '')}">
-      <label>OS</label><input id="tgOs" value="${esc(c.os || '')}" autocapitalize="characters"></div>`, '<button class="btn" id="tgOk">Guardar</button>');
-    v.o.querySelector('#tgOk').onclick = () => { tgGuardar('cambios', {...c, ot: MAY(v.o.querySelector('#tgOt').value.trim()), os: MAY(v.o.querySelector('#tgOs').value.trim())}); v.cerrar(); pantallaTengiga(true); }; }, 80); });
 }
 // Lee el código de barras con la cámara (BarcodeDetector). Si el teléfono no puede, se escribe a mano.
 async function escanearCodigo(conocidos){
@@ -6136,7 +6157,7 @@ async function escanearCodigo(conocidos){
     v.addEventListener('loadeddata', ciclo, {once: true});
   });
 }
-function editarCambioTG(c, hecho){
+function editarCambioTG(c, hecho, soloOtOs){
   const nuevo = !c, x = c ? {...c} : {rfc: '', sitio: '', cms: '', olt: '', fsp: '0//', ot: '', os: '', serie: '', estado: 'SOLICITADO'};
   const [f, sl, pu] = String(x.fsp || '0//').split('/'), olts = tgOlts(), conHecho = hecho || x.estado !== 'SOLICITADO';
   const {o, cerrar} = ventana(hecho ? 'Registrar cambio hecho' : nuevo ? 'Nueva solicitud de previas' : 'Editar cambio', `<div class="mbody">
@@ -6145,7 +6166,7 @@ function editarCambioTG(c, hecho){
     <div class="row"><div><label>Sitio</label><input id="tgSit" value="${esc(x.sitio)}" autocapitalize="characters"></div><div><label>CMS del sitio</label><input id="tgCms" value="${esc(x.cms)}" inputmode="numeric"></div></div>
     <div class="hint" id="tgSitH"></div>
     <label>F/S/P (frame / slot / puerto)</label><div class="row"><input id="tgF" inputmode="numeric" value="${esc(f || '0')}" aria-label="Frame"><input id="tgS" inputmode="numeric" value="${esc(sl || '')}" aria-label="Slot" placeholder="slot"><input id="tgP" inputmode="numeric" value="${esc(pu || '')}" aria-label="Puerto" placeholder="puerto"></div>
-    ${nuevo ? '<label class="chk" style="margin-top:12px"><input type="checkbox" id="tgYa"> El cambio ya se hizo (capturar OT, OS y serie)</label>' : ''}
+    ${nuevo && P('tg') >= 4 ? '<label class="chk" style="margin-top:12px"><input type="checkbox" id="tgYa"> El cambio ya se hizo (capturar OT, OS y serie)</label>' : ''}
     <div id="tgHechoB" ${conHecho ? '' : 'hidden'}>
       <div class="row"><div><label>OT</label><input id="tgOt" inputmode="numeric" value="${esc(x.ot)}"></div><div><label>OS</label><input id="tgOs" value="${esc(x.os)}" autocapitalize="characters"></div></div>
       <label>Número de serie del GBIC clase D</label><div class="row"><input id="tgSer" value="${esc(x.serie)}" autocapitalize="characters" placeholder="Escanea o escribe"><button type="button" class="btn ghost sm" id="tgScan" style="flex:0 0 auto;width:auto">📷 Escanear</button></div>
@@ -6153,6 +6174,12 @@ function editarCambioTG(c, hecho){
     <label>Nota (opcional)</label><input id="tgNota" value="${esc(x.nota || '')}">
     <div class="hint" id="tgAviso"></div><div class="hint err" id="tgErr"></div></div>`, `<button class="btn" id="tgOk">${hecho ? 'Guardar cambio hecho' : nuevo ? 'Guardar y armar script' : 'Guardar'}</button>`);
   const q = k => o.querySelector(k), num = k => q(k).value.replace(/\D/g, ''), err = t => { q('#tgErr').textContent = t; };
+  if(soloOtOs){             // 0.48.1: se ve todo, pero solo se escriben OT y OS
+    o.querySelectorAll('.mbody input').forEach(i => { if(i.id !== 'tgOt' && i.id !== 'tgOs'){ i.disabled = true; i.style.opacity = '.55'; } });
+    q('#tgScan').hidden = true; q('#tgSitH').textContent = 'Solo puedes cambiar OT y OS.';
+    q('#tgOk').onclick = () => { tgGuardar('cambios', {...c, ot: MAY(q('#tgOt').value.trim()), os: MAY(q('#tgOs').value.trim())}); cerrar(); pantallaTengiga(true); };
+    return;
+  }
   const ya = () => hecho || (!nuevo && x.estado !== 'SOLICITADO') || (q('#tgYa') && q('#tgYa').checked);
   if(q('#tgYa')) q('#tgYa').onchange = () => { q('#tgHechoB').hidden = !q('#tgYa').checked; };
   const sitio = () => { const s = tgSitioDe(q('#tgOlt').value.trim());
@@ -6181,14 +6208,14 @@ function editarCambioTG(c, hecho){
     Object.assign(x, {rfc: MAY(q('#tgRfc').value.trim()), olt, fsp, sitio: MAY(q('#tgSit').value.trim()), cms: MAY(q('#tgCms').value.trim()), nota: q('#tgNota').value.trim(),
       ot: hechoYa ? MAY(q('#tgOt').value.trim()) : '', os: hechoYa ? MAY(q('#tgOs').value.trim()) : '', serie: hechoYa ? serie : ''});
     if(x.incompleto && x.rfc && x.olt && /^\d+\/\d+\/\d+$/.test(x.fsp)) x.incompleto = false;
-    if(nuevo) Object.assign(x, {id: uuid(), fechaSol: ahoraLocal(), ingNombre: USER.nombre, ingTel: USER.telefono || ''});
+    if(nuevo) Object.assign(x, {id: uuid(), fechaSol: ahoraLocal()});
     if(hechoYa && x.estado === 'SOLICITADO'){ x.estado = 'COLOCADO'; x.fecha = ahoraLocal(); }
     // el sitio entra al catálogo (o se le agrega la OLT) si no estaba
     if(P('tg') >= 4 && x.sitio && !tgSitioDe(olt)){ const s = TG.sitios.find(y => MAY(y.sitio) === x.sitio);
       tgGuardar('sitios', s ? {...s, cms: s.cms || x.cms, olts: [...new Set([...(s.olts || []), olt])]} : {id: uuid(), sitio: x.sitio, cms: x.cms, olts: [olt]}); }
     tgGuardar('cambios', x); cerrar(); pantallaTengiga(true);
     if(nuevo && x.estado === 'SOLICITADO') setTimeout(() => { const txt = scriptTengiga(x);
-      const v = ventana('Solicitud de previas', `<div class="mbody"><pre class="wa">${esc(txt)}</pre><div class="hint">Mándalo al área que activa la previa. Cuando hagas el cambio, ábrelo y toca "Registrar cambio hecho".</div></div>`,
+      const v = ventana('Script', `<div class="mbody"><pre class="wa">${esc(txt)}</pre><div class="hint">Ponle el título que necesites y mándalo. ${P('tg') >= 4 ? 'Cuando hagas el cambio, ábrelo y toca "Registrar cambio hecho".' : 'El cambio lo registra el administrador cuando se haga.'}${tgIng(x).n ? '' : '<br><b>Falta el ing. ejecutor: se captura en TENGIGA → Sitios.</b>'}</div></div>`,
         '<button class="btn ghost" id="tgmC" style="flex:.6">Copiar</button><button class="btn verde" id="tgmS">Compartir</button>');
       v.o.querySelector('#tgmC').onclick = () => copiar(txt); v.o.querySelector('#tgmS').onclick = () => compartir(txt); }, 80);
   };
@@ -6253,9 +6280,18 @@ function tgSitios(nv){
   $('#tgCuerpo').innerHTML = `<div class="card"><h2>Sitios</h2><div class="hint" style="margin-top:0">Cada sitio con su CMS y sus OLTs. Al elegir la OLT en una solicitud, el sitio y el CMS se llenan solos.</div>
     ${nv >= 4 ? `<div class="row" style="margin-top:8px"><button class="btn sm" id="tgSitN">＋ Sitio</button><label class="btn ghost sm" style="text-align:center">⬆️ Excel de sitios<input type="file" id="tgSitX" accept=".xlsx" hidden></label></div>
       <div class="hint">El Excel lleva columnas SITIO, CMS y OLT (un renglón por OLT).</div>` : ''}</div>
-    <div class="card">${l.length ? l.map(s => `<div class="item" data-tgs="${esc(s.id)}" style="${nv >= 4 ? 'cursor:pointer' : ''}"><span class="nom"><b>${esc(s.sitio)}</b><small>CMS ${esc(s.cms || '—')} · ${esc((s.olts || []).join(', ') || 'sin OLT')}</small></span></div>`).join('') : '<div class="hint">Aún no hay sitios.</div>'}</div>`;
+    <div class="card"><h2>Ing. ejecutor del script</h2><div class="hint" style="margin-top:0">${tgIng().n ? esc(tgIng().n) + ' · ' + esc(telFmt(tgIng().t) || 'sin teléfono') : '<span style="color:var(--warn)">Sin capturar: el script sale sin nombre ni teléfono.</span>'}</div>
+      ${nv >= 4 ? '<button class="btn ghost sm" id="tgIngE" style="margin-top:8px">Cambiar</button>' : ''}</div>
+    <div class="card">${l.length ? l.map(s => `<div class="item" data-tgs=""${esc(s.id)}" style="${nv >= 4 ? 'cursor:pointer' : ''}"><span class="nom"><b>${esc(s.sitio)}</b><small>CMS ${esc(s.cms || '—')} · ${esc((s.olts || []).join(', ') || 'sin OLT')}</small></span></div>`).join('') : '<div class="hint">Aún no hay sitios.</div>'}</div>`;
   if(nv < 4) return;
   $('#tgSitN').onclick = () => editarSitioTG(null);
+  $('#tgIngE').onclick = () => { const a = TG.ajustes || {};
+    const {o, cerrar} = ventana('Ing. ejecutor', `<div class="mbody"><div class="hint" style="margin-top:0">Va en todas las solicitudes, las cree quien las cree. Se guarda en el Sheets, no en la app.</div>
+      <label>Nombre</label><input id="tiN" value="${esc(a.ingNombre || '')}" autocapitalize="characters"><label>Teléfono</label><input id="tiT" inputmode="tel" value="${esc(a.ingTel || '')}" placeholder="10 dígitos"><div class="hint err" id="tiE"></div></div>`,
+      '<button class="btn" id="tiOk">Guardar</button>');
+    o.querySelector('#tiOk').onclick = async () => { const aj = {ingNombre: MAY(o.querySelector('#tiN').value.trim()), ingTel: o.querySelector('#tiT').value.replace(/\D/g, '').slice(-10)};
+      try{ if(!demo()) await api('guardarTengiga', {ajustes: aj}); TG.ajustes = aj; guardarTG(); cerrar(); pantallaTengiga(true); }
+      catch(e){ o.querySelector('#tiE').textContent = e.message || String(e); } }; };
   document.querySelectorAll('[data-tgs]').forEach(x => x.onclick = () => editarSitioTG(TG.sitios.find(s => s.id === x.dataset.tgs)));
   $('#tgSitX').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if(!f) return;
     try{ const filas = await leerXlsx(new Uint8Array(await f.arrayBuffer())), cab = (filas[0] || []).map(v => sinAcento(MAY(v || '')).trim()), ix = n => cab.indexOf(n);
@@ -7798,21 +7834,22 @@ const usaTablero = () => !!USER && matchMedia('(min-width:1000px)').matches && P
 const PANELES = {
   nums: {t: 'Resumen', ancho: true}, masivas: {t: 'Masivas abiertas'}, stock: {t: 'Material bajo mínimo'},
   folios: {t: 'Últimos folios'}, grafica: {t: 'Folios de los últimos 30 días'},
-  mdr: {t: 'MDR', ancho: true}, prev: {t: 'Avance de preventivo'}};
-const ORDEN_BASE = ['nums', 'mdr', 'masivas', 'prev', 'stock', 'folios', 'grafica'];   // 0.47.3: sin "Accesos" (ya están en la barra lateral)
-const ORDEN_ROL = {COORD: ['prev', 'folios', 'nums', 'grafica', 'stock', 'masivas', 'mdr']};   // 0.47.3: coordinación ve primero preventivo y folios; el MDR al final
+  mdr: {t: 'MDR', ancho: true}, prev: {t: 'Avance de preventivo'}, tg: {t: 'TENGIGA'}};
+const ORDEN_BASE = ['nums', 'mdr', 'masivas', 'prev', 'stock', 'folios', 'grafica', 'tg'];   // 0.47.3: sin "Accesos" (ya están en la barra lateral)
+const ORDEN_ROL = {COORD: ['prev', 'folios', 'nums', 'grafica', 'stock', 'masivas', 'tg', 'mdr']};   // 0.48.1: TENGIGA antes del MDR   // 0.47.3: coordinación ve primero preventivo y folios; el MDR al final
 function foliosTodos(){
   const m = new Map(); REMOTOS.concat(FOLIOS).forEach(f => m.set(f.id, f));
   return [...m.values()].filter(f => verFolios() || esMio(f) || miCuadrilla(f));
 }
 function panelesDisponibles(){
-  const ok = {nums: true, masivas: verMasivas(), stock: verInv(), folios: verFolios(), grafica: verFolios(), mdr: verMdr(), prev: prevVisible()};
+  const ok = {nums: true, masivas: verMasivas(), stock: verInv(), folios: verFolios(), grafica: verFolios(), mdr: verMdr(), prev: prevVisible(), tg: !!P('tg')};
   return (ORDEN_ROL[USER.rol] || ORDEN_BASE).filter(k => ok[k]);
 }
 function contenidoPanel(k, accesos){
   const hoy = hoyISO();
   if(k === 'mdr') return panelMdr();
   if(k === 'prev') return panelPrev();
+  if(k === 'tg') return panelTG();
   if(k === 'nums'){
     const fs = foliosTodos(), semana = new Date(Date.now() - 6 * 864e5).toISOString().slice(0, 10);
     const pend = FOLIOS.filter(esMio).filter(f => f.estado !== 'enviado').length, abiertas = MASIVAS.filter(m => m.estado !== 'CERRADA').length;
@@ -7979,6 +8016,17 @@ function verCubeta(i){
   const {o, cerrar} = ventana('Masivas · ' + c.t, `<div class="mbody">${l.length ? l.map(m => `<div class="item" ${verMasivas() ? `data-mid="${esc(m.id)}" style="cursor:pointer"` : ''}><span class="nom"><b>${esc(m.folio || 'Sin folio')}</b> · ${esc(m.cluster || m.olt || '')}
     <small>${esc(fmtLarga(m.asignacion))} · ${cliM(m)} clientes · ${esc(durTexto(Math.round(minEfM(m))))} · ${esc(m.causa || 'sin causa')}</small></span></div>`).join('') : '<div class="hint">No hubo masivas.</div>'}</div>`);
   o.querySelectorAll('[data-mid]').forEach(el => el.onclick = () => { const id = el.dataset.mid; cerrar(); setTimeout(() => ir('#masiva/' + id), 60); });
+}
+// 0.48.1: panel de TENGIGA en el tablero de escritorio
+function panelTG(){
+  if(!TG.bajado){ TG.bajado = true; bajarTG(); }
+  const n = e => TG.cambios.filter(c => c.estado === e).length, d = tgDisponibles().length;
+  const cel = (v, t, f, cls) => `<button class="dnum ${cls}" onclick="${f ? `tgFiltro('${f}')` : `ir('#tengiga/stock')`}"><b>${v}</b><span>${t}</span></button>`;
+  const ult = [...TG.cambios].sort((a, b) => String(b.fecha || b.fechaSol || '').localeCompare(String(a.fecha || a.fechaSol || ''))).slice(0, 5);
+  return `<div class="dnums">${cel(d, 'GBIC disponibles', '', d ? 'ok' : 'err')}${cel(n('SOLICITADO'), 'Solicitados', 'SOLICITADO', '')}${cel(n('COLOCADO'), 'Falta portal', 'COLOCADO', n('COLOCADO') ? 'warn' : 'ok')}${cel(n('PORTAL'), 'Por regresar', 'PORTAL', n('PORTAL') ? 'warn' : 'ok')}</div>
+    ${tgPorOlt().length ? `<h3 style="margin:12px 0 4px">Colocados por OLT</h3>${barrasH(tgPorOlt().slice(0, 8))}` : ''}
+    ${ult.length ? `<div class="dlista" style="margin-top:10px">${ult.map(c => `<div class="item" onclick="ir('#tengiga');setTimeout(()=>verCambioTG(TG.cambios.find(x=>x.id==='${esc(c.id)}')),300)"><span class="nom"><b>${esc(c.olt || 'SIN OLT')} · ${esc(c.fsp || '')}</b><small>${c.rfc ? 'RFC ' + esc(c.rfc) : 'sin RFC'} · ${esc(String(c.fecha || c.fechaSol || '').slice(0, 10))}</small></span>${tgBadge(c.estado)}</div>`).join('')}</div>`
+      : '<div class="hint">Aún no hay cambios de GBIC.</div>'}`;
 }
 function panelPrev(){
   const mes = hoyISO().slice(0, 7), rs = recsDelMes(mes);
