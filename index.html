@@ -88,10 +88,10 @@ textarea{min-height:80px;resize:vertical}
 .step.m input{width:84px}
 .item.con .step input{background:var(--conbg);font-weight:600}
 .vacio{font-size:14px;color:var(--gris);padding:6px 0}
-.modal .vacio:not(:empty)::before{content:"";display:inline-block;width:14px;height:14px;margin-right:8px;vertical-align:-2px;border:2px solid var(--linea);border-top-color:var(--azul);border-radius:50%;animation:gira .8s linear infinite}
+.modal .vacio.carga::before{content:"";display:inline-block;width:14px;height:14px;margin-right:8px;vertical-align:-2px;border:2px solid var(--linea);border-top-color:var(--azul);border-radius:50%;animation:gira .8s linear infinite}
 .esq-l{height:14px;border-radius:6px;margin:10px 0;background:linear-gradient(90deg,var(--linea) 25%,var(--fondo) 50%,var(--linea) 75%);background-size:200% 100%;animation:esq 1.2s ease-in-out infinite}
 .esq-l.c{width:60%}@keyframes esq{from{background-position:200% 0}to{background-position:-200% 0}}@keyframes gira{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.esq-l,.modal .vacio::before{animation:none}}
+@media (prefers-reduced-motion:reduce){.esq-l,.modal .vacio.carga::before{animation:none}}
 .sug{background:var(--sugbg);border-radius:8px;padding:8px 10px;font-size:13px;color:var(--sugtx);margin-bottom:6px}
 .bar{position:fixed;left:0;right:0;bottom:0;background:var(--sup);border-top:1px solid var(--borde);box-shadow:0 -2px 8px rgba(16,24,40,.04);padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;z-index:6}
 .bar .btn{margin:0}
@@ -435,7 +435,7 @@ const localStorage = !PRESENTACION ? window.localStorage : (() => {
 })();
 const IDB_DEMO = PRESENTACION ? 'nodo-presentacion' : 'folios-fo-demo';
 const API_URL = 'https://script.google.com/macros/s/AKfycbzI9uNq8muKRdLWnrY6StHGs8bfSvacPbXsOTxjHJPNpU4ZHK_CaRrfD4PDAmNcbt-kHQ/exec';            // URL de la implementación de Apps Script (termina en /exec). Vacío = modo demo.
-const APP_VERSION = '0.47.2';
+const APP_VERSION = '0.47.3';
 const HORAS_EDICION = 48;      // horas que un técnico puede corregir su folio
 const CENTRO_MAPA = [20.66, -105.24];   // donde abre el mapa si aún no hay coordenadas
 const DIAS_HISTORIAL = 30;     // los folios ya enviados se borran del teléfono después de estos días (siguen en Sheets)
@@ -764,7 +764,7 @@ let CFG = normalizarConfig(LS.get('config', null) || (demo() ? CONFIG_DEMO : {..
 let USER = LS.get('usuario', null);
 { const cb = LS.get('coberturas', null); if(cb && cb.zonas && cb.zonas.length) CLUSTERS_GEO = cb.zonas; }
 let FOLIOS = LS.get('folios', []);   // {id, usuario, d:{...campos}, estado, creado, editado, version, error}
-const CLAVE_BORRADOR = () => 'borrador.' + (USER ? USER.id : '');
+const CLAVE_BORRADOR = () => 'borrador.' + (USER ? USER.id + (USER.simulado ? '.' + USER.rol + (USER.area === 'PREVENTIVO' ? '.P' : '') : '') : '');   // 0.47.3: cada rol simulado con su borrador
 // Un folio "es mío" si yo lo capturé o fui el último en corregirlo (así cuento mis pendientes)
 const esMio = f => (f.editor || f.usuario || (USER && USER.id)) === (USER && USER.id);
 /* ---- 0.47 · Permisos por usuario (el mismo bloque va en Code.gs y en la app) ----
@@ -802,21 +802,21 @@ const PERMISOS = [   // [clave, grupo, nombre, opciones (el índice es el nivel)
 ];
 const PERM_CLAVES = PERMISOS.map(p => p[0]);
 const PERM_MAX = PERMISOS.reduce((o, p) => (o[p[0]] = p[3].length - 1, o), {});
-const PLANTILLAS = {   // lo que cada rol hacía en la 0.46.1 (y lo que confirmó Patho el 29 nov 2026); 0.47.1: Mapa solo admin y sup. interno; 0.47.2: sup. interno edita masivas
+const PLANTILLAS = {   // lo que cada rol hacía en la 0.46.1 (y lo que confirmó Patho el 29 nov 2026); 0.47.1: Mapa solo admin y sup. interno; 0.47.2: sup. interno edita masivas; 0.47.3: coordinador sin documentación ni proyectos
   ADMIN: PERM_MAX,
   SUPINT: { folVer: 1, folCap: 1, folCor: 2, folBor: 1, folXls: 1, mas: 2, mdr: 1, docCap: 1, docVer: 2, docEdit: 1, proy: 3, prevVer: 3, prevCap: 2,
     idrVer: 1, idrCap: 2, inv: 3, semanal: 1, repCoord: 2, lev: 1, jump: 2, cat: 1, tablero: 1, usr: 1, usrPerm: 1, mapa: 1 },
   SUPERVISOR: { folVer: 1, folCap: 1, folCor: 1, folXls: 1, docCap: 1, prevVer: 2, idrVer: 1, inv: 3, semanal: 1, jump: 2, tablero: 1 },
   INGRED: { folVer: 1, folXls: 1, mas: 1, mdr: 1, docCap: 1, docVer: 2, docEdit: 1, proy: 3, prevVer: 3, idrVer: 1, inv: 2, semanal: 1, repCoord: 2, jump: 2, cat: 1, tablero: 1 },
-  COORD: { folVer: 1, folXls: 1, mdr: 1, docCap: 1, docVer: 2, proy: 2, prevVer: 3, idrVer: 1, inv: 2, semanal: 1, repCoord: 2, tablero: 1 },
+  COORD: { folVer: 1, folXls: 1, mdr: 1, prevVer: 3, idrVer: 1, inv: 2, semanal: 1, repCoord: 2, tablero: 1 },
   TECNICO: { folCap: 1, folCor: 1, docCap: 1, idrCap: 1, inv: 1 },
   AUXILIAR: { folCap: 1, folCor: 1, docCap: 1, idrCap: 1, inv: 1 },
   EXTERNO: { docCap: 1 },
   DEMO: PERM_MAX
 };
 const AREA_PREVENTIVO = { prevCap: 1, idrVer: 1, idrCap: 2 };   // cuadrillas de preventivo: sus OTs, su recorrido mensual y atender IDR
-// 0.47.2: técnico y auxiliar de preventivo tienen plantilla propia: preventivo, recorrido, IDR y sus folios (sin documentación ni folio general)
-const PLANTILLA_PREV = { folCap: 1, folCor: 1, prevCap: 1, idrVer: 1, idrCap: 2, inv: 1 };
+// 0.47.2: técnico y auxiliar de preventivo tienen plantilla propia: preventivo, recorrido e IDR (sin documentación ni folios)
+const PLANTILLA_PREV = { prevCap: 1, idrVer: 1, idrCap: 2, inv: 1 };   // 0.47.3: preventivo solo registra OTs (sin folios)
 const ROLES_AREA = ['TECNICO', 'AUXILIAR', 'SUPERVISOR'];
 const SOLO_ADMIN = { usr: 1, seg: 0, avisos: 0, masAdm: 0 };    // máximo para quien no es administrador
 function topesRol_(rol) {
@@ -883,6 +883,7 @@ const verProy = () => P('proy') >= 1, editaProy = () => P('proy') >= 3;
 const verFolios = () => P('folVer') >= 1;
 const verInv = () => P('inv') >= 2, editaInv = () => P('inv') >= 3, invJefe = () => P('inv') >= 3;
 const verPrevTodo = () => P('prevVer') >= 1, mandaPrev = () => P('prevCap') >= 2;
+const cargaRec = () => mandaPrev() || P('prevVer') >= 3;   // 0.47.3: coordinador e ing. de red cargan el KMZ del recorrido
 const deCampo = r => r === 'TECNICO' || r === 'AUXILIAR';
 const miCuadrilla = f => !!(USER && USER.cuadrilla && f.cuadrilla === USER.cuadrilla);
 let REMOTOS = LS.get('remotos', []);  // folios recientes que manda el servidor (de toda la cuadrilla, o de todos para jefes)
@@ -1107,7 +1108,6 @@ function entradasMenu(){                 // menú lateral de escritorio: lo mism
   if(P('mapa')) e.push(['mapa', 'mapa', 'Mapa']);
   if(verProy()) e.push(['#proyectos', '🏗️', 'Proyectos']);
   if(prevVisible()) e.push(['#prev', '🛠️', 'Preventivo']);
-  if(prevVisible() && esPrev() && P('folCap')) e.push(['#prev/folio', '📄', 'Folio del recorrido']);
   if(idrVisible() || prevVisible()) e.push(['#idr', '📣', 'IDR']);
   if(verInformes()) e.push(['#informes', '📈', 'Reportes']);
   e.push(['-', 'Material']);
@@ -1137,7 +1137,7 @@ function pintarNav(logged){
   const tercero = P('mapa') ? ['mapa', 'mapa', 'Mapa'] : esPrev() && prevVisible() ? ['#prev', 'llave', 'Preventivo'] : P('folCap') && !ext ? ['#nuevo', 'mas', 'Nuevo'] : ['#docs', 'mapa', 'Docs'];   // 0.47.1: sin mapa, el botón lleva a capturar
   [['#', 'casa', 'Inicio'], ['#folios', 'doc', 'Folios'], tercero, ['#ajustes', 'ajustes', 'Ajustes']].forEach(([k, ic, t], i) => { const b = n.children[i];
     b.innerHTML = icono(ic, 'currentColor', 22) + `<span>${t}</span>`; b.classList.toggle('on', k === act); b.classList.toggle('hidden', (ext || (esOficina() && !verFolios())) && k === '#folios');
-    b.classList.toggle('hidden', (ext || (esOficina() && !verFolios())) && k === '#folios' || (k === '#docs' && !puedeDoc()));
+    b.classList.toggle('hidden', (ext || (esOficina() && !verFolios()) || (!verFolios() && !P('folCap'))) && k === '#folios' || (k === '#docs' && !puedeDoc()));
     b.onclick = () => { if(k === 'mapa') return mapaDocs(); if(k === act) return; if(k === '#') return (h === '' || h === '#') ? null : reemplazar(ext ? '#docs' : '#'); ir(k); }; });
 }
 let ultimaRuta = null;
@@ -1196,7 +1196,6 @@ function rutaBase(){
   if(h === '#idr/nuevo') return pantallaIdrNuevo();
   if(h.startsWith('#idr/ver/')) return verIdr(h.slice(9));
   if(h === '#prev') return pantallaPrev();
-  if(h === '#prev/folio') return pantallaFolioRec();
   if(h === '#prev/nueva') return pantallaOtPrev(null);
   if(h.startsWith('#prev/ot/')) return verOtPrev(h.slice(9));
   if(h.startsWith('#prev/editar/')) return pantallaOtPrev(h.slice(13));
@@ -1392,7 +1391,7 @@ document.addEventListener('click', e => {
   const m = a.href.match(/\/file\/d\/([\w-]+)/); if(!m) return; e.preventDefault(); verArchivoDrive(m[1], a.textContent.trim());
 }, true);
 async function verArchivoDrive(id, nombre){
-  const {o} = ventana(nombre && nombre.length < 40 ? nombre : 'Archivo', '<div class="mbody"><div class="vacio">Descargando…</div></div>');
+  const {o} = ventana(nombre && nombre.length < 40 ? nombre : 'Archivo', '<div class="mbody"><div class="vacio carga">Descargando…</div></div>');
   try{
     const j = await api('foto', {id}), u8 = Uint8Array.from(atob(j.b64 || ''), c => c.charCodeAt(0));
     if(!u8.length) throw new Error('No se encontró el archivo.');
@@ -1500,7 +1499,7 @@ const ICO_TABLERO = {'🔌': ['llave', '#0ea5a4'], '🚨': ['alerta', '#ff3b30']
 function pantallaInicio(){
   $('#titulo').textContent = 'NODO';
   const hoy = hoyISO(), mios = FOLIOS.filter(esMio), pend = mios.filter(f=>f.estado!=='enviado').length;
-  const deHoy = mios.filter(f=>local(f.creado).slice(0,10)===hoy).length, borr = LS.get(CLAVE_BORRADOR(), null);
+  const deHoy = mios.filter(f=>local(f.creado).slice(0,10)===hoy).length, borr = P('folCap') && !esPrev() ? LS.get(CLAVE_BORRADOR(), null) : null;   // 0.47.3: el aviso solo a quien captura folios
   const rol = USER.rol, nd = docsPorEnviar(), abiertas = MASIVAS.filter(m => m.estado !== 'CERRADA');
   // Tablero: cada opción es un cuadro con su ícono de línea (el emoji solo elige cuál ícono y color)
   const mi = (h, ic, t, sub, extra = '') => { const [k, c] = ICO_TABLERO[ic] || ['doc', 'var(--txt)'];
@@ -1526,13 +1525,13 @@ function pantallaInicio(){
       <div class="seccion">Operación</div><div class="tablero">${P('inv') ? inventario : ''}${folios}${P('semanal') ? reporte : ''}${P('folCap') && !nfPrimero ? mi('#nuevo', '＋', 'Nuevo folio', 'Capturar un folio') : ''}</div>
       ${prevVisible() ? `<div class="seccion">Preventivo${PREV_PUBLICO ? '' : ' · en construcción'}</div><div class="tablero">${mi('#prev', '🛠️', 'OTs de preventivo', (n => n + ' OT(s) este mes')(PREV.ots.filter(o => String(o.termino || '').startsWith(hoyISO().slice(0, 7))).length))}
         ${!idrVisible() ? '' : mi('#idr', '📣', 'IDR · Inspector de red', (v => v ? `<span style="color:var(--err)">${v} fuera de plazo</span>` : idrAbiertos().length + ' por atender')(idrAbiertos().filter(idrVencido).length), num(idrAbiertos().length))}</div>` : ''}
-      <div class="seccion">Administración</div><div class="tablero">${!P('lev') ? '' : mi('#lev', '📐', 'Levantamientos', (n => n ? n + ' levantamiento(s)' : 'Postes, registros y conexiones')(LEV.lista.length))}${verInformes() ? mi('#informes', '📈', 'Reportes de coordinación', 'Avance, reporte GTB, material e IDR') : ''}${P('usr') ? mi('#usuarios', '👥', 'Usuarios', P('usr') >= 2 ? 'Altas, PIN, cuadrillas y permisos' : 'Técnicos, auxiliares, GTB y externos') : ''}${puedeCat() ? mi('#catalogos', '🗂️', 'Catálogos', 'Clusters, OLT, coberturas y listas') : ''}${P('jump') ? mi('#jumpeos', '🔌', 'Jumpeos en OLT', 'F/S/P, troncal y posición en DFO') : ''}
+      <div class="seccion">Administración</div><div class="tablero">${!P('lev') ? '' : mi('#lev', '📐', 'Levantamientos', (n => n ? n + ' levantamiento(s)' : 'Postes, registros y conexiones')(LEV.lista.length))}${verInformes() ? mi('#informes', '📈', 'Reportes de coordinación', 'Avance, reporte GTB e IDR') : ''}${P('usr') ? mi('#usuarios', '👥', 'Usuarios', P('usr') >= 2 ? 'Altas, PIN, cuadrillas y permisos' : 'Técnicos, auxiliares, GTB y externos') : ''}${puedeCat() ? mi('#catalogos', '🗂️', 'Catálogos', 'Clusters, OLT, coberturas y listas') : ''}${P('jump') ? mi('#jumpeos', '🔌', 'Jumpeos en OLT', 'F/S/P, troncal y posición en DFO') : ''}
         ${!P('avisos') ? '' : mi('#reportes', '💬', 'Reportes', (n => n ? `<span style="color:var(--err)">${n} nuevo(s) por revisar</span>` : 'Problemas que avisan desde la app')(repNuevos()), num(repNuevos()))}</div>`;
   } else if(esOficina()){                            // Ing. de red y Coordinador: solo lo que su perfil deja ver
     const t = [], pre = PREV.ots.filter(o => String(o.termino || '').startsWith(hoyISO().slice(0, 7))).length;
     if(puedeDoc()) t.push(docs);
     if(verProy()) t.push(mi('#proyectos', '🏗️', 'Proyectos y validación', (n => n ? n + ' incidencia(s) abierta(s)' : 'Recorridos, incidencias y material')(PROY.incidencias.filter(i => i.estado === 'ABIERTA').length), num(PROY.proyectos.filter(x => x.estado !== 'VALIDADO').length)));
-    if(verInformes()) t.push(mi('#informes', '📈', 'Reportes de coordinación', 'Avance, reporte GTB, material e IDR'));
+    if(verInformes()) t.push(mi('#informes', '📈', 'Reportes de coordinación', 'Avance, reporte GTB e IDR'));
     if(verPrevTodo()) t.push(mi('#prev', '🛠️', 'Preventivo: recorrido y OTs', pre + ' OT(s) este mes'), mi('#idr', '📣', 'IDR · Inspector de red', (v => v ? `<span style="color:var(--err)">${v} fuera de plazo</span>` : idrAbiertos().length + ' por atender')(idrAbiertos().filter(idrVencido).length), num(idrAbiertos().length)));
     if(P('inv')) t.push(inventario);
     if(P('semanal')) t.push(reporte);
@@ -1551,7 +1550,7 @@ function pantallaInicio(){
     cuerpo = `<button class="accion" onclick="ir('#prev/nueva')"><span class="ic">＋</span><span>Nueva OT preventiva<small>Fotos, material y script</small></span></button>
       <div class="kpis" style="margin-bottom:12px"><div class="card" style="cursor:pointer" onclick="ir('#prev')"><div class="big">${mes.length}</div><div class="hint">OTs del mes ›</div></div>
         <div class="card" style="cursor:pointer" onclick="ir('#prev')"><div class="big" style="color:${pp ? 'var(--warn)' : 'var(--ok)'}">${pp}</div><div class="hint">Por enviar ›</div></div></div>
-      <div class="tablero">${P('folCap') ? mi('#prev/folio', '📄', 'Folio del recorrido', 'Detecta el brazo y la OT que lo generó') : ''}${mi('#idr', '📣', 'IDR por atender', idrAbiertos().length + ' anomalía(s)', num(idrAbiertos().length))}${mi('#prev', '🛠️', 'Recorrido y OTs', (rs => rs.length ? rs.reduce((s, x) => s + x.brazos.filter(b => b.estado === 'CONCLUIDO').length, 0) + ' de ' + rs.reduce((s, x) => s + x.brazos.length, 0) + ' brazos concluidos' : 'Las de mi cuadrilla')(recsDelMes(hoyISO().slice(0, 7))))}${P('folCap') ? folios : ''}${USER.cuadrilla ? inventario : ''}</div>`;
+      <div class="tablero">${mi('#idr', '📣', 'IDR por atender', idrAbiertos().length + ' anomalía(s)', num(idrAbiertos().length))}${mi('#prev', '🛠️', 'Recorrido y OTs', (rs => rs.length ? rs.reduce((s, x) => s + x.brazos.filter(b => b.estado === 'CONCLUIDO').length, 0) + ' de ' + rs.reduce((s, x) => s + x.brazos.length, 0) + ' brazos concluidos' : 'Las de mi cuadrilla')(recsDelMes(hoyISO().slice(0, 7))))}${USER.cuadrilla ? inventario : ''}</div>`;
   } else {
     cuerpo = `${borrador}${P('folCap') ? `<button class="accion" onclick="ir('#nuevo')"><span class="ic">＋</span><span>Nuevo folio<small>Captura y manda el script</small></span></button>` : ''}
       ${kpis}<div class="tablero">${folios}${USER.cuadrilla && P('inv') ? inventario : ''}${puedeDoc() ? docs : ''}${idrVisible() ? mi('#idr', '📣', 'Reportar anomalía (IDR)', (n => n ? n + ' reporte(s) tuyo(s) sin atender' : 'Fibra holgada, gaza caída…')(idrAbiertos().length)) : ''}</div>`;
@@ -1574,7 +1573,7 @@ function accesosExtra(cuerpo, mi){
    [puedeDoc(), '#docs', '📍', 'Documentación', '2N, 1N y cierres de derivación'], [verFolios(), '#folios', '📄', 'Folios de todos', 'Últimos 30 días'],
    [P('folCap') && !esPrev(), '#nuevo', '＋', 'Nuevo folio', 'Capturar un folio'], [P('inv') && (verInv() || USER.cuadrilla), '#inventario', '📦', 'Inventario', 'Stock de almacén y cuadrillas'],
    [P('semanal'), '#reporte', '📊', 'Reporte semanal de material', 'Formato GTB, de lunes a domingo'], [prevVisible(), '#prev', '🛠️', 'Preventivo', 'Recorrido y OTs'],
-   [idrVisible(), '#idr', '📣', 'IDR · Inspector de red', 'Anomalías de la red'], [verInformes(), '#informes', '📈', 'Reportes de coordinación', 'Avance, reporte GTB, material e IDR'],
+   [idrVisible(), '#idr', '📣', 'IDR · Inspector de red', 'Anomalías de la red'], [verInformes(), '#informes', '📈', 'Reportes de coordinación', 'Avance, reporte GTB e IDR'],
    [P('lev'), '#lev', '📐', 'Levantamientos', 'Postes, registros y conexiones'], [P('usr'), '#usuarios', '👥', 'Usuarios', 'Altas, cambios y permisos'],
    [puedeCat(), '#catalogos', '🗂️', 'Catálogos', 'Clusters, OLT, coberturas y listas'], [P('jump'), '#jumpeos', '🔌', 'Jumpeos en OLT', 'F/S/P, troncal y posición en DFO'],
    [P('avisos'), '#reportes', '💬', 'Avisos de la app', 'Problemas que avisan desde la app']].forEach(([si, h, e, n, d]) => { if(si && !ya(h)) t.push(mi(h, e, n, d)); });
@@ -3855,7 +3854,7 @@ function filasQr(lista){
 function excelQr(lista){
   const filas = filasQr(lista);
   if(!filas.length) return toast('Aún no hay 2N documentados con QR.');
-  const {o} = ventana('Excel de QR', '<div class="mbody"><div class="vacio">Armando el Excel…</div></div>', '', true);
+  const {o} = ventana('Excel de QR', '<div class="mbody"><div class="vacio carga">Armando el Excel…</div></div>', '', true);
   const nombre = `QR 2N ${hoyISO()}.xlsx`;
   entregarArchivo(xlsxSimple('QR 2N', ['QR', 'BRAZO', 'ID DEL 2N', 'CAPACIDAD', 'COORDENADAS', 'PLUS CODE'], filas, [14, 18, 16, 12, 26, 36]), nombre, o,
     {t: 'Excel listo', h: `${filas.length} 2N con QR · ábrelo con Excel o Google Sheets`});
@@ -4734,7 +4733,8 @@ const INC_PREV_BASE = ['GASA CAÍDA', 'GAZA EN LOOP', 'GAZA SIN DISPOSITIVO', 'C
 const incPrev = () => (CFG.listas && CFG.listas.INC_PREV && CFG.listas.INC_PREV.length) ? CFG.listas.INC_PREV : INC_PREV_BASE;
 const MAT_PREV = [['RAQUETAS ', 'Raquetas', 'pza'], ['ETIQUETAS ', 'Etiquetas', 'pza'], ['ACERO', 'Acero', 'm']];   // salen del almacén
 const FOTOS_PREV = [['antes', 'Antes'], ['durante', 'Durante'], ['despues', 'Después']];
-const ORIGEN_PREV = {RECORRIDO: 'Recorrido del mes', FUERA: 'Fuera del recorrido', IDR: 'IDR'};
+const ORIGEN_PREV = {RECORRIDO: 'Recorrido del mes', IDR: 'IDR (fuera del recorrido)'};   // 0.47.3: lo de fuera del recorrido es IDR; las OTs viejas "FUERA" se leen como IDR
+const origenPrev = o => o.origen === 'FUERA' ? 'IDR' : o.origen;
 let PREV = LS.get('prev', {ots: [], t: ''});
 const guardarPrev = () => { memoInv = null; LS.set('prev', PREV); pintarPendientes(); };
 const prevPorSubir = () => USER ? PREV.ots.filter(o => o.subida !== o.actualizado && (mandaPrev() || o.cuadrilla === USER.cuadrilla)).length : 0;
@@ -4798,7 +4798,6 @@ function pantallaPrev(sinBajar){
   const porCua = {}; vis.forEach(o => { porCua[o.cuadrilla] = (porCua[o.cuadrilla] || 0) + 1; });
   $('#app').innerHTML = `${PREV_PUBLICO ? '' : '<div class="card"><div class="hint warn" style="margin:0">En construcción: por ahora solo tú ves esta sección.</div></div>'}
    ${!P('prevCap') ? '' : `<button class="accion" onclick="ir('#prev/nueva')"><span class="ic">＋</span><span>Nueva OT preventiva<small>Fotos, material y script para WhatsApp</small></span></button>`}
-   ${P('prevCap') && P('folCap') ? `<button class="accion" onclick="ir('#prev/folio')"><span class="ic">📄</span><span>Folio del recorrido<small>La app detecta el brazo y tú eliges la OT que lo generó</small></span></button>` : ''}
    ${tarjetaRecorrido(mes)}
    <div class="card"><h2>OTs</h2><div class="row" style="align-items:center"><select id="pvMes" style="flex:1">${meses.map(m => `<option value="${m}" ${m === mes ? 'selected' : ''}>${nomMes(m)}</option>`).join('')}</select>
      <div style="flex:0 0 auto;text-align:right"><div class="big" style="font-size:26px">${vis.length}</div><div class="hint" style="margin:0">OTs</div></div></div>
@@ -4835,10 +4834,11 @@ function pantallaOtPrev(id){
   const cuas = cuadrillasPrev();
   const o = previa ? structuredClone(previa) : {id: uuid(), ot: '', origen: 'RECORRIDO', asignacion: '', inicio: '', termino: '', incidencia: '', brazo: '', coords: '', ubicacion: '', cluster: '',
     cuadrilla: esPrev() ? USER.cuadrilla : (cuas[0] || ''), tecnico: '', auxiliar: '', noEmpleado: '', trabajo: '', comentarios: '', mat: {}, cinchos: '', minis: {}, _pend: {}, fotos: {}};
-  o.minis = o.minis || {}; o._pend = o._pend || {}; o.fotos = o.fotos || {};
+  o.minis = o.minis || {}; o._pend = o._pend || {}; o.fotos = o.fotos || {}; if(o.origen === 'FUERA') o.origen = 'IDR';
   const idrId = !previa && sessionStorage.getItem('fo.idrOt'), deIdr = idrId ? IDR.lista.find(x => x.id === idrId) : null; sessionStorage.removeItem('fo.idrOt');
   if(deIdr) Object.assign(o, {origen: 'IDR', idr: deIdr.id, incidencia: deIdr.tipo, brazo: deIdr.brazo || '', coords: coordsTexto([+deIdr.lat, +deIdr.lng]), lat: +deIdr.lat, lng: +deIdr.lng, cluster: deIdr.cluster || '',
     asignacion: local(deIdr.fecha).slice(0, 16), cuadrilla: esPrev() ? USER.cuadrilla : (o.cuadrilla || '')});
+  if(deIdr && !o.brazo && isFinite(+deIdr.lat)){ const bc = brazoCercano(+deIdr.lat, +deIdr.lng); if(bc && bc.m <= RADIO_BRAZO) o.brazo = bc.b.n; }   // 0.47.3: ya no hay que preguntar el brazo
   $('#titulo').textContent = previa ? 'OT ' + o.ot : 'Nueva OT preventiva';
   const gente = c => (CFG.usuarios || []).filter(u => u.cuadrilla === c && deCampo(u.rol));
   const ponerGente = () => { const g = gente(o.cuadrilla), t = g.find(u => u.rol === 'TECNICO') || g[0], a = g.find(u => u.rol === 'AUXILIAR');
@@ -4901,7 +4901,7 @@ function pantallaOtPrev(id){
     if(bc && bh){ const cerca = bc.m <= 150;
       if(cerca && !$('#pvBrazo').value) $('#pvBrazo').value = bc.b.n;
       bh.textContent = cerca ? `Brazo más cercano: ${bc.b.n} (a ${Math.round(bc.m)} m).` : `Ningún brazo del recorrido cerca (el más cercano, ${bc.b.n}, está a ${Math.round(bc.m)} m): escribe a qué brazo pertenece.`;
-      if(!cerca && o.origen === 'RECORRIDO'){ o.origen = 'FUERA'; document.querySelectorAll('#pvOri .chip').forEach(x => x.classList.toggle('on', x.dataset.k === 'FUERA')); } }
+      if(!cerca && o.origen === 'RECORRIDO'){ o.origen = 'IDR'; document.querySelectorAll('#pvOri .chip').forEach(x => x.classList.toggle('on', x.dataset.k === 'IDR')); } }
     if(demo() || !navigator.onLine) return;
     try{ const j = await api('direccion', {coords: o.coords}); if(!$('#pvCoH')) return; o.ubicacion = j.direccion || ''; h.textContent = [o.cluster, o.ubicacion || 'Sin dirección', origen].filter(Boolean).join(' · '); }catch(e){}
   };
@@ -4945,6 +4945,11 @@ function pantallaOtPrev(id){
     o.fin = new Date(o.termino).toISOString(); o.proveedor = (CFG.listas.PROVEEDOR || ['GTB'])[0];
     o.actualizado = new Date().toISOString(); if(!previa){ o.creado = o.actualizado; o.usuario = USER.id; }
     const k = PREV.ots.findIndex(x => x.id === o.id); if(k >= 0) PREV.ots[k] = o; else PREV.ots.push(o);
+    if(!previa && !o.idr && o.origen === 'IDR'){         // 0.47.3: OT fuera del recorrido sin reporte: el IDR se crea solo, ya atendido
+      const id = uuid(), ahora = new Date().toISOString(), f = o.inicio ? new Date(o.inicio).toISOString() : ahora;
+      IDR.lista.push({id, tipo: o.incidencia, prioridad: 'NORMAL', estado: 'ATENDIDO', lat: o.lat, lng: o.lng, cluster: o.cluster || '', brazo: o.brazo, nota: o.trabajo, reporto: USER.nombre, capturo: USER.id,
+        atiende: o.cuadrilla, ot: o.ot, fecha: f, limite: f, atendido: o.fin, desdeOt: true, mini: o.minis.antes || '', actualizado: ahora});
+      o.idr = id; }
     if(o.idr){ const x = IDR.lista.find(y => y.id === o.idr); if(x){ Object.assign(x, {estado: 'ATENDIDO', ot: o.ot, atiende: o.cuadrilla, atendido: o.fin, actualizado: new Date().toISOString()}); guardarIdr(); subirIdr(); } }
     guardarPrev(); subirPrev();
     toast(demo() || navigator.onLine ? 'OT guardada. Enviando…' : 'OT guardada en el teléfono. Se enviará con señal.');
@@ -4960,7 +4965,7 @@ function verOtPrev(id){
   const puede = mandaPrev() || (P('prevCap') >= 1 && o.cuadrilla === USER.cuadrilla);
   const foto = ([k, t]) => { const src = (o.minis || {})[k], url = (o.fotos || {})[k] && o.fotos[k].url !== '#' ? o.fotos[k].url : '';
     return `<div class="fslot ver">${src ? `<img src="${src}" alt="">` : '<span class="fmas">—</span>'}<b>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${t}</a>` : t}</b></div>`; };
-  $('#app').innerHTML = `<div class="card"><div class="row" style="align-items:center"><div style="flex:1"><b style="font-size:18px">${esc(o.incidencia)}</b><div class="hint" style="margin:2px 0 0">${esc(ORIGEN_PREV[o.origen] || o.origen)} · ${esc(o.brazo)}</div></div>
+  $('#app').innerHTML = `<div class="card"><div class="row" style="align-items:center"><div style="flex:1"><b style="font-size:18px">${esc(o.incidencia)}</b><div class="hint" style="margin:2px 0 0">${esc(ORIGEN_PREV[origenPrev(o)] || o.origen)} · ${esc(o.brazo)}</div></div>
      <span class="estado ${o.error ? 'error' : o.subida === o.actualizado ? 'enviado' : 'pendiente'}">${o.error ? 'Error' : o.subida === o.actualizado ? 'Enviada' : 'Por enviar'}</span></div>
      ${o.error ? `<div class="hint err">${esc(o.error)}</div>` : ''}</div>
    <div class="card"><div class="fotos3">${FOTOS_PREV.map(foto).join('')}</div></div>
@@ -4980,7 +4985,7 @@ function textoOtPrev(o){
     `INCIDENCIA LOCALIZADA: `, o.incidencia, '', `TÉCNICO: ${o.tecnico || ''}`, `AUXILIAR: ${o.auxiliar || ''}`, '',
     `UBICACIÓN: `, o.ubicacion || '', '', `COORDENADAS: `, o.coords || '', '',
     `TRONCAL SECUNDARIA (SECUNDARIA O BRAZO DE DISTRIBUCIÓN): `, o.brazo, '', `TRABAJO REALIZADO: ${o.trabajo || ''}`, '',
-    `MATERIALES:`, ...(mats.length ? mats : ['Sin material']), '', `COMENTARIOS: ${o.comentarios || ''}`, '',
+    `MATERIAL:`, ...(mats.length ? mats : ['S/N']), '', `COMENTARIOS: ${o.comentarios || ''}`, '',
     `FECHA Y HORA DE TERMINO: ${fechaCorta(o.termino)}`, '', `NO. EMPLEADO TÉCNICO: ${o.noEmpleado || ''}`].join('\n');
 }
 
@@ -4991,7 +4996,7 @@ let REC = LS.get('rec', {lista: [], marcas: [], t: ''});
 const guardarRec = () => { LS.set('rec', REC); pintarPendientes(); };
 const normBrazo = s => MAY(s).replace(/[\s-]/g, '');
 const recsDelMes = mes => REC.lista.filter(r => r.mes === mes);
-const otsDeBrazo = (b, mes) => PREV.ots.filter(o => o.origen !== 'IDR' && normBrazo(o.brazo) === normBrazo(b.n) && String(o.termino || '').startsWith(mes));
+const otsDeBrazo = (b, mes) => PREV.ots.filter(o => origenPrev(o) !== 'IDR' && normBrazo(o.brazo) === normBrazo(b.n) && String(o.termino || '').startsWith(mes));
 const colorBrazo = (b, mes) => b.estado === 'CONCLUIDO' ? '#2bea5a' : otsDeBrazo(b, mes).length ? '#ffb020' : '#ff3b30';
 function metrosARuta(la, lo, c){               // distancia de un punto al trazo (por segmentos)
   let m = Infinity; const k = Math.cos(la * Math.PI / 180) * 111320, y0 = la * 110540, x0 = lo * k;
@@ -5025,56 +5030,6 @@ async function sincRec(){
       REC.marcas.shift(); guardarRec(); }
     if(!REC.marcas.length){ const j = await apiRec('recorridos', {}); REC.lista = j.lista; REC.t = new Date().toISOString(); guardarRec(); }
   }catch(e){ console.log('recorridos', e); } finally { sincRecOcupado = false; }
-}
-/* --- 0.47.2: folio preventivo. Desde el IDR (botón en el hallazgo) o desde el recorrido: la app detecta el brazo por GPS
-   (si hay varios cerca, la cuadrilla elige) y luego la OT preventiva que lo generó. El folio sale como PREVENTIVO con BRAZO e ID IDR. --- */
-async function llenarFolioDe(o){
-  const b = LS.get(CLAVE_BORRADOR(), null);
-  if(b && b.d && b.d['FOLIO/OS'] && !(await preguntar(`Tienes un folio sin terminar (${b.d['FOLIO/OS']}). ¿Descartarlo y llenar este?`, 'Descartar', 'Cancelar'))) return;
-  LS.del(CLAVE_BORRADOR()); sessionStorage.setItem('fo.folioDe', JSON.stringify(o)); ir('#nuevo');
-}
-function pantallaFolioRec(){
-  if(!prevVisible() || !P('folCap')) return reemplazar('#prev');
-  $('#titulo').textContent = 'Folio del recorrido';
-  const mes = hoyISO().slice(0, 7), recs = recsDelMes(mes).length ? recsDelMes(mes) : REC.lista;
-  const todos = recs.flatMap(r => r.brazos.filter(b => b.c && b.c.length).map(b => ({b, r})));
-  const s = pantallaFolioRec.s && pantallaFolioRec.s.mes === mes ? pantallaFolioRec.s : (pantallaFolioRec.s = {mes, pos: null, de: '', cands: null, sel: '', ot: ''});
-  const mio = o => !esPrev() || o.cuadrilla === USER.cuadrilla;
-  const otsDe = n => PREV.ots.filter(o => mio(o) && o.ot && normBrazo(o.brazo) === normBrazo(n)).sort((a, c) => String(c.termino || '').localeCompare(String(a.termino || ''))).slice(0, 8);
-  const hechos = FOLIOS.filter(f => f.d && f.d['BRAZO'] && esMio(f) && local(f.creado).slice(0, 7) === mes).sort((a, c) => String(c.creado).localeCompare(String(a.creado)));
-  const pintar = () => {
-    const c = s.cands, lista = c && c.length ? c : c ? todos.map(x => ({...x, m: metrosARuta(s.pos[0], s.pos[1], x.b.c)})).sort((a, z) => a.m - z.m) : [];
-    const sel = lista.find(x => x.r.id + '|' + x.b.n === s.sel), ots = sel ? otsDe(sel.b.n) : [];
-    $('#app').innerHTML = `<div id="frec"><div class="card"><h2>1. ¿En qué brazo estás?</h2>
-       <div class="hint" style="margin-top:0">La app busca en el recorrido del mes el brazo más cercano al punto del daño.</div>
-       <div class="row"><button type="button" class="btn sec" id="frGps" style="margin:0">📍 Mi ubicación</button><button type="button" class="btn sec" id="frMapa" style="margin:0">🗺️ Marcar en mapa</button></div>
-       <div class="hint" id="frH">${s.pos ? esc(coordsTexto(s.pos)) + (s.de ? ' · ' + esc(s.de) : '') : todos.length ? '' : '<span class="warn">Aún no hay recorrido cargado este mes.</span>'}</div>
-       ${!c ? '' : c.length > 1 ? `<div class="hint">Hay ${c.length} brazos cerca; elige el tuyo.</div>` : c.length ? '' : `<div class="hint warn">Ningún brazo a menos de ${RADIO_BRAZO} m. Elige de la lista (del más cercano al más lejano).</div>`}
-       <div class="chips" id="frB">${lista.map(x => `<button type="button" class="chip ${s.sel === x.r.id + '|' + x.b.n ? 'on' : ''}" data-b="${esc(x.r.id + '|' + x.b.n)}">${esc(x.b.n)} · ${x.m < 1000 ? Math.round(x.m) + ' m' : (x.m / 1000).toFixed(1) + ' km'}</button>`).join('')}</div></div>
-     ${sel ? `<div class="card"><h2>2. ¿Qué OT preventiva lo generó?</h2>
-       ${ots.length ? `<div class="chips" id="frO">${ots.map(o => `<button type="button" class="chip ${s.ot === String(o.ot) ? 'on' : ''}" data-o="${esc(o.ot)}">OT ${esc(o.ot)}<small style="display:block;font-size:11px;opacity:.8">${esc([o.incidencia, fechaCorta(o.termino)].filter(Boolean).join(' · '))}</small></button>`).join('')}</div>`
-         : `<div class="hint">No hay OTs registradas en el brazo ${esc(sel.b.n)}. Escribe el número.</div>`}
-       <label>${ots.length ? 'U otra OT' : 'OT'}</label><input id="frOt" inputmode="numeric" maxlength="12" placeholder="Número" value="${esc(ots.some(o => String(o.ot) === s.ot) ? '' : s.ot)}"></div>` : ''}
-     <div id="frE" class="hint err"></div>
-     ${hechos.length ? `<div class="card"><h2>Folios del recorrido este mes</h2>${hechos.map(f => `<div class="item" style="cursor:pointer" onclick="ir('#ver/${f.id}')"><span class="nom"><b>${esc(f.d['FOLIO/OS'])}</b><small>${esc(['Brazo ' + f.d['BRAZO'], f.d['OT'] && f.d['OT'] !== 'N/A' ? 'OT ' + f.d['OT'] : '', fechaCorta(f.creado)].filter(Boolean).join(' · '))}</small></span></div>`).join('')}</div>` : ''}</div>`;
-    $('#bar').classList.remove('hidden');
-    $('#bar').innerHTML = `<button class="btn ghost" id="frCanc" style="flex:.5">Regresar</button><button class="btn verde" id="frOk" ${sel ? '' : 'disabled'}>Llenar folio</button>`;
-    $('#frCanc').onclick = () => volver('#prev');
-    const poner = (la, lo, de) => { s.pos = [la, lo]; s.de = de; s.cands = todos.map(x => ({...x, m: metrosARuta(la, lo, x.b.c)})).filter(x => x.m <= RADIO_BRAZO).sort((a, z) => a.m - z.m);
-      s.sel = s.cands.length === 1 ? s.cands[0].r.id + '|' + s.cands[0].b.n : ''; s.ot = ''; pintar(); };
-    pantallaFolioRec.poner = poner;
-    $('#frGps').onclick = () => { $('#frH').textContent = 'Buscando GPS…'; navigator.geolocation && navigator.geolocation.getCurrentPosition(p => poner(p.coords.latitude, p.coords.longitude, `GPS ±${Math.round(p.coords.accuracy)} m`), () => { $('#frH').textContent = 'No se obtuvo el GPS; usa el mapa.'; }, {enableHighAccuracy: true, timeout: 15000}); };
-    $('#frMapa').onclick = () => abrirMapa(coordsTexto(s.pos), (la, lo) => poner(la, lo, 'marcado en el mapa'), {titulo: 'Toca dónde está el daño', lineas: todos.map(x => ({n: x.b.n, color: colorBrazo(x.b, mes), c: x.b.c}))});
-    document.querySelectorAll('#frB [data-b]').forEach(el => el.onclick = () => { s.sel = el.dataset.b; s.ot = ''; pintar(); });
-    document.querySelectorAll('#frO [data-o]').forEach(el => el.onclick = () => { s.ot = el.dataset.o; pintar(); });
-    const io = $('#frOt'); if(io) io.addEventListener('input', () => { io.value = io.value.replace(/\D/g, ''); s.ot = io.value; document.querySelectorAll('#frO .chip').forEach(x => x.classList.remove('on')); });
-    $('#frOk').onclick = () => {
-      if(!sel){ $('#frE').textContent = 'Elige el brazo.'; return; }
-      if(!/^\d+$/.test(s.ot)){ $('#frE').textContent = 'Elige o escribe la OT que generó el folio.'; toast('Falta la OT'); return; }
-      const o = {origen: 'RECORRIDO', brazo: sel.b.n, ot: s.ot, lat: s.pos[0], lng: s.pos[1]}; pantallaFolioRec.s = null; llenarFolioDe(o);
-    };
-  };
-  pintar();
 }
 function marcarBrazo(r, b, estado){
   const cuando = new Date().toISOString();
@@ -5111,8 +5066,8 @@ function infoBrazo(b, r, mes){
 }
 function tarjetaRecorrido(mes){
   const rs = recsDelMes(mes);
-  if(!rs.length) return `<div class="card"><h2>Recorrido de ${NOM_MES(mes)}</h2><div class="hint" style="margin-top:0">${mandaPrev() ? 'Carga el KMZ de brazos del mes.' : 'Aún no se carga el recorrido de este mes.'}</div>
-    ${mandaPrev() ? '<label class="btn sec" style="text-align:center;display:block">⬆️ Cargar KMZ de brazos<input type="file" id="rcKmz" accept=".kmz,.kml,application/vnd.google-earth.kmz,application/zip,application/octet-stream" hidden></label>' : ''}</div>`;
+  if(!rs.length) return `<div class="card"><h2>Recorrido de ${NOM_MES(mes)}</h2><div class="hint" style="margin-top:0">${cargaRec() ? 'Carga el KMZ de brazos del mes.' : 'Aún no se carga el recorrido de este mes.'}</div>
+    ${cargaRec() ? '<label class="btn sec" style="text-align:center;display:block">⬆️ Cargar KMZ de brazos<input type="file" id="rcKmz" accept=".kmz,.kml,application/vnd.google-earth.kmz,application/zip,application/octet-stream" hidden></label>' : ''}</div>`;
   return rs.map(r => { const hechos = r.brazos.filter(b => b.estado === 'CONCLUIDO'), kmT = r.brazos.reduce((s, b) => s + b.km, 0), kmH = hechos.reduce((s, b) => s + b.km, 0);
     const grupo = t => { const bs = r.brazos.filter(b => b.t === t); return bs.length ? `<div class="seccion" style="margin:12px 0 2px">${t.charAt(0) + t.slice(1).toLowerCase()}</div>${bs.map(b => { const n = otsDeBrazo(b, mes).length;
       return `<div class="item" data-rb="${esc(r.id)}|${esc(b.n)}" style="cursor:pointer"><span style="width:10px;height:10px;border-radius:50%;background:${colorBrazo(b, mes)};flex:none"></span>
@@ -5123,7 +5078,7 @@ function tarjetaRecorrido(mes){
       <div class="hint" style="margin:0">${hechos.length} de ${r.brazos.length} brazos concluidos · ${kmH.toFixed(1)} de ${kmT.toFixed(1)} km${REC.marcas.length ? ' · ' + REC.marcas.length + ' por enviar' : ''}</div>
       ${grupo('TRONCAL PRIMARIA')}${grupo('TRONCAL SECUNDARIA')}
       <div class="row" style="margin-top:10px"><button class="btn ghost sm" data-rmapa="${esc(r.id)}" style="flex:1">🗺️ Mapa</button>${P('prevVer') >= 2 ? `<button class="btn ghost sm" data-rxls="${esc(r.id)}" style="flex:1">⬇️ Excel</button><button class="btn ghost sm" data-rkmz="${esc(r.id)}" style="flex:1">⬇️ KMZ</button>` : ''}</div></div>`; }).join('')
-    + (mandaPrev() ? '<label class="btn ghost sm" style="text-align:center;display:block;margin-bottom:12px">⬆️ Cargar otro KMZ de brazos<input type="file" id="rcKmz" accept=".kmz,.kml,application/vnd.google-earth.kmz,application/zip,application/octet-stream" hidden></label>' : '');
+    + (cargaRec() ? '<label class="btn ghost sm" style="text-align:center;display:block;margin-bottom:12px">⬆️ Cargar otro KMZ de brazos<input type="file" id="rcKmz" accept=".kmz,.kml,application/vnd.google-earth.kmz,application/zip,application/octet-stream" hidden></label>' : '');
 }
 // KMZ de cierre del recorrido: brazos pintados por estado + las OTs del mes como puntos
 function kmlCierreRec(r, mes){
@@ -5468,7 +5423,7 @@ ${Object.entries(CONEX_LEV).map(([k, [, c]]) => `<Style id="cx_${k}"><LineStyle>
 ${Object.keys(TIPOS_LEV).map(t => { const ps = L.puntos.filter(p => p.tipo === t && p.lat); return ps.length ? `<Folder><name>${TIPOS_LEV[t][0].toUpperCase()}S (${ps.length})</name>${ps.map(p => `<Placemark><name>${esc(p.et)}</name><description>${esc(ficha(p))}</description><styleUrl>#lev_${t}</styleUrl><Point><coordinates>${p.lng},${p.lat},0</coordinates></Point></Placemark>`).join('')}</Folder>` : ''; }).join('')}
 ${L.conex.length ? `<Folder><name>CONEXIONES (${L.conex.length})</name>${Object.keys(CONEX_LEV).map(k => { const cs = L.conex.filter(c => c.tipo === k && P(c.a) && P(c.b)); return cs.length ? `<Folder><name>${CONEX_LEV[k][0].toUpperCase()}</name>${cs.map(c => `<Placemark><name>${esc(P(c.a).et)} - ${esc(P(c.b).et)}</name><description>${CONEX_LEV[k][0]} · ${metrosConex(L, c)} m</description><styleUrl>#cx_${k}</styleUrl><LineString><tessellate>1</tessellate><coordinates>${P(c.a).lng},${P(c.a).lat},0 ${P(c.b).lng},${P(c.b).lat},0</coordinates></LineString></Placemark>`).join('')}</Folder>` : ''; }).join('')}</Folder>` : ''}
 </Document></kml>`;
-  const k = new TextEncoder().encode(kml), {o} = ventana('KMZ del levantamiento', '<div class="mbody"><div class="vacio">Armando…</div></div>', '', true);
+  const k = new TextEncoder().encode(kml), {o} = ventana('KMZ del levantamiento', '<div class="mbody"><div class="vacio carga">Armando…</div></div>', '', true);
   entregarArchivo(armarZip([{nombre: 'doc.kml', met: 0, crc: crc32(k), csz: k.length, usz: k.length, datos: k}]), `${L.nombre} levantamiento ${hoy}.kmz`, o);
 }
 function excelLev(L){
@@ -5477,7 +5432,7 @@ function excelLev(L){
   const puntos = L.puntos.filter(p => p.lat).map(p => [p.et, TIPOS_LEV[p.tipo][0].toUpperCase(), `${(+p.lat).toFixed(6)}, ${(+p.lng).toFixed(6)}`, olcGoogle(+p.lat, +p.lng), ...campos.map(([k]) => p[k] || ''),
     L.conex.filter(c => c.a === p.id || c.b === p.id).map(c => (P(c.a === p.id ? c.b : c.a) || {}).et).filter(Boolean).join(', '), p.notas || '', p.foto && p.foto.url && p.foto.url !== '#' ? p.foto.url : '', fmtFecha(local(p.fecha)).slice(0, 16)]);
   const conex = L.conex.filter(c => P(c.a) && P(c.b)).map(c => [P(c.a).et, P(c.b).et, CONEX_LEV[c.tipo][0].toUpperCase(), String(metrosConex(L, c))]);
-  const {o} = ventana('Excel del levantamiento', '<div class="mbody"><div class="vacio">Armando…</div></div>', '', true);
+  const {o} = ventana('Excel del levantamiento', '<div class="mbody"><div class="vacio carga">Armando…</div></div>', '', true);
   entregarArchivo(xlsxLibro([{hoja: 'Puntos', cab: ['ETIQUETA', 'TIPO', 'COORDENADAS', 'PLUS CODE', ...campos.map(c => c[1]), 'CONECTA CON', 'NOTAS', 'FOTO', 'FECHA'], filas: puntos, anchos: [10, 11, 24, 34, 13, 10, 10, 10, 13, 11, 18, 26, 30, 16]},
     {hoja: 'Conexiones', cab: ['DE', 'A', 'TIPO', 'METROS'], filas: conex, anchos: [10, 10, 14, 10]}]), `${L.nombre} levantamiento ${hoy}.xlsx`, o,
     {t: 'Excel listo', h: `${puntos.length} puntos y ${conex.length} conexiones · ábrelo con Excel o Google Sheets`});
@@ -5602,8 +5557,7 @@ function verIdr(id){
    <div class="card"><div class="row" style="align-items:center"><div style="flex:1"><b style="font-size:18px">${esc(i.tipo)}</b><div class="hint" style="margin:2px 0 0;color:${idrVencido(i) ? 'var(--err)' : ''}">${PRIO_IDR[i.prioridad][0]} · ${esc(plazoIdr(i))}</div></div>
      <span class="estado ${i.estado === 'ATENDIDO' ? 'enviado' : idrVencido(i) ? 'error' : 'pendiente'}">${EST_IDR[i.estado]}</span></div>
      ${i.nota ? `<div style="margin-top:8px">${esc(i.nota)}</div>` : ''}
-     <div class="hint">${esc([i.cluster, i.brazo, coordsTexto([+i.lat, +i.lng])].filter(Boolean).join(' · '))}<br>Reportó ${esc(i.reporto)} · ${esc(fmtFecha(local(i.fecha)).slice(0, 16))}${i.atiende ? '<br>Atiende: ' + esc(i.atiende) : ''}${i.ot ? ' · OT ' + esc(i.ot) : ''}${i.folio ? ' · Folio ' + esc(i.folio) : ''}</div>
-     ${puedeAtender && P('folCap') && !i.folio ? '<button type="button" class="btn sec" id="ivFolio" style="margin-top:10px">📝 Llenar folio</button><div class="hint" style="margin-top:4px">Se llena con la ubicación, el cluster y el brazo de este hallazgo.</div>' : ''}
+     <div class="hint">${esc([i.cluster, i.brazo, coordsTexto([+i.lat, +i.lng])].filter(Boolean).join(' · '))}<br>Reportó ${esc(i.reporto)} · ${esc(fmtFecha(local(i.fecha)).slice(0, 16))}${i.atiende ? '<br>Atiende: ' + esc(i.atiende) : ''}${i.ot ? ' · OT ' + esc(i.ot) : ''}</div>
      <div class="row" style="margin-top:8px"><a class="btn ghost sm" style="flex:1;text-align:center;text-decoration:none" href="${mapsUrl(i.lat, i.lng)}" target="_blank" rel="noopener">🧭 Cómo llegar</a>
        ${i.foto && i.foto.url !== '#' && P('idrVer') >= 1 ? `<a class="btn ghost sm" style="flex:1;text-align:center;text-decoration:none" href="${esc(i.foto.url)}" target="_blank" rel="noopener">📷 Foto</a>` : ''}</div></div>`;
   $('#bar').classList.remove('hidden');
@@ -5616,7 +5570,6 @@ function verIdr(id){
   on('ivSoltar', () => { i.estado = 'PENDIENTE'; i.atiende = ''; cambio(); });
   on('ivRe', () => { i.estado = 'PENDIENTE'; i.atiende = ''; i.ot = ''; cambio(); });
   on('ivOt', () => { sessionStorage.setItem('fo.idrOt', i.id); ir('#prev/nueva'); });
-  on('ivFolio', () => llenarFolioDe({origen: 'IDR', idr: i.id, brazo: i.brazo || '', ot: /^\d+$/.test(String(i.ot || '')) ? String(i.ot) : '', lat: i.lat, lng: i.lng}));
 }
 
 /* ===== Reportes de problemas =====
@@ -6266,13 +6219,11 @@ function pantallaInformes(){
    <div class="card"><h2>🗓️ Reporte semanal para GTB</h2><div class="hint" style="margin-top:0">Hoja LAYAOUT con el avance y la gráfica, y la hoja de la semana con cada OT y sus 3 fotos.</div>
      <label>Semana</label><select id="iSem">${semanas.map(l => `<option value="${l.toISOString()}">${nomSem(l)}</option>`).join('')}</select>
      <button class="btn" id="iGtb">⬇️ Reporte semanal</button></div>
-   <div class="card"><h2>🧰 Material usado</h2><div class="hint" style="margin-top:0">Material de las OTs de preventivo de ${NOM_MES(mes)}: por OT y totales por cuadrilla.</div><button class="btn sec" id="iMat">⬇️ Material del mes</button></div>
    <div class="card"><h2>📣 IDR</h2><div class="hint" style="margin-top:0">Anomalías reportadas en ${NOM_MES(mes)} y las que siguen abiertas: estado, prioridad, plazo y OT que las atendió.</div><button class="btn sec" id="iIdr">⬇️ Reporte de IDR</button></div>`;
   $('#iMes').onchange = e => { sessionStorage.setItem('fo.infMes', e.target.value); pantallaInformes(); };
   document.querySelectorAll('[data-iids]').forEach(i => i.addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if(f) cargarIdsBrazos(REC.lista.find(r => r.id === i.dataset.iids), f); }));
   document.querySelectorAll('[data-iav]').forEach(b => b.onclick = () => excelAvance(REC.lista.find(r => r.id === b.dataset.iav), mes));
   $('#iGtb').onclick = () => reporteSemanalGtb(new Date($('#iSem').value));
-  $('#iMat').onclick = () => excelMaterialPrev(mes);
   $('#iIdr').onclick = () => excelIdr(mes);
   if(!pantallaInformes.bajando){ pantallaInformes.bajando = true;
     Promise.all([bajarPrev().catch(() => {}), bajarIdr().catch(() => {})]).finally(() => { pantallaInformes.bajando = false; }); }
@@ -6317,7 +6268,7 @@ function filasAvance(r, mes){
 function excelAvance(r, mes){
   if(!r) return;
   if(!r.brazos.some(b => b.gid) && !confirm('Este recorrido aún no tiene los ID del Excel de brazos. ¿Descargar el avance sin ID?')) return;
-  const {o} = ventana('Avance de preventivo', '<div class="mbody"><div class="vacio">Armando el Excel…</div></div>', '', true);
+  const {o} = ventana('Avance de preventivo', '<div class="mbody"><div class="vacio carga">Armando el Excel…</div></div>', '', true);
   const cab = ['ID', 'TRONCAL', 'BRAZO', 'MEDIDAS', 'OT REALIZADAS', 'FECHA INICIO', 'FECHA FINAL', 'ESTATUS', 'USUARIO', 'CUADRILLA'].map(v => ({v, s: 'h'}));
   const filas = filasAvance(r, mes), hechos = filas.filter(f => f[7] === 'TERMINADO').length;
   entregarArchivo(xlsxRico([{nombre: 'Brazos', filas: [cab, ...filas], anchos: [12, 13, 16, 11, 14, 14, 14, 14, 22, 18], filtro: true}]), `Avance preventivo ${r.nombre} ${hoyISO()}.xlsx`, o,
@@ -6345,7 +6296,7 @@ async function reporteSemanalGtb(lun){
     const brazos = rs.flatMap(r => r.brazos.map(b => ({b, r}))), n = brazos.length, cl = (() => { for(const {b} of brazos){ const p = b.c[Math.floor(b.c.length / 2)], z = p && clusterDe(p[0], p[1]); if(z) return z.cluster; } return (ots[0] || {}).cluster || ''; })();
     const hasta = d => { const x = fechaD(d); return x && x < fin; };
     const lay = [[' TRONCAL', ' TRONCAL', 'BRAZO', 'MEDIDAS', 'OT REALIZADAS', 'PORCENTAJE'].map(v => ({v, s: 'h'}))];
-    brazos.forEach(({b}, i) => { const nOt = PREV.ots.filter(x => x.origen !== 'IDR' && normBrazo(x.brazo) === normBrazo(b.n) && String(x.termino || '').startsWith(mes) && hasta(x.fin || x.termino)).length;
+    brazos.forEach(({b}, i) => { const nOt = PREV.ots.filter(x => origenPrev(x) !== 'IDR' && normBrazo(x.brazo) === normBrazo(b.n) && String(x.termino || '').startsWith(mes) && hasta(x.fin || x.termino)).length;
       const hecho = b.estado === 'CONCLUIDO' && hasta(b.cuando) ? 1 : 0;
       lay.push([/PRIMARIA/.test(b.t) ? 'TRONCAL' : 'DISTRIBUCION', 'TRONCAL ' + troncalCorta(b), b.n, {v: b.med !== undefined && b.med !== '' ? +b.med : b.km, s: 'dec'}, nOt, {v: hecho, s: 'p'}]); });
     const ul = n + 1, otsMes = lay.slice(1).reduce((s, f) => s + f[4], 0), hechos = lay.slice(1).filter(f => f[5].v === 1).length;
@@ -6374,7 +6325,7 @@ async function reporteSemanalGtb(lun){
 function excelMaterialPrev(mes){
   const ots = PREV.ots.filter(o => String(o.termino || '').startsWith(mes)).sort((a, b) => String(a.termino).localeCompare(String(b.termino)));
   if(!ots.length) return toast('No hay OTs de preventivo en ' + NOM_MES(mes) + '.');
-  const {o} = ventana('Material usado', '<div class="mbody"><div class="vacio">Armando el Excel…</div></div>', '', true);
+  const {o} = ventana('Material usado', '<div class="mbody"><div class="vacio carga">Armando el Excel…</div></div>', '', true);
   const mats = MAT_PREV.map(([h, n, u]) => ({k: invClave_(h), n, u})), cant = (x, k) => parseFloat((x.mat || {})[k]) || 0;
   const usados = mats.filter(m => ots.some(x => cant(x, m.k) > 0));
   const det = [['FECHA', 'OT', 'BRAZO', 'INCIDENCIA', 'CUADRILLA', 'TECNICO', 'CLUSTER', ...usados.map(m => m.n + (m.u === 'm' ? ' (m)' : ''))].map(v => ({v, s: 'h'})),
@@ -6388,7 +6339,7 @@ function excelMaterialPrev(mes){
 function excelIdr(mes){
   const l = IDR.lista.filter(i => String(i.fecha || i.creado || '').startsWith(mes) || i.estado !== 'ATENDIDO').sort((a, b) => String(a.fecha || a.creado).localeCompare(String(b.fecha || b.creado)));
   if(!l.length) return toast('No hay IDR en ' + NOM_MES(mes) + ' ni abiertos.');
-  const {o} = ventana('Reporte de IDR', '<div class="mbody"><div class="vacio">Armando el Excel…</div></div>', '', true);
+  const {o} = ventana('Reporte de IDR', '<div class="mbody"><div class="vacio carga">Armando el Excel…</div></div>', '', true);
   const fil = l.map(i => { const ven = i.estado !== 'ATENDIDO' && typeof idrVencido === 'function' && idrVencido(i);
     return [diaD(i.fecha || i.creado), i.tipo || '', i.prioridad || '', i.estado || '', ven ? 'SÍ' : '', fechaD(i.limite), i.brazo || '', isFinite(+i.lat) ? +i.lat : '', isFinite(+i.lng) ? +i.lng : '',
       i.reporto || i.quien || '', i.atiende || '', i.ot ? (isFinite(+i.ot) ? +i.ot : i.ot) : '', diaD(i.atendido), i.detalle || i.notas || '']; });
@@ -6679,20 +6630,16 @@ function pantallaFolio(id){
   if(id && !edit) { reemplazar('#folios'); return; }
   if(edit && !puedeEditar(edit)){ toast(`Solo se puede corregir durante ${HORAS_EDICION} h`); reemplazar('#ver/'+id); return; }
   const borr = !edit ? LS.get(CLAVE_BORRADOR(), null) : null;
-  // 0.47.2: folio preventivo que viene de un IDR o del recorrido (brazo y OT); preventivo no captura folios sueltos
-  const orig = !edit ? (() => { try{ return JSON.parse(sessionStorage.getItem('fo.folioDe') || 'null'); }catch(e){ return null; } })() : null; sessionStorage.removeItem('fo.folioDe');
-  if(!edit && !orig && esPrev() && !(borr && borr.d && borr.d['TIPO DE MANTENIMIENTO'] === 'PREVENTIVO')){ toast('Tus folios se llenan desde el IDR o desde el recorrido.'); return reemplazar(prevVisible() ? '#prev/folio' : '#'); }
+  if(!edit && esPrev()){ toast('Preventivo registra OTs, no folios.'); return reemplazar(prevVisible() ? '#prev' : '#'); }   // 0.47.3
   const hoy = hoyISO();
-  const d = edit ? structuredClone(edit.d) : (borr && !orig ? borr.d : {
+  const d = edit ? structuredClone(edit.d) : (borr ? borr.d : {
     'ÁREA':'DISTRITO','PROVEEDOR':(CFG.listas.PROVEEDOR||[''])[0],'TIPO DE MANTENIMIENTO':'CORRECTIVO',
     'SUPERVISOR DISTRITO': CFG.supervisorDefault || (CFG.listas.SUPERVISOR||[''])[0],
     'TECNICO QUE ATIENDE': USER.rol==='TECNICO' ? USER.nombre
       : USER.rol==='AUXILIAR' ? (CFG.usuarios||[]).filter(u => u.rol==='TECNICO' && u.activo!==false && USER.cuadrilla && u.cuadrilla===USER.cuadrilla).map(u => u.nombre).join(' , ') : '',
     'FECHA Y HORA DE ASIGNACIÓN': hoy+'T', 'FECHA Y HORA DE LLEGADA': ahoraLocal(), 'HORA FINAL': hoy+'T', _llegAuto: 1});
-  if(orig){ const la = parseFloat(orig.lat), lo = parseFloat(orig.lng), hay = isFinite(la) && isFinite(lo), cl = hay ? clusterDe(la, lo) : null;
-    Object.assign(d, {'TIPO DE MANTENIMIENTO': 'PREVENTIVO', 'OT': orig.ot || '', 'BRAZO': MAY(orig.brazo || ''), 'ID IDR': orig.idr || ''}, hay ? {'COORDENADAS': coordsTexto([la, lo])} : {}, cl ? {'CLUSTER': cl.cluster, 'CLUSTER EXACTO': cl.zona} : {}); }
   const prevF = d['TIPO DE MANTENIMIENTO'] === 'PREVENTIVO';
-  let pasoActual = borr && !orig && borr.paso || 0;
+  let pasoActual = borr && borr.paso || 0;
   // qué renglones se ven en trabajos / materiales: los que tienen cantidad + los agregados o sugeridos
   const vis = d._vis || {trab:[], mat:[]};
   ['trab','mat'].forEach(t => CATALOGO[t].forEach(it => { if(parseFloat(d[it.h])>0 && !vis[t].includes(it.h)) vis[t].push(it.h); }));
@@ -6723,9 +6670,7 @@ function pantallaFolio(id){
      <input type="hidden" data-c="${esc(k)}" value="${esc(d[k]||'')}">`; };
   $('#app').innerHTML = `<div id="fo">
   <details class="card" open><summary>1. Datos del folio</summary>
-    ${prevF ? `<div class="hint ok" id="fPrevO" style="margin-top:0">Folio preventivo${d['ID IDR'] ? ' · desde un IDR' : ''}${d['BRAZO'] ? ' · brazo ' + esc(d['BRAZO']) : ''}</div>
-      <input type="hidden" data-c="BRAZO" value="${esc(d['BRAZO'] || '')}"><input type="hidden" data-c="ID IDR" value="${esc(d['ID IDR'] || '')}">` : ''}
-    ${edit || prevF ? '' : '<button type="button" class="btn sec" id="bMasiva" style="margin:0 0 4px">📋 Llenar con masiva</button><div class="hint" style="margin-top:0">Si el supervisor ya hizo el script, se llena solo y tú agregas la OT y el material.</div>'}
+    ${edit ? '' : '<button type="button" class="btn sec" id="bMasiva" style="margin:0 0 4px">📋 Llenar con masiva</button><div class="hint" style="margin-top:0">Si el supervisor ya hizo el script, se llena solo y tú agregas la OT y el material.</div>'}
     <label>FOLIO / OS <span class="req">*</span></label><div class="row"><input data-c="FOLIO/OS" data-num inputmode="numeric" value="${esc(d['FOLIO/OS']||'')}"><button type="button" class="btn sm sec" data-na="FOLIO/OS" style="flex:0 0 auto">N/A</button></div>
     <div class="row"><div><label>OT</label><div class="row"><input data-c="OT" data-num inputmode="numeric" value="${esc(d['OT']??'')}" placeholder="Número"><button type="button" class="btn sm sec" data-na="OT" style="flex:0 0 auto">N/A</button></div></div>
       <div><label>Área</label><select data-c="ÁREA">${opciones(L.AREA, d['ÁREA'])}</select></div></div>
@@ -7010,7 +6955,6 @@ function pantallaFolio(id){
     volver(edit ? '#ver/'+edit.id : '#'); };
 
   /* --- guardar --- */
-  if(orig) autosave();                               // lo que vino del IDR o del recorrido queda en el borrador
   $('#bGuardar').onclick = async () => {
     leer();
     if(!completa(d['HORA FINAL'])) d['HORA FINAL'] = '';
@@ -7042,7 +6986,6 @@ function pantallaFolio(id){
     else FOLIOS.push({id:uuid(), usuario:USER.id, editor:USER.id, d, estado:'pendiente', creado:new Date().toISOString(), version:1, cuadrilla:USER.cuadrilla});
     const fid = edit ? edit.id : FOLIOS[FOLIOS.length-1].id;
     guardarFolios(); LS.del(CLAVE_BORRADOR());
-    if(d['ID IDR']){ const ii = IDR.lista.find(x => x.id === d['ID IDR']); if(ii && ii.folio !== d['FOLIO/OS']){ ii.folio = d['FOLIO/OS']; ii.actualizado = new Date().toISOString(); guardarIdr(); subirIdr(); } }
     docDeFolio(fid, d); subirDocs();
     toast(navigator.onLine ? 'Guardado. Enviando…' : 'Guardado en el teléfono. Se enviará con señal.');
     if(edit) volver('#ver/'+fid); else reemplazar('#ver/'+fid);
@@ -7471,20 +7414,20 @@ const PREFS = {
 const usaTablero = () => !!USER && matchMedia('(min-width:1000px)').matches && P('tablero') >= 1;
 const PANELES = {
   nums: {t: 'Resumen', ancho: true}, masivas: {t: 'Masivas abiertas'}, stock: {t: 'Material bajo mínimo'},
-  folios: {t: 'Últimos folios'}, grafica: {t: 'Folios de los últimos 30 días'}, accesos: {t: 'Accesos', ancho: true},
+  folios: {t: 'Últimos folios'}, grafica: {t: 'Folios de los últimos 30 días'},
   mdr: {t: 'MDR', ancho: true}, prev: {t: 'Avance de preventivo'}};
-const ORDEN_BASE = ['nums', 'mdr', 'masivas', 'prev', 'stock', 'folios', 'grafica', 'accesos'];
+const ORDEN_BASE = ['nums', 'mdr', 'masivas', 'prev', 'stock', 'folios', 'grafica'];   // 0.47.3: sin "Accesos" (ya están en la barra lateral)
+const ORDEN_ROL = {COORD: ['prev', 'folios', 'nums', 'grafica', 'stock', 'masivas', 'mdr']};   // 0.47.3: coordinación ve primero preventivo y folios; el MDR al final
 function foliosTodos(){
   const m = new Map(); REMOTOS.concat(FOLIOS).forEach(f => m.set(f.id, f));
   return [...m.values()].filter(f => verFolios() || esMio(f) || miCuadrilla(f));
 }
 function panelesDisponibles(){
-  const ok = {nums: true, accesos: true, masivas: verMasivas(), stock: verInv(), folios: verFolios(), grafica: verFolios(), mdr: verMdr(), prev: prevVisible()};
-  return ORDEN_BASE.filter(k => ok[k]);
+  const ok = {nums: true, masivas: verMasivas(), stock: verInv(), folios: verFolios(), grafica: verFolios(), mdr: verMdr(), prev: prevVisible()};
+  return (ORDEN_ROL[USER.rol] || ORDEN_BASE).filter(k => ok[k]);
 }
 function contenidoPanel(k, accesos){
   const hoy = hoyISO();
-  if(k === 'accesos') return accesos;
   if(k === 'mdr') return panelMdr();
   if(k === 'prev') return panelPrev();
   if(k === 'nums'){
@@ -7559,7 +7502,10 @@ function mdrDatos(){                        // masivas de este año y del anteri
 const prefMdr = () => { const p = PREFS.get(); return {v: Math.max(0, Math.min(MDR_VISTAS.length - 1, +p.mdrV || 0)), r: ['30', '90', '365'].includes(p.mdrR) ? p.mdrR : '90', m: ['n', 'cli', 'hrs'].includes(p.mdrM) ? p.mdrM : 'n'}; };
 function cambiaMdr(k, v){ const p = PREFS.get(), q = {...p};
   if(k === 'v') q.mdrV = (prefMdr().v + v + MDR_VISTAS.length) % MDR_VISTAS.length; else if(k === 'ir') q.mdrV = v; else q[k] = v;
-  PREFS.set(q); router(); }
+  PREFS.set(q);
+  const sec = document.querySelector('.panel[data-p="mdr"]'), ph = sec && sec.querySelector('.ph');   // 0.47.3: solo se vuelve a pintar el panel; la página no brinca
+  if(ph){ sec.innerHTML = ''; sec.appendChild(ph); sec.insertAdjacentHTML('beforeend', panelMdr()); } else redibujarQuieto(); }
+function redibujarQuieto(){ const y = scrollY; router(); requestAnimationFrame(() => scrollTo(0, y)); }
 const segMdr = (k, act, ops) => `<div class="seg">${ops.map(([v, t]) => `<button class="${v === act ? 'on' : ''}" onclick="cambiaMdr('${k}','${v}')">${t}</button>`).join('')}</div>`;
 const desdeRango = r => { const d = new Date(); d.setDate(d.getDate() - (+r - 1)); return d.toISOString().slice(0, 10); };
 const barrasH = (filas, fmt = String) => { const max = Math.max(...filas.map(x => x[1]), 1);
@@ -7680,8 +7626,8 @@ function tableroEscritorio(accesos){
     <button class="px" title="Ocultar este panel" onclick="ocultarPanel('${k}')">${svgIe('x')}</button></div>${contenidoPanel(k, accesos)}</section>`).join('')}</div>`;
 }
 function guardarOrden(orden){ PREFS.set({...PREFS.get(), orden}); }
-function ocultarPanel(k){ const p = PREFS.get(); PREFS.set({...p, ocultos: [...new Set([...(p.ocultos || []), k])]}); router(); }
-function mostrarPanel(k){ const p = PREFS.get(); PREFS.set({...p, ocultos: (p.ocultos || []).filter(x => x !== k)}); router(); }
+function ocultarPanel(k){ const p = PREFS.get(); PREFS.set({...p, ocultos: [...new Set([...(p.ocultos || []), k])]}); redibujarQuieto(); }
+function mostrarPanel(k){ const p = PREFS.get(); PREFS.set({...p, ocultos: (p.ocultos || []).filter(x => x !== k)}); redibujarQuieto(); }
 function restablecerTablero(){ const p = PREFS.get(); delete p.orden; delete p.ocultos; PREFS.set(p); router(); }
 function activarTablero(){
   const d = $('#dash'); if(!d) return; let arr = null;
