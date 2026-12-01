@@ -339,7 +339,9 @@ body.entrada.conlogo .logoEntrada{display:block;position:absolute;left:16px;top:
 .panel .ph{position:relative}.tmenu{position:absolute;right:0;top:30px;z-index:20;background:var(--sup);border:1px solid var(--borde,#3a3b40);border-radius:12px;box-shadow:var(--sombra);padding:10px;width:250px;font-weight:400}
 .tmenu .hint{margin:0 0 4px}.tmenu .chips{margin-bottom:8px}
 .mcal{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(220px,1fr);gap:12px;align-items:start}.panel.w2 .mcal,.panel.w3 .mcal{grid-template-columns:1fr}
-.mcalM{position:relative;height:330px;overflow:hidden;border-radius:12px;cursor:zoom-in;background:var(--fondo)}.panel.alto .mcalM{height:560px}
+.mcalM{position:relative;height:330px;overflow:hidden;border-radius:12px;cursor:grab;background:var(--fondo);touch-action:none;user-select:none}.mcalM.mueve{cursor:grabbing}
+.mcalM .mzb{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:4px;z-index:3}.mcalM .mzb button{width:30px;height:30px;border-radius:8px;border:1px solid var(--borde,#3a3b40);background:var(--sup);color:var(--txt);font-size:16px;cursor:pointer;padding:0}
+.mcalM .mtip{position:absolute;z-index:4;background:var(--sup);color:var(--txt);border:1px solid var(--borde,#3a3b40);border-radius:10px;padding:7px 9px;font-size:12px;pointer-events:none;box-shadow:var(--sombra);max-width:240px;display:none}.panel.alto .mcalM{height:560px}
 .mcalM img{position:absolute;width:256px;height:256px;filter:grayscale(.35) brightness(.8);pointer-events:none}.mcalM svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .mcalC{max-height:330px;overflow:auto}.panel.alto .mcalC{max-height:560px}
 .mcausa{display:block;width:100%;text-align:left;background:var(--fondo);border:1px solid transparent;border-radius:10px;padding:8px 10px;margin-bottom:6px;cursor:pointer;color:var(--txt);font:inherit}
@@ -445,7 +447,7 @@ const localStorage = !PRESENTACION ? window.localStorage : (() => {
 })();
 const IDB_DEMO = PRESENTACION ? 'nodo-presentacion' : 'folios-fo-demo';
 const API_URL = '';            // URL de la implementación de Apps Script (termina en /exec). Vacío = modo demo.
-const APP_VERSION = '0.48.4';
+const APP_VERSION = '0.48.5';
 const HORAS_EDICION = 48;      // horas que un técnico puede corregir su folio
 const CENTRO_MAPA = [20.66, -105.24];   // donde abre el mapa si aún no hay coordenadas
 const DIAS_HISTORIAL = 30;     // los folios ya enviados se borran del teléfono después de estos días (siguen en Sheets)
@@ -1121,10 +1123,9 @@ function entradasMenu(){                 // menú lateral de escritorio: lo mism
   if(prevVisible()) e.push(['#prev', '🛠️', 'Preventivo']);
   if(idrVisible() || prevVisible()) e.push(['#idr', '📣', 'IDR']);
   if(P('tg')) e.push(['#tengiga', '⚡', 'TENGIGA']);
-  if(verInformes()) e.push(['#informes', '📈', 'Reportes']);
+  if(verReportes()) e.push(['#informes', '📈', 'Reportes']);
   e.push(['-', 'Material']);
   if(verInv() || (P('inv') && USER.cuadrilla)) e.push(['#inventario', '📦', 'Inventario']);
-  if(P('semanal')) e.push(['#reporte', '📊', 'Reporte semanal']);
   e.push(['-', 'Administración']);
   if(P('lev')) e.push(['#lev', '📐', 'Levantamientos']);
   if(P('usr')) e.push(['#usuarios', '👥', 'Usuarios']);
@@ -1224,7 +1225,7 @@ function rutaBase(){
   if(h.startsWith('#ver/')) return pantallaVer(h.slice(5));
   if(h.startsWith('#folios')) return pantallaLista();
   if(h.startsWith('#usuarios')) return pantallaUsuarios();
-  if(h.startsWith('#reporte')) return pantallaReporte();
+  if(h.startsWith('#reporte') && !h.startsWith('#reportes')) return reemplazar('#informes');      // 0.48.5: el reporte semanal de material vive en Reportes
   if(h.startsWith('#masivas')) return pantallaMasivas();
   if(h === '#mdr') return pantallaMdr();
   if(h.startsWith('#masiva/')){ pantallaMasiva(h.slice(8)); if(!editaMasivas()) soloLectura('#masivas', 'Masivas'); return; }
@@ -1525,7 +1526,7 @@ function pantallaInicio(){
      <div class="row"><button class="btn ghost" id="bDesc">Descartar</button><button class="btn" onclick="ir('#nuevo')">Continuar</button></div></div>` : '';
   const folios = mi('#folios', '📄', verFolios() ? 'Folios de todos' : USER.cuadrilla ? 'Folios de mi cuadrilla' : 'Mis folios', 'Últimos 30 días');
   const docs = mi('#docs', '📍', 'Documentación', '2N, 1N y cierres de derivación', num(nd));
-  const reporte = mi('#reporte', '📊', 'Reporte semanal de material', 'Formato GTB, de lunes a domingo');
+  const repT = mi('#informes', '📈', 'Reportes', verInformes() ? (P('semanal') ? 'Material por semana, avance, reporte GTB e IDR' : 'Avance, reporte GTB e IDR') : 'Material por semana (formato GTB)');
   const tgT = () => mi('#tengiga', '⚡', 'TENGIGA', (d => `${d} GBIC disponible(s)` + (n => n ? ` · <span style="color:var(--warn)">${n} sin portal</span>` : '')(TG.cambios.filter(c => c.estado === 'COLOCADO').length))(tgDisponibles().length),
     num(TG.cambios.filter(c => c.estado === 'SOLICITADO').length));
   const nAl = verInv() ? alertasInv().length : 0, nConf = USER.cuadrilla ? porConfirmar(USER.cuadrilla).length : 0;
@@ -1538,19 +1539,18 @@ function pantallaInicio(){
         ${!verProy() ? '' : mi('#proyectos', '🏗️', 'Proyectos y validación', (n => n ? n + ' incidencia(s) abierta(s)' : 'Recorridos, incidencias y material')(PROY.incidencias.filter(i => i.estado === 'ABIERTA').length),
             num(PROY.proyectos.filter(x => x.estado !== 'VALIDADO').length))}
         ${puedeDoc() ? docs : ''}</div>
-      <div class="seccion">Operación</div><div class="tablero">${P('inv') ? inventario : ''}${folios}${P('semanal') ? reporte : ''}${P('folCap') && !nfPrimero ? mi('#nuevo', '＋', 'Nuevo folio', 'Capturar un folio') : ''}${P('tg') ? tgT() : ''}</div>
+      <div class="seccion">Operación</div><div class="tablero">${P('inv') ? inventario : ''}${folios}${P('folCap') && !nfPrimero ? mi('#nuevo', '＋', 'Nuevo folio', 'Capturar un folio') : ''}${P('tg') ? tgT() : ''}</div>
       ${prevVisible() ? `<div class="seccion">Preventivo${PREV_PUBLICO ? '' : ' · en construcción'}</div><div class="tablero">${mi('#prev', '🛠️', 'OTs de preventivo', (n => n + ' OT(s) este mes')(PREV.ots.filter(o => String(o.termino || '').startsWith(hoyISO().slice(0, 7))).length))}
         ${!idrVisible() ? '' : mi('#idr', '📣', 'IDR · Inspector de red', (v => v ? `<span style="color:var(--err)">${v} fuera de plazo</span>` : idrAbiertos().length + ' por atender')(idrAbiertos().filter(idrVencido).length), num(idrAbiertos().length))}</div>` : ''}
-      <div class="seccion">Administración</div><div class="tablero">${!P('lev') ? '' : mi('#lev', '📐', 'Levantamientos', (n => n ? n + ' levantamiento(s)' : 'Postes, registros y conexiones')(LEV.lista.length))}${verInformes() ? mi('#informes', '📈', 'Reportes de coordinación', 'Avance, reporte GTB e IDR') : ''}${P('usr') ? mi('#usuarios', '👥', 'Usuarios', P('usr') >= 2 ? 'Altas, PIN, cuadrillas y permisos' : 'Técnicos, auxiliares, GTB y externos') : ''}${puedeCat() ? mi('#catalogos', '🗂️', 'Catálogos', 'Clusters, OLT, coberturas y listas') : ''}${P('jump') ? mi('#jumpeos', '🔌', 'Jumpeos en OLT', 'F/S/P, troncal y posición en DFO') : ''}
+      <div class="seccion">Administración</div><div class="tablero">${!P('lev') ? '' : mi('#lev', '📐', 'Levantamientos', (n => n ? n + ' levantamiento(s)' : 'Postes, registros y conexiones')(LEV.lista.length))}${verReportes() ? repT : ''}${P('usr') ? mi('#usuarios', '👥', 'Usuarios', P('usr') >= 2 ? 'Altas, PIN, cuadrillas y permisos' : 'Técnicos, auxiliares, GTB y externos') : ''}${puedeCat() ? mi('#catalogos', '🗂️', 'Catálogos', 'Clusters, OLT, coberturas y listas') : ''}${P('jump') ? mi('#jumpeos', '🔌', 'Jumpeos en OLT', 'F/S/P, troncal y posición en DFO') : ''}
         ${!P('avisos') ? '' : mi('#reportes', '💬', 'Reportes', (n => n ? `<span style="color:var(--err)">${n} nuevo(s) por revisar</span>` : 'Problemas que avisan desde la app')(repNuevos()), num(repNuevos()))}</div>`;
   } else if(esOficina()){                            // Ing. de red y Coordinador: solo lo que su perfil deja ver
     const t = [], pre = PREV.ots.filter(o => String(o.termino || '').startsWith(hoyISO().slice(0, 7))).length;
     if(puedeDoc()) t.push(docs);
     if(verProy()) t.push(mi('#proyectos', '🏗️', 'Proyectos y validación', (n => n ? n + ' incidencia(s) abierta(s)' : 'Recorridos, incidencias y material')(PROY.incidencias.filter(i => i.estado === 'ABIERTA').length), num(PROY.proyectos.filter(x => x.estado !== 'VALIDADO').length)));
-    if(verInformes()) t.push(mi('#informes', '📈', 'Reportes de coordinación', 'Avance, reporte GTB e IDR'));
+    if(verReportes()) t.push(repT);
     if(verPrevTodo()) t.push(mi('#prev', '🛠️', 'Preventivo: recorrido y OTs', pre + ' OT(s) este mes'), mi('#idr', '📣', 'IDR · Inspector de red', (v => v ? `<span style="color:var(--err)">${v} fuera de plazo</span>` : idrAbiertos().length + ' por atender')(idrAbiertos().filter(idrVencido).length), num(idrAbiertos().length)));
     if(P('inv')) t.push(inventario);
-    if(P('semanal')) t.push(reporte);
     if(verFolios()) t.push(folios);
     if(verMasivas()) t.push(mi('#masivas', '🚨', 'Seguimiento de masivas', abiertas.length + ' abierta(s)', num(abiertas.length)));
     if(puedeCat()) t.push(mi('#catalogos', '🗂️', 'Catálogos', 'Clusters, OLT, coberturas y listas'));
@@ -1558,7 +1558,7 @@ function pantallaInicio(){
     if(P('tg')) t.push(tgT());
     cuerpo = t.length ? `<div class="tablero">${t.join('')}</div>` : '<div class="card"><div class="hint">Tu usuario aún no tiene secciones asignadas. Pide al administrador que revise tus permisos.</div></div>';
   } else if(rol === 'SUPERVISOR'){                 // supervisor GTB
-    cuerpo = `<div class="tablero">${P('inv') ? inventario : ''}${P('semanal') ? reporte : ''}</div>
+    cuerpo = `<div class="tablero">${P('inv') ? inventario : ''}${verReportes() ? repT : ''}</div>
       ${kpis}<div class="tablero">${folios}${puedeDoc() ? docs : ''}${P('folCap') ? mi('#nuevo', '＋', 'Nuevo folio', 'Capturar un folio') : ''}</div>
       <div class="seccion">Preventivo</div><div class="tablero">${mi('#prev', '🛠️', 'OTs y recorrido', (n => n + ' OT(s) este mes')(PREV.ots.filter(o => String(o.termino || '').startsWith(hoyISO().slice(0, 7))).length))}
         ${mi('#idr', '📣', 'IDR · Inspector de red', (v => v ? `<span style="color:var(--err)">${v} fuera de plazo</span>` : idrAbiertos().length + ' por atender')(idrAbiertos().filter(idrVencido).length), num(idrAbiertos().length))}</div>`;
@@ -1592,8 +1592,8 @@ function accesosExtra(cuerpo, mi){
   [[verMasivas(), '#masivas', '🚨', 'Seguimiento de masivas', 'Masivas abiertas y meta del mes'], [verProy(), '#proyectos', '🏗️', 'Proyectos y validación', 'Recorridos, incidencias y material'],
    [puedeDoc(), '#docs', '📍', 'Documentación', '2N, 1N y cierres de derivación'], [verFolios(), '#folios', '📄', 'Folios de todos', 'Últimos 30 días'],
    [P('folCap') && !esPrev(), '#nuevo', '＋', 'Nuevo folio', 'Capturar un folio'], [P('inv') && (verInv() || USER.cuadrilla), '#inventario', '📦', 'Inventario', 'Stock de almacén y cuadrillas'],
-   [P('semanal'), '#reporte', '📊', 'Reporte semanal de material', 'Formato GTB, de lunes a domingo'], [prevVisible(), '#prev', '🛠️', 'Preventivo', 'Recorrido y OTs'],
-   [idrVisible(), '#idr', '📣', 'IDR · Inspector de red', 'Anomalías de la red'], [verInformes(), '#informes', '📈', 'Reportes de coordinación', 'Avance, reporte GTB e IDR'],
+   [prevVisible(), '#prev', '🛠️', 'Preventivo', 'Recorrido y OTs'],
+   [idrVisible(), '#idr', '📣', 'IDR · Inspector de red', 'Anomalías de la red'], [verReportes(), '#informes', '📈', 'Reportes', 'Material, avance, reporte GTB e IDR'],
    [P('lev'), '#lev', '📐', 'Levantamientos', 'Postes, registros y conexiones'], [P('usr'), '#usuarios', '👥', 'Usuarios', 'Altas, cambios y permisos'],
    [puedeCat(), '#catalogos', '🗂️', 'Catálogos', 'Clusters, OLT, coberturas y listas'], [P('jump'), '#jumpeos', '🔌', 'Jumpeos en OLT', 'F/S/P, troncal y posición en DFO'],
    [P('tg'), '#tengiga', '⚡', 'TENGIGA', 'Cambio de GBIC clase D'], [P('avisos'), '#reportes', '💬', 'Avisos de la app', 'Problemas que avisan desde la app']].forEach(([si, h, e, n, d]) => { if(si && !ya(h)) t.push(mi(h, e, n, d)); });
@@ -2352,17 +2352,15 @@ function pantallaMasiva(id){
    cerrados de lunes a domingo; aquí se elige la semana y se descarga. */
 function semanaISO(d){ d = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const dia = d.getUTCDay() || 7;
   d.setUTCDate(d.getUTCDate() + 4 - dia); const ini = new Date(Date.UTC(d.getUTCFullYear(), 0, 1)); return {anio: d.getUTCFullYear(), semana: Math.ceil(((d - ini) / 864e5 + 1) / 7)}; }
-function pantallaReporte(){
-  if(!P('semanal')){ reemplazar('#'); return; }
-  $('#titulo').textContent = 'Reporte semanal';
+function tarjetaMaterial(cont){             // 0.48.5: tarjeta "Material por semana" dentro de Reportes
   const meses = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'], ops = [];
   for(let k = 1; k <= 8; k++){                                   // semana pasada y 7 anteriores
     const d = new Date(Date.now() - k * 7 * 864e5), lun = new Date(d); lun.setDate(d.getDate() - ((d.getDay() + 6) % 7));
     const dom = new Date(lun); dom.setDate(lun.getDate() + 6); const w = semanaISO(d);
     ops.push({...w, txt: `Sem ${w.semana} · ${lun.getDate()} ${meses[lun.getMonth()]} al ${dom.getDate()} ${meses[dom.getMonth()]}${k===1?' (semana pasada)':''}`});
   }
-  $('#app').innerHTML = `<div class="card"><h2>Material usado por semana</h2>
-    <div class="hint">Folios cerrados de lunes a domingo, en el formato que se entrega cada lunes.</div>
+  cont.innerHTML = `<div class="card"><h2>📦 Material por semana (formato GTB)</h2>
+    <div class="hint" style="margin-top:0">Folios cerrados de lunes a domingo, en el formato que se entrega cada lunes.</div>
     <label>Semana</label><select id="rSem">${ops.map((o,i) => `<option value="${i}">${esc(o.txt)}</option>`).join('')}</select>
     <button class="btn" id="rGen">Generar reporte</button><div id="rRes"></div></div>`;
 
@@ -6661,6 +6659,7 @@ function xlsxRico(hojas){
    · Reporte semanal para GTB: hoja LAYAOUT con el avance y la gráfica de pastel, y la hoja de la semana con las OTs y sus fotos.
    · Material usado en las OTs de preventivo y reporte de IDR. Todo se arma en el teléfono o la computadora; las fotos las da el servidor. */
 const verInformes = () => P('repCoord') >= 1;
+const verReportes = () => verInformes() || !!P('semanal');     // 0.48.5: Reportes es una sola sección; cada tarjeta según permiso
 const FALLA_GTB_BASE = {'GASA CAÍDA': 'GASA - GSA', 'GASA SIN DISPOSITIVOS': 'GASA - GSA', 'GAZA EN LOOP': 'GASA - GSA', 'GAZA SIN DISPOSITIVO': 'GASA - GSA', 'GASA EN LOOP': 'GASA - GSA'};
 function fallaGtb(inc){                  // código de falla de GTB para cada incidencia (Catálogos > Incidencias de preventivo)
   const k = MAY(inc).trim(), m = {}; ((CFG.listas || {}).INC_PREV_GTB || []).forEach(x => { const [a, b] = String(x).split('|'); if(a && b) m[MAY(a).trim()] = b.trim(); });
@@ -6695,14 +6694,15 @@ async function leerXlsx(buf, nombreHoja){  // primera hoja (o la del nombre) de 
   return filas.map(f => f || []);
 }
 function pantallaInformes(){
-  if(!verInformes()) return reemplazar('#');
-  $('#titulo').textContent = 'Reportes de coordinación';
+  if(!verReportes()) return reemplazar('#');
+  $('#titulo').textContent = 'Reportes';
+  if(!verInformes()){ $('#app').innerHTML = '<div id="iSemMat"></div>'; tarjetaMaterial($('#iSemMat')); return; }     // 0.48.5: supervisor GTB: solo material
   const mes = sessionStorage.getItem('fo.infMes') || hoyISO().slice(0, 7), rs = recsDelMes(mes);
   const meses = [...new Set([hoyISO().slice(0, 7), ...REC.lista.map(r => r.mes), ...PREV.ots.map(o => String(o.termino || '').slice(0, 7)).filter(Boolean)])].sort().reverse();
   const lunes = d => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
   const semanas = []; for(let i = 0, l = lunes(new Date()); i < 10; i++){ semanas.push(new Date(l)); l.setDate(l.getDate() - 7); }
   const nomSem = l => { const f = new Date(l); f.setDate(f.getDate() + 6); const dd = d => String(d.getDate()).padStart(2, '0'); return `${dd(l)}–${dd(f)} ${['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][f.getMonth()]} ${f.getFullYear()}`; };
-  $('#app').innerHTML = `<div class="card"><label style="margin-top:0">Mes</label><select id="iMes">${meses.map(m => `<option value="${m}" ${m === mes ? 'selected' : ''}>${NOM_MES(m)}</option>`).join('')}</select></div>
+  $('#app').innerHTML = `${P('semanal') ? '<div id="iSemMat"></div>' : ''}<div class="card"><label style="margin-top:0">Mes</label><select id="iMes">${meses.map(m => `<option value="${m}" ${m === mes ? 'selected' : ''}>${NOM_MES(m)}</option>`).join('')}</select></div>
    <div class="card"><h2>📈 Avance de preventivo</h2><div class="hint" style="margin-top:0">Formato de la coordinadora: ID, troncal, brazo, medidas, OTs, fechas, estatus, usuario y cuadrilla.</div>
      ${rs.length ? rs.map(r => { const con = r.brazos.filter(b => b.gid).length;
        return `<div class="item"><span class="nom"><b>${esc(r.nombre)}</b><small>${r.brazos.length} brazos · ${con ? `${con} con ID` : '<span style="color:var(--warn)">sin ID: carga el Excel de brazos</span>'}</small></span></div>
@@ -6712,6 +6712,7 @@ function pantallaInformes(){
      <label>Semana</label><select id="iSem">${semanas.map(l => `<option value="${l.toISOString()}">${nomSem(l)}</option>`).join('')}</select>
      <button class="btn" id="iGtb">⬇️ Reporte semanal</button></div>
    <div class="card"><h2>📣 IDR</h2><div class="hint" style="margin-top:0">Anomalías reportadas en ${NOM_MES(mes)} y las que siguen abiertas: estado, prioridad, plazo y OT que las atendió.</div><button class="btn sec" id="iIdr">⬇️ Reporte de IDR</button></div>`;
+  if($('#iSemMat')) tarjetaMaterial($('#iSemMat'));
   $('#iMes').onchange = e => { sessionStorage.setItem('fo.infMes', e.target.value); pantallaInformes(); };
   document.querySelectorAll('[data-iids]').forEach(i => i.addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if(f) cargarIdsBrazos(REC.lista.find(r => r.id === i.dataset.iids), f); }));
   document.querySelectorAll('[data-iav]').forEach(b => b.onclick = () => excelAvance(REC.lista.find(r => r.id === b.dataset.iav), mes));
@@ -8006,50 +8007,76 @@ const barrasH = (filas, fmt = String) => { const max = Math.max(...filas.map(x =
   return filas.map(([c, n, extra]) => `<div class="dbar"><span title="${esc(c)}">${esc(c)}</span><i style="width:${Math.max(3, n / max * 100)}%"></i><b>${esc(fmt(n))}${extra ? ` <small>· ${esc(extra)} clientes</small>` : ''}</b></div>`).join(''); };
 // 0.48.4: panel "MDR · Mapa de calor": masivas del periodo por sus coordenadas (daño o punto) y la lista de causas, que filtra el mapa
 let MAPA_CAUSA = '', MAPA_PTS = [];
-const prefMapa = () => { const r = PREFS.get().mapaR; return ['mes', '90', '365'].includes(r) ? r : 'mes'; };
+const prefMapa = () => { const r = PREFS.get().mapaR; return ['mes', 'mesp', '90'].includes(r) ? r : 'mes'; };
+// 0.48.5: periodos del mapa: mes en curso, mes pasado (completo) y 3 meses
+const rangoMapa = r => { const h = hoyISO(); if(r === 'mes') return [h.slice(0, 8) + '01', h];
+  if(r === 'mesp'){ const d = new Date(+h.slice(0, 4), +h.slice(5, 7) - 2, 1), f = new Date(+h.slice(0, 4), +h.slice(5, 7) - 1, 0), iso = x => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; return [iso(d), iso(f)]; }
+  return [desdeRango('90'), h]; };
 function cambiaMapa(k, v){ if(k === 'r') PREFS.set({...PREFS.get(), mapaR: v}); else MAPA_CAUSA = MAPA_CAUSA === v ? '' : v; repintarPanel('mapa'); }
 function repintarPanel(k){ const sec = document.querySelector(`.panel[data-p="${k}"]`), ph = sec && sec.querySelector('.ph');
   if(!ph) return redibujarQuieto(); sec.innerHTML = ''; sec.appendChild(ph); sec.insertAdjacentHTML('beforeend', contenidoPanel(k)); if(k === 'mapa') pintarMapaCalor(); }
 function panelMapa(){
-  const r = prefMapa(), desde = r === 'mes' ? hoyISO().slice(0, 8) + '01' : desdeRango(r), n0 = x => Math.round(x).toLocaleString('es-MX');
-  const l = mdrDatos().filter(m => String(m.asignacion || '').slice(0, 10) >= desde), cau = m => MAY(m.causa || '').trim() || 'SIN CAUSA', porC = {};
+  const r = prefMapa(), [desde, hasta] = rangoMapa(r), n0 = x => Math.round(x).toLocaleString('es-MX');
+  const l = mdrDatos().filter(m => { const d = String(m.asignacion || '').slice(0, 10); return d >= desde && d <= hasta; }), cau = m => MAY(m.causa || '').trim() || 'SIN CAUSA', porC = {};
   l.forEach(m => { const x = porC[cau(m)] = porC[cau(m)] || {n: 0, cli: 0, min: 0}; x.n++; x.cli += cliM(m); x.min += minEfM(m); });
   if(MAPA_CAUSA && !porC[MAPA_CAUSA]) MAPA_CAUSA = '';
   const causas = Object.entries(porC).sort((a, b) => b[1].cli - a[1].cli || b[1].n - a[1].n), mx = Math.max(1, ...causas.map(c => c[1].cli));
   const vis = l.filter(m => !MAPA_CAUSA || cau(m) === MAPA_CAUSA);
   MAPA_PTS = vis.map(m => { const c = parseCoords(m.coordDanio || m.coordPunto || ''); return c && {lat: c[0], lng: c[1], cli: cliM(m), m}; }).filter(Boolean);
   const sin = vis.length - MAPA_PTS.length;
-  return `<div class="row" style="margin:-4px 0 10px;align-items:center"><div class="seg" style="flex:0 0 auto">${[['mes', 'Mes en curso'], ['90', '3 meses'], ['365', '12 meses']].map(([v, t]) => `<button class="${v === r ? 'on' : ''}" onclick="cambiaMapa('r','${v}')">${t}</button>`).join('')}</div>
+  return `<div class="row" style="margin:-4px 0 10px;align-items:center"><div class="seg" style="flex:0 0 auto">${[['mes', 'Mes en curso'], ['mesp', 'Mes pasado'], ['90', '3 meses']].map(([v, t]) => `<button class="${v === r ? 'on' : ''}" onclick="cambiaMapa('r','${v}')">${t}</button>`).join('')}</div>
       <span class="hint" style="margin:0 0 0 auto">${l.length} masiva(s)${MAPA_CAUSA ? ` · solo <b>${esc(MAPA_CAUSA)}</b> <a href="javascript:void 0" onclick="cambiaMapa('c','${esc(MAPA_CAUSA).replace(/'/g, '')}')">quitar filtro</a>` : ''}</span></div>
-    <div class="mcal"><div class="mcalM" id="mcalM" onclick="abrirMapaCalor()" title="Abrir el mapa grande"></div>
+    <div class="mcal"><div class="mcalM" id="mcalM"></div>
     <div class="mcalC">${causas.length ? causas.map(([k, v]) => `<button type="button" class="mcausa ${k === MAPA_CAUSA ? 'on' : ''}" data-c="${esc(k)}" onclick="cambiaMapa('c', this.dataset.c)">
       <b><span>${esc(k)}</span><span>${n0(v.cli)}</span></b><i style="width:${Math.max(3, v.cli / mx * 100)}%"></i><small>${v.n} masiva(s) · ${n0(v.cli)} clientes · ${(v.min / 60).toFixed(1)} h</small></button>`).join('') : '<div class="hint">Sin masivas en este periodo.</div>'}</div></div>
     ${sin ? `<div class="hint">${sin} masiva(s) sin coordenadas no salen en el mapa.</div>` : ''}`;
 }
+// 0.48.5: mapa interactivo dentro del panel: arrastrar, zoom (rueda o + −), info al pasar o tocar una mancha, ⟲ encuadra todo
 function pintarMapaCalor(){
   const el = document.getElementById('mcalM'); if(!el) return;
-  const W = el.clientWidth || 600, H = el.clientHeight || 330, pts = MAPA_PTS, S = z => 256 * 2 ** z;
+  const pts = MAPA_PTS, S = z => 256 * 2 ** z, mx = Math.max(1, ...pts.map(p => p.cli));
   const wx = (lon, z) => (lon + 180) / 360 * S(z), wy = (lat, z) => { const s = Math.sin(lat * Math.PI / 180); return (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * S(z); };
-  let z = 11, c0 = CENTRO_MAPA;
-  if(pts.length){ const la = pts.map(p => p.lat), lo = pts.map(p => p.lng), a = Math.min(...la), b = Math.max(...la), c = Math.min(...lo), d = Math.max(...lo);
-    c0 = [(a + b) / 2, (c + d) / 2]; z = 15; while(z > 8 && (wx(d, z) - wx(c, z) > W - 80 || wy(a, z) - wy(b, z) > H - 80)) z--; }
-  const cx = wx(c0[1], z), cy = wy(c0[0], z), x0 = cx - W / 2, y0 = cy - H / 2, n = 2 ** z, mx = Math.max(1, ...pts.map(p => p.cli));
-  let h = '';
-  for(let tx = Math.floor(x0 / 256); tx <= Math.floor((x0 + W) / 256); tx++) for(let ty = Math.floor(y0 / 256); ty <= Math.floor((y0 + H) / 256); ty++){
-    if(ty < 0 || ty >= n) continue; h += `<img alt="" src="https://tile.openstreetmap.org/${z}/${((tx % n) + n) % n}/${ty}.png" style="left:${Math.round(tx * 256 - x0)}px;top:${Math.round(ty * 256 - y0)}px" onerror="this.style.visibility='hidden'">`; }
-  h += `<svg><defs><radialGradient id="calG"><stop offset="0" stop-color="#ff2d20" stop-opacity=".85"/><stop offset=".45" stop-color="#ff7a00" stop-opacity=".45"/><stop offset="1" stop-color="#ffb000" stop-opacity="0"/></radialGradient></defs>`
-    + pts.map(p => { const x = (wx(p.lng, z) - x0).toFixed(1), y = (wy(p.lat, z) - y0).toFixed(1), r = (16 + 38 * Math.sqrt(p.cli / mx)).toFixed(1);
-      return `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#calG)"/>`; }).join('')
-    + pts.map(p => `<circle cx="${(wx(p.lng, z) - x0).toFixed(1)}" cy="${(wy(p.lat, z) - y0).toFixed(1)}" r="2.5" fill="#fff" fill-opacity=".85"/>`).join('') + '</svg>'
-    + '<div class="mattr" style="position:absolute;right:6px;bottom:4px;font-size:10px;color:#ccc">© OpenStreetMap</div>';
-  el.innerHTML = h;
-}
-function abrirMapaCalor(){
-  if(!MAPA_PTS.length) return toast('No hay masivas con coordenadas en este periodo');
-  const mx = Math.max(1, ...MAPA_PTS.map(p => p.cli));
-  abrirMapa('', null, {soloVer: true, titulo: 'Mapa de calor de masivas' + (MAPA_CAUSA ? ' · ' + MAPA_CAUSA : ''), hint: 'El tamaño es la cantidad de clientes.',
-    puntos: MAPA_PTS.map(p => ({lat: p.lat, lng: p.lng, color: p.m.condonada ? '#8a8a8a' : '#ff3b30', op: .45, r: 6 + 22 * Math.sqrt(p.cli / mx),
-      info: `<b>${esc(p.m.folio || '')}</b> · ${p.cli} clientes · ${esc(durTexto(Math.round(minEfM(p.m))))}<br><span class="hint">${esc(p.m.causa || '')} · ${esc(p.m.olt || '')} · ${esc(String(p.m.asignacion || '').slice(0, 10))}</span>`}))});
+  el.innerHTML = `<div class="mtl" style="position:absolute;inset:0"></div><svg></svg><div class="mzb"><button type="button" data-z="1" title="Acercar">+</button><button type="button" data-z="-1" title="Alejar">−</button><button type="button" data-z="0" title="Encuadrar todas">⟲</button></div>
+    <div class="mtip"></div><div style="position:absolute;right:6px;bottom:4px;font-size:10px;color:#ccc;z-index:2">© OpenStreetMap</div>`;
+  const tl = el.querySelector('.mtl'), sv = el.querySelector('svg'), tip = el.querySelector('.mtip'), tiles = new Map();
+  let z, cx, cy;                                     // centro en coordenadas de mundo del zoom z
+  const encuadrar = () => { const W = el.clientWidth || 600, H = el.clientHeight || 330; let c0 = CENTRO_MAPA; z = 11;
+    if(pts.length){ const la = pts.map(p => p.lat), lo = pts.map(p => p.lng), a = Math.min(...la), b = Math.max(...la), c = Math.min(...lo), d = Math.max(...lo);
+      c0 = [(a + b) / 2, (c + d) / 2]; z = 15; while(z > 8 && (wx(d, z) - wx(c, z) > W - 80 || wy(a, z) - wy(b, z) > H - 80)) z--; }
+    cx = wx(c0[1], z); cy = wy(c0[0], z); };
+  const pos = p => { const W = el.clientWidth, H = el.clientHeight; return [wx(p.lng, z) - cx + W / 2, wy(p.lat, z) - cy + H / 2]; };
+  const radio = p => 16 + 38 * Math.sqrt(p.cli / mx) * Math.min(1.6, Math.max(.6, 2 ** ((z - 13) / 3)));
+  function dibuja(){
+    const W = el.clientWidth, H = el.clientHeight, x0 = cx - W / 2, y0 = cy - H / 2, n = 2 ** z, vistos = new Set();
+    for(let tx = Math.floor(x0 / 256); tx <= Math.floor((x0 + W) / 256); tx++) for(let ty = Math.floor(y0 / 256); ty <= Math.floor((y0 + H) / 256); ty++){
+      if(ty < 0 || ty >= n) continue; const k = `${z}/${((tx % n) + n) % n}/${ty}@${tx}`; vistos.add(k);
+      let im = tiles.get(k); if(!im){ im = new Image(); im.alt = ''; im.onerror = () => { im.style.visibility = 'hidden'; }; im.src = `https://tile.openstreetmap.org/${k.split('@')[0]}.png`; tiles.set(k, im); tl.appendChild(im); }
+      im.style.left = Math.round(tx * 256 - x0) + 'px'; im.style.top = Math.round(ty * 256 - y0) + 'px'; }
+    tiles.forEach((im, k) => { if(!vistos.has(k)){ im.remove(); tiles.delete(k); } });
+    sv.innerHTML = `<defs><radialGradient id="calG"><stop offset="0" stop-color="#ff2d20" stop-opacity=".85"/><stop offset=".45" stop-color="#ff7a00" stop-opacity=".45"/><stop offset="1" stop-color="#ffb000" stop-opacity="0"/></radialGradient></defs>`
+      + pts.map(p => { const [x, y] = pos(p); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${radio(p).toFixed(1)}" fill="url(#calG)"/>`; }).join('')
+      + pts.map(p => { const [x, y] = pos(p); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.5" fill="#fff" fill-opacity=".85"/>`; }).join('');
+  }
+  const zoom = (d, px, py) => { const nz = Math.max(6, Math.min(18, z + d)); if(nz === z) return; const W = el.clientWidth, H = el.clientHeight;
+    px = px == null ? W / 2 : px; py = py == null ? H / 2 : py; const f = 2 ** (nz - z), ax = cx - W / 2 + px, ay = cy - H / 2 + py;
+    cx = ax * f - px + W / 2; cy = ay * f - py + H / 2; z = nz; tip.style.display = 'none'; dibuja(); };
+  const cerca = (px, py) => { let mejor = null, dm = 1e9; pts.forEach(p => { const [x, y] = pos(p), d = Math.hypot(x - px, y - py); if(d < Math.max(14, radio(p) * .6) && d < dm){ dm = d; mejor = p; } }); return mejor; };
+  const muestra = (px, py) => { const p = cerca(px, py); if(!p){ tip.style.display = 'none'; return; }
+    tip.innerHTML = `<b>${esc(p.m.folio || 'Masiva')}</b> · ${p.cli} clientes · ${esc(durTexto(Math.round(minEfM(p.m))))}<br>${esc(p.m.causa || 'Sin causa')} · ${esc(p.m.olt || '')}<br><span style="color:var(--gris)">${esc(String(p.m.asignacion || '').slice(0, 10))}</span>`;
+    tip.style.display = 'block'; const W = el.clientWidth; tip.style.left = Math.min(px + 12, W - tip.offsetWidth - 6) + 'px'; tip.style.top = Math.max(6, py - tip.offsetHeight - 10) + 'px'; };
+  el.querySelectorAll('.mzb button').forEach(b => b.onclick = e => { e.stopPropagation(); const d = +b.dataset.z; if(d) zoom(d); else { encuadrar(); dibuja(); } });
+  let arr = null;
+  el.addEventListener('pointerdown', e => { if(e.target.closest('.mzb')) return; arr = {x: e.clientX, y: e.clientY, cx, cy, mov: false}; el.setPointerCapture(e.pointerId); });
+  el.addEventListener('pointermove', e => { const r = el.getBoundingClientRect();
+    if(arr){ const dx = e.clientX - arr.x, dy = e.clientY - arr.y; if(Math.abs(dx) + Math.abs(dy) > 3){ arr.mov = true; el.classList.add('mueve'); tip.style.display = 'none'; }
+      if(arr.mov){ cx = arr.cx - dx; cy = arr.cy - dy; dibuja(); } return; }
+    if(e.pointerType === 'mouse') muestra(e.clientX - r.left, e.clientY - r.top); });
+  const suelta = e => { if(!arr) return; const r = el.getBoundingClientRect(); if(!arr.mov) muestra(e.clientX - r.left, e.clientY - r.top); arr = null; el.classList.remove('mueve'); };
+  el.addEventListener('pointerup', suelta); el.addEventListener('pointercancel', () => { arr = null; el.classList.remove('mueve'); });
+  el.addEventListener('pointerleave', e => { if(!arr && e.pointerType === 'mouse') tip.style.display = 'none'; });
+  el.addEventListener('wheel', e => { e.preventDefault(); const r = el.getBoundingClientRect(); zoom(e.deltaY < 0 ? 1 : -1, e.clientX - r.left, e.clientY - r.top); }, {passive: false});
+  el._mapa = {get z(){ return z; }, get c(){ return [cx, cy]; }};
+  encuadrar(); dibuja();
 }
 function panelMdr(){
   const pr = prefMdr(), [clave, titulo] = MDR_VISTAS[pr.v], todas = mdrDatos();
