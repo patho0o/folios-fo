@@ -435,7 +435,7 @@ const localStorage = !PRESENTACION ? window.localStorage : (() => {
 })();
 const IDB_DEMO = PRESENTACION ? 'nodo-presentacion' : 'folios-fo-demo';
 const API_URL = '';            // URL de la implementación de Apps Script (termina en /exec). Vacío = modo demo.
-const APP_VERSION = '0.47.3';
+const APP_VERSION = '0.48.0';
 const HORAS_EDICION = 48;      // horas que un técnico puede corregir su folio
 const CENTRO_MAPA = [20.66, -105.24];   // donde abre el mapa si aún no hay coordenadas
 const DIAS_HISTORIAL = 30;     // los folios ya enviados se borran del teléfono después de estos días (siguen en Sheets)
@@ -793,6 +793,7 @@ const PERMISOS = [   // [clave, grupo, nombre, opciones (el índice es el nivel)
   ['repCoord', 'Reportes', 'Reportes de coordinación', ['No', 'Ver', 'Descargar']],
   ['lev', 'Campo', 'Levantamientos', ['No', 'Sí']],
   ['jump', 'Campo', 'Jumpeos', ['No', 'Ver', 'Editar']],
+  ['tg', 'Campo', 'TENGIGA (cambio de GBIC)', ['No', 'Ver', 'Ver y corregir OT/OS', 'Stock y portal', 'Todo']],
   ['cat', 'Campo', 'Catálogos', ['No', 'Sí']],
   ['tablero', 'Pantalla', 'Tablero de escritorio', ['No', 'Sí']],
   ['usr', 'Administración', 'Usuarios', ['No', 'Gente de campo', 'Todos']],
@@ -802,13 +803,13 @@ const PERMISOS = [   // [clave, grupo, nombre, opciones (el índice es el nivel)
 ];
 const PERM_CLAVES = PERMISOS.map(p => p[0]);
 const PERM_MAX = PERMISOS.reduce((o, p) => (o[p[0]] = p[3].length - 1, o), {});
-const PLANTILLAS = {   // lo que cada rol hacía en la 0.46.1 (y lo que confirmó Patho el 29 nov 2026); 0.47.1: Mapa solo admin y sup. interno; 0.47.2: sup. interno edita masivas; 0.47.3: coordinador sin documentación ni proyectos
+const PLANTILLAS = {   // lo que cada rol hacía en la 0.46.1 (y lo que confirmó Patho el 29 nov 2026); 0.47.1: Mapa solo admin y sup. interno; 0.47.2: sup. interno edita masivas; 0.47.3: coordinador sin documentación ni proyectos; 0.48.0: TENGIGA (coordinador stock y portal, ing. de red OT/OS)
   ADMIN: PERM_MAX,
   SUPINT: { folVer: 1, folCap: 1, folCor: 2, folBor: 1, folXls: 1, mas: 2, mdr: 1, docCap: 1, docVer: 2, docEdit: 1, proy: 3, prevVer: 3, prevCap: 2,
     idrVer: 1, idrCap: 2, inv: 3, semanal: 1, repCoord: 2, lev: 1, jump: 2, cat: 1, tablero: 1, usr: 1, usrPerm: 1, mapa: 1 },
   SUPERVISOR: { folVer: 1, folCap: 1, folCor: 1, folXls: 1, docCap: 1, prevVer: 2, idrVer: 1, inv: 3, semanal: 1, jump: 2, tablero: 1 },
-  INGRED: { folVer: 1, folXls: 1, mas: 1, mdr: 1, docCap: 1, docVer: 2, docEdit: 1, proy: 3, prevVer: 3, idrVer: 1, inv: 2, semanal: 1, repCoord: 2, jump: 2, cat: 1, tablero: 1 },
-  COORD: { folVer: 1, folXls: 1, mdr: 1, prevVer: 3, idrVer: 1, inv: 2, semanal: 1, repCoord: 2, tablero: 1 },
+  INGRED: { folVer: 1, folXls: 1, mas: 1, mdr: 1, docCap: 1, docVer: 2, docEdit: 1, proy: 3, prevVer: 3, idrVer: 1, inv: 2, semanal: 1, repCoord: 2, jump: 2, cat: 1, tablero: 1, tg: 2 },
+  COORD: { folVer: 1, folXls: 1, mdr: 1, prevVer: 3, idrVer: 1, inv: 2, semanal: 1, repCoord: 2, tablero: 1, tg: 3 },
   TECNICO: { folCap: 1, folCor: 1, docCap: 1, idrCap: 1, inv: 1 },
   AUXILIAR: { folCap: 1, folCor: 1, docCap: 1, idrCap: 1, inv: 1 },
   EXTERNO: { docCap: 1 },
@@ -1109,6 +1110,7 @@ function entradasMenu(){                 // menú lateral de escritorio: lo mism
   if(verProy()) e.push(['#proyectos', '🏗️', 'Proyectos']);
   if(prevVisible()) e.push(['#prev', '🛠️', 'Preventivo']);
   if(idrVisible() || prevVisible()) e.push(['#idr', '📣', 'IDR']);
+  if(P('tg')) e.push(['#tengiga', '⚡', 'TENGIGA']);
   if(verInformes()) e.push(['#informes', '📈', 'Reportes']);
   e.push(['-', 'Material']);
   if(verInv() || (P('inv') && USER.cuadrilla)) e.push(['#inventario', '📦', 'Inventario']);
@@ -1189,6 +1191,7 @@ function rutaBase(){
   if(h === '#compartido') return pantallaCompartido();
   if(h === '#catalogos') return pantallaCatalogos();
   if(h === '#jumpeos') return pantallaJumpeos();
+  if(h === '#tengiga' || h.startsWith('#tengiga/')) return pantallaTengiga();
   if(h === '#informes') return pantallaInformes();
   if(h === '#lev') return pantallaLevs();
   if(h.startsWith('#lev/')) return pantallaLev(h.slice(5));
@@ -1488,6 +1491,7 @@ function pantallaLogin(){
 
 /* Íconos propios (línea, 24×24): se ven igual en cualquier teléfono */
 const ICONOS = {
+  gbic: 'M3 8h13v8H3z M16 10h5 M16 14h5 M6 11h3 M6 13h5',
   alerta: 'M12 4l9 16H3z M12 10v4 M12 17v.5', obra: 'M8 4h8v3H8z M8 5.500H5v15h14v-15h-3 M9 14l2 2 4-4', pin: 'M12 21c-5-5-7-8-7-11a7 7 0 0 1 14 0c0 3-2 6-7 11z M12 12.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z',
   caja: 'M4 8l8-4 8 4v8l-8 4-8-4z M4 8l8 4 8-4 M12 12v8', poste: 'M12 3v18 M7 6h10 M8 9h8 M9 21h6 M7 6l-2 3 M17 6l2 3', doc: 'M7 3h7l4 4v14H7z M14 3v4h4 M10 12h5 M10 16h5', barras: 'M5 20V10 M12 20V4 M19 20v-7', mas: 'M12 5v14 M5 12h14',
   llave: 'M15 4a4.500 4.500 0 0 0-4 6l-7 7 3 3 7-7a4.500 4.500 0 0 0 6-4l-3 2-2-2z', mega: 'M4 10v4h3l7 4V6l-7 4z M17.500 9a4 4 0 0 1 0 6', gente: 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M3 20c0-3 3-5 6-5s6 2 6 5 M16 5.500a3 3 0 0 1 0 5.500 M17.500 15c2 .500 3.500 2 3.500 5',
@@ -1495,7 +1499,7 @@ const ICONOS = {
   ajustes: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M12 3v3 M12 18v3 M3 12h3 M18 12h3 M5.600 5.600l2.100 2.100 M16.300 16.300l2.100 2.100 M5.600 18.400l2.100-2.100 M16.300 7.700l2.100-2.100'};
 const icono = (k, color = 'currentColor', t = 26) => `<svg class="ico" width="${t}" height="${t}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONOS[k] || ICONOS.doc}"/></svg>`;
 const ICO_TABLERO = {'🔌': ['llave', '#0ea5a4'], '🚨': ['alerta', '#ff3b30'], '🏗️': ['obra', '#e0a400'], '📍': ['pin', '#1fa855'], '📦': ['caja', '#3d6bff'], '📄': ['doc', 'var(--txt)'], '📊': ['barras', '#8b5cf6'],
-  '＋': ['mas', 'var(--azul)'], '🛠️': ['llave', '#1fa855'], '📣': ['mega', '#ff3b30'], '👥': ['gente', 'var(--gris)'], '💬': ['chat', 'var(--gris)'], '📐': ['poste', '#0ea5a4'], '🗂️': ['mapa', '#3d6bff'], '📈': ['barras', '#e0a400']};
+  '＋': ['mas', 'var(--azul)'], '🛠️': ['llave', '#1fa855'], '📣': ['mega', '#ff3b30'], '👥': ['gente', 'var(--gris)'], '💬': ['chat', 'var(--gris)'], '📐': ['poste', '#0ea5a4'], '🗂️': ['mapa', '#3d6bff'], '📈': ['barras', '#e0a400'], '⚡': ['gbic', '#8b5cf6']};
 function pantallaInicio(){
   $('#titulo').textContent = 'NODO';
   const hoy = hoyISO(), mios = FOLIOS.filter(esMio), pend = mios.filter(f=>f.estado!=='enviado').length;
@@ -1512,6 +1516,8 @@ function pantallaInicio(){
   const folios = mi('#folios', '📄', verFolios() ? 'Folios de todos' : USER.cuadrilla ? 'Folios de mi cuadrilla' : 'Mis folios', 'Últimos 30 días');
   const docs = mi('#docs', '📍', 'Documentación', '2N, 1N y cierres de derivación', num(nd));
   const reporte = mi('#reporte', '📊', 'Reporte semanal de material', 'Formato GTB, de lunes a domingo');
+  const tgT = () => mi('#tengiga', '⚡', 'TENGIGA', (d => `${d} GBIC disponible(s)` + (n => n ? ` · <span style="color:var(--warn)">${n} sin portal</span>` : '')(TG.cambios.filter(c => c.estado === 'COLOCADO').length))(tgDisponibles().length),
+    num(TG.cambios.filter(c => c.estado === 'SOLICITADO').length));
   const nAl = verInv() ? alertasInv().length : 0, nConf = USER.cuadrilla ? porConfirmar(USER.cuadrilla).length : 0;
   const inventario = verInv() ? mi('#inventario', '📦', 'Inventario', nAl ? `<span style="color:var(--err)">${nAl} material(es) bajo mínimo</span>` : 'Stock de almacén y cuadrillas', num(nAl))
     : mi('#inventario', '📦', 'Material de mi cuadrilla', nConf ? `<span style="color:var(--warn)">Tienes ${nConf} entrega(s) por confirmar</span>` : 'Lo que tienes y lo que has recibido', num(nConf));
@@ -1522,7 +1528,7 @@ function pantallaInicio(){
         ${!verProy() ? '' : mi('#proyectos', '🏗️', 'Proyectos y validación', (n => n ? n + ' incidencia(s) abierta(s)' : 'Recorridos, incidencias y material')(PROY.incidencias.filter(i => i.estado === 'ABIERTA').length),
             num(PROY.proyectos.filter(x => x.estado !== 'VALIDADO').length))}
         ${puedeDoc() ? docs : ''}</div>
-      <div class="seccion">Operación</div><div class="tablero">${P('inv') ? inventario : ''}${folios}${P('semanal') ? reporte : ''}${P('folCap') && !nfPrimero ? mi('#nuevo', '＋', 'Nuevo folio', 'Capturar un folio') : ''}</div>
+      <div class="seccion">Operación</div><div class="tablero">${P('inv') ? inventario : ''}${folios}${P('semanal') ? reporte : ''}${P('folCap') && !nfPrimero ? mi('#nuevo', '＋', 'Nuevo folio', 'Capturar un folio') : ''}${P('tg') ? tgT() : ''}</div>
       ${prevVisible() ? `<div class="seccion">Preventivo${PREV_PUBLICO ? '' : ' · en construcción'}</div><div class="tablero">${mi('#prev', '🛠️', 'OTs de preventivo', (n => n + ' OT(s) este mes')(PREV.ots.filter(o => String(o.termino || '').startsWith(hoyISO().slice(0, 7))).length))}
         ${!idrVisible() ? '' : mi('#idr', '📣', 'IDR · Inspector de red', (v => v ? `<span style="color:var(--err)">${v} fuera de plazo</span>` : idrAbiertos().length + ' por atender')(idrAbiertos().filter(idrVencido).length), num(idrAbiertos().length))}</div>` : ''}
       <div class="seccion">Administración</div><div class="tablero">${!P('lev') ? '' : mi('#lev', '📐', 'Levantamientos', (n => n ? n + ' levantamiento(s)' : 'Postes, registros y conexiones')(LEV.lista.length))}${verInformes() ? mi('#informes', '📈', 'Reportes de coordinación', 'Avance, reporte GTB e IDR') : ''}${P('usr') ? mi('#usuarios', '👥', 'Usuarios', P('usr') >= 2 ? 'Altas, PIN, cuadrillas y permisos' : 'Técnicos, auxiliares, GTB y externos') : ''}${puedeCat() ? mi('#catalogos', '🗂️', 'Catálogos', 'Clusters, OLT, coberturas y listas') : ''}${P('jump') ? mi('#jumpeos', '🔌', 'Jumpeos en OLT', 'F/S/P, troncal y posición en DFO') : ''}
@@ -1539,6 +1545,7 @@ function pantallaInicio(){
     if(verMasivas()) t.push(mi('#masivas', '🚨', 'Seguimiento de masivas', abiertas.length + ' abierta(s)', num(abiertas.length)));
     if(puedeCat()) t.push(mi('#catalogos', '🗂️', 'Catálogos', 'Clusters, OLT, coberturas y listas'));
     if(P('jump')) t.push(mi('#jumpeos', '🔌', 'Jumpeos en OLT', 'F/S/P, troncal y posición en DFO'));
+    if(P('tg')) t.push(tgT());
     cuerpo = t.length ? `<div class="tablero">${t.join('')}</div>` : '<div class="card"><div class="hint">Tu usuario aún no tiene secciones asignadas. Pide al administrador que revise tus permisos.</div></div>';
   } else if(rol === 'SUPERVISOR'){                 // supervisor GTB
     cuerpo = `<div class="tablero">${P('inv') ? inventario : ''}${P('semanal') ? reporte : ''}</div>
@@ -1546,11 +1553,14 @@ function pantallaInicio(){
       <div class="seccion">Preventivo</div><div class="tablero">${mi('#prev', '🛠️', 'OTs y recorrido', (n => n + ' OT(s) este mes')(PREV.ots.filter(o => String(o.termino || '').startsWith(hoyISO().slice(0, 7))).length))}
         ${mi('#idr', '📣', 'IDR · Inspector de red', (v => v ? `<span style="color:var(--err)">${v} fuera de plazo</span>` : idrAbiertos().length + ' por atender')(idrAbiertos().filter(idrVencido).length), num(idrAbiertos().length))}</div>`;
   } else if(esPrev() && prevVisible()){
-    const mes = PREV.ots.filter(o => o.cuadrilla === USER.cuadrilla && String(o.termino || '').startsWith(hoyISO().slice(0, 7))), pp = prevPorSubir();
+    // 0.48.0: los contadores son de brazos del recorrido; "Por enviar" solo sale como aviso cuando hay algo pendiente
+    const mes = PREV.ots.filter(o => o.cuadrilla === USER.cuadrilla && String(o.termino || '').startsWith(hoyISO().slice(0, 7))), pp = prevPorSubir() + (REC.marcas || []).length;
+    const bz = recsDelMes(hoyISO().slice(0, 7)).flatMap(r => r.brazos), hechos = bz.filter(b => b.estado === 'CONCLUIDO').length;
     cuerpo = `<button class="accion" onclick="ir('#prev/nueva')"><span class="ic">＋</span><span>Nueva OT preventiva<small>Fotos, material y script</small></span></button>
-      <div class="kpis" style="margin-bottom:12px"><div class="card" style="cursor:pointer" onclick="ir('#prev')"><div class="big">${mes.length}</div><div class="hint">OTs del mes ›</div></div>
-        <div class="card" style="cursor:pointer" onclick="ir('#prev')"><div class="big" style="color:${pp ? 'var(--warn)' : 'var(--ok)'}">${pp}</div><div class="hint">Por enviar ›</div></div></div>
-      <div class="tablero">${mi('#idr', '📣', 'IDR por atender', idrAbiertos().length + ' anomalía(s)', num(idrAbiertos().length))}${mi('#prev', '🛠️', 'Recorrido y OTs', (rs => rs.length ? rs.reduce((s, x) => s + x.brazos.filter(b => b.estado === 'CONCLUIDO').length, 0) + ' de ' + rs.reduce((s, x) => s + x.brazos.length, 0) + ' brazos concluidos' : 'Las de mi cuadrilla')(recsDelMes(hoyISO().slice(0, 7))))}${USER.cuadrilla ? inventario : ''}</div>`;
+      ${pp ? `<div class="card" id="avisoPorEnviar" style="cursor:pointer;border-color:var(--warn);color:var(--warn);text-align:center;font-weight:600" onclick="ir('#prev')">⚠️ ${pp} por enviar · se envía al tener señal ›</div>` : ''}
+      <div class="kpis" style="margin-bottom:12px"><div class="card" style="cursor:pointer" onclick="ir('#prev')"><div class="big" style="color:var(--ok)">${hechos}</div><div class="hint">Brazos recorridos ›</div></div>
+        <div class="card" style="cursor:pointer" onclick="ir('#prev')"><div class="big" style="color:${bz.length - hechos ? 'var(--warn)' : 'var(--ok)'}">${bz.length - hechos}</div><div class="hint">Brazos por recorrer ›</div></div></div>
+      <div class="tablero">${mi('#idr', '📣', 'IDR por atender', idrAbiertos().length + ' anomalía(s)', num(idrAbiertos().length))}${mi('#prev', '🛠️', 'Recorrido y OTs', mes.length + ' OT(s) este mes' + (bz.length ? '' : ' · sin recorrido asignado'))}${USER.cuadrilla ? inventario : ''}</div>`;
   } else {
     cuerpo = `${borrador}${P('folCap') ? `<button class="accion" onclick="ir('#nuevo')"><span class="ic">＋</span><span>Nuevo folio<small>Captura y manda el script</small></span></button>` : ''}
       ${kpis}<div class="tablero">${folios}${USER.cuadrilla && P('inv') ? inventario : ''}${puedeDoc() ? docs : ''}${idrVisible() ? mi('#idr', '📣', 'Reportar anomalía (IDR)', (n => n ? n + ' reporte(s) tuyo(s) sin atender' : 'Fibra holgada, gaza caída…')(idrAbiertos().length)) : ''}</div>`;
@@ -1576,7 +1586,7 @@ function accesosExtra(cuerpo, mi){
    [idrVisible(), '#idr', '📣', 'IDR · Inspector de red', 'Anomalías de la red'], [verInformes(), '#informes', '📈', 'Reportes de coordinación', 'Avance, reporte GTB e IDR'],
    [P('lev'), '#lev', '📐', 'Levantamientos', 'Postes, registros y conexiones'], [P('usr'), '#usuarios', '👥', 'Usuarios', 'Altas, cambios y permisos'],
    [puedeCat(), '#catalogos', '🗂️', 'Catálogos', 'Clusters, OLT, coberturas y listas'], [P('jump'), '#jumpeos', '🔌', 'Jumpeos en OLT', 'F/S/P, troncal y posición en DFO'],
-   [P('avisos'), '#reportes', '💬', 'Avisos de la app', 'Problemas que avisan desde la app']].forEach(([si, h, e, n, d]) => { if(si && !ya(h)) t.push(mi(h, e, n, d)); });
+   [P('tg'), '#tengiga', '⚡', 'TENGIGA', 'Cambio de GBIC clase D'], [P('avisos'), '#reportes', '💬', 'Avisos de la app', 'Problemas que avisan desde la app']].forEach(([si, h, e, n, d]) => { if(si && !ya(h)) t.push(mi(h, e, n, d)); });
   return t.length ? `<div class="seccion">Otros accesos</div><div class="tablero">${t.join('')}</div>` : '';
 }
 function puedeEditar(f){
@@ -2392,7 +2402,7 @@ function resumenPermisos(p){
   if(p.idrCap) t.push(p.idrCap === 2 ? 'atiende IDR' : 'reporta IDR');
   if(p.inv) t.push(de(p.inv, ['', 'material de su cuadrilla', 've el inventario', 'inventario completo']));
   if(p.semanal) t.push('reporte semanal'); if(p.repCoord) t.push('reportes de coordinación');
-  if(p.lev) t.push('levantamientos'); if(p.jump) t.push(p.jump === 2 ? 'edita jumpeos' : 've jumpeos'); if(p.cat) t.push('catálogos');
+  if(p.lev) t.push('levantamientos'); if(p.jump) t.push(p.jump === 2 ? 'edita jumpeos' : 've jumpeos'); if(p.tg) t.push(['', 've TENGIGA', 'TENGIGA: OT y OS', 'TENGIGA: stock y portal', 'TENGIGA completo'][p.tg]); if(p.cat) t.push('catálogos');
   if(p.usr) t.push(p.usr === 2 ? 'todos los usuarios' : 'usuarios de campo'); if(p.usrPerm) t.push('ajusta permisos'); if(p.seg) t.push('seguridad'); if(p.avisos) t.push('avisos');
   const s = t.join(', '); return s ? s.charAt(0).toUpperCase() + s.slice(1) + '.' : 'Sin accesos.';
 }
@@ -2602,7 +2612,7 @@ function editarUsuario(u){
 const esSimulado = () => !!USER && !!USER.simulado;
 const PRES_ROLES = [['DEMO', 'Todo'], ['TECNICO', 'Téc. correctivo'], ['TECNICO:PREVENTIVO', 'Téc. preventivo'], ['AUXILIAR', 'Aux. correctivo'], ['AUXILIAR:PREVENTIVO', 'Aux. preventivo'], ['SUPERVISOR', 'Sup. GTB'], ['SUPINT', 'Sup. interno'], ['INGRED', 'Ing. de red'], ['COORD', 'Coordinador'], ['EXTERNO', 'Externo'], ['ADMIN', 'Administrador']];
 // 0.47.1: datos inventados para la presentación (folios y documentación de ejemplo); se ponen una sola vez
-const SEMILLA_PRES = 2;   // 0.47.2: masivas, recorrido, OTs e IDR de ejemplo (se vuelve a sembrar si la semilla es más vieja)
+const SEMILLA_PRES = 3;   // 0.47.2: masivas, recorrido, OTs e IDR de ejemplo (se vuelve a sembrar si la semilla es más vieja); 0.48.0: TENGIGA
 function sembrarPresentacion(){
   LS.set('semillaPres', SEMILLA_PRES);
   const L = CFG.listas || {}, cl = Object.keys(CFG.clusters || {}), tecs = (CFG.usuarios || []).filter(u => u.rol === 'TECNICO');
@@ -2652,6 +2662,15 @@ function sembrarPresentacion(){
   di['pres-i1'] = {id: 'pres-i1', tipo: 'FIBRA HOLGADA', prioridad: Object.keys(PRIO_IDR)[1] || Object.keys(PRIO_IDR)[0], estado: 'ATENCION', lat: 20.6590, lng: -105.2333, cluster: (clusterDe(20.6590, -105.2333) || {}).cluster || cm, brazo: 'BRAZO 2', nota: 'Fibra colgando sobre la calle',
     reporto: (tecs[0] || {}).nombre || 'TÉCNICO', capturo: (tecs[0] || {}).id || '', atiende: cuaP, ot: '', fecha: hace(20), limite: new Date(Date.now() + 52 * 36e5).toISOString(), actualizado: ahora};
   LS.set('demoIdr', di);
+  // TENGIGA de ejemplo: un sitio con dos OLT, una reserva de 6 GBIC y cambios en cada estado (datos inventados)
+  const olP = [...new Set(Object.values(CFG.clusters || {}).flatMap(c => c.olts || []))].slice(0, 2), o1 = olP[0] || 'OLT_DEMO_1', o2 = olP[1] || 'OLT_DEMO_2', ser = i => 'DEMO0CLD' + String(100 + i).padStart(6, '0');
+  TG.sitios = [{id: 'pres-ts1', sitio: 'SITIO DEMO', cms: '100200', olts: [o1, o2], actualizado: ahora, subido: ahora}];
+  TG.gbics = [1, 2, 3, 4, 5, 6].map(i => ({id: 'g-' + ser(i), serie: ser(i), reserva: '4000001', llegada: dia(20), entregadoA: i < 3 ? (tecs[0] || {}).nombre || '' : '', nota: '', actualizado: ahora, subido: ahora}));
+  const tc = (id, e, olt, fsp, i, d, x) => Object.assign({id, estado: e, rfc: String(370100 + i), sitio: 'SITIO DEMO', cms: '100200', olt, fsp, ot: e === 'SOLICITADO' ? '' : String(40200100 + i), os: e === 'SOLICITADO' ? '' : 'OS-' + (60100200 + i),
+    serie: e === 'SOLICITADO' ? '' : ser(i), fechaSol: dia(d + 1) + 'T10:00', fecha: e === 'SOLICITADO' ? '' : dia(d) + 'T13:00', ingNombre: 'ING. DEMOSTRACIÓN', ingTel: '', registro: 'ING. DEMOSTRACIÓN', actualizado: ahora, subido: ahora}, x || {});
+  TG.cambios = [tc('pres-tc1', 'REGRESADO', o1, '0/11/6', 6, 15, {portalFecha: dia(14), portalPor: 'COORDINACIÓN', regresadoFecha: dia(10), regresadoPor: 'COORDINACIÓN'}),
+    tc('pres-tc2', 'PORTAL', o2, '0/4/2', 5, 6, {portalFecha: dia(5), portalPor: 'COORDINACIÓN'}), tc('pres-tc3', 'COLOCADO', o1, '0/7/10', 4, 1), tc('pres-tc4', 'SOLICITADO', o2, '0/3/1', 0, 0)];
+  guardarTG();
   try{ bajarDocs(); }catch(e){}
   try{ PREV.t = ''; IDR.t = ''; bajarPrev(); sincRec(); bajarIdr(); }catch(e){}
 }
@@ -2700,6 +2719,7 @@ function salirSimulado(){
    GTB y póliza solo agregan; cargar y descargar KMZ es solo del administrador. */
 const CAPACIDADES_2N = ['1x8', '1x16'];
 const RADIO_LIGA = 30;          // m: lo capturado a esta distancia de un 2N pendiente del KMZ se liga a él
+const RADIO_CERCA = 200;       // m: 0.48.0, 2N pendientes que se ofrecen para ligar en la ficha de "Por documentar"
 const COLOR_DOC = {DOCUMENTADO:'#1f8a4c', PENDIENTE:'#d93025', LOCAL:'#e0a400'};
 /* ---- Documentación de 2N: reglas compartidas (las usa el servidor y el modo demo de la app) ---- */
 const RADIO_CAPA_ = 20;    // m: al cargar un KMZ, un 2N ya documentado a esta distancia de un 2N del KMZ se liga a él
@@ -2834,17 +2854,21 @@ async function apiDoc(accion, datos){
   if(!demo()) return api(accion, rest, _cred);
   const s = LS.get('demoDoc', {lista:[], capas:[], archivos:{}}), ahora = new Date().toISOString();
   const res = (() => {
-    if(accion === 'porDocumentar' || accion === 'documentarDeFolios'){     // 0.47.1: igual que en Code.gs, con los folios del teléfono
+    if(accion === 'porDocumentar' || accion === 'documentarDeFolios' || accion === 'descartarDeFolio'){     // 0.47.1: igual que en Code.gs, con los folios del teléfono
       if(!admDocs()) throw new Error('Tu usuario no corrige la documentación.');
-      const hq = new Set(s.lista.filter(x => x.estado === 'DOCUMENTADO').map(x => docNorm_(x.qr))), vistos = new Set(), cand = [];
+      const hq = new Set(s.lista.filter(x => x.estado === 'DOCUMENTADO').map(x => docNorm_(x.qr))), vistos = new Set(), cand = [], fuera = new Set(s.descartados || []);
       [...FOLIOS, ...REMOTOS].forEach(f => { const q = docNorm_(f.d['QR SEGUNDO NIVEL']), c = parseCoords(f.d['COORDENADAS']);
-        if(!q || q === 'N/A' || !/\d{3,}/.test(q) || hq.has(q) || vistos.has(q) || !c || s.lista.some(x => x.id === 'fol-' + f.id)) return;
-        vistos.add(q); cand.push({id: f.id, folio: f.d['FOLIO/OS'] || '', qr: q, lat: c[0], lng: c[1], cluster: f.d['CLUSTER'] || '', tecnicos: f.d['TECNICO QUE ATIENDE'] || '', fecha: String(f.d['FECHA Y HORA DE LLEGADA'] || '').slice(0, 10)}); });
-      const cerca = x => s.lista.filter(y => y.estado === 'PENDIENTE').map(y => ({y, m: docMetros_(x.lat, x.lng, +y.lat, +y.lng)})).sort((a, b) => a.m - b.m).filter(z => z.m <= RADIO_LIGA)[0];
-      if(accion === 'porDocumentar') return {lista: cand.map(x => { const p = cerca(x); return p ? {...x, liga: p.y.id, ligaNombre: p.y.nombreKmz || '', ligaM: Math.round(p.m)} : x; })};
-      const quiero = new Set(datos.ids || []); let n = 0;
-      cand.filter(x => quiero.has(x.id)).forEach(x => { const p = cerca(x);
-        try{ const r = docAplicar_(s.lista, {id: 'fol-' + x.id, qr: x.qr, lat: x.lat, lng: x.lng, cluster: x.cluster, origen: 'FOLIO ' + x.folio, tipo: '2N', liga: p ? p.y.id : '', deFolio: true}, USER, ahora, {});
+        if(!q || q === 'N/A' || !/\d{3,}/.test(q) || hq.has(q) || vistos.has(q) || !c || fuera.has(f.id) || s.lista.some(x => x.id === 'fol-' + f.id)) return;
+        vistos.add(q); cand.push({id: f.id, folio: f.d['FOLIO/OS'] || '', qr: q, lat: c[0], lng: c[1], cluster: f.d['CLUSTER'] || '', tecnicos: f.d['TECNICO QUE ATIENDE'] || '', fecha: String(f.d['FECHA Y HORA DE LLEGADA'] || '').slice(0, 10),
+          ubicacion: f.d['UBICACIÓN DEL DAÑO'] || '', causa: f.d['CAUSA DE DAÑO'] || ''}); });
+      const cercanos = x => s.lista.filter(y => y.estado === 'PENDIENTE').map(y => ({id: y.id, nombre: y.nombreKmz || '', m: Math.round(docMetros_(x.lat, x.lng, +y.lat, +y.lng))})).filter(z => z.m <= RADIO_CERCA).sort((a, b) => a.m - b.m).slice(0, 6);
+      if(accion === 'porDocumentar') return {lista: cand.map(x => { const c = cercanos(x), p = c[0] && c[0].m <= RADIO_LIGA ? c[0] : null; return {...x, cerca: c, ...(p ? {liga: p.id, ligaNombre: p.nombre, ligaM: p.m} : {})}; })};
+      if(accion === 'descartarDeFolio'){ if(!cand.some(x => x.id === datos.id)) throw new Error('Ese folio ya no está por documentar.'); s.descartados = [...fuera, datos.id]; return {ok: true}; }
+      const quiero = new Set(datos.ids || []), aju = datos.ajustes || {}; let n = 0;
+      cand.filter(x => quiero.has(x.id)).forEach(x => { const aj = aju[x.id];
+        if(aj){ const q = docNorm_(aj.qr || x.qr); if(!q || !/\d{3,}/.test(q)) return; x.qr = q; if(isFinite(+aj.lat) && isFinite(+aj.lng) && +aj.lat && +aj.lng){ x.lat = +aj.lat; x.lng = +aj.lng; } }
+        const c = cercanos(x), liga = aj && aj.liga !== undefined && aj.liga !== 'auto' ? (s.lista.some(y => y.id === aj.liga && y.estado === 'PENDIENTE') ? aj.liga : '') : (c[0] && c[0].m <= RADIO_LIGA ? c[0].id : '');
+        try{ const r = docAplicar_(s.lista, {id: 'fol-' + x.id, qr: x.qr, lat: x.lat, lng: x.lng, cluster: x.cluster, origen: 'FOLIO ' + x.folio, tipo: '2N', liga, deFolio: true}, USER, ahora, {});
           if(x.tecnicos) r.quien = String(x.tecnicos).split(' , ')[0]; n++; }catch(e){} });
       return {hechos: n};
     }
@@ -3384,13 +3408,15 @@ async function pantallaDocFolios(){
   const sel = new Set();
   const pintar = () => {
     $('#app').innerHTML = `<div class="card"><h2>Por documentar desde folios</h2><div class="hint" style="margin-top:0">Folios con QR de 2N y coordenadas cuyo QR aún no está documentado (incluye los folios viejos de Hoja 1).
-      Al documentarlos se ligan al 2N pendiente del KMZ que esté a ${RADIO_LIGA} m o menos; después se pueden corregir en Documentación.</div>
+      Toca un folio para revisarlo, corregir QR o coordenadas y elegir a qué 2N se liga. Con la casilla eliges varios para documentarlos de golpe (se ligan al 2N pendiente del KMZ que esté a ${RADIO_LIGA} m o menos).</div>
       ${l.length ? `<div class="row" style="margin-top:10px"><button class="btn ghost sm" id="dfTodos" style="flex:1">${sel.size === l.length ? 'Quitar selección' : 'Seleccionar todos (' + l.length + ')'}</button></div>` : ''}</div>
-      <div class="card">${l.length ? l.map(x => `<div class="pick ${sel.has(x.id) ? 'on' : ''}" data-id="${esc(x.id)}" style="cursor:pointer"><span class="ck">✓</span><span class="nom"><b>${esc(x.qr)}</b> · folio ${esc(x.folio || '—')}
-          <small>${esc([x.cluster, x.tecnicos.split(' , ')[0], x.fecha].filter(Boolean).join(' · '))}${x.liga ? ` · se liga a ${esc(x.ligaNombre || 'un 2N del KMZ')} (${x.ligaM} m)` : ' · cierre nuevo'}</small></span></div>`).join('')
+      <div class="card">${l.length ? l.map(x => `<div class="pick ${sel.has(x.id) ? 'on' : ''}" data-id="${esc(x.id)}" style="cursor:pointer"><span class="ck" data-sel="${esc(x.id)}" title="Seleccionar">✓</span><span class="nom"><b>${esc(x.qr)}</b> · folio ${esc(x.folio || '—')} <span style="color:var(--azul)">· Revisar ›</span>
+          <small>${esc([x.cluster, String(x.tecnicos || '').split(' , ')[0], x.fecha].filter(Boolean).join(' · '))}${x.liga ? ` · se liga a ${esc(x.ligaNombre || 'un 2N del KMZ')} (${x.ligaM} m)` : ' · cierre nuevo'}</small></span></div>`).join('')
         : '<div class="vacio">No hay folios por documentar. 🎉</div>'}</div>
       ${l.length ? `<button class="btn verde" id="dfOk" ${sel.size ? '' : 'disabled'}>Documentar ${sel.size || ''} seleccionado(s)</button>` : ''}`;
-    document.querySelectorAll('#app .pick[data-id]').forEach(el => el.onclick = () => { const id = el.dataset.id; sel.has(id) ? sel.delete(id) : sel.add(id); pintar(); });
+    document.querySelectorAll('#app .pick[data-id]').forEach(el => el.onclick = ev => { const id = el.dataset.id;
+      if(ev.target.closest('[data-sel]')){ sel.has(id) ? sel.delete(id) : sel.add(id); return pintar(); }
+      revisarDocFolio(l.find(x => x.id === id), () => { l = l.filter(x => x.id !== id); sel.delete(id); pintar(); }); });
     const t = $('#dfTodos'); if(t) t.onclick = () => { if(sel.size === l.length) sel.clear(); else l.forEach(x => sel.add(x.id)); pintar(); };
     const ok = $('#dfOk'); if(ok) ok.onclick = async () => {
       if(!demo() && !navigator.onLine) return toast('Necesitas señal', 'warn');
@@ -3400,6 +3426,40 @@ async function pantallaDocFolios(){
     };
   };
   pintar();
+}
+// 0.48.0: ficha para revisar un folio antes de documentarlo: corregir QR y coordenadas, elegir la liga, o descartarlo
+function revisarDocFolio(x, listo){
+  if(!x) return;
+  const cerca = x.cerca || [], ops = [...cerca.map(c => [c.id, `${c.nombre || 'Pendiente del KMZ'} · ${c.m} m`]), ['', 'Cierre nuevo (sin ligar)']];
+  const mapa = (la, lo) => `https://www.google.com/maps/search/?api=1&query=${la},${lo}`;
+  const {o, cerrar} = ventana(`Folio ${x.folio || '—'}`, `<div class="mbody">
+    <div class="hint" style="margin-top:0">${esc([x.cluster, String(x.tecnicos || '').split(' , ')[0], x.fecha].filter(Boolean).join(' · '))}${x.ubicacion ? '<br>Ubicación del daño: ' + esc(x.ubicacion) : ''}${x.causa ? '<br>Causa: ' + esc(x.causa) : ''}</div>
+    <label>QR del 2N</label><input id="rdQr" value="${esc(x.qr)}" autocapitalize="characters">
+    <label>Coordenadas</label><div class="row"><input id="rdCo" value="${esc(x.lat + ', ' + x.lng)}" inputmode="decimal"><a id="rdMapa" class="btn ghost sm" style="flex:0 0 auto;width:auto" target="_blank" rel="noopener" href="${esc(mapa(x.lat, x.lng))}">🗺️ Mapa</a></div>
+    <label>Ligar a</label><select id="rdLiga">${ops.map(([v, t]) => `<option value="${esc(v)}" ${v === (x.liga || '') ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>
+    <div class="hint">${cerca.length ? `2N pendientes del KMZ a ${RADIO_CERCA} m o menos, del más cercano al más lejano.` : `No hay 2N pendientes del KMZ a ${RADIO_CERCA} m; queda como cierre nuevo.`}</div>
+    <label>Motivo (solo si lo descartas)</label><input id="rdMot" placeholder="Ej. QR mal capturado, no es un 2N">
+    <div class="hint err" id="rdErr"></div></div>`,
+    '<button class="btn ghost" id="rdDes" style="flex:.6;color:var(--err)">Descartar</button><button class="btn verde" id="rdOk">Validar y documentar</button>');
+  const q = k => o.querySelector(k), err = t => { q('#rdErr').textContent = t; };
+  q('#rdCo').addEventListener('input', () => { const c = parseCoords(q('#rdCo').value); if(c) q('#rdMapa').href = mapa(c[0], c[1]); });
+  q('#rdOk').onclick = async () => {
+    const qr = docNorm_(q('#rdQr').value), c = parseCoords(q('#rdCo').value);
+    if(!qr || !/\d{3,}/.test(qr)) return err('Revisa el QR.');
+    if(!c) return err('Revisa las coordenadas (latitud, longitud).');
+    if(!demo() && !navigator.onLine) return toast('Necesitas señal', 'warn');
+    q('#rdOk').disabled = true; q('#rdOk').textContent = 'Documentando…';
+    try{ const j = await apiDoc('documentarDeFolios', {ids: [x.id], ajustes: {[x.id]: {qr, lat: c[0], lng: c[1], liga: q('#rdLiga').value}}});
+      if(!j.hechos) throw new Error('No se pudo documentar (¿QR repetido?). Revísalo en Documentación.');
+      toast('Cierre documentado', 'ok'); cerrar(); await bajarDocs(); listo(); }
+    catch(e){ err(e.message || String(e)); q('#rdOk').disabled = false; q('#rdOk').textContent = 'Validar y documentar'; }
+  };
+  q('#rdDes').onclick = async () => {
+    if(!(await preguntar('¿Descartar este folio de "Por documentar"? El folio no se borra; solo deja de salir aquí.', 'Descartar'))) return;
+    if(!demo() && !navigator.onLine) return toast('Necesitas señal', 'warn');
+    try{ await apiDoc('descartarDeFolio', {id: x.id, motivo: q('#rdMot').value.trim()}); toast('Folio descartado'); cerrar(); listo(); }
+    catch(e){ err(e.message || String(e)); }
+  };
 }
 
 /* --- Capturar un 2N --- */
@@ -5934,6 +5994,329 @@ function editarJumpeo(j){
         if(archivo && navigator.canShare && navigator.canShare({files: [archivo]})){ try{ await navigator.share({files: [archivo], text: txt}); }catch(e){} } else compartir(txt); }; }, 80);
   };
 }
+/* ===== 0.48.0 · TENGIGA: cambio de GBIC en OLT por uno clase D =====
+   Solicitud de previas (RFC, sitio, CMS, OLT y F/S/P → script), cambio hecho (OT, OS y número de serie escaneado), stock por serie con su reserva,
+   y estados: SOLICITADO → COLOCADO → PORTAL (uso registrado en el portal) → REGRESADO (el GBIC retirado volvió al almacén principal).
+   Permiso tg: 1 ver · 2 corrige OT y OS · 3 stock, llegadas, entregas y portal · 4 todo. */
+const TG = {cambios: LS.get('tg.cambios', []), gbics: LS.get('tg.gbics', []), sitios: LS.get('tg.sitios', [])};
+const guardarTG = () => { LS.set('tg.cambios', TG.cambios); LS.set('tg.gbics', TG.gbics); LS.set('tg.sitios', TG.sitios); };
+const TG_EST = {SOLICITADO: ['Solicitado', 'var(--azul)'], COLOCADO: ['Colocado · falta portal', 'var(--warn)'], PORTAL: ['En portal · falta regresar', '#8b5cf6'], REGRESADO: ['Regresado', 'var(--ok)'], DISPONIBLE: ['Disponible', 'var(--ok)']};
+const tgSerie = v => MAY(v).replace(/[^A-Z0-9]/g, '');
+const tgOlts = () => [...new Set([...Object.values(CFG.clusters || {}).flatMap(c => c.olts || []), ...TG.sitios.flatMap(s => s.olts || [])].map(MAY).filter(Boolean))].sort();
+const tgSitioDe = olt => TG.sitios.find(s => (s.olts || []).map(MAY).includes(MAY(olt)));
+const tgCambioDe = serie => TG.cambios.find(c => c.serie && c.serie === serie && c.estado !== 'SOLICITADO');
+const tgEstadoGbic = g => { const c = tgCambioDe(g.serie); return c ? c.estado : 'DISPONIBLE'; };
+const tgDisponibles = () => TG.gbics.filter(g => tgEstadoGbic(g) === 'DISPONIBLE');
+const telFmt = t => { const d = String(t || '').replace(/\D/g, '').slice(-10); return d.length === 10 ? `${d.slice(0, 3)} ${d.slice(3, 6)} ${d.slice(6)}` : String(t || ''); };
+const scriptTengiga = c => ['Solicitud de previas', '', `* RFC: ${c.rfc || ''}`, `* Nombre del sitio: ${c.sitio || ''}`, `* CMS del sitio: ${c.cms || ''}`, `* Nombre de la OLT: ${c.olt || ''}`,
+  '* Actividad: Migración para tengiga', `* F/S/P : ${c.fsp || ''} ${c.olt || ''}`, `* Nombre del ing. ejecutor: ${c.ingNombre || ''}`, `* Teléfono del ing. ejecutor: ${telFmt(c.ingTel)}`].join('\n');
+const tgBadge = e => `<span class="estado" style="background:transparent;border:1px solid ${(TG_EST[e] || ['', 'var(--gris)'])[1]};color:${(TG_EST[e] || ['', 'var(--gris)'])[1]}">${esc((TG_EST[e] || [e])[0])}</span>`;
+function tgGuardar(k, lista){                // guarda en el teléfono y lo manda al Sheets
+  const ahora = new Date().toISOString();
+  (Array.isArray(lista) ? lista : [lista]).forEach(x => { x.actualizado = ahora; delete x.error; if(demo()) x.subido = ahora;
+    const i = TG[k].findIndex(y => y.id === x.id); if(i < 0) TG[k].push(x); else TG[k][i] = x; });
+  guardarTG(); subirTG();
+}
+async function subirTG(){                    // de 40 en 40 (el historial son más de 100), uno a la vez
+  if(demo() || !navigator.onLine) return;
+  if(TG.ocupado){ TG.otra = true; return; }
+  const pend = k => TG[k].filter(x => x.subido !== x.actualizado && !x.error).slice(0, 40).map(({subido, ...x}) => x);
+  const c = pend('cambios'), g = P('tg') >= 3 ? pend('gbics') : [], s = P('tg') >= 4 ? pend('sitios') : [];
+  if(!c.length && !g.length && !s.length) return;
+  TG.ocupado = true; let seguir = false;
+  try{ const r = await api('guardarTengiga', {cambios: c, gbics: g, sitios: s}), ok = new Set([...(r.cambios || []), ...(r.gbics || []), ...(r.sitios || [])]);
+    ['cambios', 'gbics', 'sitios'].forEach(k => TG[k].forEach(x => { if(ok.has(x.id)) x.subido = x.actualizado; }));
+    (r.rechazos || []).forEach(x => { const y = TG[x.tipo === 'cambio' ? 'cambios' : x.tipo === 'gbic' ? 'gbics' : 'sitios'].find(z => z.id === x.id); if(y) y.error = x.error; });
+    guardarTG(); if((r.rechazos || []).length) toast(r.rechazos[0].error + (r.rechazos.length > 1 ? ` (y ${r.rechazos.length - 1} más)` : ''), 'err');
+    seguir = c.length === 40 || g.length === 40 || s.length === 40;
+  }catch(e){ console.log('tengiga', e); }
+  finally{ TG.ocupado = false; if(seguir || TG.otra){ TG.otra = false; subirTG(); } }
+}
+async function bajarTG(){
+  if(demo() || !navigator.onLine) return;
+  try{ await subirTG(); const r = await api('tengiga', {});
+    ['cambios', 'gbics', 'sitios'].forEach(k => { const srv = r[k] || [], ids = new Set(srv.map(x => x.id));
+      TG[k] = TG[k].filter(x => ids.has(x.id) || (!x.error && x.subido !== x.actualizado));      // lo que no llegó al Sheets por error se descarta
+      srv.forEach(x => { x.subido = x.actualizado; const i = TG[k].findIndex(y => y.id === x.id);
+        if(i < 0) TG[k].push(x); else if(TG[k][i].error || (x.actualizado || '') >= (TG[k][i].actualizado || '')) TG[k][i] = x; }); });
+    guardarTG(); if(location.hash.startsWith('#tengiga') && !MODALES.length) pantallaTengiga(true);
+  }catch(e){ console.log('tengiga', e); }
+}
+function pantallaTengiga(sinBajar){
+  if(!P('tg')){ reemplazar('#'); return; }
+  $('#titulo').textContent = 'TENGIGA';
+  const tab = (location.hash.split('/')[1] || 'cambios'), nv = P('tg');
+  const n = e => TG.cambios.filter(c => c.estado === e).length, disp = tgDisponibles().length;
+  const kpi = (v, t, c, h) => `<div class="card" style="cursor:pointer" onclick="${h.startsWith('#') ? `ir('${h}')` : `tgFiltro('${h}')`}"><div class="big" style="color:${c}">${v}</div><div class="hint">${t} ›</div></div>`;
+  $('#app').innerHTML = `<div class="kpis tgk" style="margin-bottom:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">${kpi(disp, 'GBIC disponibles', disp ? 'var(--ok)' : 'var(--err)', '#tengiga/stock')}${kpi(n('SOLICITADO'), 'Solicitados', 'var(--azul)', 'SOLICITADO')}
+      ${kpi(n('COLOCADO'), 'Falta portal', n('COLOCADO') ? 'var(--warn)' : 'var(--ok)', 'COLOCADO')}${kpi(n('PORTAL'), 'Por regresar', n('PORTAL') ? '#8b5cf6' : 'var(--ok)', 'PORTAL')}</div>
+    <div class="row" style="margin-bottom:10px">${[['cambios', 'Cambios'], ['stock', 'Stock'], ['sitios', 'Sitios']].map(([k, t]) => `<button class="btn ${tab === k ? '' : 'ghost'} sm" data-tgt="${k}">${t}</button>`).join('')}</div><div id="tgCuerpo"></div>`;
+  document.querySelectorAll('[data-tgt]').forEach(b => b.onclick = () => reemplazar('#tengiga' + (b.dataset.tgt === 'cambios' ? '' : '/' + b.dataset.tgt)));
+  $('#fab').innerHTML = '';
+  if(tab === 'stock') tgStock(nv); else if(tab === 'sitios') tgSitios(nv); else tgCambios(nv);
+  if(!sinBajar) bajarTG();
+}
+function tgFiltro(e){ sessionStorage.setItem('fo.tgE', e); if(location.hash === '#tengiga') pantallaTengiga(true); else reemplazar('#tengiga'); }
+function tgCambios(nv){
+  const q0 = sessionStorage.getItem('fo.tgQ') || '', e0 = sessionStorage.getItem('fo.tgE') || '';
+  $('#tgCuerpo').innerHTML = `<div class="card"><input id="tgBus" placeholder="Buscar OLT, F/S/P, RFC, OT, OS o serie" value="${esc(q0)}">
+    <div class="row" style="margin-top:8px"><select id="tgEst"><option value="">Todos los estados</option>${['SOLICITADO', 'COLOCADO', 'PORTAL', 'REGRESADO'].map(e => `<option value="${e}" ${e === e0 ? 'selected' : ''}>${esc(TG_EST[e][0])}</option>`).join('')}</select>
+    <button class="btn ghost sm" id="tgXls" style="flex:0 0 auto;width:auto">⬇️ Excel</button></div></div><div id="tgLista"></div>`;
+  const pintar = () => { const q = sinAcento(MAY($('#tgBus').value)).replace(/\s+/g, ''), e = $('#tgEst').value;
+    sessionStorage.setItem('fo.tgQ', $('#tgBus').value); sessionStorage.setItem('fo.tgE', e);
+    const l = TG.cambios.filter(c => (!e || c.estado === e) && (!q || sinAcento(MAY([c.olt, c.fsp, c.rfc, c.ot, c.os, c.serie, c.sitio].join('|'))).replace(/\s+/g, '').includes(q)))
+      .sort((a, b) => ['SOLICITADO', 'COLOCADO', 'PORTAL', 'REGRESADO'].indexOf(a.estado) - ['SOLICITADO', 'COLOCADO', 'PORTAL', 'REGRESADO'].indexOf(b.estado) || String(b.fecha || b.fechaSol || '').localeCompare(String(a.fecha || a.fechaSol || '')));
+    $('#tgLista').innerHTML = l.length ? l.slice(0, 300).map(c => `<div class="card lista" data-tgc="${esc(c.id)}">
+      <div class="f"><b>${esc(c.olt || 'SIN OLT')} · ${esc(c.fsp || '¿F/S/P?')}</b>${tgBadge(c.estado)}</div>
+      <div class="hint">${c.rfc ? 'RFC ' + esc(c.rfc) : '<span style="color:var(--warn)">sin RFC</span>'}${c.ot ? ' · OT ' + esc(c.ot) : ''}${c.os ? ' · OS ' + esc(c.os) : ''}${c.serie ? ' · ' + esc(c.serie) : ''}</div>
+      <div class="hint">${esc(fmtLarga(c.fecha || c.fechaSol) || String(c.fecha || c.fechaSol || '').slice(0, 10))}${c.incompleto ? ' · <span style="color:var(--warn)">datos incompletos</span>' : ''}${c.error ? ' · <span style="color:var(--err)">' + esc(c.error) + '</span>' : (!demo() && c.subido !== c.actualizado ? ' · por enviar' : '')}</div></div>`).join('')
+      : `<div class="card"><div class="hint">${TG.cambios.length ? 'Nada coincide.' : 'Aún no hay cambios.' + (nv >= 4 ? ' Toca "+ Nueva solicitud" o carga tu historial en Stock.' : '')}</div></div>`;
+    document.querySelectorAll('[data-tgc]').forEach(x => x.onclick = () => verCambioTG(TG.cambios.find(c => c.id === x.dataset.tgc))); };
+  $('#tgBus').addEventListener('input', pintar); $('#tgEst').onchange = pintar; pintar();
+  $('#tgXls').onclick = () => { const {o} = ventana('Excel de TENGIGA', '<div class="mbody"></div>'), res = s => (TG.gbics.find(g => g.serie === s) || {}).reserva || '';
+    entregarArchivo(xlsxLibro([{hoja: 'TENGIGA', cab: ['FECHA SOLICITUD', 'FECHA CAMBIO', 'ESTADO', 'RFC', 'SITIO', 'CMS', 'OLT', 'F/S/P', 'OT', 'OS', 'SERIE GBIC', 'RESERVA', 'PORTAL', 'REGRESADO', 'REGISTRO', 'NOTA'],
+      filas: [...TG.cambios].sort((a, b) => String(b.fecha || b.fechaSol || '').localeCompare(String(a.fecha || a.fechaSol || ''))).map(c => [fmtLarga(c.fechaSol) || c.fechaSol || '', fmtLarga(c.fecha) || c.fecha || '', (TG_EST[c.estado] || [c.estado])[0], c.rfc, c.sitio, c.cms, c.olt, c.fsp, c.ot, c.os, c.serie, res(c.serie),
+        String(c.portalFecha || '').slice(0, 10), String(c.regresadoFecha || '').slice(0, 10), c.registro || '', c.nota || '']),
+      anchos: [16, 16, 22, 10, 14, 10, 16, 9, 12, 14, 20, 12, 11, 11, 20, 30]}]), `TENGIGA ${hoyISO()}.xlsx`, o, {t: 'Excel listo', h: 'cambios de GBIC'}); };
+  if(nv >= 4){ $('#fab').innerHTML = '<button class="fab" id="bNuevoTG">+ Nueva solicitud</button>'; $('#bNuevoTG').onclick = () => editarCambioTG(null); }
+}
+function verCambioTG(c){
+  if(!c) return; const nv = P('tg'), g = TG.gbics.find(x => x.serie === c.serie), txt = scriptTengiga(c);
+  const fila = (k, v) => v ? `<div class="item"><span class="nom"><small>${esc(k)}</small><b>${esc(v)}</b></span></div>` : '';
+  const acc = [];
+  if(nv >= 4 && c.estado === 'SOLICITADO') acc.push('<button class="btn verde" id="tgHecho">✔️ Registrar cambio hecho</button>');
+  if(nv >= 3 && c.estado === 'COLOCADO') acc.push('<button class="btn" id="tgPortal">Ya está registrado en portal</button>');
+  if(nv >= 3 && c.estado === 'PORTAL') acc.push('<button class="btn" id="tgReg">El GBIC retirado ya se regresó</button>');
+  const sec = [];
+  if(nv >= 2 && nv < 4 && c.estado !== 'SOLICITADO') sec.push('<button class="btn ghost sm" id="tgOtos">OT y OS</button>');
+  if(nv >= 3 && (c.estado === 'PORTAL' || c.estado === 'REGRESADO')) sec.push('<button class="btn ghost sm" id="tgAtras">Regresar un paso</button>');
+  if(nv >= 4) sec.push('<button class="btn ghost sm" id="tgEd">Editar</button>');
+  const {o, cerrar} = ventana(`${c.olt || 'Cambio'} · ${c.fsp || ''}`, `<div class="mbody">
+    <div style="margin-bottom:8px">${tgBadge(c.estado)}${c.incompleto ? ' <span class="hint" style="color:var(--warn)">Datos incompletos: falta completar RFC, OLT o F/S/P.</span>' : ''}</div>
+    ${fila('RFC', c.rfc)}${fila('Sitio · CMS', [c.sitio, c.cms].filter(Boolean).join(' · '))}${fila('OT', c.ot)}${fila('OS', c.os)}${fila('Serie del GBIC clase D', c.serie && (c.serie + (g && g.reserva ? ' · reserva ' + g.reserva : '')))}
+    ${fila('Solicitud', fmtLarga(c.fechaSol) || c.fechaSol)}${fila('Cambio', fmtLarga(c.fecha) || c.fecha)}${fila('Portal', c.portalFecha && (String(c.portalFecha).slice(0, 10) + ' · ' + (c.portalPor || '')))}
+    ${fila('Regresado', c.regresadoFecha && (String(c.regresadoFecha).slice(0, 10) + ' · ' + (c.regresadoPor || '')))}${fila('Nota', c.nota)}
+    ${c.rfc ? `<label>Solicitud de previas</label><pre class="wa">${esc(txt)}</pre><div class="row"><button class="btn ghost sm" id="tgCop">Copiar</button><button class="btn ghost sm" id="tgSh">Compartir</button></div>` : ''}
+    ${(c.historial || []).length ? `<label>Historial</label>${c.historial.slice(-10).reverse().map(h => `<div class="hint">${esc(fmtLarga(local(h.f)) || '')} · ${esc(h.q || '')}: ${esc(h.t || '')}</div>`).join('')}` : ''}
+    ${sec.length ? `<div class="row" style="margin-top:10px">${sec.join('')}</div>` : ''}</div>`, acc.join('') || null);
+  const q = k => o.querySelector(k), on = (k, f) => { const b = q(k); if(b) b.onclick = f; };
+  on('#tgCop', () => copiar(txt)); on('#tgSh', () => compartir(txt));
+  on('#tgHecho', () => { cerrar(); setTimeout(() => editarCambioTG(c, true), 80); });
+  on('#tgEd', () => { cerrar(); setTimeout(() => editarCambioTG(c), 80); });
+  const paso = (e, extra) => { tgGuardar('cambios', Object.assign({...c}, {estado: e}, extra)); cerrar(); pantallaTengiga(true); };
+  on('#tgPortal', () => paso('PORTAL', {portalFecha: ahoraLocal(), portalPor: USER.nombre}));
+  on('#tgReg', () => paso('REGRESADO', {regresadoFecha: ahoraLocal(), regresadoPor: USER.nombre}));
+  on('#tgAtras', async () => { const e = c.estado === 'REGRESADO' ? 'PORTAL' : 'COLOCADO';
+    if(await preguntar(`¿Regresar este cambio a "${TG_EST[e][0]}"?`, 'Sí, regresar')) paso(e, e === 'COLOCADO' ? {portalFecha: '', portalPor: '', regresadoFecha: '', regresadoPor: ''} : {regresadoFecha: '', regresadoPor: ''}); });
+  on('#tgOtos', () => { cerrar(); setTimeout(() => { const v = ventana('OT y OS', `<div class="mbody"><label style="margin-top:0">OT</label><input id="tgOt" inputmode="numeric" value="${esc(c.ot || '')}">
+      <label>OS</label><input id="tgOs" value="${esc(c.os || '')}" autocapitalize="characters"></div>`, '<button class="btn" id="tgOk">Guardar</button>');
+    v.o.querySelector('#tgOk').onclick = () => { tgGuardar('cambios', {...c, ot: MAY(v.o.querySelector('#tgOt').value.trim()), os: MAY(v.o.querySelector('#tgOs').value.trim())}); v.cerrar(); pantallaTengiga(true); }; }, 80); });
+}
+// Lee el código de barras con la cámara (BarcodeDetector). Si el teléfono no puede, se escribe a mano.
+async function escanearCodigo(conocidos){
+  if(!('BarcodeDetector' in window) || !navigator.mediaDevices){ toast('Este teléfono no lee códigos de barras desde la app: escribe el número de serie.', 'warn'); return ''; }
+  let det; try{ const f = await BarcodeDetector.getSupportedFormats(); det = new BarcodeDetector({formats: f.filter(x => ['code_128', 'code_39', 'code_93', 'codabar', 'ean_13', 'itf', 'qr_code', 'data_matrix'].includes(x))}); }
+  catch(e){ toast('No se pudo usar el lector de códigos.', 'warn'); return ''; }
+  let stream; try{ stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: {ideal: 'environment'}}}); }
+  catch(e){ toast('Sin permiso para la cámara.', 'warn'); return ''; }
+  return new Promise(res => {
+    let fin = false; const vistos = new Set();
+    const {o, cerrar} = ventana('Escanear número de serie', `<div class="mbody"><video playsinline muted style="width:100%;border-radius:12px;background:#000"></video>
+      <div class="hint">Apunta al código de barras del número de serie (S/N). Si la etiqueta trae varios códigos, elige el correcto abajo.</div><div id="scOps"></div></div>`, null);
+    const v = o.querySelector('video'); v.srcObject = stream; v.play().catch(() => {});
+    const terminar = val => { if(fin) return; fin = true; stream.getTracks().forEach(t => t.stop()); res(val || ''); if(o.isConnected) cerrar(); };
+    o.addEventListener('cerrar', () => terminar(''));
+    const ops = () => { o.querySelector('#scOps').innerHTML = [...vistos].map(s => `<button class="btn ghost sm" style="margin-top:6px" data-sc="${esc(s)}">${esc(s)}</button>`).join('');
+      o.querySelectorAll('[data-sc]').forEach(b => b.onclick = () => terminar(b.dataset.sc)); };
+    const ciclo = async () => { if(fin) return;
+      try{ const cs = await det.detect(v); const nuevos = cs.map(x => tgSerie(x.rawValue)).filter(s => s.length >= 6);
+        const bueno = nuevos.find(s => conocidos && conocidos.has(s)); if(bueno) return terminar(bueno);
+        nuevos.forEach(s => vistos.add(s)); if(vistos.size === 1 && nuevos.length === 1 && !(conocidos && conocidos.size)) return terminar(nuevos[0]); if(nuevos.length) ops(); }catch(e){}
+      setTimeout(ciclo, 250); };
+    v.addEventListener('loadeddata', ciclo, {once: true});
+  });
+}
+function editarCambioTG(c, hecho){
+  const nuevo = !c, x = c ? {...c} : {rfc: '', sitio: '', cms: '', olt: '', fsp: '0//', ot: '', os: '', serie: '', estado: 'SOLICITADO'};
+  const [f, sl, pu] = String(x.fsp || '0//').split('/'), olts = tgOlts(), conHecho = hecho || x.estado !== 'SOLICITADO';
+  const {o, cerrar} = ventana(hecho ? 'Registrar cambio hecho' : nuevo ? 'Nueva solicitud de previas' : 'Editar cambio', `<div class="mbody">
+    <label style="margin-top:0">RFC</label><input id="tgRfc" inputmode="numeric" value="${esc(x.rfc)}" placeholder="380038">
+    <label>OLT</label><input id="tgOlt" list="dlTgOlt" value="${esc(x.olt)}" autocapitalize="characters" placeholder="Elige o escribe la OLT"><datalist id="dlTgOlt">${olts.map(v => `<option value="${esc(v)}">`).join('')}</datalist>
+    <div class="row"><div><label>Sitio</label><input id="tgSit" value="${esc(x.sitio)}" autocapitalize="characters"></div><div><label>CMS del sitio</label><input id="tgCms" value="${esc(x.cms)}" inputmode="numeric"></div></div>
+    <div class="hint" id="tgSitH"></div>
+    <label>F/S/P (frame / slot / puerto)</label><div class="row"><input id="tgF" inputmode="numeric" value="${esc(f || '0')}" aria-label="Frame"><input id="tgS" inputmode="numeric" value="${esc(sl || '')}" aria-label="Slot" placeholder="slot"><input id="tgP" inputmode="numeric" value="${esc(pu || '')}" aria-label="Puerto" placeholder="puerto"></div>
+    ${nuevo ? '<label class="chk" style="margin-top:12px"><input type="checkbox" id="tgYa"> El cambio ya se hizo (capturar OT, OS y serie)</label>' : ''}
+    <div id="tgHechoB" ${conHecho ? '' : 'hidden'}>
+      <div class="row"><div><label>OT</label><input id="tgOt" inputmode="numeric" value="${esc(x.ot)}"></div><div><label>OS</label><input id="tgOs" value="${esc(x.os)}" autocapitalize="characters"></div></div>
+      <label>Número de serie del GBIC clase D</label><div class="row"><input id="tgSer" value="${esc(x.serie)}" autocapitalize="characters" placeholder="Escanea o escribe"><button type="button" class="btn ghost sm" id="tgScan" style="flex:0 0 auto;width:auto">📷 Escanear</button></div>
+      <div class="hint" id="tgSerH"></div></div>
+    <label>Nota (opcional)</label><input id="tgNota" value="${esc(x.nota || '')}">
+    <div class="hint" id="tgAviso"></div><div class="hint err" id="tgErr"></div></div>`, `<button class="btn" id="tgOk">${hecho ? 'Guardar cambio hecho' : nuevo ? 'Guardar y armar script' : 'Guardar'}</button>`);
+  const q = k => o.querySelector(k), num = k => q(k).value.replace(/\D/g, ''), err = t => { q('#tgErr').textContent = t; };
+  const ya = () => hecho || (!nuevo && x.estado !== 'SOLICITADO') || (q('#tgYa') && q('#tgYa').checked);
+  if(q('#tgYa')) q('#tgYa').onchange = () => { q('#tgHechoB').hidden = !q('#tgYa').checked; };
+  const sitio = () => { const s = tgSitioDe(q('#tgOlt').value.trim());
+    if(s){ q('#tgSit').value = s.sitio; q('#tgCms').value = s.cms || ''; q('#tgSitH').textContent = `Del catálogo: ${s.sitio} · CMS ${s.cms || '—'} · OLTs ${(s.olts || []).join(', ')}`; }
+    else q('#tgSitH').textContent = q('#tgOlt').value.trim() ? 'Esta OLT no está en el catálogo de sitios: escribe sitio y CMS y se agrega al guardar.' : ''; };
+  q('#tgOlt').addEventListener('change', sitio); q('#tgOlt').addEventListener('input', () => { if(tgSitioDe(q('#tgOlt').value.trim())) sitio(); });
+  if(nuevo || !x.sitio) sitio();
+  const revisa = () => { const s = tgSerie(q('#tgSer').value), fsp = `${num('#tgF') || '0'}/${num('#tgS')}/${num('#tgP')}`, olt = MAY(q('#tgOlt').value.trim()), av = [];
+    const otroP = TG.cambios.find(y => y.id !== x.id && MAY(y.olt) === olt && y.fsp === fsp && olt && num('#tgS') && num('#tgP'));
+    if(otroP) av.push(`Ya hay un cambio en ${olt} ${fsp} (${(TG_EST[otroP.estado] || [otroP.estado])[0].toLowerCase()}${otroP.rfc ? ', RFC ' + otroP.rfc : ''}).`);
+    let sh = '';
+    if(s && ya()){ const usado = TG.cambios.find(y => y.id !== x.id && y.serie === s && y.estado !== 'SOLICITADO'), g = TG.gbics.find(y => y.serie === s);
+      sh = usado ? `<span style="color:var(--err)">Ese GBIC ya se usó en ${esc(usado.olt)} ${esc(usado.fsp)}.</span>` : g ? `En stock${g.reserva ? ' · reserva ' + esc(g.reserva) : ''}${g.entregadoA ? ' · entregado a ' + esc(g.entregadoA) : ''}` : '<span style="color:var(--warn)">No está en el stock: se guarda igual (sin reserva).</span>'; }
+    q('#tgSerH').innerHTML = sh; q('#tgAviso').innerHTML = av.map(t => `<span style="color:var(--warn)">${esc(t)}</span>`).join('<br>'); return {otroP}; };
+  o.querySelectorAll('input').forEach(i => i.addEventListener('input', revisa)); revisa();
+  q('#tgScan').onclick = async () => { const v = await escanearCodigo(new Set(tgDisponibles().map(g => g.serie))); if(v){ q('#tgSer').value = v; revisa(); } };
+  q('#tgOk').onclick = async () => {
+    const fsp = `${num('#tgF') || '0'}/${num('#tgS')}/${num('#tgP')}`, olt = MAY(q('#tgOlt').value.trim()), serie = tgSerie(q('#tgSer').value), hechoYa = ya();
+    if(!q('#tgRfc').value.trim() && !x.incompleto) return err('Escribe el RFC.');
+    if(!olt) return err('Escribe la OLT.');
+    if(!/^\d+\/\d+\/\d+$/.test(fsp)) return err('Completa slot y puerto.');
+    if(hechoYa && !serie) return err('Escanea o escribe el número de serie del GBIC.');
+    if(hechoYa && TG.cambios.some(y => y.id !== x.id && y.serie === serie && y.estado !== 'SOLICITADO')) return err('Ese GBIC ya está en otro cambio.');
+    const {otroP} = revisa();
+    if(otroP && !(await preguntar(`Ya hay un cambio registrado en ${olt} ${fsp}. ¿Guardar este de todos modos?`, 'Sí, guardar'))) return;
+    Object.assign(x, {rfc: MAY(q('#tgRfc').value.trim()), olt, fsp, sitio: MAY(q('#tgSit').value.trim()), cms: MAY(q('#tgCms').value.trim()), nota: q('#tgNota').value.trim(),
+      ot: hechoYa ? MAY(q('#tgOt').value.trim()) : '', os: hechoYa ? MAY(q('#tgOs').value.trim()) : '', serie: hechoYa ? serie : ''});
+    if(x.incompleto && x.rfc && x.olt && /^\d+\/\d+\/\d+$/.test(x.fsp)) x.incompleto = false;
+    if(nuevo) Object.assign(x, {id: uuid(), fechaSol: ahoraLocal(), ingNombre: USER.nombre, ingTel: USER.telefono || ''});
+    if(hechoYa && x.estado === 'SOLICITADO'){ x.estado = 'COLOCADO'; x.fecha = ahoraLocal(); }
+    // el sitio entra al catálogo (o se le agrega la OLT) si no estaba
+    if(P('tg') >= 4 && x.sitio && !tgSitioDe(olt)){ const s = TG.sitios.find(y => MAY(y.sitio) === x.sitio);
+      tgGuardar('sitios', s ? {...s, cms: s.cms || x.cms, olts: [...new Set([...(s.olts || []), olt])]} : {id: uuid(), sitio: x.sitio, cms: x.cms, olts: [olt]}); }
+    tgGuardar('cambios', x); cerrar(); pantallaTengiga(true);
+    if(nuevo && x.estado === 'SOLICITADO') setTimeout(() => { const txt = scriptTengiga(x);
+      const v = ventana('Solicitud de previas', `<div class="mbody"><pre class="wa">${esc(txt)}</pre><div class="hint">Mándalo al área que activa la previa. Cuando hagas el cambio, ábrelo y toca "Registrar cambio hecho".</div></div>`,
+        '<button class="btn ghost" id="tgmC" style="flex:.6">Copiar</button><button class="btn verde" id="tgmS">Compartir</button>');
+      v.o.querySelector('#tgmC').onclick = () => copiar(txt); v.o.querySelector('#tgmS').onclick = () => compartir(txt); }, 80);
+  };
+}
+function tgStock(nv){
+  const filas = {}, sinRes = '— sin reserva —';
+  const todos = [...TG.gbics.map(g => ({serie: g.serie, reserva: g.reserva || sinRes, llegada: g.llegada || '', g})),
+    ...TG.cambios.filter(c => c.serie && c.estado !== 'SOLICITADO' && !TG.gbics.some(g => g.serie === c.serie)).map(c => ({serie: c.serie, reserva: sinRes, llegada: ''}))];
+  todos.forEach(t => { const e = t.g ? tgEstadoGbic(t.g) : (tgCambioDe(t.serie) || {}).estado || 'COLOCADO', r = filas[t.reserva] = filas[t.reserva] || {reserva: t.reserva, llegada: t.llegada, total: 0, DISPONIBLE: 0, COLOCADO: 0, PORTAL: 0, REGRESADO: 0};
+    r.total++; r[e]++; if(t.llegada && (!r.llegada || t.llegada < r.llegada)) r.llegada = t.llegada; });
+  const rs = Object.values(filas).sort((a, b) => String(b.llegada).localeCompare(String(a.llegada))), disp = tgDisponibles().sort((a, b) => String(b.llegada).localeCompare(String(a.llegada)) || a.serie.localeCompare(b.serie));
+  $('#tgCuerpo').innerHTML = `<div class="card"><h2>Por reserva</h2><div class="hint" style="margin-top:0">Disponible: en stock. Falta portal: colocado sin registrar en el portal. Por regresar: en portal, falta regresar el GBIC retirado.</div>
+    ${rs.length ? rs.map(r => `<div class="item"><span class="nom"><b>${r.reserva === sinRes ? 'Sin reserva' : 'Reserva ' + esc(r.reserva)}</b><small>${r.llegada ? 'Llegó ' + esc(String(r.llegada).slice(0, 10)) + ' · ' : ''}${r.total} GBIC</small>
+      <small><span style="color:var(--ok);font-weight:700">${r.DISPONIBLE} disponible(s)</span> · <span style="${r.COLOCADO ? 'color:var(--warn);font-weight:700' : ''}">${r.COLOCADO} falta portal</span> · <span style="${r.PORTAL ? 'color:#8b5cf6;font-weight:700' : ''}">${r.PORTAL} por regresar</span> · ${r.REGRESADO} regresado(s)</small></span></div>`).join('') : '<div class="hint">Aún no hay GBIC en el stock.</div>'}
+    <div class="row" style="margin-top:10px">${nv >= 3 ? '<button class="btn sm" id="tgLleg">＋ Llegada de GBIC</button>' : ''}<button class="btn ghost sm" id="tgRepo">⬇️ Excel de reposición</button></div>
+    ${nv >= 4 ? '<label class="btn ghost sm" style="text-align:center;margin-top:8px">⬆️ Cargar historial (Excel de GBICS)<input type="file" id="tgHist" accept=".xlsx" hidden></label>' : ''}</div>
+    <div class="card"><h2>Disponibles (${disp.length})</h2>${disp.length ? disp.map(g => `<div class="item" data-tgg="${esc(g.id)}" style="${nv >= 3 ? 'cursor:pointer' : ''}"><span class="nom"><b>${esc(g.serie)}</b>
+      <small>${esc([g.reserva ? 'Reserva ' + g.reserva : 'Sin reserva', g.llegada ? 'llegó ' + g.llegada : '', g.entregadoA ? 'entregado a ' + g.entregadoA : 'con la coordinadora', g.nota].filter(Boolean).join(' · '))}${!demo() && g.subido !== g.actualizado ? ' · por enviar' : ''}</small></span></div>`).join('') : '<div class="hint">No hay GBIC disponibles.</div>'}</div>`;
+  const l = $('#tgLleg'); if(l) l.onclick = llegadaTG;
+  $('#tgRepo').onclick = () => { const {o} = ventana('Excel de reposición', '<div class="mbody"></div>');
+    const det = todos.map(t => { const cm = tgCambioDe(t.serie) || {}, e = t.g ? tgEstadoGbic(t.g) : cm.estado || 'COLOCADO';
+      return [t.reserva, String(t.llegada).slice(0, 10), t.serie, (TG_EST[e] || [e])[0], cm.olt || '', cm.fsp || '', cm.rfc || '', cm.ot || '', cm.os || '', String(cm.fecha || '').slice(0, 10), String(cm.portalFecha || '').slice(0, 10), String(cm.regresadoFecha || '').slice(0, 10), (t.g || {}).entregadoA || '']; })
+      .sort((a, b) => String(b[1]).localeCompare(String(a[1])) || String(a[2]).localeCompare(String(b[2])));
+    entregarArchivo(xlsxLibro([{hoja: 'Resumen', cab: ['RESERVA', 'LLEGADA', 'TOTAL', 'DISPONIBLES', 'COLOCADOS SIN PORTAL', 'EN PORTAL (POR REGRESAR)', 'REGRESADOS'], filas: rs.map(r => [r.reserva, String(r.llegada).slice(0, 10), r.total, r.DISPONIBLE, r.COLOCADO, r.PORTAL, r.REGRESADO]), anchos: [18, 12, 8, 12, 20, 24, 12]},
+      {hoja: 'GBIC', cab: ['RESERVA', 'LLEGADA', 'SERIE', 'ESTADO', 'OLT', 'F/S/P', 'RFC', 'OT', 'OS', 'FECHA CAMBIO', 'PORTAL', 'REGRESADO', 'ENTREGADO A'], filas: det, anchos: [18, 12, 20, 24, 16, 9, 10, 12, 14, 12, 11, 11, 20]}]),
+      `Reposicion GBIC ${hoyISO()}.xlsx`, o, {t: 'Excel listo', h: 'stock y uso por reserva'}); };
+  const h = $('#tgHist'); if(h) h.onchange = async () => { const f = h.files[0]; h.value = ''; if(f) cargarHistorialTG(f); };
+  if(nv >= 3) document.querySelectorAll('[data-tgg]').forEach(x => x.onclick = () => entregarTG(TG.gbics.find(g => g.id === x.dataset.tgg)));
+}
+function llegadaTG(){
+  const series = [];
+  const {o, cerrar} = ventana('Llegada de GBIC clase D', `<div class="mbody">
+    <div class="row"><div><label style="margin-top:0">Número de reserva</label><input id="tgRes" inputmode="numeric" placeholder="4597241"></div><div><label style="margin-top:0">Fecha de llegada</label><input id="tgFl" type="date" value="${hoyISO()}"></div></div>
+    <label>Números de serie (uno por renglón)</label><textarea id="tgSers" rows="6" autocapitalize="characters" placeholder="Escanea o pega la lista"></textarea>
+    <button type="button" class="btn ghost sm" id="tgScan2">📷 Escanear uno</button>
+    <div class="hint" id="tgCuenta"></div><div class="hint err" id="tgErr"></div></div>`, '<button class="btn" id="tgOk">Dar de alta</button>');
+  const q = k => o.querySelector(k);
+  const lee = () => { const l = [...new Set(q('#tgSers').value.split(/[\s,;]+/).map(tgSerie).filter(s => s.length >= 6))], ya = l.filter(s => TG.gbics.some(g => g.serie === s));
+    q('#tgCuenta').innerHTML = `${l.length} número(s) de serie${ya.length ? ` · <span style="color:var(--warn)">${ya.length} ya están en el stock y se omiten</span>` : ''}`; return l.filter(s => !ya.includes(s)); };
+  q('#tgSers').addEventListener('input', lee); lee();
+  q('#tgScan2').onclick = async () => { const v = await escanearCodigo(); if(v){ q('#tgSers').value = (q('#tgSers').value.trim() + '\n' + v).trim() + '\n'; lee(); } };
+  q('#tgOk').onclick = () => { const l = lee(), res = MAY(q('#tgRes').value.trim()).replace(/^RESERVA_?\s*/, '');
+    if(!res) return q('#tgErr').textContent = 'Escribe el número de reserva.';
+    if(!l.length) return q('#tgErr').textContent = 'Agrega al menos un número de serie nuevo.';
+    tgGuardar('gbics', l.map(s => ({id: 'g-' + s, serie: s, reserva: res, llegada: q('#tgFl').value || hoyISO(), entregadoA: '', nota: '', alta: USER.nombre})));
+    toast(`${l.length} GBIC dado(s) de alta`, 'ok'); cerrar(); pantallaTengiga(true); };
+}
+function entregarTG(g){
+  if(!g) return; const nombres = [...new Set((CFG.usuarios || []).filter(u => u.activo !== false).map(u => u.nombre).filter(Boolean))].sort();
+  const misma = tgDisponibles().filter(y => y.reserva === g.reserva && !y.entregadoA && y.id !== g.id);
+  const {o, cerrar} = ventana(g.serie, `<div class="mbody"><div class="hint" style="margin-top:0">${esc([g.reserva ? 'Reserva ' + g.reserva : 'Sin reserva', g.llegada ? 'llegó ' + g.llegada : ''].filter(Boolean).join(' · '))}</div>
+    <label>Entregado a</label><input id="tgA" list="dlTgA" value="${esc(g.entregadoA || '')}" autocapitalize="characters" placeholder="Vacío = sigue con la coordinadora"><datalist id="dlTgA">${nombres.map(n => `<option value="${esc(n)}">`).join('')}</datalist>
+    ${misma.length ? `<label class="chk"><input type="checkbox" id="tgTodos"> También los otros ${misma.length} disponibles de esta reserva sin entregar</label>` : ''}
+    <label>Nota</label><input id="tgN" value="${esc(g.nota || '')}"></div>`, '<button class="btn" id="tgOk">Guardar</button>');
+  const q = k => o.querySelector(k);
+  q('#tgOk').onclick = () => { const a = MAY(q('#tgA').value.trim()), lst = [{...g, entregadoA: a, entregadoFecha: a ? hoyISO() : '', nota: q('#tgN').value.trim()}];
+    if(q('#tgTodos') && q('#tgTodos').checked) misma.forEach(y => lst.push({...y, entregadoA: a, entregadoFecha: a ? hoyISO() : ''}));
+    tgGuardar('gbics', lst); cerrar(); pantallaTengiga(true); };
+}
+function tgSitios(nv){
+  const l = [...TG.sitios].sort((a, b) => a.sitio.localeCompare(b.sitio));
+  $('#tgCuerpo').innerHTML = `<div class="card"><h2>Sitios</h2><div class="hint" style="margin-top:0">Cada sitio con su CMS y sus OLTs. Al elegir la OLT en una solicitud, el sitio y el CMS se llenan solos.</div>
+    ${nv >= 4 ? `<div class="row" style="margin-top:8px"><button class="btn sm" id="tgSitN">＋ Sitio</button><label class="btn ghost sm" style="text-align:center">⬆️ Excel de sitios<input type="file" id="tgSitX" accept=".xlsx" hidden></label></div>
+      <div class="hint">El Excel lleva columnas SITIO, CMS y OLT (un renglón por OLT).</div>` : ''}</div>
+    <div class="card">${l.length ? l.map(s => `<div class="item" data-tgs="${esc(s.id)}" style="${nv >= 4 ? 'cursor:pointer' : ''}"><span class="nom"><b>${esc(s.sitio)}</b><small>CMS ${esc(s.cms || '—')} · ${esc((s.olts || []).join(', ') || 'sin OLT')}</small></span></div>`).join('') : '<div class="hint">Aún no hay sitios.</div>'}</div>`;
+  if(nv < 4) return;
+  $('#tgSitN').onclick = () => editarSitioTG(null);
+  document.querySelectorAll('[data-tgs]').forEach(x => x.onclick = () => editarSitioTG(TG.sitios.find(s => s.id === x.dataset.tgs)));
+  $('#tgSitX').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if(!f) return;
+    try{ const filas = await leerXlsx(new Uint8Array(await f.arrayBuffer())), cab = (filas[0] || []).map(v => sinAcento(MAY(v || '')).trim()), ix = n => cab.indexOf(n);
+      if(ix('SITIO') < 0 || ix('OLT') < 0) throw new Error('El Excel necesita las columnas SITIO y OLT (y CMS).');
+      const m = {}; filas.slice(1).forEach(r => { const s = MAY(r[ix('SITIO')] || '').trim(), o = MAY(r[ix('OLT')] || '').trim(); if(!s) return;
+        const x = m[s] = m[s] || {sitio: s, cms: '', olts: []}; if(ix('CMS') >= 0 && r[ix('CMS')] != null && r[ix('CMS')] !== '') x.cms = String(r[ix('CMS')]).trim(); if(o && !x.olts.includes(o)) x.olts.push(o); });
+      const lst = Object.values(m).map(x => { const y = TG.sitios.find(s => MAY(s.sitio) === x.sitio); return y ? {...y, cms: x.cms || y.cms, olts: [...new Set([...(y.olts || []), ...x.olts])]} : {id: uuid(), ...x}; });
+      if(!lst.length) throw new Error('No encontré sitios en el Excel.');
+      tgGuardar('sitios', lst); toast(`${lst.length} sitio(s) cargado(s)`, 'ok'); pantallaTengiga(true); }
+    catch(er){ toast(er.message || String(er), 'err'); } };
+}
+function editarSitioTG(s){
+  const x = s ? {...s} : {sitio: '', cms: '', olts: []};
+  const {o, cerrar} = ventana(s ? 'Editar sitio' : 'Nuevo sitio', `<div class="mbody"><label style="margin-top:0">Sitio</label><input id="tsN" value="${esc(x.sitio)}" autocapitalize="characters">
+    <label>CMS</label><input id="tsC" value="${esc(x.cms || '')}" inputmode="numeric">
+    <label>OLT 1</label><input id="tsO1" list="dlTsO" value="${esc((x.olts || [])[0] || '')}" autocapitalize="characters"><label>OLT 2 (si tiene)</label><input id="tsO2" list="dlTsO" value="${esc((x.olts || [])[1] || '')}" autocapitalize="characters">
+    <datalist id="dlTsO">${tgOlts().map(v => `<option value="${esc(v)}">`).join('')}</datalist><div class="hint err" id="tsE"></div></div>`, '<button class="btn" id="tsOk">Guardar</button>');
+  const q = k => o.querySelector(k);
+  q('#tsOk').onclick = () => { const n = MAY(q('#tsN').value.trim()), ol = [q('#tsO1').value, q('#tsO2').value].map(v => MAY(v.trim())).filter(Boolean);
+    if(!n) return q('#tsE').textContent = 'Escribe el sitio.';
+    const otra = TG.sitios.find(y => y.id !== x.id && (y.olts || []).some(v => ol.includes(MAY(v)))); if(otra) return q('#tsE').textContent = `Esa OLT ya está en el sitio ${otra.sitio}.`;
+    tgGuardar('sitios', {...x, id: x.id || uuid(), sitio: n, cms: MAY(q('#tsC').value.trim()), olts: [...new Set(ol)]}); cerrar(); pantallaTengiga(true); };
+}
+// Historial: el Excel "GBICS CLASE D" (hojas "Detalles gbics utilizados" y "control"), una sola vez
+const fechaExcel = v => { if(typeof v === 'number' && v > 20000){ const d = new Date(Math.round((v - 25569) * 864e5)); return d.toISOString().slice(0, 16); }
+  const t = String(v || '').trim(); const m = t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : t.slice(0, 16); };
+function historialTG(det, ctl){
+  const cab = f => (f || []).map(v => sinAcento(MAY(v == null ? '' : v)).trim());
+  const cc = cab(ctl[0]), cd = cab(det[0]), ic = n => cc.indexOf(n), id = n => cd.indexOf(n);
+  if(ic('SN') < 0 || id('SN') < 0) throw new Error('No reconozco el Excel: falta la columna SN en las hojas "control" o "Detalles gbics utilizados".');
+  const conocidas = [ic('FECHA DE LLEGADA'), ic('SN'), ic('STATUS'), ic('GBICS UTILIZADOS'), ic('GBICS DISPONIBLES')];
+  const ctlF = ctl.slice(1).map(r => { const serie = tgSerie(r[ic('SN')]); if(!serie) return null;
+    const notas = r.map((v, i) => conocidas.includes(i) || v == null || typeof v === 'number' ? '' : String(v).trim()).filter(Boolean);
+    const res = (notas.join(' ').match(/RESERVA_?\s*(\d+)/i) || [])[1] || '', os = (notas.find(n => /^OS[-\s]?\d+/i.test(n)) || '').toUpperCase().replace(/\s+/g, '');
+    return {serie, llegada: String(fechaExcel(r[ic('FECHA DE LLEGADA')]) || '').slice(0, 10), status: MAY(r[ic('STATUS')] || '').trim(), res, os, portal: notas.some(n => /PORTAL/i.test(n)), notas: notas.filter(n => !/^OS[-\s]?\d+/i.test(n) && !/RESERVA/i.test(n))};
+  }).filter(Boolean);
+  const resLote = {}; ctlF.forEach(x => { if(x.res && x.llegada) resLote[x.llegada] = x.res; }); ctlF.forEach(x => { if(!x.res) x.res = resLote[x.llegada] || ''; });
+  const ultimo = ctlF.map(x => x.llegada).filter(Boolean).sort().pop() || '', porSerie = Object.fromEntries(ctlF.map(x => [x.serie, x]));
+  const estado = (serie, fecha) => { const x = porSerie[serie]; const ll = x ? x.llegada : ''; return (ll ? ll === ultimo : String(fecha || '').slice(0, 10) >= ultimo) ? 'PORTAL' : 'REGRESADO'; };
+  const cambios = [], vistos = new Set();
+  det.slice(1).forEach(r => { const serie = tgSerie(r[id('SN')]); if(!serie || vistos.has(serie)) return; vistos.add(serie);
+    const olt = MAY(r[id('OLT')] || '').trim(), sl = r[id('SLOT')], pu = r[id('PORT')], fsp = sl != null && sl !== '' && pu != null && pu !== '' ? `0/${Math.round(+sl)}/${Math.round(+pu)}` : '';
+    const rfc = r[id('RFC')] == null || r[id('RFC')] === '' ? '' : String(typeof r[id('RFC')] === 'number' ? Math.round(r[id('RFC')]) : r[id('RFC')]).trim(), fecha = fechaExcel(r[id('MARCA TEMPORAL')]), s = tgSitioDe(olt), x = porSerie[serie] || {};
+    cambios.push({id: 'h-' + serie, serie, olt, fsp, rfc, sitio: s ? s.sitio : '', cms: s ? s.cms : '', ot: '', os: x.os || '', fechaSol: fecha, fecha, estado: estado(serie, fecha), historico: true,
+      incompleto: !rfc || !olt || !fsp, nota: ['Historial', ...(x.notas || [])].join(' · ')}); });
+  ctlF.filter(x => !vistos.has(x.serie) && (x.status !== 'DISPONIBLE' || x.portal || x.os)).forEach(x => { vistos.add(x.serie);
+    cambios.push({id: 'h-' + x.serie, serie: x.serie, olt: '', fsp: '', rfc: '', sitio: '', cms: '', ot: '', os: x.os, fechaSol: '', fecha: '', estado: estado(x.serie, x.llegada), historico: true, incompleto: true,
+      nota: ['Historial: usado sin datos del cambio', ...x.notas].join(' · ')}); });
+  const gbics = [...ctlF.map(x => ({id: 'g-' + x.serie, serie: x.serie, reserva: x.res, llegada: x.llegada, entregadoA: '', nota: ''})),
+    ...cambios.filter(c => !porSerie[c.serie]).map(c => ({id: 'g-' + c.serie, serie: c.serie, reserva: '', llegada: '', entregadoA: '', nota: 'Del historial: no venía en la hoja control'}))];
+  return {cambios, gbics, ultimo};
+}
+async function cargarHistorialTG(f){
+  try{ const buf = new Uint8Array(await f.arrayBuffer()), det = await leerXlsx(buf, 'Detalles gbics utilizados'), ctl = await leerXlsx(buf, 'control');
+    const h = historialTG(det, ctl), cs = h.cambios.filter(c => !TG.cambios.some(y => y.serie === c.serie)), gs = h.gbics.filter(g => !TG.gbics.some(y => y.serie === g.serie));
+    const disp = gs.filter(g => !h.cambios.some(c => c.serie === g.serie)).length, cuenta = e => cs.filter(c => c.estado === e).length;
+    if(!cs.length && !gs.length) return toast('Ese historial ya está cargado.', 'warn');
+    if(!(await preguntar(`Se cargan ${gs.length} GBIC (${disp} disponibles) y ${cs.length} cambios: ${cuenta('PORTAL')} en portal por regresar (última reserva, llegada ${h.ultimo || '—'}) y ${cuenta('REGRESADO')} regresados. ${cs.filter(c => c.incompleto).length} quedan con datos incompletos para completarlos después. ¿Cargar?`, 'Cargar historial'))) return;
+    tgGuardar('gbics', gs); tgGuardar('cambios', cs); toast('Historial cargado', 'ok'); pantallaTengiga(true);
+  }catch(e){ toast(e.message || String(e), 'err'); }
+}
 /* ===== Catálogos (administrador e ingeniero de red) =====
    Clusters y OLT (hoja CATALOGOS ENUM), coberturas (KMZ con el contorno de cada zona) y las listas de la app.
    Nada se borra: lo que se quita queda "desactivado" (no sale al capturar; los registros viejos conservan su texto). */
@@ -7611,24 +7994,26 @@ function panelPrev(){
     <div class="dcol2" style="margin-top:12px"><div><h3>OTs del mes por cuadrilla</h3>${ots.length ? barrasH(Object.entries(porCua).sort((a, b) => b[1] - a[1])) : '<div class="hint">Sin OTs este mes.</div>'}</div>
     <div><h3>IDR</h3><div class="dnums"><button class="dnum ${ab.length ? 'warn' : 'ok'}" onclick="ir('#idr')"><b>${ab.length}</b><span>Por atender</span></button><button class="dnum ${venc ? 'err' : 'ok'}" onclick="ir('#idr')"><b>${venc}</b><span>Fuera de plazo</span></button></div></div></div>`;
 }
+// 0.48.0: en la presentación y en "ver como" cada rol simulado guarda su propio orden (antes compartían el del usuario base)
+const kTab = k => k + (USER && USER.simulado ? '.' + USER.rol + (USER.area === 'PREVENTIVO' ? '.P' : '') : '');
 function ordenTablero(){
-  const disp = panelesDisponibles(), p = PREFS.get(), ocultos = (p.ocultos || []).filter(k => disp.includes(k));
-  const orden = (p.orden || []).filter(k => disp.includes(k)); disp.forEach(k => { if(!orden.includes(k)) orden.push(k); });
+  const disp = panelesDisponibles(), p = PREFS.get(), ocultos = (p[kTab('ocultos')] || []).filter(k => disp.includes(k));
+  const orden = (p[kTab('orden')] || []).filter(k => disp.includes(k)); disp.forEach(k => { if(!orden.includes(k)) orden.push(k); });
   return {orden, ocultos};
 }
 function tableroEscritorio(accesos){
   const {orden, ocultos} = ordenTablero(), vis = orden.filter(k => !ocultos.includes(k));
   const pers = `<div class="dpers"><span class="hint">Arrastra los paneles por ${svgIe('asa')} para acomodarlos; ${svgIe('x')} los oculta.</span>
     ${ocultos.map(k => `<button class="chip add" onclick="mostrarPanel('${k}')">${svgIe('mas')} ${esc(PANELES[k].t)}</button>`).join('')}
-    ${(PREFS.get().orden || ocultos.length) ? `<button class="chip" onclick="restablecerTablero()">Restablecer</button>` : ''}</div>`;
+    ${(PREFS.get()[kTab('orden')] || ocultos.length) ? `<button class="chip" onclick="restablecerTablero()">Restablecer</button>` : ''}</div>`;
   return pers + `<div class="dash" id="dash">${vis.map(k => `<section class="panel${PANELES[k].ancho ? ' ancho' : ''}" data-p="${k}">
     <div class="ph"><span class="asa" draggable="true" title="Arrastrar para acomodar">${svgIe('asa')}</span><b>${esc(PANELES[k].t)}</b>
     <button class="px" title="Ocultar este panel" onclick="ocultarPanel('${k}')">${svgIe('x')}</button></div>${contenidoPanel(k, accesos)}</section>`).join('')}</div>`;
 }
-function guardarOrden(orden){ PREFS.set({...PREFS.get(), orden}); }
-function ocultarPanel(k){ const p = PREFS.get(); PREFS.set({...p, ocultos: [...new Set([...(p.ocultos || []), k])]}); redibujarQuieto(); }
-function mostrarPanel(k){ const p = PREFS.get(); PREFS.set({...p, ocultos: (p.ocultos || []).filter(x => x !== k)}); redibujarQuieto(); }
-function restablecerTablero(){ const p = PREFS.get(); delete p.orden; delete p.ocultos; PREFS.set(p); router(); }
+function guardarOrden(orden){ PREFS.set({...PREFS.get(), [kTab('orden')]: orden}); }
+function ocultarPanel(k){ const p = PREFS.get(), c = kTab('ocultos'); PREFS.set({...p, [c]: [...new Set([...(p[c] || []), k])]}); redibujarQuieto(); }
+function mostrarPanel(k){ const p = PREFS.get(), c = kTab('ocultos'); PREFS.set({...p, [c]: (p[c] || []).filter(x => x !== k)}); redibujarQuieto(); }
+function restablecerTablero(){ const p = PREFS.get(); delete p[kTab('orden')]; delete p[kTab('ocultos')]; PREFS.set(p); router(); }
 function activarTablero(){
   const d = $('#dash'); if(!d) return; let arr = null;
   d.querySelectorAll('.asa').forEach(a => a.addEventListener('dragstart', e => { arr = a.closest('.panel'); arr.classList.add('arrastrando');
