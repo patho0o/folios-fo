@@ -435,7 +435,7 @@ const localStorage = !PRESENTACION ? window.localStorage : (() => {
 })();
 const IDB_DEMO = PRESENTACION ? 'nodo-presentacion' : 'folios-fo-demo';
 const API_URL = 'https://script.google.com/macros/s/AKfycbzI9uNq8muKRdLWnrY6StHGs8bfSvacPbXsOTxjHJPNpU4ZHK_CaRrfD4PDAmNcbt-kHQ/exec';            // URL de la implementación de Apps Script (termina en /exec). Vacío = modo demo.
-const APP_VERSION = '0.48.1';
+const APP_VERSION = '0.48.3';
 const HORAS_EDICION = 48;      // horas que un técnico puede corregir su folio
 const CENTRO_MAPA = [20.66, -105.24];   // donde abre el mapa si aún no hay coordenadas
 const DIAS_HISTORIAL = 30;     // los folios ya enviados se borran del teléfono después de estos días (siguen en Sheets)
@@ -1127,8 +1127,8 @@ function entradasMenu(){                 // menú lateral de escritorio: lo mism
 function pintarLado(logged){
   const l = $('#lado'); document.body.classList.toggle('conlado', logged); l.classList.toggle('hidden', !logged); if(!logged){ l.innerHTML = ''; return; }
   const h = location.hash || '#', raiz = '#' + (h.slice(1).split('/')[0] || ''), alias = {'#ver':'#folios', '#editar':'#folios', '#doc2n':'#docs', '#docfol':'#docs', '#pdoc':'#docs', '#proyecto':'#proyectos', '#inc':'#proyectos', '#inv':'#inventario'};
-  const act = alias[raiz] || raiz;
-  l.innerHTML = `<div class="marca">NODO<small>${esc(USER.nombre)}</small></div>` + entradasMenu().map(([k, ic, t]) => k === '-' ? `<div class="sep">${esc(ic)}</div>`
+  const ent = entradasMenu(), act = ent.some(e => e[0] === raiz) ? raiz : alias[raiz] || raiz;     // 0.48.3: si la sección tiene su propia entrada (Por documentar), se marca esa
+  l.innerHTML = `<div class="marca">NODO<small>${esc(USER.nombre)}</small></div>` + ent.map(([k, ic, t]) => k === '-' ? `<div class="sep">${esc(ic)}</div>`
     : `<a data-l="${k}" class="${k === act ? 'on' : ''}">${t ? (([k2, c2]) => icono(k2, c2, 18))(ICO_TABLERO[ic] || [ic, 'currentColor']) : ''}<span>${esc(t)}</span></a>`).join('');
   l.querySelectorAll('[data-l]').forEach(a => a.onclick = () => { const k = a.dataset.l; if(k === 'mapa') return mapaDocs(); if(k === act && raiz === k) return; ir(k); });
 }
@@ -2870,7 +2870,8 @@ async function apiDoc(accion, datos){
         if(aj){ const q = docNorm_(aj.qr || x.qr); if(!q || !/\d{3,}/.test(q)) return; x.qr = q; if(isFinite(+aj.lat) && isFinite(+aj.lng) && +aj.lat && +aj.lng){ x.lat = +aj.lat; x.lng = +aj.lng; } }
         const c = cercanos(x), liga = aj && aj.liga !== undefined && aj.liga !== 'auto' ? (s.lista.some(y => y.id === aj.liga && y.estado === 'PENDIENTE') ? aj.liga : '') : (c[0] && c[0].m <= RADIO_LIGA ? c[0].id : '');
         try{ const r = docAplicar_(s.lista, {id: 'fol-' + x.id, qr: x.qr, lat: x.lat, lng: x.lng, cluster: x.cluster, origen: 'FOLIO ' + x.folio, tipo: '2N', liga, deFolio: true}, USER, ahora, {});
-          if(x.tecnicos) r.quien = String(x.tecnicos).split(' , ')[0]; n++; }catch(e){} });
+          if(x.tecnicos) r.quien = String(x.tecnicos).split(' , ')[0];
+          if(aj && aj.ing) ['ingenieria', 'olt', 'frame', 'slot', 'puerto', 'core', 'pos', 'fibra'].forEach(k => { const v = MAY(aj.ing[k] == null ? '' : aj.ing[k]).trim(); if(v) r[k] = v; }); n++; }catch(e){} });
       return {hechos: n};
     }
     if(accion === 'docs') return {lista: admDocs() || P('docVer') >= 1 ? s.lista : s.lista.filter(x => x.estado === 'PENDIENTE' || docMio(x)), capas:s.capas};
@@ -3032,6 +3033,23 @@ function parseIng(s){
     base: t.slice(0, t.length - (m[5] ? ('-' + m[5] + '-' + m[6] + m[7]).length : m[7].length))};   // la ingeniería del 1N que lo alimenta
 }
 const fibraIng = i => !i ? '' : String(i.byp && i.byp.length ? i.byp[i.byp.length - 1] : i.fib != null ? i.fib : i.der);
+// 0.48.3: siglas de la ingeniería por OLT. Se guardan en Catálogos → Clusters y OLT (cambian por distrito); si no hay, las de Puerto Vallarta
+const SIGLAS_BASE = [[/^IXTAPA/, 'MRI'], [/^VALLARTA/, 'MAL'], [/^MEZCALES/, 'NVA'], [/^BUCERIAS/, 'BUC'], [/^PUNTAMITA/, 'PMI']];
+const siglasBase = olt => { const k = MAY(olt || '').replace(/[^A-Z0-9]/g, ''), h = SIGLAS_BASE.find(([re]) => re.test(k)); return h ? h[1] : ''; };
+const siglasOlt = olt => { const k = tgOltL(olt); if(!k) return '';
+  for(const c of Object.values(CFG.clusters || {})){ const e = Object.entries(c.siglas || {}).find(([o, v]) => v && tgOltL(o) === k); if(e) return MAY(e[1]).trim(); }
+  return siglasBase(k); };
+const clusterCat = cl => { const t = sinAcento(MAY(cl || '')).trim(); return Object.keys(CFG.clusters || {}).find(k => sinAcento(MAY(k)) === t) || Object.keys(CFG.clusters || {}).find(k => t && t.startsWith(sinAcento(MAY(k)))) || ''; };
+const oltsDe = (cl, actual) => { const c = (CFG.clusters || {})[clusterCat(cl)]; return [...new Set([...(c && c.olts || []).map(tgOltL), ...tgOltsCat(), ...(actual ? [tgOltL(actual)] : [])].filter(Boolean))]; };
+const selOlt = (attr, cl, actual) => `<select ${attr}><option value="">— Elige la OLT —</option>${oltsDe(cl, actual).map(v => `<option value="${esc(v)}" ${v === tgOltL(actual) ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>`;
+// Al escribir la ingeniería se llenan Dir. core, POS y fibra; al elegir la OLT, si la ingeniería está vacía, se ponen sus siglas
+function ligarIng(o, k){
+  const ing = o.querySelector(k.ing), olt = o.querySelector(k.olt);
+  const llenar = () => { const q = parseIng(ing.value); if(!q) return;
+    [[k.core, q.core], [k.pos, q.pos], [k.fibra, fibraIng(q)]].forEach(([sel, v]) => { const e = sel && o.querySelector(sel); if(e && v != null) e.value = String(v); }); };
+  ing.addEventListener('input', llenar);
+  if(olt) olt.addEventListener('change', () => { const sg = siglasOlt(olt.value); if(sg && /^[A-Z]*-?$/.test(MAY(ing.value).trim())) ing.value = sg + '-'; });
+}
 const brazoDoc = x => MAY(x.brazo || (x.carpeta || '').split(' / ').filter(c => !/GAZA|NIVEL|CONSTRUC/i.test(c)).pop() || '').trim();
 // Derivación: su ingeniería es la del 1N que alimenta su brazo (se toma de un 2N del mismo brazo)
 function ingDe(x, lista){
@@ -3076,7 +3094,7 @@ function pantallaDocs(sinBajar){
       <button class="btn sec" id="dBajar">⬇️ Descargar KMZ actualizado</button>
       <button class="btn sec" id="dXlsQr">⬇️ Excel de QR de 2N</button></div>` : ''}
    </div><div class="card"><h2>${ciego ? 'Lo que has documentado' : ancho ? 'Cierres' : 'Documentados'}</h2>${ciego ? '<div class="hint" style="margin-top:0">Tus cierres y los de tu cuadrilla. Al cerrar un folio, el cierre que tocaste se documenta solo y se liga al 2N pendiente más cercano.</div>' : ''}
-     ${ancho ? `<div class="dfil"><input id="dBus" placeholder="Buscar QR, título, brazo, cluster o quién"><select id="fCl"><option value="">Todos los clusters</option>${[...new Set(v.map(x => x.cluster).filter(Boolean))].sort().map(c => `<option>${esc(c)}</option>`).join('')}</select>
+     ${ancho ? `<div class="dfil"><input id="dBus" placeholder="Buscar QR, ingeniería, brazo, cluster o quién"><select id="fCl"><option value="">Todos los clusters</option>${[...new Set(v.map(x => x.cluster).filter(Boolean))].sort().map(c => `<option>${esc(c)}</option>`).join('')}</select>
         <select id="fBr"><option value="">Todos los brazos</option>${[...new Set(v.map(x => x.brazo).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es', {numeric:true})).map(c => `<option>${esc(c)}</option>`).join('')}</select>
         <select id="fTi"><option value="">2N, 1N y derivación</option><option value="2N">2N</option><option value="1N">1N</option><option value="DERIVACION">Derivación</option></select>
         <select id="fEs"><option value="DOCUMENTADO">Documentados</option><option value="PENDIENTE">Pendientes del KMZ</option><option value="">Todos</option></select></div>`
@@ -3084,13 +3102,14 @@ function pantallaDocs(sinBajar){
   let orden = ['fecha', -1];
   const tabla = () => {                    // escritorio: tabla con filtros
     const q = MAY($('#dBus').value).trim(), cl = $('#fCl').value, br = $('#fBr').value, ti = $('#fTi').value, es = $('#fEs').value;
-    const col = {qr: x => x.qr || '', tit: x => tituloDoc(x) || '', tipo: x => x.tipo || '2N', brazo: x => x.brazo || '', cluster: x => x.cluster || '', quien: x => x.quien || '', fecha: x => String(x.fecha || x.actualizado || '')};
+    const ingTab = x => x.ingenieria || (parseIng(x.titulo) ? x.titulo : '') || ingDe(x) || '';    // 0.48.3: la columna es la ingeniería
+    const col = {qr: x => x.qr || '', tit: x => ingTab(x), tipo: x => x.tipo || '2N', brazo: x => x.brazo || '', cluster: x => x.cluster || '', quien: x => x.quien || '', fecha: x => String(x.fecha || x.actualizado || '')};
     const l = v.filter(x => (!es || x.estado === es) && (!cl || x.cluster === cl) && (!br || x.brazo === br) && (!ti || (x.tipo || '2N') === ti)
-        && (!q || MAY([x.qr, tituloDoc(x), x.brazo, x.cluster, x.quien, x.nombreKmz].join(' ')).includes(q)))
+        && (!q || MAY([x.qr, tituloDoc(x), x.ingenieria, x.brazo, x.cluster, x.quien, x.nombreKmz].join(' ')).includes(q)))
       .sort((a, b) => orden[1] * String(col[orden[0]](a)).localeCompare(String(col[orden[0]](b)), 'es', {numeric:true}));
     const th = (k, t) => `<th data-o="${k}">${t}${orden[0] === k ? (orden[1] > 0 ? ' ▲' : ' ▼') : ''}</th>`;
-    $('#dLista').innerHTML = `<div class="hint" style="margin:0 0 6px">${l.length} cierre(s)${l.length > 500 ? ' · se muestran los primeros 500' : ''}</div><div style="overflow:auto;max-height:calc(100vh - 260px)"><table class="tdoc"><thead><tr>${th('qr', 'QR')}${th('tit', 'Título')}${th('tipo', 'Tipo')}${th('brazo', 'Brazo')}${th('cluster', 'Cluster')}${th('quien', 'Elaboró')}${th('fecha', 'Fecha')}<th>Estado</th></tr></thead><tbody>
-      ${l.slice(0, 500).map(x => `<tr data-id="${esc(x.id)}"><td><b>${esc(x.qr || '—')}</b></td><td>${esc(tituloDoc(x) || x.nombreKmz || '')}</td><td>${esc(nomCierre(x) || '2N')}${x.capacidad ? ' ' + esc(x.capacidad) : ''}</td><td>${esc(x.brazo || '')}</td><td>${esc(x.cluster || '')}</td>
+    $('#dLista').innerHTML = `<div class="hint" style="margin:0 0 6px">${l.length} cierre(s)${l.length > 500 ? ' · se muestran los primeros 500' : ''}</div><div style="overflow:auto;max-height:calc(100vh - 260px)"><table class="tdoc"><thead><tr>${th('qr', 'QR')}${th('tit', 'Ingeniería')}${th('tipo', 'Tipo')}${th('brazo', 'Brazo')}${th('cluster', 'Cluster')}${th('quien', 'Elaboró')}${th('fecha', 'Fecha')}<th>Estado</th></tr></thead><tbody>
+      ${l.slice(0, 500).map(x => `<tr data-id="${esc(x.id)}"><td><b>${esc(x.qr || '—')}</b></td><td>${esc(ingTab(x))}</td><td>${esc(nomCierre(x) || '2N')}${x.capacidad ? ' ' + esc(x.capacidad) : ''}</td><td>${esc(x.brazo || '')}</td><td>${esc(x.cluster || '')}</td>
         <td>${esc(x.quien || '')}</td><td>${x.estado === 'PENDIENTE' ? '' : esc(fmtFecha(local(x.fecha || x.actualizado || new Date())).slice(0, 10))}</td>
         <td>${x.estado === 'PENDIENTE' ? '<span class="p">Pendiente</span>' : x._local ? `<span class="p">${x.error ? 'error' : 'por enviar'}</span>` : '<span class="ok">✓</span>'}</td></tr>`).join('')}</tbody></table></div>`;
     $('#dLista').querySelectorAll('[data-o]').forEach(t => t.onclick = () => { orden = [t.dataset.o, orden[0] === t.dataset.o ? -orden[1] : 1]; tabla(); });
@@ -3332,13 +3351,14 @@ function editarIng(x){
     ${x.tipo === 'DERIVACION' ? '' : campo('titulo', 'Título', auto ? auto + ' (calculado)' : 'Se calcula con la ingeniería')}
     ${x.tipo === '1N' ? `<label>Posiciones del 1N</label><div class="chips" id="iCap"><button type="button" class="chip ${cap !== '16' ? 'on' : ''}" data-v="8">1:8</button><button type="button" class="chip ${cap === '16' ? 'on' : ''}" data-v="16">1:16</button></div>
       <div class="hint">Se usa para numerar los 2N que cuelgan de este 1N.</div>` : ''}
-    ${x.tipo === 'DERIVACION' ? '' : `<div class="seccion" style="margin:12px 0 0">OLT</div>${campo('olt', 'OLT', 'Nombre de la OLT')}
+    ${x.tipo === 'DERIVACION' ? '' : `<div class="seccion" style="margin:12px 0 0">OLT</div><label>OLT</label>${selOlt('data-ing="olt"', x.cluster, x.olt)}
     <div class="row">${['frame', 'slot', 'puerto'].map(k => `<div style="flex:1"><label>${k === 'frame' ? 'Frame' : k === 'slot' ? 'Slot' : 'Puerto'}</label><input data-ing="${k}" inputmode="numeric" value="${esc(x[k] || '')}"></div>`).join('')}</div>
     <div class="row">${[['core', 'Dir. core', i && i.core], ['pos', 'POS', i && i.pos], ['fibra', 'Fibra que conecta', i && (i.fib != null ? i.fib : i.der)]].map(([k, t, ph]) => `<div style="flex:1"><label>${t}</label><input data-ing="${k}" inputmode="numeric" value="${esc(x[k] || '')}" placeholder="${ph != null && ph !== false ? esc(String(ph)) : ''}"></div>`).join('')}</div>
-    <div class="hint">Dir. core, POS y fibra que conecta se toman de la ingeniería si los dejas vacíos.</div>`}
+    <div class="hint">Dir. core, POS y fibra que conecta se llenan al escribir la ingeniería; puedes corregirlos.</div>`}
     <div id="iErr" class="hint err"></div></div>`, `<button class="btn verde" id="iOk">Guardar</button>`);
   o.querySelectorAll('#iCap .chip').forEach(b => b.onclick = () => o.querySelectorAll('#iCap .chip').forEach(c => c.classList.toggle('on', c === b)));
-  o.querySelectorAll('[data-ing]').forEach(e => e.addEventListener('input', () => { const p = e.selectionStart; e.value = e.value.toUpperCase(); try{ e.setSelectionRange(p, p); }catch(er){} }));
+  if(x.tipo !== 'DERIVACION') ligarIng(o, {ing: '[data-ing="ingenieria"]', olt: '[data-ing="olt"]', core: '[data-ing="core"]', pos: '[data-ing="pos"]', fibra: '[data-ing="fibra"]'});
+  o.querySelectorAll('input[data-ing]').forEach(e => e.addEventListener('input', () => { const p = e.selectionStart; e.value = e.value.toUpperCase(); try{ e.setSelectionRange(p, p); }catch(er){} }));
   o.querySelector('#iOk').onclick = async () => {
     const ing = {}; o.querySelectorAll('[data-ing]').forEach(e => { ing[e.dataset.ing] = MAY(e.value).trim(); });
     const c = o.querySelector('#iCap .chip.on'); if(c) ing.cap1n = c.dataset.v;
@@ -3439,18 +3459,30 @@ function revisarDocFolio(x, listo){
     <label>Coordenadas</label><div class="row"><input id="rdCo" value="${esc(x.lat + ', ' + x.lng)}" inputmode="decimal"><a id="rdMapa" class="btn ghost sm" style="flex:0 0 auto;width:auto" target="_blank" rel="noopener" href="${esc(mapa(x.lat, x.lng))}">🗺️ Mapa</a></div>
     <label>Ligar a</label><select id="rdLiga">${ops.map(([v, t]) => `<option value="${esc(v)}" ${v === (x.liga || '') ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>
     <div class="hint">${cerca.length ? `2N pendientes del KMZ a ${RADIO_CERCA} m o menos, del más cercano al más lejano.` : `No hay 2N pendientes del KMZ a ${RADIO_CERCA} m; queda como cierre nuevo.`}</div>
+    <div class="seccion" style="margin:12px 0 0">Ingeniería (opcional)</div>
+    <label>OLT</label>${selOlt('id="rdOlt"', x.cluster, '')}
+    <label>Ingeniería</label><input id="rdIng" placeholder="Ej. NVA-5-25/1-1-1" autocapitalize="characters">
+    <div class="row">${[['rdF', 'Frame', '0'], ['rdS', 'Slot', ''], ['rdP', 'Puerto', '']].map(([i, t, v]) => `<div style="flex:1"><label>${t}</label><input id="${i}" inputmode="numeric" value="${v}"></div>`).join('')}</div>
+    <div class="hint">Dir. core, POS y fibra que conecta salen de la ingeniería.</div>
     <label>Motivo (solo si lo descartas)</label><input id="rdMot" placeholder="Ej. QR mal capturado, no es un 2N">
     <div class="hint err" id="rdErr"></div></div>`,
     '<button class="btn ghost" id="rdDes" style="flex:.6;color:var(--err)">Descartar</button><button class="btn verde" id="rdOk">Validar y documentar</button>');
   const q = k => o.querySelector(k), err = t => { q('#rdErr').textContent = t; };
   q('#rdCo').addEventListener('input', () => { const c = parseCoords(q('#rdCo').value); if(c) q('#rdMapa').href = mapa(c[0], c[1]); });
+  ligarIng(o, {ing: '#rdIng', olt: '#rdOlt'});
+  q('#rdIng').addEventListener('input', () => { const e = q('#rdIng'), p = e.selectionStart; e.value = e.value.toUpperCase(); try{ e.setSelectionRange(p, p); }catch(er){} });
   q('#rdOk').onclick = async () => {
     const qr = docNorm_(q('#rdQr').value), c = parseCoords(q('#rdCo').value);
     if(!qr || !/\d{3,}/.test(qr)) return err('Revisa el QR.');
     if(!c) return err('Revisa las coordenadas (latitud, longitud).');
+    const ingT = MAY(q('#rdIng').value).trim(), pi = parseIng(ingT), dig = k => q(k).value.replace(/\D/g, '');
+    if(ingT && !/^[A-Z]*-?$/.test(ingT) && !pi) return err('La ingeniería no se entiende. Ejemplo: NVA-5-25/1-1-1.');
+    const ing = {ingenieria: pi ? ingT : '', olt: q('#rdOlt').value, frame: dig('#rdF'), slot: dig('#rdS'), puerto: dig('#rdP')};
+    if(!ing.slot && !ing.puerto) ing.frame = '';
+    if(pi) Object.assign(ing, {core: String(pi.core), pos: String(pi.pos), fibra: fibraIng(pi)});
     if(!demo() && !navigator.onLine) return toast('Necesitas señal', 'warn');
     q('#rdOk').disabled = true; q('#rdOk').textContent = 'Documentando…';
-    try{ const j = await apiDoc('documentarDeFolios', {ids: [x.id], ajustes: {[x.id]: {qr, lat: c[0], lng: c[1], liga: q('#rdLiga').value}}});
+    try{ const j = await apiDoc('documentarDeFolios', {ids: [x.id], ajustes: {[x.id]: {qr, lat: c[0], lng: c[1], liga: q('#rdLiga').value, ing}}});
       if(!j.hechos) throw new Error('No se pudo documentar (¿QR repetido?). Revísalo en Documentación.');
       toast('Cierre documentado', 'ok'); cerrar(); await bajarDocs(); listo(); }
     catch(e){ err(e.message || String(e)); q('#rdOk').disabled = false; q('#rdOk').textContent = 'Validar y documentar'; }
@@ -6003,8 +6035,11 @@ const TG = {cambios: LS.get('tg.cambios', []), gbics: LS.get('tg.gbics', []), si
 const guardarTG = () => { LS.set('tg.cambios', TG.cambios); LS.set('tg.gbics', TG.gbics); LS.set('tg.sitios', TG.sitios); LS.set('tg.ajustes', TG.ajustes || {}); };
 const TG_EST = {SOLICITADO: ['Solicitado', 'var(--azul)'], COLOCADO: ['Colocado · falta portal', 'var(--warn)'], PORTAL: ['En portal · falta regresar', '#8b5cf6'], REGRESADO: ['Regresado', 'var(--ok)'], DISPONIBLE: ['Disponible', 'var(--ok)']};
 const tgSerie = v => MAY(v).replace(/[^A-Z0-9]/g, '');
-const tgOlts = () => [...new Set([...Object.values(CFG.clusters || {}).flatMap(c => c.olts || []), ...TG.sitios.flatMap(s => s.olts || [])].map(MAY).filter(Boolean))].sort();
-const tgSitioDe = olt => TG.sitios.find(s => (s.olts || []).map(MAY).includes(MAY(olt)));
+// 0.48.2: nombre de OLT sin espacios, guiones ni "_" sobrantes al final (MEZCALES_2_NAY_ = MEZCALES_2_NAY)
+const tgOltL = v => MAY(v == null ? '' : v).trim().replace(/[\s_\-]+$/, '');
+const tgOltsCat = () => [...new Set(Object.values(CFG.clusters || {}).flatMap(c => c.olts || []).map(tgOltL).filter(Boolean))].sort();
+const tgOlts = () => [...new Set([...tgOltsCat(), ...TG.sitios.flatMap(s => s.olts || []).map(tgOltL)].filter(Boolean))].sort();
+const tgSitioDe = olt => TG.sitios.find(s => (s.olts || []).map(tgOltL).includes(tgOltL(olt)));
 const tgCambioDe = serie => TG.cambios.find(c => c.serie && c.serie === serie && c.estado !== 'SOLICITADO');
 const tgEstadoGbic = g => { const c = tgCambioDe(g.serie); return c ? c.estado : 'DISPONIBLE'; };
 const tgDisponibles = () => TG.gbics.filter(g => tgEstadoGbic(g) === 'DISPONIBLE');
@@ -6062,19 +6097,21 @@ function pantallaTengiga(sinBajar){
 }
 // 0.48.1: uso de GBIC clase D: por OLT, por mes y puertos de una OLT
 const tgColocados = () => TG.cambios.filter(c => c.estado !== 'SOLICITADO' && c.serie);
-const tgPorOlt = () => { const m = {}; tgColocados().forEach(c => { const k = c.olt || 'SIN OLT'; m[k] = (m[k] || 0) + 1; }); return Object.entries(m).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])); };
+const tgPorOlt = () => { const m = {}; tgColocados().forEach(c => { const k = tgOltL(c.olt) || 'SIN OLT'; m[k] = (m[k] || 0) + 1; }); return Object.entries(m).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])); };
 const tgFspOrden = (a, b) => { const x = String(a).split('/').map(Number), y = String(b).split('/').map(Number); return (x[1] - y[1]) || (x[2] - y[2]) || String(a).localeCompare(String(b)); };
 function tgUso(){
   const col = tgColocados(), porOlt = tgPorOlt(), mm = {}, sinF = col.filter(c => !String(c.fecha || '').slice(0, 7)).length;
   col.forEach(c => { const k = String(c.fecha || '').slice(0, 7); if(k) mm[k] = (mm[k] || 0) + 1; });
   const meses = Object.entries(mm).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 12).map(([k, n]) => [NOM_MES(k), n]);
-  const o0 = sessionStorage.getItem('fo.tgOlt') || (porOlt[0] || [''])[0];
+  // 0.48.2: primero las OLT con GBIC (con su número) y luego las del catálogo en (0); sin las de Sitios; si la guardada ya no existe, la que más tiene
+  const cuenta = Object.fromEntries(porOlt), opc = [...porOlt.map(x => x[0]), ...tgOltsCat().filter(v => !(v in cuenta))];
+  const g0 = sessionStorage.getItem('fo.tgOlt'), o0 = opc.includes(g0) ? g0 : (opc[0] || '');
   $('#tgCuerpo').innerHTML = `<div class="card"><h2>GBIC clase D por OLT</h2><div class="hint" style="margin-top:0">${col.length} colocados en ${porOlt.length} OLT. Toca una barra para ver sus puertos.</div>
       <div id="tgBarOlt">${porOlt.length ? barrasH(porOlt) : '<div class="hint">Aún no hay GBIC colocados.</div>'}</div></div>
     <div class="card"><h2>Cambios por mes</h2>${meses.length ? barrasH(meses) : '<div class="hint">Sin cambios con fecha.</div>'}${sinF ? `<div class="hint">${sinF} cambio(s) del historial sin fecha no entran aquí.</div>` : ''}</div>
-    <div class="card"><h2>Puertos con GBIC clase D</h2><select id="tgUOlt">${[...new Set([...porOlt.map(x => x[0]), ...tgOlts()])].map(v => `<option value="${esc(v)}" ${v === o0 ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select><div id="tgUPu"></div></div>`;
+    <div class="card"><h2>Puertos con GBIC clase D</h2><select id="tgUOlt">${opc.map(v => `<option value="${esc(v)}" ${v === o0 ? 'selected' : ''}>${esc(v)} (${cuenta[v] || 0})</option>`).join('')}</select><div id="tgUPu"></div></div>`;
   const pintar = () => { const olt = $('#tgUOlt').value; sessionStorage.setItem('fo.tgOlt', olt);
-    const l = TG.cambios.filter(c => (c.olt || 'SIN OLT') === olt).sort((a, b) => tgFspOrden(a.fsp, b.fsp)), hechos = l.filter(c => c.estado !== 'SOLICITADO');
+    const l = TG.cambios.filter(c => (tgOltL(c.olt) || 'SIN OLT') === olt).sort((a, b) => tgFspOrden(a.fsp, b.fsp)), hechos = l.filter(c => c.estado !== 'SOLICITADO');
     $('#tgUPu').innerHTML = `<div class="hint">${hechos.length} puerto(s) con GBIC clase D${l.length > hechos.length ? ` · ${l.length - hechos.length} solicitado(s) por hacer` : ''}</div>` + (l.length ? l.map(c => `<div class="item" data-tgc="${esc(c.id)}" style="cursor:pointer"><span class="nom"><b>${esc(c.fsp || '¿F/S/P?')}</b>
       <small>${esc([c.serie, String(c.fecha || c.fechaSol || '').slice(0, 10), c.rfc ? 'RFC ' + c.rfc : ''].filter(Boolean).join(' · '))}</small></span>${tgBadge(c.estado)}</div>`).join('') : '<div class="hint">Esta OLT aún no tiene cambios.</div>');
     document.querySelectorAll('#tgUPu [data-tgc]').forEach(x => x.onclick = () => verCambioTG(TG.cambios.find(c => c.id === x.dataset.tgc))); };
@@ -6187,7 +6224,7 @@ function editarCambioTG(c, hecho, soloOtOs){
     else q('#tgSitH').textContent = q('#tgOlt').value.trim() ? 'Esta OLT no está en el catálogo de sitios: escribe sitio y CMS y se agrega al guardar.' : ''; };
   q('#tgOlt').addEventListener('change', sitio); q('#tgOlt').addEventListener('input', () => { if(tgSitioDe(q('#tgOlt').value.trim())) sitio(); });
   if(nuevo || !x.sitio) sitio();
-  const revisa = () => { const s = tgSerie(q('#tgSer').value), fsp = `${num('#tgF') || '0'}/${num('#tgS')}/${num('#tgP')}`, olt = MAY(q('#tgOlt').value.trim()), av = [];
+  const revisa = () => { const s = tgSerie(q('#tgSer').value), fsp = `${num('#tgF') || '0'}/${num('#tgS')}/${num('#tgP')}`, olt = tgOltL(q('#tgOlt').value), av = [];
     const otroP = TG.cambios.find(y => y.id !== x.id && MAY(y.olt) === olt && y.fsp === fsp && olt && num('#tgS') && num('#tgP'));
     if(otroP) av.push(`Ya hay un cambio en ${olt} ${fsp} (${(TG_EST[otroP.estado] || [otroP.estado])[0].toLowerCase()}${otroP.rfc ? ', RFC ' + otroP.rfc : ''}).`);
     let sh = '';
@@ -6197,7 +6234,7 @@ function editarCambioTG(c, hecho, soloOtOs){
   o.querySelectorAll('input').forEach(i => i.addEventListener('input', revisa)); revisa();
   q('#tgScan').onclick = async () => { const v = await escanearCodigo(new Set(tgDisponibles().map(g => g.serie))); if(v){ q('#tgSer').value = v; revisa(); } };
   q('#tgOk').onclick = async () => {
-    const fsp = `${num('#tgF') || '0'}/${num('#tgS')}/${num('#tgP')}`, olt = MAY(q('#tgOlt').value.trim()), serie = tgSerie(q('#tgSer').value), hechoYa = ya();
+    const fsp = `${num('#tgF') || '0'}/${num('#tgS')}/${num('#tgP')}`, olt = tgOltL(q('#tgOlt').value), serie = tgSerie(q('#tgSer').value), hechoYa = ya();
     if(!q('#tgRfc').value.trim() && !x.incompleto) return err('Escribe el RFC.');
     if(!olt) return err('Escribe la OLT.');
     if(!/^\d+\/\d+\/\d+$/.test(fsp)) return err('Completa slot y puerto.');
@@ -6282,7 +6319,7 @@ function tgSitios(nv){
       <div class="hint">El Excel lleva columnas SITIO, CMS y OLT (un renglón por OLT).</div>` : ''}</div>
     <div class="card"><h2>Ing. ejecutor del script</h2><div class="hint" style="margin-top:0">${tgIng().n ? esc(tgIng().n) + ' · ' + esc(telFmt(tgIng().t) || 'sin teléfono') : '<span style="color:var(--warn)">Sin capturar: el script sale sin nombre ni teléfono.</span>'}</div>
       ${nv >= 4 ? '<button class="btn ghost sm" id="tgIngE" style="margin-top:8px">Cambiar</button>' : ''}</div>
-    <div class="card">${l.length ? l.map(s => `<div class="item" data-tgs=""${esc(s.id)}" style="${nv >= 4 ? 'cursor:pointer' : ''}"><span class="nom"><b>${esc(s.sitio)}</b><small>CMS ${esc(s.cms || '—')} · ${esc((s.olts || []).join(', ') || 'sin OLT')}</small></span></div>`).join('') : '<div class="hint">Aún no hay sitios.</div>'}</div>`;
+    <div class="card">${l.length ? l.map(s => `<div class="item" data-tgs="${esc(s.id)}" style="${nv >= 4 ? 'cursor:pointer' : ''}"><span class="nom"><b>${esc(s.sitio)}</b><small>CMS ${esc(s.cms || '—')} · ${esc((s.olts || []).join(', ') || 'sin OLT')}</small></span></div>`).join('') : '<div class="hint">Aún no hay sitios.</div>'}</div>`;
   if(nv < 4) return;
   $('#tgSitN').onclick = () => editarSitioTG(null);
   $('#tgIngE').onclick = () => { const a = TG.ajustes || {};
@@ -6308,12 +6345,18 @@ function editarSitioTG(s){
   const {o, cerrar} = ventana(s ? 'Editar sitio' : 'Nuevo sitio', `<div class="mbody"><label style="margin-top:0">Sitio</label><input id="tsN" value="${esc(x.sitio)}" autocapitalize="characters">
     <label>CMS</label><input id="tsC" value="${esc(x.cms || '')}" inputmode="numeric">
     <label>OLT 1</label><input id="tsO1" list="dlTsO" value="${esc((x.olts || [])[0] || '')}" autocapitalize="characters"><label>OLT 2 (si tiene)</label><input id="tsO2" list="dlTsO" value="${esc((x.olts || [])[1] || '')}" autocapitalize="characters">
-    <datalist id="dlTsO">${tgOlts().map(v => `<option value="${esc(v)}">`).join('')}</datalist><div class="hint err" id="tsE"></div></div>`, '<button class="btn" id="tsOk">Guardar</button>');
+    <datalist id="dlTsO">${tgOlts().map(v => `<option value="${esc(v)}">`).join('')}</datalist><div class="hint err" id="tsE"></div></div>`,
+    (s ? '<button class="btn ghost" id="tsDel" style="color:var(--err)">Quitar sitio</button>' : '') + '<button class="btn" id="tsOk">Guardar</button>');
   const q = k => o.querySelector(k);
-  q('#tsOk').onclick = () => { const n = MAY(q('#tsN').value.trim()), ol = [q('#tsO1').value, q('#tsO2').value].map(v => MAY(v.trim())).filter(Boolean);
+  q('#tsOk').onclick = () => { const n = MAY(q('#tsN').value.trim()), ol = [q('#tsO1').value, q('#tsO2').value].map(tgOltL).filter(Boolean);
     if(!n) return q('#tsE').textContent = 'Escribe el sitio.';
-    const otra = TG.sitios.find(y => y.id !== x.id && (y.olts || []).some(v => ol.includes(MAY(v)))); if(otra) return q('#tsE').textContent = `Esa OLT ya está en el sitio ${otra.sitio}.`;
+    const otra = TG.sitios.find(y => y.id !== x.id && (y.olts || []).some(v => ol.includes(tgOltL(v)))); if(otra) return q('#tsE').textContent = `Esa OLT ya está en el sitio ${otra.sitio}.`;
     tgGuardar('sitios', {...x, id: x.id || uuid(), sitio: n, cms: MAY(q('#tsC').value.trim()), olts: [...new Set(ol)]}); cerrar(); pantallaTengiga(true); };
+  if(s) q('#tsDel').onclick = async () => {      // 0.48.2: quitar un sitio (solo admin); los cambios ya hechos no se tocan
+    if(!await preguntar(`¿Quitar el sitio ${s.sitio}? Los cambios ya registrados no se borran.`, 'Quitar')) return;
+    try{ if(!demo()) await api('guardarTengiga', {quitarSitios: [s.id]});
+      TG.sitios = TG.sitios.filter(y => y.id !== s.id); guardarTG(); cerrar(); toast('Sitio quitado', 'ok'); pantallaTengiga(true); }
+    catch(e){ q('#tsE').textContent = e.message || String(e); } };
 }
 // Historial: el Excel "GBICS CLASE D" (hojas "Detalles gbics utilizados" y "control"), una sola vez
 const fechaExcel = v => { if(typeof v === 'number' && v > 20000){ const d = new Date(Math.round((v - 25569) * 864e5)); return d.toISOString().slice(0, 16); }
@@ -6425,6 +6468,7 @@ function editarListaCat(k){
 }
 function editarClusters(){
   const cl = structuredClone(CFG.clusters || {});
+  Object.values(cl).forEach(c => { c.siglas = c.siglas || {}; (c.olts || []).forEach(x => { if(!c.siglas[x]) c.siglas[x] = siglasBase(x); }); });   // 0.48.3: precarga de siglas
   const {o, cerrar} = ventana('Clusters y OLT', `<div class="mbody"><div id="ccL"></div>
     <div class="row"><input id="ccNom" placeholder="Nombre de un cluster nuevo" autocapitalize="characters"><button type="button" class="btn sm sec" id="ccN" style="flex:0 0 auto;width:auto">＋ Agregar</button></div>
     <div class="hint">Un cluster nuevo necesita su contorno en Coberturas para que la app lo reconozca por coordenadas.</div><div id="ccErr" class="hint err"></div></div>`, '<button class="btn verde" id="ccG">Guardar</button>');
@@ -6432,8 +6476,10 @@ function editarClusters(){
     o.querySelector('#ccL').innerHTML = Object.keys(cl).sort().map(n => `<div class="card" style="margin:0 0 10px"><b>${esc(n)}</b>
       <div class="row"><div><label>Ciudad</label><input data-cc="${esc(n)}|ciudad" value="${esc(cl[n].ciudad || '')}" autocapitalize="characters"></div><div><label>Estado</label><input data-cc="${esc(n)}|estado" value="${esc(cl[n].estado || '')}" autocapitalize="characters"></div></div>
       <label>OLT</label><div class="chips">${(cl[n].olts || []).map((x, i) => `<button type="button" class="chip on" data-qo="${esc(n)}|${i}" title="Quitar">${esc(x)} ✕</button>`).join('') || '<span class="hint">Sin OLT</span>'}</div>
+      ${(cl[n].olts || []).length ? `<label>Siglas de la ingeniería</label>${(cl[n].olts || []).map(x => `<div class="row" style="align-items:center"><span style="flex:1">${esc(x)}</span><input data-sg="${esc(n)}|${esc(x)}" value="${esc((cl[n].siglas || {})[x] || '')}" placeholder="Ej. MRI" maxlength="6" autocapitalize="characters" style="flex:0 0 110px"></div>`).join('')}` : ''}
       <div class="row"><input data-no="${esc(n)}" placeholder="Nombre de la OLT nueva" autocapitalize="characters"><button type="button" class="btn sm sec" data-ao="${esc(n)}" style="flex:0 0 auto;width:auto">Agregar</button></div></div>`).join('');
     o.querySelectorAll('[data-cc]').forEach(i => i.oninput = () => { const [n, k] = i.dataset.cc.split('|'); cl[n][k] = MAY(i.value).trim(); });
+    o.querySelectorAll('[data-sg]').forEach(i => i.oninput = () => { const [n, x] = i.dataset.sg.split('|'); i.value = MAY(i.value).replace(/[^A-Z]/g, ''); (cl[n].siglas = cl[n].siglas || {})[x] = i.value; });
     o.querySelectorAll('[data-qo]').forEach(b => b.onclick = () => { const [n, i] = b.dataset.qo.split('|'); cl[n].olts.splice(+i, 1); pintar(); });
     o.querySelectorAll('[data-ao]').forEach(b => b.onclick = () => { const n = b.dataset.ao, i = o.querySelector(`[data-no="${CSS.escape(n)}"]`), v = MAY(i.value).replace(/\s+/g, '_').trim();
       if(!v) return; if(Object.values(cl).some(c => (c.olts || []).includes(v))) return toast('Esa OLT ya está en otro cluster'); (cl[n].olts = cl[n].olts || []).push(v); pintar(); });
