@@ -168,9 +168,9 @@ details.gr .cnt{margin-left:auto;font-weight:400;font-size:13px;color:var(--gris
 .mzoom button{width:44px;height:44px;border-radius:8px;border:1px solid #d5dbe0;background:#fff;font-size:22px;color:#1f5f99}
 .mqb{position:absolute;left:10px;bottom:22px;z-index:3;display:flex;gap:6px}.mqb button{border:1px solid #ccd;background:#fff;color:#1c2127;border-radius:8px;padding:6px 10px;font:inherit;font-size:13px;font-weight:650;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.18)}.mqb button.on{background:#1a73e8;color:#fff;border-color:#1a73e8}
 .mqp{position:absolute;left:10px;top:56px;bottom:64px;width:min(300px,calc(100% - 80px));z-index:3;background:rgba(255,255,255,.97);color:#1c2127;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.25);display:flex;flex-direction:column;font-size:13px;user-select:auto;-webkit-user-select:auto}
-.mqp input[type=search]{margin:8px;padding:7px 9px;border:1px solid #ccd;border-radius:7px;font:inherit;background:#fff;color:#1c2127;user-select:text;-webkit-user-select:text}.mqp .arb{overflow:auto;flex:1;padding:0 8px 8px}.mqp details{margin-left:10px}.mqp summary{cursor:pointer;padding:3px 0;list-style:none;display:flex;align-items:center;gap:6px}.mqp summary::-webkit-details-marker{display:none}
+.mqp input[type=search]{margin:8px;width:calc(100% - 16px);box-sizing:border-box;padding:7px 9px;border:1px solid #ccd;border-radius:7px;font:inherit;background:#fff;color:#1c2127;user-select:text;-webkit-user-select:text}.mqp .arb{overflow:auto;flex:1;padding:0 8px 8px}.mqp details{margin-left:10px}.mqp summary{cursor:pointer;padding:3px 0;list-style:none;display:flex;align-items:center;gap:6px}.mqp summary::-webkit-details-marker{display:none}
 .mqp summary::before{content:'▸';color:#888;width:10px}.mqp details[open]>summary::before{content:'▾'}.mqp .hoja{display:flex;align-items:center;gap:6px;padding:2px 0 2px 26px}.mqp input[type=checkbox]{margin:0;width:16px;height:16px}.mqp .n{color:#777;font-size:11.5px;margin-left:auto}.mqp a{cursor:pointer;color:#1a5fb4}.mqp .sw{width:10px;height:10px;border-radius:50%;display:inline-block}
-.mqp .solo{padding:6px 8px;border-top:1px solid #e3e3ea;display:flex;gap:8px;align-items:center}
+.mqp .todas{display:flex;align-items:center;gap:6px;padding:4px 0 4px 10px;border-bottom:1px solid #e3e3ea;margin-bottom:4px;font-weight:600}.mqp .solo{padding:6px 8px;border-top:1px solid #e3e3ea;display:flex;gap:8px;align-items:center}
 /* 0.49.2: en el teléfono el mapa usa toda la pantalla y las carpetas QR van abajo, sin taparlo */
 @media(max-width:700px){.velo:has(.mv){padding:6px}.modal.flot:has(.mv){height:calc(var(--vvh,100vh) - 12px);max-height:none}.modal.flot:has(.mv) .mv{flex:1;height:auto;min-height:45vh}
   .mqp.abajo{position:static;width:auto;max-height:34vh;margin:6px 8px 0;flex:none;box-shadow:none;border:1px solid var(--borde)}.mqp.abajo[hidden]{display:none}}
@@ -218,7 +218,7 @@ video.qr{width:100%;border-radius:12px;background:#000;max-height:60vh;object-fi
   main{max-width:1180px;padding:20px 28px 110px}
   .tablero{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
   .tablero .tile:last-child:nth-child(odd){grid-column:auto;flex-direction:column;align-items:flex-start}
-  .fab{bottom:24px;right:28px}
+  .fab,.fabs{bottom:24px;right:28px}
   .toast{top:76px}
   .toast.warn,.toast.err,.toast.ok{top:auto;bottom:28px}
   /* ventanas: cuadro centrado sobre un velo; las de mapa casi a pantalla completa */
@@ -260,9 +260,11 @@ table.tdoc tr.dn td:first-child{box-shadow:inset 3px 0 0 #ff9800}table.tdoc tr.d
 #nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;background:var(--sup);border-top:1px solid var(--borde);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
 #nav.hidden,#bar:not(.hidden) ~ #nav{display:none}
 #nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;color:var(--gris);font-size:11px;padding:6px 0;border-radius:10px}
-#nav button.on{color:var(--azul);font-weight:650}#nav button.hidden{display:none}
+#nav button{position:relative}#nav button.aviso::after{content:"";position:absolute;top:4px;left:calc(50% + 8px);width:10px;height:10px;border-radius:50%;background:var(--err);border:2px solid var(--sup)}#nav button.on{color:var(--azul);font-weight:650}#nav button.hidden{display:none}
 .fab{position:fixed;right:16px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:6;border:0;border-radius:999px;background:var(--azul);color:#fff;font-size:15px;font-weight:650;padding:14px 20px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
 :root[data-tema="oscuro"] .fab{background:#2a6db0}
+.fabs{position:fixed;right:16px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:6;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100vw - 32px)}.fabs .fab{position:static}
+.fab.sec{background:var(--sup);color:var(--azul);border:1.5px solid var(--azul)}:root[data-tema="oscuro"] .fab.sec{background:var(--sup);color:#8cc4ff}
 .kpis3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
 .kpi{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 6px;border-radius:14px;background:var(--sup);box-shadow:var(--sombra);cursor:pointer;border:1.5px solid transparent}
 .kpi.on{border-color:var(--azul)}.kpi{color:var(--txt);text-decoration:none}.kpi b{font-size:22px}.kpi span{font-size:12px;color:var(--gris)}
@@ -479,7 +481,7 @@ const localStorage = !PRESENTACION ? window.localStorage : (() => {
 })();
 const IDB_DEMO = PRESENTACION ? 'nodo-presentacion' : 'folios-fo-demo';
 const API_URL = 'https://script.google.com/macros/s/AKfycbzI9uNq8muKRdLWnrY6StHGs8bfSvacPbXsOTxjHJPNpU4ZHK_CaRrfD4PDAmNcbt-kHQ/exec';            // URL de la implementación de Apps Script (termina en /exec). Vacío = modo demo.
-const APP_VERSION = '0.49.2';
+const APP_VERSION = '0.49.4';
 const HORAS_EDICION = 48;      // horas que un técnico puede corregir su folio
 const CENTRO_MAPA = [20.66, -105.24];   // donde abre el mapa si aún no hay coordenadas
 const DIAS_HISTORIAL = 30;     // los folios ya enviados se borran del teléfono después de estos días (siguen en Sheets)
@@ -753,7 +755,8 @@ if(window.visualViewport){ const vv = window.visualViewport, ajusta = () => docu
   document.addEventListener('focusin', e => { if(e.target.matches && e.target.matches('.modal input, .modal textarea')) setTimeout(() => { try{ e.target.scrollIntoView({block: 'center'}); }catch(x){} }, 300); }); }
 const enFormulario = () => /^#(idr\/nuevo|doc2n|pdoc|inc\/nueva|prev\/(nueva|editar)|nuevo|editar)/.test(location.hash);   // no se redibujan al llegar datos                       // ventanas abiertas; "atrás" cierra la de arriba
 const nivel = () => (history.state && history.state.n) || 0;
-function ir(h){ history.pushState({n: nivel() + 1}, '', h || '#'); router(); }
+// 0.49.3: pantalla nueva abre arriba; con "atrás" se regresa a donde estabas (la altura se guarda en el historial)
+function ir(h){ try{ history.replaceState({...(history.state || {}), y: scrollY}, '', location.href); }catch(e){} history.pushState({n: nivel() + 1}, '', h || '#'); router(); scrollTo(0, 0); }
 function reemplazar(h){ history.replaceState({...(history.state||{}), n: nivel()}, '', h || '#'); router(); }
 function volver(def){ if(nivel() > 0) history.back(); else reemplazar(def); }
 let avisoSalir = false;
@@ -764,7 +767,7 @@ addEventListener('popstate', e => {
     setTimeout(() => { if(avisoSalir && history.state && history.state.raiz){ history.pushState({n:0, guardia:1}, '', location.href); } avisoSalir = false; }, 2000);
     return;
   }
-  router();
+  const y = e.state && e.state.y; router(); if(y) requestAnimationFrame(() => scrollTo(0, y)); else scrollTo(0, 0);
 });
 function abrirModal(alCerrar){ history.pushState({n: nivel(), modal:1}, '', location.href); MODALES.push(alCerrar); }
 function preguntar(msg, si='Sí', no='Cancelar'){
@@ -1197,15 +1200,46 @@ function pintarLado(logged){
     : `<a data-l="${k}" class="${k === act ? 'on' : ''}">${t ? (([k2, c2]) => icono(k2, c2, 18))(ICO_TABLERO[ic] || [ic, 'currentColor']) : ''}<span>${esc(t)}</span></a>`).join('');
   l.querySelectorAll('[data-l]').forEach(a => a.onclick = () => { const k = a.dataset.l; if(k === 'mapa') return mapaDocs(); if(k === act && raiz === k) return; ir(k); });
 }
+// 0.49.3: barra de abajo configurable: Inicio fijo + 3 botones a elegir entre las secciones del perfil (guardado por usuario)
+const NAV_CORTO = {'#nuevo': 'Nuevo', '#docs': 'Docs', '#docfol': 'Por doc.', '#proyectos': 'Proyectos', '#inventario': 'Inventario', '#masivas': 'Masivas', '#tengiga': 'TENGIGA', '#jumpeos': 'Jumpeos', '#reportes': 'Avisos', '#lev': 'Levant.', '#catalogos': 'Catálogos', '#ajustes': 'Ajustes'};
+const navIco = ic => (ICO_TABLERO[ic] || [EMO_ICO[ic] || ic])[0];
+const navOpc = () => { const v = new Set(); return entradasMenu().filter(e => e[0] !== '-' && e[0] !== '#' && !v.has(e[0]) && v.add(e[0])).map(([k, ic, t]) => [k, navIco(ic), NAV_CORTO[k] || t]); };
+function navDefecto(){
+  const ext = USER.rol === 'EXTERNO';
+  const tercero = P('mapa') ? ['mapa', 'mapa', 'Mapa'] : esPrev() && prevVisible() ? ['#prev', 'llave', 'Preventivo'] : P('folCap') && !ext ? ['#nuevo', 'mas', 'Nuevo'] : ['#docs', 'mapa', 'Docs'];   // 0.47.1: sin mapa, el botón lleva a capturar
+  const fol = !(ext || (esOficina() && !verFolios()) || (!verFolios() && !P('folCap')));
+  return [fol ? ['#folios', 'doc', 'Folios'] : null, tercero[0] === '#docs' && !puedeDoc() ? null : tercero, ['#ajustes', 'ajustes', 'Ajustes']];
+}
+function navBotones(){
+  const p = PREFS.get().nav, op = navOpc();
+  if(Array.isArray(p) && p.length === 3){ const l = p.map(k => op.find(o => o[0] === k)); if(l.every(Boolean)) return l; }
+  return navDefecto();
+}
+const ajustesEnNav = () => !!USER && navBotones().some(b => b && b[0] === '#ajustes') && !matchMedia('(min-width:1000px)').matches;
 function pintarNav(logged){
   try{ pintarLado(logged); }catch(e){}
   const n = $('#nav'); n.classList.toggle('hidden', !logged); if(!logged) return;
-  const h = location.hash, ext = USER.rol === 'EXTERNO', act = h.startsWith('#ajustes') ? '#ajustes' : /^#(folios|ver|editar)/.test(h) ? '#folios' : (h === '' || h === '#') ? '#' : '';
-  const tercero = P('mapa') ? ['mapa', 'mapa', 'Mapa'] : esPrev() && prevVisible() ? ['#prev', 'llave', 'Preventivo'] : P('folCap') && !ext ? ['#nuevo', 'mas', 'Nuevo'] : ['#docs', 'mapa', 'Docs'];   // 0.47.1: sin mapa, el botón lleva a capturar
-  [['#', 'casa', 'Inicio'], ['#folios', 'doc', 'Folios'], tercero, ['#ajustes', 'ajustes', 'Ajustes']].forEach(([k, ic, t], i) => { const b = n.children[i];
-    b.innerHTML = icono(ic, 'currentColor', 22) + `<span>${t}</span>`; b.classList.toggle('on', k === act); b.classList.toggle('hidden', (ext || (esOficina() && !verFolios())) && k === '#folios');
-    b.classList.toggle('hidden', (ext || (esOficina() && !verFolios()) || (!verFolios() && !P('folCap'))) && k === '#folios' || (k === '#docs' && !puedeDoc()));
-    b.onclick = () => { if(k === 'mapa') return mapaDocs(); if(k === act) return; if(k === '#') return (h === '' || h === '#') ? null : reemplazar(ext ? '#docs' : '#'); ir(k); }; });
+  const h = location.hash, ext = USER.rol === 'EXTERNO', raiz = '#' + ((h || '#').slice(1).split('/')[0] || '');
+  const alias = {'#ver': '#folios', '#editar': '#folios', '#doc2n': '#docs', '#pdoc': '#docs', '#proyecto': '#proyectos', '#inc': '#proyectos', '#inv': '#inventario'};
+  const bs = navBotones(), keys = bs.filter(Boolean).map(b => b[0]), act = (h === '' || h === '#') ? '#' : keys.includes(raiz) ? raiz : alias[raiz] || '';
+  [['#', 'casa', 'Inicio'], ...bs].forEach((e, i) => { const b = n.children[i]; b.classList.toggle('hidden', !e); if(!e){ b.onclick = null; return; } const [k, ic, t] = e;
+    b.dataset.nav = k; b.innerHTML = icono(ic, 'currentColor', 22) + `<span>${esc(t)}</span>`; b.classList.toggle('on', k === act);
+    b.onclick = () => { if(k === 'mapa') return mapaDocs(); if(k === act) return; if(k === '#') return (h === '' || h === '#') ? scrollTo({top: 0, behavior: 'smooth'}) : (reemplazar(ext ? '#docs' : '#'), scrollTo(0, 0)); ir(k); }; });
+  try{ pintarAvisoRep(); }catch(e){}
+}
+function elegirNav(){
+  const op = navOpc(), act = navBotones().filter(Boolean).map(b => b[0]);
+  let sel = act.filter(k => op.some(o => o[0] === k)).slice(0, 3);
+  const {o: v, cerrar} = ventana('Botones de abajo', `<div class="mbody"><div class="hint" style="margin-top:0">Inicio siempre va primero. Elige 3, en el orden en que los tocas.</div>
+    <div class="chips" id="nvOp" style="margin:8px 0">${op.map(([k, , t]) => `<button type="button" class="chip" data-nk="${esc(k)}">${esc(t)}</button>`).join('')}</div>
+    <div class="hint" id="nvH"></div></div>`, '<button class="btn" id="nvOk">Guardar</button><button class="btn ghost" id="nvDef">Como venía</button>', true);
+  const pinta = () => { v.querySelectorAll('[data-nk]').forEach(b => { const i = sel.indexOf(b.dataset.nk); b.classList.toggle('on', i >= 0); b.textContent = (i >= 0 ? (i + 1) + '. ' : '') + op.find(o => o[0] === b.dataset.nk)[2]; });
+    v.querySelector('#nvH').textContent = sel.length === 3 ? 'Quedará: ' + ['Inicio', ...sel.map(k => op.find(o => o[0] === k)[2])].join(' · ') + (sel.includes('#ajustes') ? '' : '. Ajustes queda en el engrane de arriba.') : `Faltan ${3 - sel.length}.`;
+    v.querySelector('#nvOk').disabled = sel.length !== 3; };
+  v.querySelectorAll('[data-nk]').forEach(b => b.onclick = () => { const k = b.dataset.nk; sel = sel.includes(k) ? sel.filter(x => x !== k) : sel.length < 3 ? [...sel, k] : sel; pinta(); });
+  v.querySelector('#nvOk').onclick = () => { PREFS.set({...PREFS.get(), nav: sel}); cerrar(); setTimeout(router, 80); toast('Botones guardados', 'ok'); };
+  v.querySelector('#nvDef').onclick = () => { const p = PREFS.get(); delete p.nav; PREFS.set(p); cerrar(); setTimeout(router, 80); toast('Botones como venían', 'ok'); };
+  pinta();
 }
 let ultimaRuta = null;
 matchMedia('(min-width:1000px)').addEventListener('change', () => { if(USER && !MODALES.length) router(); });
@@ -1233,7 +1267,7 @@ function rutaBase(){
   $('#bar').classList.add('hidden'); $('#bar').innerHTML=''; $('#fab').innerHTML = '';
   const logged = !!USER;
   $('#app').classList.toggle('ro', !!USER && /^#(proyecto|inc)/.test(location.hash) && !editaProy());    // proyectos de solo consulta
-  $('#btnSync').classList.toggle('hidden', !logged); $('#btnAjustes').classList.toggle('hidden', !logged || location.hash === '#ajustes'); try{ pintarAvisoRep(); }catch(e){}
+  $('#btnSync').classList.toggle('hidden', !logged); $('#btnAjustes').classList.toggle('hidden', !logged || location.hash === '#ajustes' || ajustesEnNav()); try{ pintarAvisoRep(); }catch(e){}
   $('#btnAtras').classList.add('hidden');
   pintarNav(logged);
   document.body.classList.toggle('entrada', !logged);
@@ -1583,8 +1617,8 @@ function pantallaInicio(){
   const folios = mi('#folios', '📄', verFolios() ? 'Folios de todos' : USER.cuadrilla ? 'Folios de mi cuadrilla' : 'Mis folios', 'Últimos 30 días');
   const docs = mi('#docs', '📍', 'Documentación', '2N, 1N y cierres de derivación', num(nd));
   const repT = mi('#informes', '📈', 'Reportes', verInformes() ? (P('semanal') ? 'Material por semana, avance, reporte GTB e IDR' : 'Avance, reporte GTB e IDR') : 'Material por semana (formato GTB)');
-  const tgT = () => mi('#tengiga', '⚡', 'TENGIGA', (d => `${d} GBIC disponible(s)` + (n => n ? ` · <span style="color:var(--warn)">${n} sin portal</span>` : '')(TG.cambios.filter(c => c.estado === 'COLOCADO').length))(tgDisponibles().length),
-    num(TG.cambios.filter(c => c.estado === 'SOLICITADO').length));
+  const tgT = () => (revisarTGInicio(), mi('#tengiga', '⚡', 'TENGIGA', (d => `${d} GBIC disponible(s)` + (n => n ? ` · <span style="color:var(--warn)">${n} sin portal</span>` : '')(TG.cambios.filter(c => c.estado === 'COLOCADO').length))(tgDisponibles().length),
+    num(TG.cambios.filter(c => c.estado === 'SOLICITADO').length)));
   const nAl = verInv() ? alertasInv().length : 0, nConf = USER.cuadrilla ? porConfirmar(USER.cuadrilla).length : 0;
   const inventario = verInv() ? mi('#inventario', '📦', 'Inventario', nAl ? `<span style="color:var(--err)">${nAl} material(es) bajo mínimo</span>` : 'Stock de almacén y cuadrillas', num(nAl))
     : mi('#inventario', '📦', 'Material de mi cuadrilla', nConf ? `<span style="color:var(--warn)">Tienes ${nConf} entrega(s) por confirmar</span>` : 'Lo que tienes y lo que has recibido', num(nConf));
@@ -1621,12 +1655,14 @@ function pantallaInicio(){
   } else if(esPrev() && prevVisible()){
     // 0.48.0: los contadores son de brazos del recorrido; "Por enviar" solo sale como aviso cuando hay algo pendiente
     const mes = PREV.ots.filter(o => o.cuadrilla === USER.cuadrilla && String(o.termino || '').startsWith(hoyISO().slice(0, 7))), pp = prevPorSubir() + (REC.marcas || []).length;
-    const bz = recsDelMes(hoyISO().slice(0, 7)).flatMap(r => r.brazos), hechos = bz.filter(b => b.estado === 'CONCLUIDO').length;
+    const rs = recsDelMes(hoyISO().slice(0, 7)), bz = rs.flatMap(r => r.brazos), hechos = bz.filter(b => b.estado === 'CONCLUIDO').length;
     cuerpo = `<button class="accion" onclick="ir('#prev/nueva')"><span class="ic">＋</span><span>Nueva OT preventiva<small>Fotos, material y script</small></span></button>
       ${pp ? `<div class="card" id="avisoPorEnviar" style="cursor:pointer;border-color:var(--warn);color:var(--warn);text-align:center;font-weight:600" onclick="ir('#prev')">⚠️ ${pp} por enviar · se envía al tener señal ›</div>` : ''}
-      <div class="kpis" style="margin-bottom:12px"><div class="card" style="cursor:pointer" onclick="ir('#prev')"><div class="big" style="color:var(--ok)">${hechos}</div><div class="hint">Brazos recorridos ›</div></div>
-        <div class="card" style="cursor:pointer" onclick="ir('#prev')"><div class="big" style="color:${bz.length - hechos ? 'var(--warn)' : 'var(--ok)'}">${bz.length - hechos}</div><div class="hint">Brazos por recorrer ›</div></div></div>
-      <div class="tablero">${mi('#idr', '📣', 'IDR por atender', idrAbiertos().length + ' anomalía(s)', num(idrAbiertos().length))}${mi('#prev', '🛠️', 'Recorrido y OTs', mes.length + ' OT(s) este mes' + (bz.length ? '' : ' · sin recorrido asignado'))}${USER.cuadrilla ? inventario : ''}</div>`;
+      <div class="card" id="recMes" style="cursor:pointer" onclick="ir('#prev')"><div class="row" style="align-items:center;margin:0"><h2 style="margin:0;flex:1">Recorrido del mes</h2>
+          ${rs.length ? '<button type="button" class="btn ghost sm" id="recMapa" style="flex:0 0 auto;width:auto;margin:0">🗺️ Mapa</button>' : ''}</div>
+        ${bz.length ? `<div style="height:8px;border-radius:4px;background:var(--fondo);overflow:hidden;margin:8px 0 6px"><div style="height:100%;width:${Math.round(hechos / bz.length * 100)}%;background:var(--ok)"></div></div>` : ''}
+        <div class="hint" style="margin:0">${bz.length ? `<b style="color:var(--txt)">${hechos} de ${bz.length}</b> brazos recorridos · ` : 'Sin recorrido asignado · '}${mes.length} OT(s) este mes ›</div></div>
+      <div class="tablero">${mi('#idr', '📣', 'IDR por atender', idrAbiertos().length + ' anomalía(s)', num(idrAbiertos().length))}${USER.cuadrilla ? inventario : ''}</div>`;
   } else {
     cuerpo = `${borrador}${P('folCap') ? `<button class="accion" onclick="ir('#nuevo')"><span class="ic">＋</span><span>Nuevo folio<small>Captura y manda el script</small></span></button>` : ''}
       ${kpis}<div class="tablero">${folios}${USER.cuadrilla && P('inv') ? inventario : ''}${puedeDoc() ? docs : ''}${idrVisible() ? mi('#idr', '📣', 'Reportar anomalía (IDR)', (n => n ? n + ' reporte(s) tuyo(s) sin atender' : 'Fibra holgada, gaza caída…')(idrAbiertos().length)) : ''}</div>`;
@@ -1639,6 +1675,7 @@ function pantallaInicio(){
    ${rol === 'TECNICO' || rol === 'AUXILIAR' ? '' : borrador}${tab ? tableroEscritorio(cuerpo) : cuerpo}
    <div class="pie">Versión ${APP_VERSION}</div>`;
   if(tab){ activarTablero(); PREFS.bajar(); }
+  const rm = $('#recMapa'); if(rm) rm.onclick = e => { e.stopPropagation(); const rs = recsDelMes(hoyISO().slice(0, 7)); if(rs.length === 1) mapaRecorrido(rs[0], hoyISO().slice(0, 7)); else ir('#prev'); };   // 0.49.4
   const bd = $('#bDesc'); if(bd) bd.onclick = async () => { if(await preguntar('¿Descartar el folio sin terminar?','Descartar')){ LS.del(CLAVE_BORRADOR()); router(); } };
 }
 
@@ -1755,6 +1792,48 @@ function leerEtr(t){
   t = String(t || ''); const h = t.match(/([\d.]+)\s*h/i), mi = t.match(/(\d+)\s*min/i);
   let tot = Math.round(((h ? parseFloat(h[1]) * 60 : 0) + (mi ? +mi[1] : 0)) / 5) * 5; if(t && !tot) tot = 5;
   return [Math.min(12, Math.floor(tot / 60)), tot % 60];
+}
+// 0.49.3: masiva con más de un daño (casos raros). m.danos = [{folio, causa, accion, etr, calibre, coord, qr, mat, mat3, nFotos}]; el daño 1 es el de la masiva.
+const FOTOS_DANO = {};      // evidencias en memoria para compartirlas con el texto (no se suben)
+const textoDano = (d, n) => [`*DAÑO ${n}*`, `Folio: ${d.folio || ''}`, `Causa del daño: ${d.causa || ''}`, `Acción correctiva: ${d.accion || ''}`, `Etr: ${d.etr || ''}`, `Capacidad de FO: ${d.calibre || ''}`,
+  `Coordenadas: ${d.coord || ''}`, `Numero QR: ${d.qr || ''}`, `Materiales a utilizar: ${d.mat || ''}`, 'EVIDENCIAS GEOREFERENCIADAS'].join('\n');
+function pintarDanos(m, cambio){
+  const box = document.getElementById('mDanos'); if(!box) return;
+  const ds = m.danos = Array.isArray(m.danos) ? m.danos : [], L = CFG.listas || {};
+  box.innerHTML = `${ds.map((d, i) => { const n = i + 2, k = m.id + '|' + i, nf = (FOTOS_DANO[k] || []).length;
+    return `<div class="dano" data-di="${i}"><div class="row" style="align-items:center"><h2 style="margin:0;flex:1">Daño ${n}</h2><button type="button" class="btn ghost sm" data-dx style="flex:0 0 auto;width:auto;color:var(--err)">Quitar</button></div>
+      <label>Folio</label><input data-dn="folio" inputmode="numeric" value="${esc(d.folio || '')}" placeholder="${esc(m.folio || '')}">
+      <label>Causa del daño</label><button type="button" class="selbtn" data-dc><span>${esc(d.causa || 'Toca para buscar')}</span><span class="ch">⌕</span></button>
+      <label>Acción correctiva</label><input data-dn="accion" value="${esc(d.accion || '')}" autocapitalize="characters" placeholder="SE ACOMODA Y SE REEMPALMA">
+      <div class="row"><div><label>ETR</label><input data-dn="etr" value="${esc(d.etr || '')}" placeholder="40 min"></div><div><label>Capacidad de FO</label><select data-dn="calibre"><option value=""></option>${CALIBRES.map(c => `<option ${c === d.calibre ? 'selected' : ''}>${c}</option>`).join('')}</select></div></div>
+      <label>Coordenadas</label><div class="row"><input data-dn="coord" inputmode="decimal" value="${esc(d.coord || '')}" placeholder="20.66447, -105.19942"><button type="button" class="btn sm sec" data-dgps style="flex:0 0 auto">📍 GPS</button></div>
+      <label>Número QR</label><div class="row"><input data-dn="qr" value="${esc(d.qr || '')}" autocapitalize="characters" placeholder="TP000000"><button type="button" class="btn sm sec" data-dqr style="flex:0 0 auto">📷</button></div>
+      <label>Materiales a utilizar</label><input data-dn="mat" value="${esc(d.mat || '')}" autocapitalize="characters" placeholder="Ej. 1 CIERRE, 20 M DE FO 24H">
+      <label>Material utilizado (al cerrar)</label><input data-dn="mat3" value="${esc(d.mat3 || '')}" autocapitalize="characters" placeholder="Igual que arriba si no cambió">
+      <button type="button" class="btn ghost sm" data-dfoto style="margin-top:10px">📷 Evidencias georreferenciadas${nf ? ` (${nf})` : ''}</button>
+      <div class="hint">Las fotos se mandan junto con el texto al compartir; no se guardan en el Sheets.</div>
+      <div class="row" style="margin-top:8px"><button type="button" class="btn ghost sm" data-dcop>Copiar</button><button type="button" class="btn verde sm" data-dsh>Compartir</button></div></div>`; }).join('<hr style="border:0;border-top:1px solid var(--borde);margin:14px 0">')}
+    ${P('mas') >= 2 ? `<button type="button" class="btn ghost" id="mDanoN" ${ds.length ? 'style="margin-top:12px"' : ''}>＋ Agregar otro daño</button>` : ''}
+    ${ds.length ? '' : '<div class="hint">Solo si en la misma masiva se encuentra un segundo daño.</div>'}`;
+  const guarda = () => { cambio(); };
+  const nuevo = box.querySelector('#mDanoN'); if(nuevo) nuevo.onclick = () => { ds.push({folio: '', causa: '', accion: '', etr: '', calibre: m.calibre || '', coord: '', qr: '', mat: '', mat3: ''}); guarda(); pintarDanos(m, cambio); };
+  box.querySelectorAll('.dano').forEach(el => { const i = +el.dataset.di, d = ds[i], k = m.id + '|' + i, n = i + 2, q = s => el.querySelector(s);
+    el.querySelectorAll('[data-dn]').forEach(inp => { const f = () => { let v = inp.value; if(['accion', 'mat', 'mat3', 'qr'].includes(inp.dataset.dn)) v = MAY(v);
+      if(inp.dataset.dn === 'coord'){ const c = parseCoords(v); if(c) v = inp.value = coordsTexto(c); } d[inp.dataset.dn] = v; guarda(); };
+      inp.addEventListener(inp.tagName === 'SELECT' ? 'change' : 'change', f); inp.addEventListener('input', e => { e.stopPropagation(); d[inp.dataset.dn] = inp.value; }); });
+    q('[data-dc]').onclick = () => elegirDeLista('Causa del daño', (L.CAUSA || []).filter(c => !SOLO_OPERACION.includes(canonCausa(c))), d.causa, v => { d.causa = v; q('[data-dc] span').textContent = v || 'Toca para buscar'; guarda(); });
+    q('[data-dgps]').onclick = () => { if(!navigator.geolocation) return toast('Este teléfono no da la ubicación', 'warn'); toast('Buscando ubicación…');
+      navigator.geolocation.getCurrentPosition(p => { d.coord = coordsTexto([p.coords.latitude, p.coords.longitude]); q('[data-dn="coord"]').value = d.coord; guarda(); }, () => toast('No se pudo leer el GPS', 'warn'), {enableHighAccuracy: true, timeout: 15000}); };
+    q('[data-dqr]').onclick = () => escanearQR(v => { d.qr = v; q('[data-dn="qr"]').value = v; guarda(); });
+    q('[data-dfoto]').onclick = () => { const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.multiple = true;
+      inp.onchange = async () => { const fs = [...inp.files]; if(!fs.length) return; FOTOS_DANO[k] = [...(FOTOS_DANO[k] || []), ...fs];
+        if(!d.coord){ for(const fl of fs){ const u = await ubicacionDeFoto(fl).catch(() => null); if(u && u.pos){ d.coord = coordsTexto(u.pos); break; } } }
+        d.nFotos = FOTOS_DANO[k].length; guarda(); pintarDanos(m, cambio); toast(`${fs.length} evidencia(s) lista(s)`, 'ok'); }; inp.click(); };
+    q('[data-dcop]').onclick = () => copiar(textoDano(d, n));
+    q('[data-dsh]').onclick = async () => { const txt = textoDano(d, n), fs = FOTOS_DANO[k] || []; await copiar(txt);
+      if(fs.length && navigator.canShare && navigator.canShare({files: fs})){ try{ await navigator.share({files: fs, text: txt}); }catch(e){} } else compartir(txt); };
+    q('[data-dx]').onclick = async () => { if(!(await preguntar(`¿Quitar el daño ${n}?`, 'Sí, quitar'))) return; ds.splice(i, 1); delete FOTOS_DANO[k]; guarda(); pintarDanos(m, cambio); };
+  });
 }
 // Lista larga con buscador: se escribe y van quedando las que coinciden
 function elegirDeLista(titulo, lista, actual, alElegir){
@@ -1961,7 +2040,8 @@ function pantallaMdr(){
   if($('#sClr')) $('#sClr').onclick = () => { MDR.sim = {extra: [], cond: new Set()}; pantallaMdr(); };
   $('#mdMapa').onclick = () => { const mx = Math.max(1, ...r.filas.map(f => f.c));
     const pts = r.filas.map(f => { const c = parseCoords(f.m.coordDanio || ''); return c && {lat: c[0], lng: c[1], color: f.m.condonada ? '#8a8a8a' : '#ff3b30', op: .45, r: 6 + 22 * Math.sqrt(f.c / mx),
-      info: `<b>${esc(f.m.folio || '')}</b> · ${f.c} clientes · ${esc(durTexto(Math.round(f.t)))}<br><span class="hint">${esc(f.m.causa || '')} · ${esc(f.m.olt || '')}</span>`}; }).filter(Boolean);
+      info: `<b>${esc(f.m.folio || '')}</b> · ${f.c} clientes · ${esc(durTexto(Math.round(f.t)))}<br><span class="hint">${esc(f.m.causa || '')} · ${esc(f.m.olt || '')}</span>`}; }).filter(Boolean)
+      .concat(r.filas.flatMap(f => (f.m.danos || []).map((d, i) => { const c = parseCoords(d.coord || ''); return c && {lat: c[0], lng: c[1], color: '#ff9500', op: .6, r: 7, info: `<b>${esc(f.m.folio || '')}</b> · daño ${i + 2}<br><span class="hint">${esc(d.causa || '')}</span>`}; }).filter(Boolean)));
     if(!pts.length) return toast('Las masivas del mes no tienen coordenadas');
     abrirMapa('', null, {soloVer: true, titulo: 'Masivas de ' + nm(mes), puntos: pts, hint: 'El tamaño es la cantidad de clientes.'}); };
   $('#cGuarda').onclick = async () => {
@@ -1987,14 +2067,15 @@ function exportarMdr(anio, todas){
   const filas = l.map(m => { const [f, sl, pu] = String(m.puerto || '').split('/'), ps = (m.pausas || []).filter(p => p.ini), t = minEfM(m);
     return [((m.folios || []).length > 1 ? m.folios.map(x => x.folio).join('/') : m.folio) || '', m.olt || '', f || '', sl || '', pu || '', cliM(m) - (+m.clientesEnlace || 0) - (+m.clientesTFE || 0), m.clientesEnlace || '', m.clientesTFE || '',
       fmtLarga(m.asignacion).slice(0, 10), NOM.at(+m.asignacion.slice(5, 7) - 1), sem(m.asignacion), fmtLarga(m.asignacion), ps.length ? 'TRUE' : 'FALSE', ps.length ? fmtLarga(ps[0].ini) : '', ps.length ? fmtLarga(ps.at(-1).fin) : '',
-      fmtLarga(m.horaFinal), Math.round(t * 100) / 100, Math.round(cliM(m) * t), (m.tecnicos || []).join(' , '), m.coordDanio || m.coordPunto || '', m.causa || '', m.descripcion || '', m.condonada ? 'SI' : ''];
+      fmtLarga(m.horaFinal), Math.round(t * 100) / 100, Math.round(cliM(m) * t), (m.tecnicos || []).join(' , '), m.coordDanio || m.coordPunto || '', m.causa || '', m.descripcion || '', m.condonada ? 'SI' : '',
+      (m.danos || []).map((d, i) => `DAÑO ${i + 2}: ${[d.causa, d.coord, d.qr].filter(Boolean).join(' · ')}`).join(' | ')];
   });
   const meses = [...new Set(l.map(m => mesDe(m.asignacion)))].sort(), ctl = meses.map(ms => { const r = calcMdr(ms, todas);
     return [NOM.at(+ms.slice(5, 7) - 1).toUpperCase(), r.cfg.base, r.cli, r.cond, (r.ind * 100).toFixed(2) + '%', r.cfg.indice.toFixed(2) + '%', (r.cumI * 100).toFixed(2) + '%', Math.round(r.min - r.minCond), r.prom.toFixed(2), r.horas.toFixed(2), r.cfg.horas, (r.cumT * 100).toFixed(2) + '%', r.restantes, r.bono]; });
   const {o} = ventana('Excel de la meta', '<div class="mbody"></div>');
   entregarArchivo(xlsxLibro([{hoja: `MDR ${anio} APP`, cab: ['SD', 'OLT', 'FRAME', 'SLOT', 'PORT', 'CLIENTES TP', 'CLIENTES EC', 'CLIENTES TFE', 'FECHA', 'MES', 'SEMANA', 'HORA DE INICIO', 'PAUSA', 'HORA INICIAL PAUSA', 'HORA FINAL PAUSA',
-      'HORA FINAL REPARACIÓN', 'TIEMPO EFECTIVO', 'CLIENTES POR MINUTOS', 'TECNICO QUE ATENDIO', 'CODE PLUS', 'CAUSA DE DAÑO', 'DESCRIPCION DE ACTIVIDAD', 'CONDONADA'], filas,
-      anchos: [16, 14, 7, 6, 6, 10, 10, 10, 11, 11, 8, 17, 8, 17, 17, 17, 10, 12, 22, 24, 24, 50, 10]},
+      'HORA FINAL REPARACIÓN', 'TIEMPO EFECTIVO', 'CLIENTES POR MINUTOS', 'TECNICO QUE ATENDIO', 'CODE PLUS', 'CAUSA DE DAÑO', 'DESCRIPCION DE ACTIVIDAD', 'CONDONADA', 'OTROS DAÑOS'], filas,
+      anchos: [16, 14, 7, 6, 6, 10, 10, 10, 11, 11, 8, 17, 8, 17, 17, 17, 10, 12, 22, 24, 24, 50, 10, 40]},
     {hoja: `CONTROL ${anio}`, cab: ['MES', 'BASE DE USUARIOS', 'CLIENTES AFECTADOS', 'CONDONADOS', 'INDICE DE FALLAS', 'META', 'CUMPLIMIENTO', 'MINUTOS AFECTADOS', 'MINUTOS PROMEDIO', 'HORAS PROMEDIO', 'META HORAS', 'CUMPLIMIENTO TIEMPO', 'CLIENTES RESTANTES', 'BONIFICACION'],
       filas: ctl, anchos: [12, 12, 12, 11, 11, 8, 12, 14, 12, 12, 10, 14, 13, 26]}]), `MDR ${anio} NODO.xlsx`, o, {t: 'Excel listo', h: 'mismo formato que tu MDR'});
 }
@@ -2251,10 +2332,13 @@ function pantallaMasiva(id){
      <label>ETR (tiempo estimado)</label><div class="row" id="mEtr">${(([h, mi]) => `<select id="mEtrH" aria-label="Horas">${Array.from({length: 13}, (_, i) => `<option value="${i}" ${i === h ? 'selected' : ''}>${i} h</option>`).join('')}</select>
        <select id="mEtrM" aria-label="Minutos">${[0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55].map(x => `<option value="${x}" ${x === mi ? 'selected' : ''}>${String(x).padStart(2, '0')} min</option>`).join('')}</select>`)(leerEtr(m.etr))}</div>
      <div class="hint" id="mEtrT">${m.etr ? 'En el mensaje: ' + esc(m.etr) : 'Elige horas y minutos.'}</div>
+     <div class="row" id="mEtrMas" style="margin-top:6px;flex-wrap:wrap">${[15, 30, 40, 60].map(x => `<button type="button" class="btn ghost sm" data-etrm="${x}" style="flex:0 0 auto;width:auto">+${x} min</button>`).join('')}</div>
+     <div class="hint" id="mEtrHist">${(m.etrHist || []).slice(-3).map(h => esc(`${fmtLarga(h.f)} · ${h.t}`)).join('<br>')}</div>
      <label>Capacidad de FO</label><select data-m="calibre">${op(CALIBRES, m.calibre)}</select>
      ${coord('coordDanio','Coordenadas del daño')}<label>Materiales a utilizar</label>${editorMat(2, m)}
      <label style="display:flex;align-items:center;gap:10px;color:var(--txt);font-size:15px;margin-top:12px"><input type="checkbox" id="mVarios" style="width:22px;height:22px" ${m.varios?'checked':''}> Más de un cierre afectado</label>
      <div id="mQrBox" class="${m.varios?'hidden':''}"><label>Número QR</label><div class="row"><input data-m="qr" id="mQr" value="${esc(m.qr||'')}" placeholder="TP000000" autocapitalize="characters"><button type="button" class="btn sm sec" id="mQrEsc" style="flex:0 0 auto;white-space:nowrap">📷 Escanear</button></div></div>`)}
+   <div class="card" id="mDanos"></div>
    ${etapa(3, '3. Cierre', `<label>Ubicación del daño (dirección)</label><div class="row"><input data-m="ubicacion" value="${esc(m.ubicacion||'')}" placeholder="se llena sola con las coordenadas del daño"><button type="button" class="btn sm sec" id="mDir" style="flex:0 0 auto" aria-label="Buscar dirección">📍</button></div><div class="hint" id="mDirH"></div>
      <label>Descripción de actividades</label><textarea data-m="descripcion">${esc(m.descripcion||'')}</textarea>
      <div class="row"><div><label>Potencia inicial</label><input data-m="potIni" list="dlPotM" value="${esc(m.potIni||'')}"></div><div><label>Potencia final</label><input data-m="potFin" list="dlPotM" value="${esc(m.potFin||'')}"></div></div>
@@ -2311,11 +2395,16 @@ function pantallaMasiva(id){
   document.querySelectorAll('#fm details[data-et]').forEach(d => { if(+d.dataset.et) d.querySelector('summary').insertAdjacentHTML('afterend', '<div class="hint warn hfalta" style="margin-top:0"></div>'); });
   pintaFaltan();
   fo.addEventListener('input', e => { const k = e.target.dataset.m; if(k){ m[k] = e.target.value; cambio(); } });
-  activarMat(m, cambio);
+  activarMat(m, cambio); pintarDanos(m, cambio);
   $('#mCausa').onclick = () => elegirDeLista('Causa del daño', (L.CAUSA||[]).filter(c => !SOLO_OPERACION.includes(canonCausa(c))), m.causa, v => { m.causa = v; $('#mCausa').firstElementChild.textContent = v || 'Toca para buscar'; cambio(); });
   const etr = () => { const h = +$('#mEtrH').value, mi = +$('#mEtrM').value;
     m.etr = [h ? `${h} hr${h > 1 ? 's' : ''}` : '', mi ? `${mi} min` : ''].filter(Boolean).join(' '); $('#mEtrT').textContent = m.etr ? 'En el mensaje: ' + m.etr : 'Elige horas y minutos.'; cambio(); };
   $('#mEtrH').onchange = etr; $('#mEtrM').onchange = etr;
+  document.querySelectorAll('#mEtrMas [data-etrm]').forEach(b => b.onclick = () => {      // 0.49.3: "actualizar ETR 40 min más"
+    const [h, mi] = leerEtr(m.etr), tot = Math.min(12 * 60 + 55, h * 60 + mi + +b.dataset.etrm), antes = m.etr || '0 min';
+    $('#mEtrH').value = String(Math.floor(tot / 60)); $('#mEtrM').value = String(tot % 60); etr();
+    m.etrHist = [...(m.etrHist || []), {f: ahoraLocal(), q: USER.nombre, t: `ETR +${b.dataset.etrm} min (${antes} → ${m.etr})`}].slice(-20);
+    $('#mEtrHist').innerHTML = m.etrHist.slice(-3).map(x => esc(`${fmtLarga(x.f)} · ${x.t}`)).join('<br>'); cambio(); toast('ETR: ' + m.etr, 'ok'); });
   $('#mQrEsc').onclick = () => escanearQR(v => { m.qr = v; $('#mQr').value = v; toast('QR leído: ' + v); cambio(); });
   // dirección del daño: se busca sola con las coordenadas (Google, desde el servidor)
   const dir = async (forzar) => { const h = $('#mDirH'), c = parseCoords(m.coordDanio || '');
@@ -4635,7 +4724,11 @@ function ubicaciones(){
 const cortoU = u => u === ALMACEN ? 'Almacén' : u.replace(/^CUADRILLA\s+/i, 'C');
 const tecnicoDe = c => { const t = (CFG.usuarios || []).find(u => u.cuadrilla === c && u.rol === 'TECNICO' && u.activo !== false);
   return t ? t.nombre.split(' ').slice(0, 2).join(' ') + ' · ' + cortoU(c) : c; };
-const nombreU = u => u === ALMACEN ? 'Almacén' : u.charAt(0) + u.slice(1).toLowerCase();
+// 0.49.3: la cuadrilla se identifica con el nombre de su técnico (sin auxiliar): "C3 · Juan", "Cuadrilla 3 · Juan Pérez"
+const tecsDeCuad = c => (CFG.usuarios || []).filter(u => u.rol === 'TECNICO' && u.activo !== false && u.nombre && MAY(u.cuadrilla || '') === MAY(c || ''));
+const nomTec = (c, largo) => { const t = tecsDeCuad(c); if(!t.length) return ''; const n = t[0].nombre.trim().split(/\s+/); return (largo ? n.slice(0, 2).join(' ') : n[0]) + (t.length > 1 ? ' +' + (t.length - 1) : ''); };
+const cortoUN = u => u === ALMACEN ? 'Almacén' : cortoU(u) + (nomTec(u) ? ' · ' + nomTec(u) : '');
+const nombreU = u => u === ALMACEN ? 'Almacén' : u.charAt(0) + u.slice(1).toLowerCase() + (nomTec(u, true) ? ' · ' + nomTec(u, true) : '');
 // Material de un folio, para descontarlo de su cuadrilla
 function consumoDeFolio(f){
   const d = f.d, tec = String(d['TECNICO QUE ATIENDE'] || '').split(',')[0].trim();
@@ -4748,7 +4841,7 @@ function pantallaInventario(sinBajar){
    ${al.length ? `<div class="card"><h2 style="color:var(--err)">${al.length} material(es) bajo mínimo</h2>${al.slice(0, 8).map(a => `<div class="item" data-ir="${esc(a.u)}" style="cursor:pointer"><span class="nom">${esc(a.m.n)}<small>${esc(nombreU(a.u))}</small></span><b style="color:var(--err)">${fmtQ(a.stock)}</b><span class="hint" style="margin:0">de ${fmtQ(a.min)}</span></div>`).join('')}
       ${al.length > 8 ? `<div class="hint">y ${al.length - 8} más.</div>` : ''}
       <button class="btn ghost sm" id="iAvisoWa" style="margin-top:8px">📤 Avisar por WhatsApp</button></div>` : ''}
-   <div class="tira" id="iUb">${us.map(x => `<button type="button" class="chip ${x === u ? 'on' : ''}" data-u="${esc(x)}">${esc(cortoU(x))}${stockDe(x).sinConteo ? ' <span class="punto" title="Sin conteo"></span>' : ''}</button>`).join('')}</div>
+   <div class="tira" id="iUb">${us.map(x => `<button type="button" class="chip ${x === u ? 'on' : ''}" data-u="${esc(x)}">${esc(cortoUN(x))}${stockDe(x).sinConteo ? ' <span class="punto" title="Sin conteo"></span>' : ''}</button>`).join('')}</div>
    <div class="card"><h2>${esc(nombreU(u))}</h2>
      <div class="hint ${st.sinConteo ? 'warn' : ''}" style="margin:0 0 6px">${st.sinConteo ? 'Sin conteo todavía.' : 'Último conteo: ' + esc(fmtFecha(local(st.conteo)).slice(0, 16))}</div>
      ${tablaStock(u)}${avisoPorConfirmar(u)}
@@ -4768,7 +4861,7 @@ function pantallaInventario(sinBajar){
   $('#iTodo').onclick = () => {
     const filas = MAT_CLAVE.filter(m => us.some(x => (stockDe(x).stock[m.k] || 0) !== 0)), sts = us.map(x => stockDe(x));
     ventana('Todo el inventario', `<div class="mbody" style="overflow:auto"><table style="border-collapse:collapse;font-size:13px;white-space:nowrap">
-      <tr style="color:var(--gris)"><td style="padding:6px 10px 6px 0">Material</td>${us.map(x => `<td style="padding:6px 8px;text-align:right">${esc(cortoU(x))}</td>`).join('')}<td style="padding:6px 8px;text-align:right"><b>Total</b></td></tr>
+      <tr style="color:var(--gris)"><td style="padding:6px 10px 6px 0">Material</td>${us.map(x => `<td style="padding:6px 8px;text-align:right">${esc(cortoUN(x))}</td>`).join('')}<td style="padding:6px 8px;text-align:right"><b>Total</b></td></tr>
       ${filas.map(m => `<tr style="border-top:1px solid var(--linea)"><td style="padding:7px 10px 7px 0">${esc(m.n)}${m.u === 'm' ? ' (m)' : ''}</td>${sts.map((s, i) => { const q = s.stock[m.k] || 0, min = minimosDe(us[i])[m.k];
           return `<td style="padding:7px 8px;text-align:right;color:${!s.sinConteo && min > 0 && q < min ? 'var(--err)' : 'inherit'}">${s.sinConteo && !q ? '—' : fmtQ(q)}</td>`; }).join('')}
         <td style="padding:7px 8px;text-align:right"><b>${fmtQ(sts.reduce((t, s) => t + (s.stock[m.k] || 0), 0))}</b></td></tr>`).join('')}</table>
@@ -4871,7 +4964,7 @@ function pantallaMovs(sinBajar){
   $('#titulo').textContent = 'Movimientos';
   const us = ubicaciones(), f = sessionStorage.getItem('fo.invF') || '';
   const lista = INV.movs.filter(m => !f || m.de === f || m.a === f).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha))).slice(0, 150);
-  $('#app').innerHTML = `<div class="tira" id="mF"><button type="button" class="chip ${f ? '' : 'on'}" data-u="">Todos</button>${us.map(x => `<button type="button" class="chip ${x === f ? 'on' : ''}" data-u="${esc(x)}">${esc(cortoU(x))}</button>`).join('')}</div>
+  $('#app').innerHTML = `<div class="tira" id="mF"><button type="button" class="chip ${f ? '' : 'on'}" data-u="">Todos</button>${us.map(x => `<button type="button" class="chip ${x === f ? 'on' : ''}" data-u="${esc(x)}">${esc(cortoUN(x))}</button>`).join('')}</div>
     <div class="card">${lista.length ? lista.map(filaMov).join('') : '<div class="vacio">Sin movimientos.</div>'}</div><div class="hint">Toca un movimiento para corregirlo o anularlo.</div>`;
   document.querySelectorAll('#mF .chip').forEach(b => b.onclick = () => { sessionStorage.setItem('fo.invF', b.dataset.u); pantallaMovs(true); });
   document.querySelectorAll('[data-mov]').forEach(el => el.onclick = () => ir('#inv/mov/' + el.dataset.mov));
@@ -5065,6 +5158,11 @@ function pantallaOtPrev(id){
   const idrId = !previa && sessionStorage.getItem('fo.idrOt'), deIdr = idrId ? IDR.lista.find(x => x.id === idrId) : null; sessionStorage.removeItem('fo.idrOt');
   if(deIdr) Object.assign(o, {origen: 'IDR', idr: deIdr.id, incidencia: deIdr.tipo, brazo: deIdr.brazo || '', coords: coordsTexto([+deIdr.lat, +deIdr.lng]), lat: +deIdr.lat, lng: +deIdr.lng, cluster: deIdr.cluster || '',
     asignacion: local(deIdr.fecha).slice(0, 16), cuadrilla: esPrev() ? USER.cuadrilla : (o.cuadrilla || '')});
+  const deBrazo = !previa && !deIdr && (() => { try{ return JSON.parse(sessionStorage.getItem('fo.brazoOt') || 'null'); }catch(e){ return null; } })(); sessionStorage.removeItem('fo.brazoOt');
+  if(deBrazo && deBrazo.brazo){ o.origen = 'RECORRIDO'; o.brazo = deBrazo.brazo;        // 0.49.4: "＋ OT en este brazo" desde el mapa del recorrido
+    const c = isFinite(+deBrazo.lat) && deBrazo.lat !== null ? [+deBrazo.lat, +deBrazo.lng] : null, cc = c || deBrazo.mid;
+    if(c) Object.assign(o, {coords: coordsTexto(c), lat: c[0], lng: c[1]});
+    const cl = cc && clusterDe(+cc[0], +cc[1]); if(cl){ o.cluster = cl.cluster; o.clusterExacto = cl.zona; } }
   if(deIdr && !o.brazo && isFinite(+deIdr.lat)){ const bc = brazoCercano(+deIdr.lat, +deIdr.lng); if(bc && bc.m <= RADIO_BRAZO) o.brazo = bc.b.n; }   // 0.47.3: ya no hay que preguntar el brazo
   $('#titulo').textContent = previa ? 'OT ' + o.ot : 'Nueva OT preventiva';
   const gente = c => (CFG.usuarios || []).filter(u => u.cuadrilla === c && deCampo(u.rol));
@@ -5285,6 +5383,33 @@ async function cargarRecorrido(file, alCargar){
     try{ await apiRec('guardarRecorrido', {recorrido: rec}); REC.lista = REC.lista.filter(r => r.id !== rec.id).concat(rec); guardarRec(); cerrar(); toast('Recorrido cargado'); if(alCargar) alCargar(rec); else router(); }
     catch(e){ b.disabled = false; b.textContent = 'Cargar recorrido'; o.querySelector('#rcErr').textContent = e.message; } };
 }
+// 0.49.4: mapa del recorrido (también desde Inicio). Al tocar un brazo: "＋ OT en este brazo" y "Marcar concluido"
+const puedeConcluir = () => esPrev() || mando();
+const otEnBrazo = (b, la, lo) => { sessionStorage.setItem('fo.brazoOt', JSON.stringify({brazo: b.n, lat: la ?? null, lng: lo ?? null, mid: b.c[Math.floor(b.c.length / 2)] || null})); ir('#prev/nueva'); };
+const lineasRec = (r, mes) => r.brazos.map(b => ({n: b.n, color: colorBrazo(b, mes), c: b.c, b, info: infoBrazo(b, r, mes)}));
+function mapaRecorrido(r, mes){
+  if(!r) return; mes = mes || r.mes;
+  const centro = r => { const ps = r.brazos.flatMap(b => b.c); return coordsTexto([ps.reduce((t, p) => t + p[0], 0) / ps.length, ps.reduce((t, p) => t + p[1], 0) / ps.length]); };
+  const buscaEn = (r, ls) => (la, lo) => {         // punto (coordenadas, Plus Code o GPS) → brazo del recorrido
+    let mejor = null; r.brazos.forEach(b => { const m = metrosARuta(la, lo, b.c); if(!mejor || m < mejor.m) mejor = {b, m}; });
+    if(!mejor) return {info: 'Este recorrido no tiene brazos.'};
+    const cl = clusterDe(la, lo), dist = mejor.m < 1000 ? Math.round(mejor.m) + ' m' : (mejor.m / 1000).toFixed(1) + ' km';
+    if(mejor.m > RADIO_BRAZO) return {info: `<b>No es parte del recorrido de este mes.</b><div class="hint" style="margin:2px 0 0">El brazo más cercano es ${esc(mejor.b.n)}, a ${dist}.${cl ? ' Zona: ' + esc(cl.zona) + '.' : ''}</div>`};
+    return {info: infoBrazo(mejor.b, r, mes) + `<div class="hint" style="margin:2px 0 0">El punto queda a ${dist} del brazo${cl ? ' · ' + esc(cl.zona) : ''}.</div>`, linea: ls.find(x => x.b === mejor.b)};
+  };
+  const ls = lineasRec(r, mes); abrirMapa(centro(r), null, {soloVer: true, titulo: r.nombre, hint: 'Verde: concluido · Naranja: en curso · Rojo: pendiente', lineas: ls, buscar: buscaEn(r, ls),
+    puntos: PREV.ots.filter(o => String(o.termino || '').startsWith(mes) && o.lat).map(o => ({lat: +o.lat, lng: +o.lng, color: '#3d6bff', info: `<b>OT ${esc(o.ot)}</b> · ${esc(o.incidencia)} · ${esc(o.brazo)}`})),
+    alInfo: (el, sel, m) => { const l = sel.linea, b = l && l.b; if(!b) return;
+      const ot = P('prevCap') && !esOficina(), con = puedeConcluir();
+      if(!ot && !con) return;
+      el.insertAdjacentHTML('beforeend', `<div class="row" style="margin-top:8px;gap:8px">${ot ? '<button type="button" class="btn sm" id="mbOt" style="flex:1">＋ OT en este brazo</button>' : ''}
+        ${con ? (b.estado === 'CONCLUIDO' ? '<button type="button" class="btn ghost sm" id="mbRe" style="flex:1">Reabrir</button>' : '<button type="button" class="btn verde sm" id="mbOk" style="flex:1">Marcar concluido</button>') : ''}</div>`);
+      const q = k => el.querySelector(k), act = () => { l.color = colorBrazo(b, mes); l.info = infoBrazo(b, r, mes); sel.info = l.info; m.refrescar(); };
+      if(q('#mbOt')) q('#mbOt').onclick = () => { const la = sel.buscado ? sel.lat : null, lo = sel.buscado ? sel.lng : null; m.cerrar(); setTimeout(() => otEnBrazo(b, la, lo), 120); };
+      if(q('#mbOk')) q('#mbOk').onclick = async () => { if(!(await preguntar(`¿Marcar ${b.n} como concluido?`, 'Sí, concluido'))) return; marcarBrazo(r, b, 'CONCLUIDO'); toast(b.n + ' concluido', 'ok'); act(); };
+      if(q('#mbRe')) q('#mbRe').onclick = async () => { if(!(await preguntar(`¿Reabrir ${b.n}? Queda pendiente otra vez.`, 'Sí, reabrir'))) return; marcarBrazo(r, b, 'PENDIENTE'); act(); };
+    }});
+}
 const NOM_MES = m => { const [y, n] = m.split('-'); return ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'][+n - 1] + ' ' + y; };
 const RADIO_BRAZO = 150;        // m: un punto más lejos que esto de todos los brazos ya no es del recorrido
 function infoBrazo(b, r, mes){
@@ -5335,17 +5460,7 @@ function kmzCierreRec(r, mes){
 function activarRecorrido(mes){
   const k = $('#rcKmz'); if(k) k.addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if(f) cargarRecorrido(f); });
   const centro = r => { const ps = r.brazos.flatMap(b => b.c); return coordsTexto([ps.reduce((t, p) => t + p[0], 0) / ps.length, ps.reduce((t, p) => t + p[1], 0) / ps.length]); };
-  const lineasRec = r => r.brazos.map(b => ({n: b.n, color: colorBrazo(b, mes), c: b.c, b, info: infoBrazo(b, r, mes)}));
-  const buscaEn = (r, ls) => (la, lo) => {         // punto (coordenadas, Plus Code o GPS) → brazo del recorrido
-    let mejor = null; r.brazos.forEach(b => { const m = metrosARuta(la, lo, b.c); if(!mejor || m < mejor.m) mejor = {b, m}; });
-    if(!mejor) return {info: 'Este recorrido no tiene brazos.'};
-    const cl = clusterDe(la, lo), dist = mejor.m < 1000 ? Math.round(mejor.m) + ' m' : (mejor.m / 1000).toFixed(1) + ' km';
-    if(mejor.m > RADIO_BRAZO) return {info: `<b>No es parte del recorrido de este mes.</b><div class="hint" style="margin:2px 0 0">El brazo más cercano es ${esc(mejor.b.n)}, a ${dist}.${cl ? ' Zona: ' + esc(cl.zona) + '.' : ''}</div>`};
-    return {info: infoBrazo(mejor.b, r, mes) + `<div class="hint" style="margin:2px 0 0">El punto queda a ${dist} del brazo${cl ? ' · ' + esc(cl.zona) : ''}.</div>`, linea: ls.find(x => x.b === mejor.b)};
-  };
-  const mapa = r => { const ls = lineasRec(r); abrirMapa(centro(r), null, {soloVer: true, titulo: r.nombre, hint: 'Verde: concluido · Naranja: en curso · Rojo: pendiente', lineas: ls, buscar: buscaEn(r, ls),
-    puntos: PREV.ots.filter(o => String(o.termino || '').startsWith(mes) && o.lat).map(o => ({lat: +o.lat, lng: +o.lng, color: '#3d6bff', info: `<b>OT ${esc(o.ot)}</b> · ${esc(o.incidencia)} · ${esc(o.brazo)}`}))}); };
-  document.querySelectorAll('[data-rmapa]').forEach(b => b.onclick = () => mapa(REC.lista.find(r => r.id === b.dataset.rmapa)));
+  document.querySelectorAll('[data-rmapa]').forEach(b => b.onclick = () => mapaRecorrido(REC.lista.find(r => r.id === b.dataset.rmapa), mes));
 
   document.querySelectorAll('[data-rkmz]').forEach(b => b.onclick = () => kmzCierreRec(REC.lista.find(r => r.id === b.dataset.rkmz), mes));
   document.querySelectorAll('[data-rxls]').forEach(b => b.onclick = async () => { if(demo()) return toast('En la demostración no se descarga el archivo.'); if(!navigator.onLine) return toast('Necesitas señal.');
@@ -5357,9 +5472,10 @@ function activarRecorrido(mes){
     const {o, cerrar} = ventana(b.n, `<div class="mbody"><div class="card" style="margin:0"><b>${esc(b.t.charAt(0) + b.t.slice(1).toLowerCase())}</b> · ${b.km} km
         <div class="hint">${b.estado === 'CONCLUIDO' ? `Concluido por ${esc(b.por)} el ${esc(fmtFecha(local(b.cuando)).slice(0, 16))}` : 'Aún no se marca como concluido.'}</div>
         ${ots.length ? ots.map(x => `<div class="item"><span class="nom"><b>OT ${esc(x.ot)}</b> · ${esc(x.incidencia)}<small>${esc(fechaCorta(x.termino))} · ${esc(x.cuadrilla)}</small></span></div>`).join('') : '<div class="hint">Sin OTs en este brazo este mes.</div>'}</div></div>`,
-      `<button class="btn ghost" id="rbMapa" style="flex:.6">🗺️ Mapa</button>${puede ? (b.estado === 'CONCLUIDO' ? '<button class="btn ghost" id="rbRe">Reabrir</button>' : '<button class="btn verde" id="rbOk">Marcar concluido</button>') : ''}`, true);
+      `<button class="btn ghost" id="rbMapa" style="flex:.6">🗺️ Mapa</button>${P('prevCap') && !esOficina() ? '<button class="btn" id="rbOt">＋ OT</button>' : ''}${puede ? (b.estado === 'CONCLUIDO' ? '<button class="btn ghost" id="rbRe">Reabrir</button>' : '<button class="btn verde" id="rbOk">Marcar concluido</button>') : ''}`, true);
     o.querySelector('#rbMapa').onclick = () => { cerrar(); setTimeout(() => abrirMapa(coordsTexto(b.c[Math.floor(b.c.length / 2)]), null, {soloVer: true, titulo: b.n, lineas: [{n: b.n, color: colorBrazo(b, mes), c: b.c}]}), 80); };
-    const ok = o.querySelector('#rbOk'), re = o.querySelector('#rbRe');
+    const ok = o.querySelector('#rbOk'), re = o.querySelector('#rbRe'), bo = o.querySelector('#rbOt');
+    if(bo) bo.onclick = () => { cerrar(); setTimeout(() => otEnBrazo(b), 120); };
     if(ok) ok.onclick = () => { marcarBrazo(r, b, 'CONCLUIDO'); cerrar(); toast(b.n + ' concluido'); setTimeout(router, 60); };
     if(re) re.onclick = () => { marcarBrazo(r, b, 'PENDIENTE'); cerrar(); setTimeout(router, 60); }; });
 }
@@ -5843,7 +5959,8 @@ async function sincRep(){
   })();
   try{ await sincRepEnCurso; } finally { sincRepEnCurso = null; }
 }
-const pintarAvisoRep = () => { const b = $('#btnAjustes'); if(b) b.classList.toggle('aviso', !!USER && repSinLeer() > 0); };
+const pintarAvisoRep = () => { const on = !!USER && repSinLeer() > 0, b = $('#btnAjustes'); if(b) b.classList.toggle('aviso', on);
+  document.querySelectorAll('#nav [data-nav="#ajustes"]').forEach(x => x.classList.toggle('aviso', on)); };
 // Achica la captura para que suba rápido
 async function reducirFoto(f){
   const img = await createImageBitmap(f), k = Math.min(1, 1600 / Math.max(img.width, img.height)), cv = document.createElement('canvas');
@@ -5982,7 +6099,9 @@ function abrirMapa(coordsTxt, alElegir, opts = {}){   // opts: titulo, hint, lin
     const el = o.querySelector('#minf');
     if(opts.soloVer){ el.innerHTML = (sel ? sel.info : `<span class="hint">${opts.lineas && opts.lineas.some(l => l.info) ? 'Toca un brazo, un punto o una cobertura para ver sus datos.' : 'Toca un punto o una cobertura para ver sus datos.'}</span>`)
         + (solo && (opts.lineas || []).length > 1 ? '<button type="button" class="btn ghost sm" id="mTodos" style="margin-top:8px">↩ Ver todos los brazos</button>' : '');
-      const t = el.querySelector('#mTodos'); if(t) t.onclick = () => { solo = null; if(sel && sel.linea) sel = null; zonas(); pintar(); info(); }; return; }
+      const t = el.querySelector('#mTodos'); if(t) t.onclick = () => { solo = null; if(sel && sel.linea) sel = null; zonas(); pintar(); info(); };
+      if(opts.alInfo && sel) opts.alInfo(el, sel, {cerrar, refrescar: () => { zonas(); pintar(); info(); }});      // 0.49.4: botones bajo los datos (brazo del recorrido)
+      return; }
     o.querySelector('#mhint').innerHTML = pt ? 'Si no es el lugar exacto, toca otra vez para mover el pin.' : (opts.hint || 'Toca el mapa donde está el daño.');
     if(!pt){ el.innerHTML = navigator.onLine ? '<span class="hint">Arrastra para moverte; + y − para acercar.</span>' : '<div class="hint warn">Sin señal: solo se ven las zonas y los mapas que ya se habían cargado.</div>'; return; }
     const r = clusterDe(pt[0], pt[1]);
@@ -6038,7 +6157,7 @@ function abrirMapa(coordsTxt, alElegir, opts = {}){   // opts: titulo, hint, lin
   };
   o.querySelector('#mgps').onclick = () => buscarYo(true);
   if(opts.buscar){                               // buscador arriba del mapa: ¿este punto es de algún brazo?
-    const ir = (la, lo) => { const r = opts.buscar(la, lo) || {}; sel = {lat: la, lng: lo, info: r.info || ''}; zonaSel = null;
+    const ir = (la, lo) => { const r = opts.buscar(la, lo) || {}; sel = {lat: la, lng: lo, info: r.info || '', buscado: true}; zonaSel = null;
       if(r.linea){ solo = r.linea; sel.linea = r.linea; encuadrar(r.linea.c.concat([[la, lo]])); } else { solo = null; z = Math.max(z, 16); cx = wx(lo, z); cy = wy(la, z); }
       zonas(); pintar(); info(); };
     const buscar = () => { const c = parseCoords(o.querySelector('#mbq').value); if(!c) return toast('Escribe coordenadas (20.68, -105.22) o un Plus Code'); ir(c[0], c[1]); };
@@ -6073,11 +6192,14 @@ function capaQr(o, cfg, m){
     const ck = (k, txt, cnt, extra) => `<input type="checkbox" data-k="${esc(k)}" ${apag.has(k) ? '' : 'checked'}>${extra || ''}<a data-solo="${esc(k)}" title="Ver solo esto">${esc(txt)}</a><span class="n">${cnt}</span>`;
     const ord = l => l.sort((a, b) => a.localeCompare(b, 'es', {numeric: true}));
     p.innerHTML = `<input type="search" id="mqBus" placeholder="F/S/P (0/3/7) o código QR" value="">
-      <div class="arb">${ord(Object.keys(t)).map(o1 => `<details ${solo.split('|')[0] === o1 ? 'open' : ''}><summary>${ck(o1, o1, n(t[o1]), `<span class="sw" style="background:${color[o1] || '#777'}"></span>`)}</summary>
+      <div class="arb"><label class="todas"><input type="checkbox" id="mqTodas">Todas las OLT<span class="n">${n(t)}</span></label>${ord(Object.keys(t)).map(o1 => `<details ${solo.split('|')[0] === o1 ? 'open' : ''}><summary>${ck(o1, o1, n(t[o1]), `<span class="sw" style="background:${color[o1] || '#777'}"></span>`)}</summary>
         ${ord(Object.keys(t[o1])).map(fs => `<details ${solo === o1 + '|' + fs || (solo.startsWith(o1 + '|' + fs + '/')) ? 'open' : ''}><summary>${ck(o1 + '|' + fs, fs, n(t[o1][fs]))}</summary>
           ${ord(Object.keys(t[o1][fs])).map(pu => `<div class="hoja">${ck(o1 + '|' + pu, pu, t[o1][fs][pu])}</div>`).join('')}</details>`).join('')}</details>`).join('')}</div>
       ${solo ? `<div class="solo"><span>Solo: <b>${esc(solo.replace('*|', '').replace('|', ' '))}</b> · ${lista().length} QR</span><a id="mqTodo">Ver todos</a></div>` : ''}`;
-    p.querySelectorAll('[data-k]').forEach(c => c.onchange = () => { c.checked ? apag.delete(c.dataset.k) : apag.add(c.dataset.k); m.repintar(); });
+    // 0.49.3: casilla "Todas las OLT" (prendida, apagada o a medias)
+    const tod = q('#mqTodas'), oL = Object.keys(t), estTod = () => { const k = oL.filter(o1 => !apag.has(o1)).length; tod.checked = k === oL.length; tod.indeterminate = k > 0 && k < oL.length; };
+    estTod(); tod.onchange = () => { const prender = tod.checked; apag = new Set(prender ? [] : oL); p.querySelectorAll('[data-k]').forEach(c => c.checked = !apag.has(c.dataset.k)); estTod(); m.repintar(); };
+    p.querySelectorAll('[data-k]').forEach(c => c.onchange = () => { c.checked ? apag.delete(c.dataset.k) : apag.add(c.dataset.k); estTod(); m.repintar(); });
     p.querySelectorAll('[data-solo]').forEach(a => a.onclick = e => { e.preventDefault(); verSolo(a.dataset.solo); });
     const tt = q('#mqTodo'); if(tt) tt.onclick = () => { solo = ''; pintaPanel(); m.repintar(); };
     const b = q('#mqBus'); b.addEventListener('keydown', e => { if(e.key === 'Enter') buscar(b.value); }); b.addEventListener('search', () => buscar(b.value)); };
@@ -6128,7 +6250,7 @@ let TJ_MEMO = null;      // 0.49.2: ver tarjetasIdx()
 const guardarJumpeos = () => { TJ_MEMO = null; LS.set('jumpeos', JUMP.lista); };
 const conU = (v, u) => v ? (new RegExp(u + '$', 'i').test(String(v).trim()) ? String(v).trim() : String(v).trim() + u) : '';
 const scriptJumpeo = j => [`*F/S/P:* ${j.fsp}`, `*POSICIÓN EN DFO:* ${j.pos}`, `*TRONCAL :* ${j.troncal}`, `*POTENCIA EN DFO:* ${j.pot}${j.pot && !/dbm/i.test(j.pot) ? ' dBm' : ''}`, `*TRAZO:* ${j.trazo}`,
-  ...(j.eventos || []).filter(e => e.d || e.db).map((e, i) => `Evento ${i + 1}: ${conU(e.d, 'm')} ${conU(e.db, 'dBm')}`.trim()), `*OLT:* ${j.olt}`].join('\n');
+  ...(j.eventos || []).filter(e => e.d || e.db).map((e, i) => `Evento ${i + 1}: ${conU(e.d, 'm')} ${conU(e.db, 'dBm')}`.trim()), `*OLT:* ${j.olt}`, ...(j.reserva ? ['*JUMPEO EN RESERVA*'] : [])].join('\n');
 const fspOk = v => /^\d{1,2}\/\d{1,2}\/\d{1,3}$/.test(String(v || ''));
 const hiloTxt = j => [j.troncal ? 'T' + j.troncal : '', j.pos ? 'P' + j.pos : '', fspOk(j.fsp) ? j.fsp : ''].filter(Boolean).join(' ');
 async function subirJumpeos(){
@@ -6283,7 +6405,8 @@ function dfoAplicarJumpeo(viejo, j){                // mismo criterio que dfoJum
     return f; };
   const a = viejo && viejo.estado === 'ACTIVO' ? hilo(viejo) : null, b = j.estado === 'ACTIVO' ? hilo(j, true) : null;
   if(a && a !== b && a.fsp === viejo.fsp) dfoCambiar(a, {estado: 'DISPONIBLE', fsp: ''}, j.estado === 'ACTIVO' ? `El jumpeo se movió a ${j.hoja} pos ${j.pos}` : 'Hilo liberado', true);
-  if(b && (b.fsp !== j.fsp || b.estado !== 'ACTIVO' || b.olt !== oltN(j.olt))) dfoCambiar(b, {estado: 'ACTIVO', fsp: j.fsp, olt: oltN(j.olt), trazo: j.trazo || b.trazo, va: j.para || b.va || ''}, `Jumpeo${j.para ? ' para ' + j.para : ''}`, true);
+  const meta = j.reserva ? 'RESERVA' : 'ACTIVO', para = j.para && j.para !== 'RESERVA' ? j.para : '';     // 0.49.3: jumpeo en reserva
+  if(b && (b.fsp !== j.fsp || b.estado !== meta || b.olt !== oltN(j.olt))) dfoCambiar(b, {estado: meta, fsp: j.fsp, olt: oltN(j.olt), trazo: j.trazo || b.trazo, va: para || b.va || ''}, `${j.reserva ? 'Jumpeo en reserva' : 'Jumpeo'}${para ? ' para ' + para : ''}`, true);
 }
 async function subirDfo(){
   if(demo() || !navigator.onLine || P('jump') < 2) return;
@@ -6333,13 +6456,13 @@ function pantallaJumpeos(sinBajar){
 const faltaProg = j => [!j.olt && 'OLT', !fspOk(j.fsp) && 'F/S/P', !j.troncal && 'troncal', !j.pos && 'posición'].filter(Boolean);
 function jTabProg(){
   const ed = P('jump') >= 2, l = JUMP.lista.filter(j => j.estado === 'PROGRAMADO').sort((a, b) => String(a.fechaProg || a.fecha).localeCompare(String(b.fechaProg || b.fecha)));
-  $('#jCuerpo').innerHTML = `<div class="card"><div class="hint" style="margin-top:0">Lo que falta jumpear. Se programa solo con el "para qué"; el ing. de red completa OLT, F/S/P, troncal y posición. Cuando se haga, "Registrar jumpeo" agrega potencia, trazo y foto.</div>
+  $('#jCuerpo').innerHTML = `<div class="card"><div class="hint" style="margin-top:0">Lo que falta jumpear. Se programa solo con el "para qué"; el ing. de red completa OLT, F/S/P, troncal y posición. Cuando se haga, "Registrar jumpeo" agrega potencia, trazo y foto. Si ya se hizo sin programar, usa "+ Jumpeo directo" (Activo o Reserva).</div>
     <div class="row" style="margin-top:8px"><button class="btn ghost sm" id="jpXls" ${l.length ? '' : 'disabled'}>⬇️ Excel</button><button class="btn ghost sm" id="jpSh" ${l.length ? '' : 'disabled'}>Compartir</button></div></div>
     ${l.length ? `<div class="card tw" style="padding:4px 6px"><table class="tdoc" id="jpTabla"><thead><tr><th>Para qué</th><th>OLT</th><th>F/S/P</th><th>Troncal</th><th>Pos</th><th>Fecha</th><th>Estado</th></tr></thead><tbody>
       ${l.map(j => { const f = faltaProg(j); return `<tr data-id="${esc(j.id)}"><td class="tx"><b class="cl2">${esc(j.para)}</b>${j.nota || colTxt(j.olt, j.fsp, 2) ? `<small class="hint cl2">${esc([j.nota, colTxt(j.olt, j.fsp, 2)].filter(Boolean).join(' · '))}</small>` : ''}</td><td>${esc(j.olt || '—')}</td><td>${esc(fspOk(j.fsp) ? j.fsp : '—')}</td>
         <td>${esc(j.troncal || '—')}</td><td>${esc(j.pos || '—')}</td><td>${esc(String(j.fechaProg || j.fecha || '').slice(0, 10))}</td>
         <td class="tx">${f.length ? `<span class="cl2" style="color:var(--warn)">Falta ${esc(f.join(', '))}</span>` : '<span style="color:var(--ok);font-weight:650">Completo</span>'}</td></tr>`; }).join('')}</tbody></table></div>`
-      : `<div class="card"><div class="hint">No hay jumpeos por registrar.${ed ? ' Toca "+ Programar".' : ''}</div></div>`}`;
+      : `<div class="card"><div class="hint">No hay jumpeos por registrar.${ed ? ' Toca "+ Programar" o "+ Jumpeo directo".' : ''}</div></div>`}`;
   document.querySelectorAll('#jpTabla tr[data-id]').forEach(t => t.onclick = () => verProg(JUMP.lista.find(x => x.id === t.dataset.id)));
   const txt = () => ['*Jumpeos por registrar*', ...l.map((j, i) => { const f = faltaProg(j); return `${i + 1}. ${j.para}${j.olt ? ' · ' + j.olt : ''}${hiloTxt(j) ? ' · ' + hiloTxt(j) : ''}${f.length ? ' (falta ' + f.join(', ') + ')' : ''}`; })].join('\n');
   $('#jpSh').onclick = () => compartir(txt());
@@ -6347,7 +6470,8 @@ function jTabProg(){
     entregarArchivo(xlsxLibro([{hoja: 'Por registrar', cab: ['PARA QUE', 'OLT', 'F/S/P', 'SITIO DFO', 'TRONCAL', 'POSICION DFO', 'FECHA', 'ESTADO', 'NOTA', 'PROGRAMO'],
       filas: l.map(j => [j.para, j.olt, fspOk(j.fsp) ? j.fsp : '', j.sitio || '', j.troncal, j.pos, String(j.fechaProg || j.fecha || '').slice(0, 10), faltaProg(j).length ? 'FALTA ' + faltaProg(j).join(', ').toUpperCase() : 'COMPLETO', j.nota || '', j.registro || '']),
       anchos: [28, 18, 10, 16, 14, 12, 12, 26, 30, 20]}]), `Jumpeos por registrar ${hoyISO()}.xlsx`, o, {t: 'Excel listo', h: 'jumpeos por registrar'}); };
-  if(ed){ $('#fab').innerHTML = '<button class="fab" id="bProg">+ Programar</button>'; $('#bProg').onclick = () => editarProg(null); }
+  if(ed){ $('#fab').innerHTML = '<div class="fabs"><button class="fab sec" id="bDir">+ Jumpeo directo</button><button class="fab" id="bProg">+ Programar</button></div>';
+    $('#bProg').onclick = () => editarProg(null); $('#bDir').onclick = () => editarJumpeo(null); }     // 0.49.3: registrar sin programar
 }
 function verProg(j){
   if(!j) return; const ed = P('jump') >= 2, f = faltaProg(j);
@@ -6492,18 +6616,18 @@ function jTabHechos(){
     const l = hechos().filter(j => !q || sinAcento(MAY([j.olt, j.fsp, j.troncal + '-' + j.pos, 'T' + j.troncal + 'P' + j.pos, j.para, j.registro, j.hoja].join('|'))).replace(/\s+/g, '').includes(q))
       .sort((a, b) => (a.estado === 'ACTIVO' ? 0 : 1) - (b.estado === 'ACTIVO' ? 0 : 1) || String(b.fecha).localeCompare(String(a.fecha)));
     $('#jLista').innerHTML = l.length ? l.slice(0, 400).map(j => `<div class="card lista" data-j="${esc(j.id)}" style="${j.estado !== 'ACTIVO' ? 'opacity:.6' : ''}">
-      <div class="f"><b>${esc(j.olt)} · ${esc(j.fsp)}</b><span class="estado ${j.subido === j.actualizado || demo() ? 'enviado' : 'pendiente'}">${j.estado === 'ACTIVO' ? (j.subido === j.actualizado || demo() ? 'guardado' : 'por enviar') : esc(j.estado.toLowerCase())}</span></div>
+      <div class="f"><b>${esc(j.olt)} · ${esc(j.fsp)}${j.reserva && j.estado === 'ACTIVO' ? ' <span class="dch rs">Reserva</span>' : ''}</b><span class="estado ${j.subido === j.actualizado || demo() ? 'enviado' : 'pendiente'}">${j.estado === 'ACTIVO' ? (j.subido === j.actualizado || demo() ? 'guardado' : 'por enviar') : esc(j.estado.toLowerCase())}</span></div>
       <div class="hint">${esc(j.hoja || 'Troncal ' + j.troncal)} · posición ${esc(j.pos)} · ${esc(j.pot || '?')}${j.pot && !/dbm/i.test(j.pot) ? ' dBm' : ''} · trazo ${esc(j.trazo || '?')}${(j.hist || []).length ? ` · <span style="color:var(--azul)">${j.hist.length} cambio(s)</span>` : ''}</div>
       <div class="hint">${j.para ? 'Para: <b>' + esc(j.para) + '</b> · ' : ''}${esc(fmtLarga(j.fecha))} · ${esc(j.registro || '')}</div></div>`).join('')
-      : `<div class="card"><div class="hint">${hechos().length ? 'Nada coincide.' : 'Aún no hay jumpeos.' + (ed ? ' Toca "+ Nuevo jumpeo".' : '')}</div></div>`;
+      : `<div class="card"><div class="hint">${hechos().length ? 'Nada coincide.' : 'Aún no hay jumpeos.' + (ed ? ' Toca "+ Jumpeo directo".' : '')}</div></div>`;
     document.querySelectorAll('[data-j]').forEach(c => c.onclick = () => verJumpeo(JUMP.lista.find(x => x.id === c.dataset.j))); };
   $('#jBus').addEventListener('input', pintar); pintar();
   $('#jXls').onclick = () => { const {o} = ventana('Excel de jumpeos', '<div class="mbody"></div>');
     entregarArchivo(xlsxLibro([{hoja: 'Jumpeos', cab: ['FECHA', 'OLT', 'F/S/P', 'SITIO DFO', 'TRONCAL', 'POSICION DFO', 'POTENCIA DBM', 'TRAZO', 'EVENTOS', 'PARA QUE', 'ESTADO', 'REGISTRO', 'CAMBIOS', 'FOTO'],
       filas: hechos().sort((a, b) => String(b.fecha).localeCompare(String(a.fecha))).map(j => [fmtLarga(j.fecha), j.olt, j.fsp, j.sitio || '', j.troncal, j.pos, String(j.pot || '').replace(/\s*dbm/i, ''), j.trazo,
-        (j.eventos || []).map((e, i) => `${i + 1}: ${conU(e.d, 'm')} ${conU(e.db, 'dBm')}`).join('; '), j.para, j.estado, j.registro, (j.hist || []).map(h => `${String(h.f).slice(0, 10)}: ${h.t}`).join(' | '), j.foto ? j.foto.url : '']),
+        (j.eventos || []).map((e, i) => `${i + 1}: ${conU(e.d, 'm')} ${conU(e.db, 'dBm')}`).join('; '), j.para, j.reserva && j.estado === 'ACTIVO' ? 'RESERVA' : j.estado, j.registro, (j.hist || []).map(h => `${String(h.f).slice(0, 10)}: ${h.t}`).join(' | '), j.foto ? j.foto.url : '']),
       anchos: [16, 16, 9, 14, 12, 12, 13, 9, 26, 26, 12, 22, 40, 40]}]), `Jumpeos ${hoyISO()}.xlsx`, o, {t: 'Excel listo', h: 'jumpeos registrados'}); };
-  if(ed){ $('#fab').innerHTML = '<button class="fab" id="bNuevoJ">+ Nuevo jumpeo</button>'; $('#bNuevoJ').onclick = () => editarJumpeo(null); }
+  if(ed){ $('#fab').innerHTML = '<button class="fab" id="bNuevoJ">+ Jumpeo directo</button>'; $('#bNuevoJ').onclick = () => editarJumpeo(null); }
 }
 function mensajeJumpeo(x, foto){
   const txt = scriptJumpeo(x), archivo = foto ? new File([foto], `JUMPEO_${x.olt}_${x.fsp.replace(/\//g, '-')}.jpg`, {type: 'image/jpeg'}) : null;
@@ -6533,13 +6657,19 @@ function verJumpeo(j){
 function editarJumpeo(j, registrar){
   const nuevo = !j, x = j ? {...j} : {fsp: '0//', troncal: '', pos: '', pot: '', trazo: '', para: '', olt: ''}, conFoto = nuevo || registrar;
   let foto = null;
-  const {o, cerrar} = ventana(registrar ? 'Registrar jumpeo' : nuevo ? 'Nuevo jumpeo' : 'Editar jumpeo', `<div class="mbody">${camposHilo(x)}
+  const {o, cerrar} = ventana(registrar ? 'Registrar jumpeo' : nuevo ? 'Jumpeo directo' : 'Editar jumpeo', `<div class="mbody">
+    <label style="margin-top:0">Tipo</label><div class="pseg" id="jTipo"><button type="button" data-tj="A" class="${x.reserva ? '' : 'on'}">Activo</button><button type="button" data-tj="R" class="${x.reserva ? 'on' : ''}">Reserva</button></div>
+    <div class="hint" id="jTipoH">${x.reserva ? 'Queda jumpeado en reserva (ámbar en el DFO y la OLT), sin cliente todavía.' : 'Para un cliente o un 2N: el hilo queda Activo.'}</div>${camposHilo(x)}
     <div class="row"><div><label>Potencia en DFO (dBm)</label><input id="jPot" inputmode="decimal" value="${esc(String(x.pot || '').replace(/\s*dbm/i, ''))}" placeholder="7.87"></div><div><label>Trazo</label><input id="jTr" value="${esc(x.trazo)}" placeholder="3130m"></div></div>
     <label>Eventos en el trazo (atenuaciones considerables)</label><div id="jEvs"></div><button type="button" class="btn ghost sm" id="jEvA">＋ Agregar evento</button>
     <label>¿Para qué se jumpeó? (solo se guarda en NODO)</label><input id="jPara" value="${esc(x.para)}" autocapitalize="characters" placeholder="Ej. NVA-2-90N, predio RANCHITO o folio">
     ${conFoto ? '<button type="button" class="btn sec" id="jFoto">📷 Foto del medidor</button><div class="hint" id="jFotoH"></div>' : ''}
     <div class="hint err" id="jErr"></div></div>`, `<button class="btn" id="jOk">${nuevo || registrar ? 'Guardar y armar mensaje' : 'Guardar'}</button>`);
   const q = k => o.querySelector(k), {leer, revisar} = ligarCamposHilo(o, x);
+  let reserva = !!x.reserva;
+  o.querySelectorAll('#jTipo [data-tj]').forEach(b => b.onclick = () => { reserva = b.dataset.tj === 'R'; o.querySelectorAll('#jTipo [data-tj]').forEach(y => y.classList.toggle('on', y === b));
+    q('#jTipoH').textContent = reserva ? 'Queda jumpeado en reserva (ámbar en el DFO y la OLT), sin cliente todavía.' : 'Para un cliente o un 2N: el hilo queda Activo.';
+    q('#jPara').placeholder = reserva ? 'Opcional (se guarda como RESERVA)' : 'Ej. NVA-2-90N, predio RANCHITO o folio'; });
   let evs = (x.eventos || []).map(e => ({...e}));
   const pintaEv = () => { q('#jEvs').innerHTML = evs.map((e, i) => `<div class="row" style="align-items:center;margin-bottom:6px"><b style="flex:0 0 auto;width:auto">${i + 1}.</b>
       <input data-evd="${i}" inputmode="decimal" value="${esc(e.d || '')}" placeholder="2272 m"><input data-evb="${i}" inputmode="decimal" value="${esc(e.db || '')}" placeholder="0.98 dBm">
@@ -6559,9 +6689,10 @@ function editarJumpeo(j, registrar){
     const {otro} = revisar();
     if(otro && !(await preguntar(`Ese hilo o F/S/P ya está jumpeado${otro.para ? ' para ' + otro.para : ''}. ¿Guardar este y marcar el anterior como REEMPLAZADO?`, 'Sí, reemplazar'))) return;
     const ahora = new Date().toISOString(), viejo = j ? {...j} : null, antes = j ? `${j.olt} ${hiloTxt(j)}` : '';
-    Object.assign(x, v, {pot: q('#jPot').value.trim().replace(',', '.'), trazo: q('#jTr').value.trim(), para: MAY(q('#jPara').value.trim()), eventos: evs.filter(e => e.d || e.db), actualizado: ahora});
-    const cambio = !nuevo && !registrar && antes !== `${x.olt} ${hiloTxt(x)}`;
-    if(cambio) x.hist = [...(j.hist || []), {f: ahoraLocal(), q: USER.nombre, t: `${antes} → ${x.olt} ${hiloTxt(x)}`}];       // 0.48.6: cambió el hilo o el puerto
+    Object.assign(x, v, {pot: q('#jPot').value.trim().replace(',', '.'), trazo: q('#jTr').value.trim(), para: MAY(q('#jPara').value.trim()) || (reserva ? 'RESERVA' : ''), reserva, eventos: evs.filter(e => e.d || e.db), actualizado: ahora});
+    const cambio = !nuevo && !registrar && (antes !== `${x.olt} ${hiloTxt(x)}` || !!(j && j.reserva) !== reserva);
+    if(cambio && !!(j && j.reserva) !== reserva && antes === `${x.olt} ${hiloTxt(x)}`) x.hist = [...(j.hist || []), {f: ahoraLocal(), q: USER.nombre, t: reserva ? 'Pasó a reserva' : 'Reserva pasó a Activo'}];
+    if(cambio && antes !== `${x.olt} ${hiloTxt(x)}`) x.hist = [...(j.hist || []), {f: ahoraLocal(), q: USER.nombre, t: `${antes} → ${x.olt} ${hiloTxt(x)}`}];       // 0.48.6: cambió el hilo o el puerto
     if(nuevo){ Object.assign(x, {id: uuid(), fecha: ahoraLocal(), estado: 'ACTIVO', registro: USER.nombre, registroId: USER.id}); if(foto) x._foto = await blobAb64(foto); JUMP.lista.push(x); }
     else { if(registrar){ Object.assign(x, {estado: 'ACTIVO', fecha: ahoraLocal(), registro: USER.nombre, registroId: USER.id, programo: j.registro || ''}); if(foto) x._foto = await blobAb64(foto); } Object.assign(j, x); }
     if(otro){ const ov = {...otro}; otro.estado = 'REEMPLAZADO'; otro.nota = `Reemplazado el ${fmtLarga(ahoraLocal())}`; otro.actualizado = ahora; if(!(otro.hoja === x.hoja && otro.sitio === x.sitio && +otro.pos === +x.pos)) dfoAplicarJumpeo(ov, otro); }
@@ -6972,21 +7103,33 @@ function tgDe(olt, fsp){
 }
 const fspsDe = t => (String(t || '').match(/\d{1,2}\s*\/\s*\d{1,2}\s*\/\s*\d{1,3}/g) || []).map(x => x.replace(/\s+/g, ''));
 // Puertos de una masiva: su PON, los de sus folios relacionados y los de los hilos que se le agregaron
+// 0.49.3: la masiva puede traer varias OLT juntas ("IXTAPA_2_JAL/IXTAPA_JAL"): cada F/S/P va a la OLT donde existe en el DFO o en los QR;
+// lo que ya trae un folio con su OLT no se repite; si existe en las dos (o en ninguna) sale una vez para elegir la OLT (m.oltPto[fsp]).
+const oltsTxt = t => [...new Set(String(t || '').split(/\s*(?:\/|,|;|\s+y\s+)\s*/i).map(x => x.trim()).filter(Boolean).map(oltN))];
+const existePto = (olt, fsp) => { const k = llaveP(olt, fsp); return !!(((DFO.porFsp && DFO.porFsp.get(k)) || []).length || ((DFO.qrPorFsp && DFO.qrPorFsp.get(k)) || []).length || (DFO.ptoPor && DFO.ptoPor.get(k))); };
 function puertosMasiva(m){
-  const out = new Map(), add = (olt, fsp) => { if(olt && fspOk(fsp)) out.set(llaveP(olt, fsp), {olt: oltN(olt), fsp}); };
-  fspsDe(m.puerto).forEach(f => add(m.olt, f));
+  const out = new Map(), vistos = new Set(), elegida = m.oltPto || {};
+  const add = (oltT, fsp) => { if(!fspOk(fsp)) return; const cs = oltsTxt(oltT); if(!cs.length) return;
+    if(cs.length === 1){ const k = llaveP(cs[0], fsp); if(!out.has(k)) out.set(k, {olt: cs[0], fsp}); vistos.add(fsp); return; }
+    if(cs.some(c => out.has(llaveP(c, fsp)))) return;                            // ya vino de un folio con su OLT
+    const el = elegida[fsp] && cs.includes(oltN(elegida[fsp])) ? oltN(elegida[fsp]) : '', hay = cs.filter(c => existePto(c, fsp)), o = el || (hay.length === 1 ? hay[0] : '');
+    if(o){ out.set(llaveP(o, fsp), {olt: o, fsp}); return; }
+    out.set('?|' + fsp, {olt: cs.join(' / '), fsp, dudosa: cs}); };
   (m.folios || []).forEach(f => (f.puertos || []).forEach(p => fspsDe(p).forEach(x => add(f.olt || m.olt, x))));
-  ((m.afect || {}).hilos || []).forEach(id => { const h = DFO.filas.find(f => f.id === id); if(h && h.estado === 'ACTIVO') add(h.olt, h.fsp); });
+  fspsDe(m.puerto).forEach(f => add(m.olt, f));
+  // si después llegó un folio con su OLT, se quita el renglón por elegir
+  [...out.entries()].forEach(([k, v]) => { if(v.dudosa && v.dudosa.some(c => out.has(llaveP(c, v.fsp)))) out.delete(k); });
+  ((m.afect || {}).hilos || []).forEach(id => { const h = DFO.filas.find(f => f.id === id); if(h && conPuerto(h)) add(h.olt, h.fsp); });
   return [...out.values()];
 }
 const todasMasivas = () => { const v = new Map(); [...((typeof mdrDatos === 'function' && verMdr && verMdr()) ? mdrDatos() : []), ...MASIVAS].forEach(m => { if(m && m.id) v.set(m.id, m); }); return [...v.values()]; };
 const masivasDePuerto = (olt, fsp) => todasMasivas().filter(m => puertosMasiva(m).some(p => p.olt === oltN(olt) && p.fsp === fsp)).sort((a, b) => String(b.asignacion || '').localeCompare(String(a.asignacion || '')));
 // Qué cuelga de unos puertos o hilos: QR, cierres, a dónde va y colonias
 function afectados(puertos, hilos){
-  const ps = new Map(); (puertos || []).forEach(p => ps.set(llaveP(p.olt, p.fsp), {olt: oltN(p.olt), fsp: p.fsp}));
+  const ps = new Map(); (puertos || []).forEach(p => ps.set(p.dudosa ? '?|' + p.fsp : llaveP(p.olt, p.fsp), p.dudosa ? {...p} : {olt: oltN(p.olt), fsp: p.fsp}));
   const sueltos = [];
-  (hilos || []).forEach(h => { if(h.estado === 'ACTIVO' && fspOk(h.fsp)) ps.set(llaveP(h.olt, h.fsp), {olt: h.olt, fsp: h.fsp}); else sueltos.push(h); });
-  const filas = [...ps.values()].map(p => { const e = puertoEstado(p.olt, p.fsp), docs = docsDeFsp(p.olt, p.fsp);
+  (hilos || []).forEach(h => { if(conPuerto(h) && fspOk(h.fsp)) ps.set(llaveP(h.olt, h.fsp), {olt: h.olt, fsp: h.fsp}); else sueltos.push(h); });
+  const filas = [...ps.values()].map(p => { if(p.dudosa) return {...p, hilos: [], qrs: [], docs: [], va: [], cols: []}; const e = puertoEstado(p.olt, p.fsp), docs = docsDeFsp(p.olt, p.fsp);
     return {...p, hilos: e.hilos, qrs: e.qrs, docs, va: [...new Set(e.hilos.map(h => h.va).filter(Boolean))], cols: coloniasDe(p.olt, p.fsp)}; })
     .sort((a, b) => a.olt.localeCompare(b.olt) || a.fsp.localeCompare(b.fsp, 'es', {numeric: true}));
   const cols = {}; filas.forEach(f => f.qrs.forEach(r => { const c = (DFO.col || {})[celdaCol(r[3], r[4])]; if(c) cols[c] = (cols[c] || 0) + 1; }));
@@ -7001,7 +7144,7 @@ function htmlAfect(a, seg){
     ${a.vas.length ? `<div class="hint"><b>A dónde va:</b> ${esc(a.vas.join(', '))}</div>` : ''}${a.cols.length ? `<div class="hint"><b>Colonias:</b> ${esc(a.cols.join(', '))}</div>` : ''}
     <div class="tw"><table class="tdoc" style="margin-top:6px"><thead><tr>${seg ? '<th>✓</th>' : ''}<th>OLT · F/S/P</th><th>Hilo</th><th>QR</th><th>A dónde va / colonia</th></tr></thead><tbody>
     ${a.filas.map(f => `<tr data-vp="${esc(f.olt)}|${esc(f.fsp)}">${seg ? `<td><input type="checkbox" data-seg="${esc(llaveSeg(f))}" ${seg[llaveSeg(f)] ? 'checked' : ''} style="width:18px;height:18px"></td>` : ''}
-      <td><b>${esc(f.olt)}</b><br>${esc(f.fsp)}${tgDe(f.olt, f.fsp) === 'G' ? ' <span style="color:#00acc1">●</span>' : ''}</td><td class="tx"><small class="cl2">${esc(f.hilos.map(h => `${h.hoja} pos ${h.pos}`).join(', ') || '—')}</small></td>
+      <td>${f.dudosa ? `<select data-dud="${esc(f.fsp)}" style="padding:4px 6px;font-size:13px;width:auto;max-width:190px"><option value="">¿Cuál OLT?</option>${f.dudosa.map(c => `<option>${esc(c)}</option>`).join('')}</select>` : `<b>${esc(f.olt)}</b>`}<br>${esc(f.fsp)}${!f.dudosa && tgDe(f.olt, f.fsp) === 'G' ? ' <span style="color:#00acc1">●</span>' : ''}</td><td class="tx"><small class="cl2">${esc(f.hilos.map(h => `${h.hoja} pos ${h.pos}`).join(', ') || '—')}</small></td>
       <td>${f.qrs.length}</td><td class="tx"><small class="cl2">${esc([f.va.join(', '), f.cols.length ? 'Col. ' + f.cols.slice(0, 2).join(', ') : ''].filter(Boolean).join(' · ') || '—')}</small></td></tr>`).join('')}</tbody></table></div>
     ${a.sueltos.length ? `<div class="hint">Además ${a.sueltos.length} hilo(s) sin puerto (disponibles o sin F/S/P).</div>` : ''}`;
 }
@@ -7062,7 +7205,8 @@ function pintarAfectMasiva(m){
     const k = c.dataset.seg; if(c.checked) m.seg[k] = ahoraLocal(); else delete m.seg[k];
     if(P('jump') >= 2){ const [ol, f] = k.split('|'); puertoEstado(ol, f).hilos.forEach(h => dfoCambiar(h, {}, `Masiva ${m.folio || ''}: ${c.checked ? 'levantado' : 'se quitó levantado'}`)); }
     guarda(); }; });
-  box.querySelectorAll('tr[data-vp]').forEach(t => t.onclick = e => { if(e.target.closest('[data-seg]')) return; const [ol, f] = t.dataset.vp.split('|'); verPuerto(ol, f); });
+  box.querySelectorAll('[data-dud]').forEach(sel => { sel.onclick = e => e.stopPropagation(); sel.onchange = () => { if(!ed || !sel.value) return; m.oltPto = {...(m.oltPto || {}), [sel.dataset.dud]: sel.value}; guarda(); }; });
+  box.querySelectorAll('tr[data-vp]').forEach(t => t.onclick = e => { if(e.target.closest('[data-seg]') || e.target.closest('[data-dud]')) return; if(t.querySelector('[data-dud]')) return; const [ol, f] = t.dataset.vp.split('|'); verPuerto(ol, f); });
   const on = (k, fn) => { const b = box.querySelector(k); if(b) b.onclick = fn; };
   on('#maH', () => elegirHilos('Hilos afectados', l => { m.afect = {...(m.afect || {}), hilos: [...new Set([...((m.afect || {}).hilos || []), ...l.map(h => h.id)])]}; guarda(); }));
   on('#maQ', () => { m.afect = {...(m.afect || {}), hilos: []}; guarda(); });
@@ -7095,7 +7239,7 @@ function jTabRev(){
     if(oc / 16 * 100 >= ajDfo().pct) tar.push({olt: o, t, oc}); }));
   // puertos con más masivas en el periodo
   const desde = new Date(Date.now() - dias * 864e5).toISOString().slice(0, 10), cnt = new Map();
-  todasMasivas().filter(m => String(m.asignacion || '').slice(0, 10) >= desde).forEach(m => puertosMasiva(m).forEach(p => { const k = llaveP(p.olt, p.fsp); const x = cnt.get(k) || cnt.set(k, {...p, n: 0, cli: 0}).get(k); x.n++; x.cli += +m.clientesTP || 0; }));
+  todasMasivas().filter(m => String(m.asignacion || '').slice(0, 10) >= desde).forEach(m => puertosMasiva(m).filter(p => !p.dudosa).forEach(p => { const k = llaveP(p.olt, p.fsp); const x = cnt.get(k) || cnt.set(k, {...p, n: 0, cli: 0}).get(k); x.n++; x.cli += +m.clientesTP || 0; }));
   const prob = [...cnt.values()].sort((a, b) => b.n - a.n || b.cli - a.cli).slice(0, 30);
   $('#jCuerpo').innerHTML = `<div class="card"><h2 style="margin-top:0">Inconsistencias (${inc.length})</h2><div class="hint" style="margin-top:0">Para revisar en sitio o en un levantamiento. Toca un renglón para ver el puerto.</div>
       <div class="chips" style="margin-top:8px"><button type="button" class="chip ${!fil ? 'on' : ''}" data-rt="">Todas</button>${Object.entries(tipos).map(([k, n]) => `<button type="button" class="chip ${k === fil ? 'on' : ''}" data-rt="${esc(k)}">${esc(k)} (${n})</button>`).join('')}</div>
@@ -7183,21 +7327,29 @@ async function subirTG(){                    // de 40 en 40 (el historial son m�
   }catch(e){ console.log('tengiga', e); }
   finally{ TG.ocupado = false; if(seguir || TG.otra){ TG.otra = false; subirTG(); } }
 }
+// 0.49.3: sube y baja al mismo tiempo; baja solo lo que cambió desde la última vez (10 min de margen por relojes); repinta TENGIGA o el Inicio
 async function bajarTG(){
-  if(demo() || !navigator.onLine) return;
-  try{ await subirTG(); const r = await api('tengiga', {});
+  if(demo() || !navigator.onLine || bajarTG.p) return bajarTG.p;
+  bajarTG.p = (async () => { try{
+    const ult = LS.get('tg.t', ''), desde = ult ? new Date(new Date(ult).getTime() - 10 * 60e3).toISOString() : '';
+    const [, r] = await Promise.all([subirTG().catch(() => {}), api('tengiga', desde ? {desde} : {})]);
     if(r.ajustes) TG.ajustes = r.ajustes;
-    ['cambios', 'gbics', 'sitios'].forEach(k => { const srv = r[k] || [], ids = new Set(srv.map(x => x.id));
-      TG[k] = TG[k].filter(x => ids.has(x.id) || (!x.error && x.subido !== x.actualizado));      // lo que no llegó al Sheets por error se descarta
+    ['cambios', 'gbics', 'sitios'].forEach(k => { const srv = r[k] || [], todos = new Set(r.parcial ? (r.ids || {})[k] || [] : srv.map(x => x.id));
+      TG[k] = TG[k].filter(x => todos.has(x.id) || (!x.error && x.subido !== x.actualizado));      // lo que no llegó al Sheets por error se descarta
       srv.forEach(x => { x.subido = x.actualizado; const i = TG[k].findIndex(y => y.id === x.id);
         if(i < 0) TG[k].push(x); else if(TG[k][i].error || (x.actualizado || '') >= (TG[k][i].actualizado || '')) TG[k][i] = x; }); });
-    guardarTG(); if(location.hash.startsWith('#tengiga') && !MODALES.length) pantallaTengiga(true);
-  }catch(e){ console.log('tengiga', e); }
+    if(r.t) LS.set('tg.t', r.t); LS.set('tg.rev', Date.now()); TJ_MEMO = null;
+    guardarTG(); TG.listo = true;
+    if(!MODALES.length){ if(location.hash.startsWith('#tengiga')) pantallaTengiga(true); else if(location.hash === '' || location.hash === '#') repintarTileTG(); }
+  }catch(e){ console.log('tengiga', e); } finally { bajarTG.p = null; } })();
+  return bajarTG.p;
 }
+// Inicio: TENGIGA se revisa atrás al abrir el Inicio (con señal, máximo cada 5 min) y solo se redibuja su tarjeta
+function revisarTGInicio(){ if(!P('tg') || demo() || !navigator.onLine) return; if(Date.now() - (+LS.get('tg.rev', 0) || 0) < 5 * 60e3) return; LS.set('tg.rev', Date.now()); bajarTG(); }
+function repintarTileTG(){ if(USER && !MODALES.length && !capturando()) redibujarQuieto(); }
 function pantallaTengiga(sinBajar){
   if(!P('tg')){ reemplazar('#'); return; }
-  $('#titulo').textContent = 'TENGIGA';
-  cargarDfoLocal();
+  $('#titulo').textContent = 'TENGIGA';      // 0.49.3: el DFO ya no se carga aquí, solo al abrir una solicitud
   const tab = (location.hash.split('/')[1] || 'cambios'), nv = P('tg');
   const n = e => TG.cambios.filter(c => c.estado === e).length, disp = tgDisponibles().length;
   const kpi = (v, t, c, h) => `<div class="card" style="cursor:pointer" onclick="${h.startsWith('#') ? `ir('${h}')` : `tgFiltro('${h}')`}"><div class="big" style="color:${c}">${v}</div><div class="hint">${t} ›</div></div>`;
@@ -7207,7 +7359,7 @@ function pantallaTengiga(sinBajar){
   document.querySelectorAll('[data-tgt]').forEach(b => b.onclick = () => reemplazar('#tengiga' + (b.dataset.tgt === 'cambios' ? '' : '/' + b.dataset.tgt)));
   $('#fab').innerHTML = '';
   if(tab === 'stock') tgStock(nv); else if(tab === 'sitios') tgSitios(nv); else if(tab === 'uso') tgUso(); else tgCambios(nv);
-  if(!sinBajar) bajarTG();
+  if(!sinBajar && !demo() && navigator.onLine){ $('#app').insertAdjacentHTML('afterbegin', '<div class="hint" id="tgAct" style="margin:0 4px 8px">Actualizando…</div>'); bajarTG().finally(() => { const h = $('#tgAct'); if(h) h.remove(); }); }
 }
 // 0.48.1: uso de GBIC clase D: por OLT, por mes y puertos de una OLT
 const tgColocados = () => TG.cambios.filter(c => c.estado !== 'SOLICITADO' && c.serie);
@@ -7384,6 +7536,7 @@ function editarCambioTG(c, hecho, soloOtOs){
     return {otroP, mig, dest, od, mismo, inter}; };
   q('#tgTipo').onchange = () => revisa(); q('#tgDO').onchange = () => revisa();
   o.querySelectorAll('input').forEach(i => i.addEventListener('input', revisa)); revisa();
+  if(!DFO.cargado) cargarDfoLocal().then(() => { if(o.isConnected) revisa(); });
   q('#tgScan').onclick = async () => { const v = await escanearCodigo(new Set(tgDisponibles().map(g => g.serie))); if(v){ q('#tgSer').value = v; revisa(); } };
   q('#tgOk').onclick = async () => {
     const fsp = `${num('#tgF') || '0'}/${num('#tgS')}/${num('#tgP')}`, olt = tgOltL(q('#tgOlt').value), serie = tgSerie(q('#tgSer').value), hechoYa = conHecho;
@@ -7403,7 +7556,7 @@ function editarCambioTG(c, hecho, soloOtOs){
       ot: hechoYa ? MAY(q('#tgOt').value.trim()) : '', os: hechoYa ? MAY(q('#tgOs').value.trim()) : '', serie: hechoYa ? serie : ''});
     if(x.incompleto && x.rfc && x.olt && /^\d+\/\d+\/\d+$/.test(x.fsp)) x.incompleto = false;
     if(nuevo) Object.assign(x, {id: uuid(), fechaSol: ahoraLocal()});
-    if(atender){ x.estado = 'COLOCADO'; x.fecha = ahoraLocal(); x.atendidoPor = USER.nombre;
+    if(atender){ await cargarDfoLocal(); x.estado = 'COLOCADO'; x.fecha = ahoraLocal(); x.atendidoPor = USER.nombre;
       x.conCambios = antes !== [x.olt, x.fsp, x.tipo, x.oltDest, x.fspDest].join('|'); tgMigrarLocal(x); }
     // el sitio entra al catálogo (o se le agrega la OLT) si no estaba
     if(P('tg') >= 4 && x.sitio && !tgSitioDe(olt)){ const s = TG.sitios.find(y => MAY(y.sitio) === x.sitio);
@@ -8881,7 +9034,9 @@ function pantallaAjustes(){
    <div class="card"><h2>Apariencia</h2><label style="margin-top:0">Tema</label>${chips('aTema', 'tema', 'auto', [['auto', 'Automático'], ['claro', 'Claro'], ['oscuro', 'Oscuro']])}
      <div class="hint">Automático sigue al teléfono.</div>
      <label>Tamaño de letra</label>${chips('aLetra', 'letra', 'normal', [['normal', 'Normal'], ['grande', 'Grande']])}
-     <label>Formularios (folio y OT)</label>${chips('aPasos', 'pasos', usarPasos() ? '1' : '0', [['1', 'Por pasos'], ['0', 'En una página']])}</div>
+     <label>Formularios (folio y OT)</label>${chips('aPasos', 'pasos', usarPasos() ? '1' : '0', [['1', 'Por pasos'], ['0', 'En una página']])}
+     <label>Botones de abajo</label><div class="hint" style="margin:0" id="aNavH">${esc(['Inicio', ...navBotones().filter(Boolean).map(b => b[2])].join(' · '))}</div>
+     <button class="btn ghost sm" id="aNav" style="margin-top:6px">Cambiar botones de abajo</button></div>
    <div class="card"><h2>Envío y datos</h2>
      <div class="hint" style="margin:0">${pend ? `<b style="color:var(--warn)">${pend} por enviar.</b> Se envían solos cuando hay señal.` : 'Todo está enviado.'}${navigator.onLine ? '' : ' Ahora no hay conexión.'}</div>
      <button class="btn sec" id="aEnviar">Enviar ahora</button>
@@ -8904,7 +9059,7 @@ function pantallaAjustes(){
   if($('#aBioX')) $('#aBioX').onclick = async () => { if(await preguntar('¿Quitar el desbloqueo con huella en este teléfono? Seguirás entrando con tu PIN.', 'Quitar')){ BOV.quitarBio(USER.id); router(); } };
   const grupo = (id, clave) => document.querySelectorAll(`#${id} .chip`).forEach(b => b.onclick = () => { LS.set(clave, b.dataset.k); aplicarTema();
     document.querySelectorAll(`#${id} .chip`).forEach(x => x.classList.toggle('on', x === b)); });
-  grupo('aTema', 'tema'); grupo('aLetra', 'letra'); grupo('aPasos', 'pasos');
+  grupo('aTema', 'tema'); grupo('aLetra', 'letra'); grupo('aPasos', 'pasos'); $('#aNav').onclick = elegirNav;
   $('#aEnviar').onclick = async () => { await sincronizar(true); if(typeof sincInv === 'function') sincInv(); if(location.hash === '#ajustes') setTimeout(() => location.hash === '#ajustes' && pantallaAjustes(), 1500); };
   $('#aListas').onclick = async () => { if(demo()) return toast('Modo demo: no hay servidor'); if(!navigator.onLine) return toast('Necesitas señal');
     toast('Actualizando…'); await bajarConfig(); toast('Usuarios y listas actualizados'); };
@@ -9174,8 +9329,9 @@ function panelMapa(){
   if(MAPA_CAUSA && !porC[MAPA_CAUSA]) MAPA_CAUSA = '';
   const causas = Object.entries(porC).sort((a, b) => b[1].cli - a[1].cli || b[1].n - a[1].n), mx = Math.max(1, ...causas.map(c => c[1].cli));
   const vis = l.filter(m => !MAPA_CAUSA || cau(m) === MAPA_CAUSA);
-  MAPA_PTS = vis.map(m => { const c = parseCoords(m.coordDanio || ''); return c && {lat: c[0], lng: c[1], cli: cliM(m), m}; }).filter(Boolean);
-  const sin = vis.length - MAPA_PTS.length;
+  const ptsDe = m => [m.coordDanio || '', ...(m.danos || []).map(d => d.coord || '')].map(parseCoords).filter(Boolean);      // 0.49.3: también el 2º daño
+  MAPA_PTS = vis.flatMap(m => { const cs = ptsDe(m); return cs.map(c => ({lat: c[0], lng: c[1], cli: cliM(m) / cs.length, m})); });
+  const sin = vis.filter(m => !ptsDe(m).length).length;
   return `<div class="row" style="margin:-4px 0 10px;align-items:center"><div class="seg" style="flex:0 0 auto">${[['mes', 'Mes en curso'], ['mesp', 'Mes pasado'], ['90', '3 meses']].map(([v, t]) => `<button class="${v === r ? 'on' : ''}" onclick="cambiaMapa('r','${v}')">${t}</button>`).join('')}</div>
       ${olts.length ? `<select style="flex:0 1 auto;width:auto;margin:0" onchange="cambiaMapa('o', this.value)" aria-label="OLT"><option value="">Todas las OLT</option>${olts.map(x => `<option ${x === MAPA_OLT ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>` : ''}
       ${tars.length ? `<select style="flex:0 1 auto;width:auto;margin:0" onchange="cambiaMapa('t', this.value)" aria-label="Tarjeta"><option value="">Todas las tarjetas</option>${tars.map(x => `<option ${x === MAPA_TAR ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>` : ''}
@@ -9321,7 +9477,7 @@ function verCubeta(i){
 }
 // 0.48.1: panel de TENGIGA en el tablero de escritorio
 function panelTG(){
-  if(!TG.bajado){ TG.bajado = true; bajarTG(); }
+  revisarTGInicio();
   const n = e => TG.cambios.filter(c => c.estado === e).length, d = tgDisponibles().length;
   const cel = (v, t, f, cls) => `<button class="dnum ${cls}" onclick="${f ? `tgFiltro('${f}')` : `ir('#tengiga/stock')`}"><b>${v}</b><span>${t}</span></button>`;
   const ult = [...TG.cambios].sort((a, b) => String(b.fecha || b.fechaSol || '').localeCompare(String(a.fecha || a.fechaSol || ''))).slice(0, 5);
