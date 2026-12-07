@@ -152,6 +152,7 @@ details.gr .cnt{margin-left:auto;font-weight:400;font-size:13px;color:var(--gris
 .modal.flot .mpie{border-top:0;padding-top:4px}
 .archivo{display:flex;align-items:center;gap:12px;padding:6px 2px}.arIc{flex:none;width:52px;height:52px;border-radius:12px;color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;letter-spacing:.5px}
 .arTx{min-width:0}.arTx b{display:block;word-break:break-word;font-size:15px}.arTx small{color:var(--gris);font-size:12.5px}
+.mqp[hidden]{display:none}.mcap{display:flex;flex-wrap:wrap;gap:6px;padding:6px 10px;flex:none;align-items:center}.mcap .chip{padding:5px 10px;font-size:13px}.mcap .chip i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:baseline}.mcap select{width:auto;margin:0;padding:4px 6px;font-size:12px}
 /* mapa (los mosaicos son claros: sus letreros se quedan en claro en los dos temas) */
 .mv{flex:1;position:relative;overflow:hidden;background:var(--mapa);touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .mv *{user-select:none;-webkit-user-select:none}
@@ -485,7 +486,7 @@ const localStorage = !PRESENTACION ? window.localStorage : (() => {
 })();
 const IDB_DEMO = PRESENTACION ? 'nodo-presentacion' : 'folios-fo-demo';
 const API_URL = '';            // URL de la implementación de Apps Script (termina en /exec). Vacío = modo demo.
-const APP_VERSION = '0.51.6';
+const APP_VERSION = '0.51.8';
 const HORAS_EDICION = 48;      // horas que un técnico puede corregir su folio
 const CENTRO_MAPA = [20.66, -105.24];   // donde abre el mapa si aún no hay coordenadas
 const DIAS_HISTORIAL = 30;     // los folios ya enviados se borran del teléfono después de estos días (siguen en Sheets)
@@ -696,7 +697,7 @@ const DISP = (() => { let d = null; try{ d = localStorage.getItem('fo.disp'); }c
   if(!d || !/^[a-f0-9]{32}$/.test(d)){ d = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join(''); try{ localStorage.setItem('fo.disp', d); }catch(e){} }
   return d; })();
 const nombreDisp = () => { const ua = navigator.userAgent, m = ua.match(/Android [\d.]+; ([^;)]+)/) || ua.match(/\((iPhone|iPad|Windows NT [\d.]+|Macintosh)/); return ((m && m[1]) || 'Navegador').trim() + (matchMedia('(display-mode: standalone)').matches ? ' · app' : ''); };
-const limiteInactividad = u => u && ['ADMIN', 'INGRED', 'COORD', 'DESPACHO'].includes(u.rol) ? 12 * 60 : 8 * 60;   // minutos: escritorio 12 h (su turno), campo 8 h
+const limiteInactividad = u => u && ['ADMIN', 'INGRED', 'COORD', 'DESPACHO', 'GERENCIA'].includes(u.rol) ? 12 * 60 : 8 * 60;   // minutos: escritorio 12 h (su turno), campo 8 h
 let ESPACIO = 'fo.';                    // 'fo.demo.' mientras entra el usuario de demostración: sus datos no se mezclan con los reales
 const claveLS = k => (k === 'tema' || k === 'letra') ? 'fo.' + k : ESPACIO + k;
 // Con bóveda: lo que no es "plano" vive cifrado; mientras está cerrada no se lee ni se escribe nada de eso.
@@ -898,7 +899,7 @@ const PERMISOS = [   // [clave, grupo, nombre, opciones (el índice es el nivel)
   ['cli', 'Despacho', 'Datos del cliente (nombre y teléfono)', ['No', 'Sí']],         // 0.50.1: solo despacho, ing. de red y administrador
   ['rfc', 'Despacho', 'RFC (ventanas de mantenimiento)', ['No', 'Ver', 'Asignar cuadrilla', 'Capturar']],
   ['sal1n', 'Documentación', 'Salidas del 1N', ['No', 'Ver', 'Validar']],
-  ['infGer', 'Reportes', 'Informe del gerente', ['No', 'Sí']],
+  ['infGer', 'Reportes', 'Informe del gerente', ['No', 'Lo publicado (gerencia)', 'Revisar y publicar']],   // 0.51.7: 1 = gerencia, 2 = administrador
   ['cat', 'Campo', 'Catálogos', ['No', 'Sí']],
   ['tablero', 'Pantalla', 'Tablero de escritorio', ['No', 'Sí']],
   ['usr', 'Administración', 'Usuarios', ['No', 'Gente de campo', 'Todos']],
@@ -916,7 +917,9 @@ const PLANTILLAS = {   // lo que cada rol hacía en la 0.46.1 (y lo que confirm�
   SUPERVISOR: { folVer: 1, folCap: 1, folCor: 1, folXls: 1, docCap: 1, prevVer: 2, idrVer: 1, inv: 3, semanal: 1, tablero: 1, rfc: 2 },   // 0.50.0: sup. GTB asigna la cuadrilla de las RFC   // 0.48.6: sin jumpeos (se le manda la info)
   INGRED: { folVer: 1, folXls: 1, mas: 1, mdr: 1, masPau: 1, docCap: 1, docVer: 2, docEdit: 1, proy: 3, prevVer: 3, idrVer: 1, inv: 2, semanal: 1, repCoord: 2, jump: 2, cat: 1, tablero: 1, tg: 2, det: 2, rfc: 3, sal1n: 2, detAdm: 1, cli: 1, usrDesp: 1 },   // 0.51.6: administra los usuarios de despacho
   // 0.50.0: despacho (oficina, todo el distrito, abajo de ing. de red): detenciones, RFC, salidas del 1N y seguimiento de masivas
-  DESPACHO: { folVer: 1, mas: 1, mdr: 1, masPau: 1, docVer: 1, prevVer: 1, idrVer: 1, jump: 1, tg: 2, tablero: 1, det: 2, rfc: 3, sal1n: 2, cli: 1, desc: 0 },   // 0.50.1: sin descargas ni compartir (salvo mensaje al cliente y RFC)
+  DESPACHO: { folVer: 0, mas: 1, mdr: 1, masPau: 1, docVer: 1, prevVer: 1, idrVer: 1, jump: 1, tg: 2, tablero: 1, det: 2, rfc: 3, sal1n: 2, cli: 1, desc: 0 },   // 0.50.1: sin descargas ni compartir (salvo mensaje al cliente y RFC)
+  // 0.51.7: gerencia (escritorio, solo lectura, todo el distrito): masivas para ver, MDR e informe del gerente con lo publicado
+  GERENCIA: { mas: 1, mdr: 1, infGer: 1, tablero: 1, desc: 0 },
   COORD: { folVer: 1, folXls: 1, mdr: 1, prevVer: 3, idrVer: 1, inv: 2, semanal: 1, repCoord: 2, tablero: 1, tg: 3, det: 1, detAdm: 1, rfc: 1 },   // 0.50.1: detenciones ver + semáforo e importar
   TECNICO: { folCap: 1, folCor: 1, docCap: 1, idrCap: 1, inv: 1, rfc: 1 },   // 0.50.0: la cuadrilla ve las RFC que le asignaron
   AUXILIAR: { folCap: 1, folCor: 1, docCap: 1, idrCap: 1, inv: 1, rfc: 1 },
@@ -928,12 +931,16 @@ const AREA_PREVENTIVO = { prevCap: 1, idrVer: 1, idrCap: 2 };   // cuadrillas de
 const PLANTILLA_PREV = { prevCap: 1, idrVer: 1, idrCap: 2, inv: 1 };   // 0.47.3: preventivo solo registra OTs (sin folios)
 const ROLES_AREA = ['TECNICO', 'AUXILIAR', 'SUPERVISOR'];
 const SOLO_ADMIN = { usr: 1, seg: 0, avisos: 0, masAdm: 0, infGer: 0, folBor: 0 };   // 0.50.1: solo el administrador borra folios (los demás solicitan)   // 0.50.0: informe del gerente solo administrador    // máximo para quien no es administrador
+const SIN_FOLIOS = ['folVer', 'folCap', 'folCor', 'folBor', 'folXls'];   // 0.51.7
+const sinFolios_ = u => !!u && (u.rol === 'DESPACHO' || u.rol === 'GERENCIA');
 function topesRol_(rol) {
   if (rol === 'ADMIN' || rol === 'DEMO') return PERM_MAX;
   if (rol === 'EXTERNO') return { docCap: 1, desc: 2 };         // póliza: solo documenta 2N
   const t = Object.assign({}, PERM_MAX, SOLO_ADMIN);
   if (['SUPINT', 'INGRED', 'COORD', 'DESPACHO'].indexOf(rol) < 0) { t.usr = 0; t.usrPerm = 0; }   // 0.51.5: el administrador elige quién da de alta gente de campo (sup. interno por omisión; también ing. de red, coordinación o despacho si se le ajusta)
   if (rol === 'SUPERVISOR') t.jump = 0;                          // 0.48.6: supervisor GTB sin jumpeos
+  if (rol === 'DESPACHO' || rol === 'GERENCIA') SIN_FOLIOS.forEach(k => { t[k] = 0; });   // 0.51.7: despacho y gerencia no entran a Folios
+  if (rol === 'GERENCIA') { const g = PLANTILLAS.GERENCIA; PERM_CLAVES.forEach(k => { t[k] = Math.min(t[k] || 0, g[k] || 0); }); t.infGer = 1; t.desc = 0; }   // 0.51.7: gerencia solo lectura: nunca más que su plantilla
   if (['DESPACHO', 'INGRED'].indexOf(rol) < 0) t.cli = 0;       // 0.50.1: datos del cliente solo despacho, ing. de red y administrador
   if (rol !== 'INGRED') t.usrDesp = 0;                           // 0.51.6: usuarios de despacho: solo ing. de red y administrador
   if (rol !== 'SUPINT') t.masCond = 0;                           // 0.51.1: condonados solo sup. interno y administrador
@@ -988,11 +995,12 @@ const P = k => USER ? nivel_(USER, k) : 0;          // nivel del permiso k del u
 // SUPERVISOR = supervisor GTB (proveedor). SUPINT = supervisor interno. Desde la 0.47 el rol solo acomoda la pantalla; lo que se puede hacer lo dicen los permisos.
 const mando = () => P('folCor') >= 2;                   // corrige folios de todos
 const verMasivas = () => P('mas') >= 1, editaMasivas = () => P('mas') >= 2;
-const oficina = u => !!u && (u.rol === 'INGRED' || u.rol === 'COORD' || u.rol === 'DESPACHO');
+const oficina = u => !!u && (u.rol === 'INGRED' || u.rol === 'COORD' || u.rol === 'DESPACHO' || u.rol === 'GERENCIA');   // 0.51.7: gerencia
 const esOficina = () => oficina(USER);
 const admDocs = () => P('docEdit') >= 1;              // cargar KMZ, rutas, ingeniería, borrar, ligar
 const verProy = () => P('proy') >= 1, editaProy = () => P('proy') >= 3;
 const verFolios = () => P('folVer') >= 1;
+const entraFolios = () => !sinFolios_(USER) && (verFolios() || !!P('folCap') || !!P('folCor'));   // 0.51.7: despacho y gerencia no entran a Folios
 const verInv = () => P('inv') >= 2, editaInv = () => P('inv') >= 3, invJefe = () => P('inv') >= 3;
 const verPrevTodo = () => P('prevVer') >= 1, mandaPrev = () => P('prevCap') >= 2;
 const cargaRec = () => mandaPrev() || P('prevVer') >= 3;   // 0.47.3: coordinador e ing. de red cargan el KMZ del recorrido
@@ -1263,7 +1271,7 @@ function entradasMenu(){                 // menú lateral de escritorio: lo mism
   e.push(['-', 'Red']);
   if(puedeDoc()) e.push(['#docs', '📍', 'Documentación']);
   if(admDocs()) e.push(['#docfol', 'doc', 'Por documentar']);
-  if(P('mapa')) e.push(['mapa', 'mapa', 'Mapa']);
+  if(verMapa()) e.push(['mapa', 'mapa', 'Mapa']);
   if(verSal()) e.push(['#sal1n', 'capas', 'Salidas del 1N']);     // 0.50.0
   if(verProy()) e.push(['#proyectos', '🏗️', 'Proyectos']);
   if(prevVisible()) e.push(['#prev', '🛠️', 'Preventivo']);
@@ -1298,7 +1306,7 @@ const navIco = ic => (ICO_TABLERO[ic] || [EMO_ICO[ic] || ic])[0];
 const navOpc = () => { const v = new Set(); return entradasMenu().filter(e => e[0] !== '-' && e[0] !== '#' && !v.has(e[0]) && v.add(e[0])).map(([k, ic, t]) => [k, navIco(ic), NAV_CORTO[k] || t]); };
 function navDefecto(){
   const ext = USER.rol === 'EXTERNO';
-  const tercero = P('mapa') ? ['mapa', 'mapa', 'Mapa'] : esPrev() && prevVisible() ? ['#prev', 'llave', 'Preventivo'] : P('folCap') && !ext ? ['#nuevo', 'mas', 'Nuevo'] : ['#docs', 'mapa', 'Docs'];   // 0.47.1: sin mapa, el botón lleva a capturar
+  const tercero = verMapa() ? ['mapa', 'mapa', 'Mapa'] : esPrev() && prevVisible() ? ['#prev', 'llave', 'Preventivo'] : P('folCap') && !ext ? ['#nuevo', 'mas', 'Nuevo'] : ['#docs', 'mapa', 'Docs'];   // 0.47.1: sin mapa, el botón lleva a capturar
   const fol = !(ext || (esOficina() && !verFolios()) || (!verFolios() && !P('folCap')));
   return [fol ? ['#folios', 'doc', 'Folios'] : null, tercero[0] === '#docs' && !puedeDoc() ? null : tercero, ['#ajustes', 'ajustes', 'Ajustes']];
 }
@@ -1406,6 +1414,7 @@ function rutaBase(){
   if(h.startsWith('#pdoc/')) return pantallaDoc2n(null, h.slice(6));         // documentar desde el recorrido de un proyecto
   if(h.startsWith('#doc2n')) return pantallaDoc2n(decodeURIComponent(h.slice(7)) || null);
   if(h === '#docfol') return pantallaDocFolios();
+  if(sinFolios_(USER) && (h.startsWith('#nuevo') || h.startsWith('#editar/') || h.startsWith('#ver/') || h.startsWith('#folios'))) return reemplazar('#');   // 0.51.7: despacho y gerencia sin Folios
   if(h.startsWith('#nuevo')) return pantallaFolio(null);
   if(h.startsWith('#editar/')) return pantallaFolio(h.slice(8));
   if(h.startsWith('#ver/')) return pantallaVer(h.slice(5));
@@ -1716,7 +1725,7 @@ function pantallaInicio(){
      <div class="row"><button class="btn ghost" id="bDesc">Descartar</button><button class="btn" onclick="ir('#nuevo')">Continuar</button></div></div>` : '';
   const folios = mi('#folios', '📄', verFolios() ? 'Folios de todos' : USER.cuadrilla ? 'Folios de mi cuadrilla' : 'Mis folios', 'Últimos 30 días');
   const docs = mi('#docs', '📍', 'Documentación', '2N, 1N y cierres de derivación', num(nd));
-  const repT = mi('#informes', '📈', 'Reportes', verInformes() ? (P('semanal') ? 'Material por semana, avance, reporte GTB e IDR' : 'Avance, reporte GTB e IDR') : 'Material por semana (formato GTB)');
+  const repT = mi('#informes', '📈', 'Reportes', !verInformes() && !P('semanal') && P('infGer') ? 'Informe del gerente' : verInformes() ? (P('semanal') ? 'Material por semana, avance, reporte GTB e IDR' : 'Avance, reporte GTB e IDR') : 'Material por semana (formato GTB)');
   const tgT = () => (revisarTGInicio(), mi('#tengiga', '⚡', 'TENGIGA', (d => `${d} GBIC disponible(s)` + (n => n ? ` · <span style="color:var(--warn)">${n} sin portal</span>` : '')(TG.cambios.filter(c => c.estado === 'COLOCADO').length))(tgDisponibles().length),
     num(TG.cambios.filter(c => c.estado === 'SOLICITADO').length)));
   const nAl = verInv() ? alertasInv().length : 0, nConf = USER.cuadrilla ? porConfirmar(USER.cuadrilla).length : 0;
@@ -2730,14 +2739,14 @@ function tarjetaMaterial(cont){             // 0.48.5: tarjeta "Material por sem
    El rol solo sugiere: al elegirlo se marcan sus permisos y luego se ajustan uno por uno. El servidor vuelve a revisar todo
    (nadie da un permiso que no tiene, nadie cambia los suyos, y cada acción pide su permiso). */
 let LISTA_US = null, FILTRO_US = 'todos';
-const ROLES = [['TECNICO','Técnico'],['AUXILIAR','Auxiliar'],['SUPERVISOR','Supervisor GTB (proveedor)'],['EXTERNO','Externo / póliza: solo documenta 2N'],['SUPINT','Supervisor interno'],['INGRED','Ing. de red (oficina)'],['COORD','Coordinador (oficina)'],['DESPACHO','Despacho (oficina)'],['ADMIN','Administrador'],['DEMO','Demostración']];
-const ROL_NOM = {ADMIN:'Administrador', SUPINT:'Supervisor interno', SUPERVISOR:'Supervisor GTB', INGRED:'Ing. de red', COORD:'Coordinador', DESPACHO:'Despacho', TECNICO:'Técnico', AUXILIAR:'Auxiliar', EXTERNO:'Externo', DEMO:'Demostración'};
-const ROL_COLOR = {ADMIN:'#8b5cf6', SUPINT:'#3d6bff', SUPERVISOR:'#0ea5a4', INGRED:'#e0a400', COORD:'#f97316', DESPACHO:'#db2777', TECNICO:'#1fa855', AUXILIAR:'#5cb85c', EXTERNO:'#8a94a0', DEMO:'#64748b'};
+const ROLES = [['TECNICO','Técnico'],['AUXILIAR','Auxiliar'],['SUPERVISOR','Supervisor GTB (proveedor)'],['EXTERNO','Externo / póliza: solo documenta 2N'],['SUPINT','Supervisor interno'],['INGRED','Ing. de red (oficina)'],['COORD','Coordinador (oficina)'],['DESPACHO','Despacho (oficina)'],['GERENCIA','Gerencia (oficina, solo lectura)'],['ADMIN','Administrador'],['DEMO','Demostración']];
+const ROL_NOM = {ADMIN:'Administrador', SUPINT:'Supervisor interno', SUPERVISOR:'Supervisor GTB', INGRED:'Ing. de red', COORD:'Coordinador', DESPACHO:'Despacho', GERENCIA:'Gerencia', TECNICO:'Técnico', AUXILIAR:'Auxiliar', EXTERNO:'Externo', DEMO:'Demostración'};
+const ROL_COLOR = {ADMIN:'#8b5cf6', SUPINT:'#3d6bff', SUPERVISOR:'#0ea5a4', INGRED:'#e0a400', COORD:'#f97316', DESPACHO:'#db2777', GERENCIA:'#475569', TECNICO:'#1fa855', AUXILIAR:'#5cb85c', EXTERNO:'#8a94a0', DEMO:'#64748b'};
 const ROLES_CAMPO_APP = ['TECNICO','AUXILIAR','SUPERVISOR','EXTERNO'];
 // 0.51.6: roles que administra quien entra (igual que rolesQueAdministra_ de Code.gs): campo con Usuarios, despacho con "Usuarios de despacho"
 const rolesAdministra = () => P('usr') >= 2 ? ROLES.map(r => r[0]) : [...(P('usr') ? ROLES_CAMPO_APP : []), ...(P('usrDesp') ? ['DESPACHO'] : [])];
 const verUsuarios = () => !!P('usr') || !!P('usrDesp');
-const ROLES_2P_APP = ['ADMIN', 'INGRED', 'COORD', 'DESPACHO', 'SUPINT'];   // 0.51.5: igual que ROLES_2PASOS de Code.gs (PIN de 6 y autenticador)
+const ROLES_2P_APP = ['ADMIN', 'INGRED', 'COORD', 'DESPACHO', 'SUPINT', 'GERENCIA'];   // 0.51.5: igual que ROLES_2PASOS de Code.gs (PIN de 6 y autenticador)
 const ICO_GRUPO = {Folios:'doc', Masivas:'alerta', 'Documentación':'pin', Proyectos:'obra', Preventivo:'llave', Inventario:'caja', Reportes:'barras', Campo:'poste', Pantalla:'casa', 'Administración':'gente', Despacho:'reloj'};
 const telWA = t => { t = String(t||'').replace(/\D/g,''); return t.length === 10 ? '52' + t : t; };
 const iniciales = n => String(n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(x => x[0]).join('');
@@ -2905,7 +2914,7 @@ function editarUsuario(u){
     const nv = o.querySelector('#uCuaNueva'), sel = nv.selected, nom = area === 'PREVENTIVO' ? siguienteP : siguiente; nv.value = nom; nv.textContent = '＋ Nueva: ' + nom; nv.selected = sel; };
   o.querySelectorAll('#uArea .chip').forEach(b => b.onclick = () => { if(area === b.dataset.a) return; area = b.dataset.a; areaUI(); plantillaNueva(); }); areaUI();
   o.querySelector('#uNoEmp').addEventListener('input', e => { const p = e.target.selectionStart; e.target.value = e.target.value.toUpperCase(); e.target.setSelectionRange(p,p); });
-  const rolUI = () => { const r = rolAct(), ext = r === 'EXTERNO', ofi = r === 'INGRED' || r === 'COORD' || r === 'DESPACHO';
+  const rolUI = () => { const r = rolAct(), ext = r === 'EXTERNO', ofi = r === 'INGRED' || r === 'COORD' || r === 'DESPACHO' || r === 'GERENCIA';
     o.querySelector('#uAreaW').classList.toggle('hidden', !deCampo(r));
     o.querySelector('#uCuaW').classList.toggle('hidden', ext || ofi);
     o.querySelector('#uEmpW').classList.toggle('hidden', !ext); };
@@ -2931,7 +2940,7 @@ function editarUsuario(u){
     try{
       let r;
       if(demo() || esDemoUser()){
-        const pre = {TECNICO:'T', AUXILIAR:'AX', SUPERVISOR:'S', ADMIN:'A', EXTERNO:'E', DEMO:'D', INGRED:'IR', COORD:'C', SUPINT:'SI', DESPACHO:'DS'}[datos.rol];
+        const pre = {TECNICO:'T', AUXILIAR:'AX', SUPERVISOR:'S', ADMIN:'A', EXTERNO:'E', DEMO:'D', INGRED:'IR', COORD:'C', SUPINT:'SI', DESPACHO:'DS', GERENCIA:'G'}[datos.rol];
         const id = datos.id || pre + String(Math.max(0, ...LISTA_US.filter(x => new RegExp('^'+pre+'\\d+$').test(x.id)).map(x => +x.id.slice(pre.length))) + 1).padStart(2,'0');
         const aj = datos.permisos ? ajustesDe_(datos.rol, datos.area, datos.permisos) : leerAjustes_(u), extra = Object.keys(aj).length ? JSON.stringify(aj) : '';
         r = {...datos, id, nombre: MAY(datos.nombre.trim()), cuadrilla: MAY(datos.cuadrilla.trim()), permisosExtra: extra, pin: pinEsc || (datos.pinNuevo || !u.pin ? String(1000 + Math.floor(Math.random()*9000)) : u.pin)};
@@ -2963,7 +2972,7 @@ function editarUsuario(u){
    - Vista previa desde Usuarios: abre NODO con el rol y los permisos de esa persona. En la app real se abre en el espacio
      aparte de la demostración (sin datos del Sheets: solo los catálogos y nombres) y nada sale al servidor. */
 const esSimulado = () => !!USER && !!USER.simulado;
-const PRES_ROLES = [['DEMO', 'Todo'], ['TECNICO', 'Téc. correctivo'], ['TECNICO:PREVENTIVO', 'Téc. preventivo'], ['AUXILIAR', 'Aux. correctivo'], ['AUXILIAR:PREVENTIVO', 'Aux. preventivo'], ['SUPERVISOR', 'Supervisor GTB'], ['SUPINT', 'Supervisor interno'], ['INGRED', 'Ing. de red'], ['COORD', 'Coordinador'], ['DESPACHO', 'Despacho'], ['EXTERNO', 'Externo'], ['ADMIN', 'Administrador']];
+const PRES_ROLES = [['DEMO', 'Todo'], ['TECNICO', 'Téc. correctivo'], ['TECNICO:PREVENTIVO', 'Téc. preventivo'], ['AUXILIAR', 'Aux. correctivo'], ['AUXILIAR:PREVENTIVO', 'Aux. preventivo'], ['SUPERVISOR', 'Supervisor GTB'], ['SUPINT', 'Supervisor interno'], ['INGRED', 'Ing. de red'], ['COORD', 'Coordinador'], ['DESPACHO', 'Despacho'], ['GERENCIA', 'Gerencia'], ['EXTERNO', 'Externo'], ['ADMIN', 'Administrador']];
 // 0.47.1: datos inventados para la presentación (folios y documentación de ejemplo); se ponen una sola vez
 const SEMILLA_PRES = 8;   // 0.49.0: saturación de 1N y masivas con puerto del DFO; 0.48.7: a dónde va y colonias de ejemplo
 // antes: 0.47.2: masivas, recorrido, OTs e IDR de ejemplo (se vuelve a sembrar si la semilla es más vieja); 0.48.0: TENGIGA
@@ -3885,8 +3894,90 @@ async function mapaDocs(foco, qrSolo){
   const c = await capasMapa();
   if(P('jump')) await cargarDfoLocal();
   const qr = P('jump') && DFO.qr.length ? {solo: qrSolo || ''} : null;
-  abrirMapa(foco ? `${foco.lat}, ${foco.lng}` : '', null, {...c, qr, soloVer:true, titulo:'Mapa',
+  abrirMapa(foco ? `${foco.lat}, ${foco.lng}` : '', null, {...c, qr, capas: capasConsulta(), soloVer:true, titulo:'Mapa',
     hint:'<span style="color:#1f8a4c">●</span> documentado · <span style="color:#d93025">●</span> pendiente · <span style="color:#e0a400">●</span> por enviar'});
+}
+/* --- 0.51.8: capas de consulta del Mapa (apagadas por omisión; solo para oficina; sin datos del cliente) ---
+   Cada capa lleva su permiso: la ve quien ya ve esa sección. Técnicos, auxiliares, sup. GTB, externos y gerencia no las ven. */
+const capasRolOk = () => !!USER && !['TECNICO', 'AUXILIAR', 'SUPERVISOR', 'EXTERNO', 'GERENCIA'].includes(USER.rol);
+const verMapa = () => !!USER && (P('mapa') >= 1 || capasConsulta().length > 0);
+const CAPA_COL = {pdoc: '#e8710a', mas: '#d93025', det: '#e0a400', rfc: '#3d6bff', rie: '#8b5cf6', sal: '#0ea5a4', rein: '#c026d3'};
+const mapaPunto = (c, lat, lng, color, info, extra) => ({lat, lng, color, info, ...(extra || {})});
+function capasConsulta(){
+  if(!capasRolOk()) return [];
+  const L = [], ok = (id, nom, perm, cargar, filtros) => { if(perm) L.push({id, nom, color: CAPA_COL[id], cargar, filtros}); };
+  const hoyMs = () => Date.now();
+  // 1) Folios por documentar (administrador e ing. de red con documentación completa)
+  ok('pdoc', 'Por documentar', admDocs(), async () => {
+    const g = demo() ? null : LS.get('docfol.lista', null); let l = g && g.l;
+    try{ l = (await apiDoc('porDocumentar', {})).lista || []; if(!demo()) LS.set('docfol.lista', {l, t: Date.now()}); }catch(e){ if(!l) throw e; }
+    return {puntos: l.filter(x => +x.lat && +x.lng).map(x => mapaPunto(0, +x.lat, +x.lng, CAPA_COL.pdoc,
+      `<b>QR ${esc(x.qr)}</b> · folio ${esc(x.folio || '—')}<div class="hint" style="margin:2px 0 0">${esc([x.cluster, x.cuadrilla, x.fecha].filter(Boolean).join(' · '))}${x.ubicacion ? '<br>' + esc(x.ubicacion) : ''}${x.causa ? '<br>Causa: ' + esc(x.causa) : ''}${x.liga ? `<br>Se liga a ${esc(x.ligaNombre || 'un 2N del KMZ')} (${x.ligaM} m)` : '<br>Cierre nuevo (sin 2N del KMZ cerca)'}</div>`,
+      {acc: {txt: 'Revisar', fn: () => revisarDocFolio(x, () => { LS.del('docfol.lista'); toast('Revisado: actualiza la capa para ver los cambios'); })}}))};
+  });
+  // 2) Masivas con coordenadas de daño (sin condonadas)
+  ok('mas', 'Masivas', verMasivas(), async f => {
+    const dias = +f.rango, desde = dias ? hoyMs() - dias * 864e5 : 0, out = [];
+    const mx = Math.max(1, ...MASIVAS.map(cliM));
+    MASIVAS.forEach(m => {
+      if(m.condonada) return; const ab = m.estado !== 'CERRADA';
+      if(f.estado === 'A' && !ab || f.estado === 'C' && ab) return; if(f.causa && canonCausa(m.causa) !== canonCausa(f.causa)) return;
+      const t = m.asignacion ? new Date(m.asignacion).getTime() : 0; if(desde && t && t < desde) return;
+      const c = parseCoords(m.coordDanio || ''); if(!c) return;
+      out.push(mapaPunto(0, c[0], c[1], ab ? '#d93025' : '#8a94a0', `<b>${esc(m.folio || '')}</b> · ${ab ? 'abierta' : 'cerrada'} · ${cliM(m)} clientes
+        <div class="hint" style="margin:2px 0 0">${esc([m.olt, m.cluster, m.causa].filter(Boolean).join(' · '))}<br>${esc(fmtLarga(m.asignacion))}${ab && detMin(m.asignacion) != null ? ' · lleva ' + esc(durTexto(detMin(m.asignacion))) : ''}</div>`,
+        {r: 6 + 14 * Math.sqrt(cliM(m) / mx), op: ab ? .8 : .55}));
+    });
+    return {puntos: out};
+  }, [{k: 'rango', nom: 'Periodo', ops: () => [['30', '30 días'], ['7', '7 días'], ['365', 'Un año'], ['0', 'Todas']]},
+      {k: 'estado', nom: 'Estado', ops: () => [['', 'Abiertas y cerradas'], ['A', 'Abiertas'], ['C', 'Cerradas']]},
+      {k: 'causa', nom: 'Causa', ops: () => [['', 'Todas las causas'], ...((CFG.listas || {}).CAUSA || []).map(c => [c, c])]}]);
+  // 3) Detenciones abiertas con el semáforo del aviso (sin nombre ni teléfono)
+  ok('det', 'Detenciones', verDet(), async f => ({puntos: DET.lista.filter(d => detAbierta(d) && parseCoords(d.coords || '')).map(d => ({d, s: detSemaforo(d)}))
+    .filter(x => !f.sem || (f.sem === 'sin' ? ['warn', 'err'].includes(x.s[0]) || x.s[1].startsWith('Sin aviso') : x.s[0] === 'err'))
+    .map(({d, s}) => { const c = parseCoords(d.coords); return mapaPunto(0, c[0], c[1], {err: '#d93025', warn: '#e0a400', ok: '#1f8a4c'}[s[0]] || '#8a94a0',
+      `<b>OS ${esc(d.os || '—')}</b>${d.ot ? ' · OT ' + esc(d.ot) : ''} · ${esc(d.tipo || '')}${d.tg ? ' · TENGIGA' : ''}
+       <div class="hint" style="margin:2px 0 0">${esc((DET_EST[d.estado] || [d.estado])[0])} · ${esc(s[1])}<br>${esc([d.cluster, d.cuadrilla].filter(Boolean).join(' · '))}${(d.planeado || []).length ? '<br>Por hacer: ' + esc(d.planeado.join(', ')) : ''}</div>`, {r: 8}); })}),
+    [{k: 'sem', nom: 'Semáforo', ops: () => [['', 'Todas las abiertas'], ['sin', 'Sin aviso'], ['rojo', 'Solo en rojo']]}]);
+  // 4) RFC por realizar y programadas: inicio, fin y ruta
+  ok('rfc', 'RFC', verRfc() && !rfcTec(), async () => {
+    const puntos = [], lineas = [];
+    RFCS.lista.filter(r => [...RFC_TAB.real, ...RFC_TAB.prog].includes(r.estado)).forEach(r => {
+      const cab = `<b>RFC ${esc(r.numero || 's/n')}</b> · ${esc(r.tipo || '')}<div class="hint" style="margin:2px 0 0">${esc((RFC_EST[r.estado] || [r.estado])[0])}${r.fecha ? ' · ' + esc(r.fecha) + (r.hora ? ' ' + esc(r.hora) : '') : ''}<br>${esc([r.nombre, r.cluster, r.olt].filter(Boolean).join(' · '))}</div>`;
+      if(r.inicio) puntos.push(mapaPunto(0, r.inicio[0], r.inicio[1], '#1f8a4c', cab.replace('</div>', '<br>Inicio</div>'), {r: 8}));
+      if(r.fin) puntos.push(mapaPunto(0, r.fin[0], r.fin[1], '#d93025', cab.replace('</div>', '<br>Fin</div>'), {r: 8}));
+      if(r.ubic && !r.inicio) puntos.push(mapaPunto(0, r.ubic[0], r.ubic[1], '#3d6bff', cab, {r: 8}));
+      if((r.ruta || []).length > 1) lineas.push({c: r.ruta, color: '#e8710a', ancho: 4, info: cab + `<div class="hint">Ruta · ${r.metros || rutaMetros(r.ruta)} m</div>`});
+    });
+    return {puntos, lineas};
+  });
+  // 5) Riesgos de las OTs de preventivo (poda, construcción) e IDR abiertos
+  ok('rie', 'Riesgos e IDR', prevVisible() || idrVisible(), async () => {
+    const puntos = [];
+    if(prevVisible()) PREV.ots.filter(o => o.riesgo && +o.lat && +o.lng).forEach(o => { const rf = rfcDeOt(o);
+      puntos.push(mapaPunto(0, +o.lat, +o.lng, '#8b5cf6', `<b>⚠️ ${esc(o.riesgo)}</b> · OT ${esc(o.ot || '')}<div class="hint" style="margin:2px 0 0">${esc([o.brazo, o.cluster].filter(Boolean).join(' · '))}${o.incidencia ? '<br>' + esc(o.incidencia) : ''}<br>${rf ? 'RFC ' + esc(rf.numero || 'sin número') + ' · ' + esc((RFC_EST[rf.estado] || [rf.estado])[0]) : 'Sin RFC de cambio de ruta'}</div>`, {r: 8})); });
+    if(idrVisible()) IDR.lista.filter(i => i.estado !== 'ATENDIDO' && +i.lat && +i.lng).forEach(i => { const rojo = i.prioridad === 'CRITICA' || idrVencido(i);
+      puntos.push(mapaPunto(0, +i.lat, +i.lng, rojo ? '#d93025' : '#e0a400', `<b>IDR · ${esc(i.tipo || '')}</b><div class="hint" style="margin:2px 0 0">${esc(plazoIdr(i))}${i.brazo ? ' · ' + esc(i.brazo) : ''}${i.cluster ? ' · ' + esc(i.cluster) : ''}</div>`, {r: 7})); });
+    return {puntos};
+  });
+  // 6) 1N con todas sus salidas ocupadas o con salidas dañadas (solo los que tienen salidas validadas)
+  ok('sal', '2N saturados o dañados', verSal(), async () => {
+    const puntos = [];
+    lista1n().forEach(x => { if(x.virtual || !(+x.lat && +x.lng)) return; const s = salDe(x); if(!s || !(s.salidas || []).length) return;
+      const c = e => s.salidas.filter(r => r.estado === e).length, oc = c('OCUPADA'), li = c('LIBRE'), da = c('DANADA'), sat = li === 0 && oc > 0;
+      if(!da && !sat) return;
+      puntos.push(mapaPunto(0, +x.lat, +x.lng, da ? '#d93025' : '#e0a400', `<b>${esc(nom1n(x))}</b><div class="hint" style="margin:2px 0 0">${oc} ocupadas · ${li} libres${da ? ` · <b>${da} dañadas</b>` : ''}${sat ? ' · saturado' : ''}<br>${esc(estado1n(x)[0])}${s.por ? ' · ' + esc(s.por) : ''}</div>`, {r: 8})); });
+    return {puntos};
+  });
+  // 7) Reincidencia de folios: mismo punto (30 m) con 2 o más folios en 30 días
+  ok('rein', 'Reincidencia', verFolios(), async () => {
+    const desde = hoyMs() - 30 * 864e5, g = [];
+    [...FOLIOS, ...REMOTOS].forEach(f => { const c = parseCoords(f.d['COORDENADAS']), t = new Date(f.d['FECHA Y HORA DE LLEGADA']).getTime(); if(!c || !(t >= desde)) return;
+      const x = g.find(y => docMetros_(y.c[0], y.c[1], c[0], c[1]) <= RADIO_LIGA); if(x) x.l.push({f, t}); else g.push({c, l: [{f, t}]}); });
+    return {puntos: g.map(x => ({...x, l: x.l.filter((a, i, v) => v.findIndex(b => String(b.f.d['FOLIO/OS']) === String(a.f.d['FOLIO/OS'])) === i)})).filter(x => x.l.length >= 2).map(x =>
+      mapaPunto(0, x.c[0], x.c[1], '#c026d3', `<b>${x.l.length} folios en 30 días</b><div class="hint" style="margin:2px 0 0">${esc(x.l[0].f.d['CLUSTER'] || '')}</div>${x.l.sort((a, b) => b.t - a.t).map(y => `<div class="hint" style="margin:2px 0 0">${esc(y.f.d['FOLIO/OS'] || '—')} · ${esc(fmtFecha(local(new Date(y.t).toISOString())).slice(0, 5))} · ${esc(y.f.d['CAUSA DE DAÑO'] || '')}</div>`).join('')}`, {r: 7 + 2 * Math.min(x.l.length, 6)}))};
+  });
+  return L;
 }
 
 /* --- 0.47.1: Por documentar desde folios (administrador) --- */
@@ -6407,7 +6498,9 @@ function abrirMapa(coordsTxt, alElegir, opts = {}){   // opts: titulo, hint, lin
   const ilon = (x,z) => x / S(z) * 360 - 180;
   const ilat = (y,z) => { const n = Math.PI - 2*Math.PI*y/S(z); return 180/Math.PI*Math.atan(Math.sinh(n)); };
   let c0 = inicial || CENTRO_MAPA, ajustado = false;
-  const pts = opts.puntos || [];
+  const capas = opts.capas || [], ptsBase = opts.puntos || [];
+  let pts = ptsBase, capaPts = [], capaLin = [];          // 0.51.8: capas de consulta (se prenden y apagan)
+  const LIN = () => [...(opts.lineas || []), ...capaLin];
   if(!inicial && pts.length){               // sin punto previo: encuadra todos los 2N
     const la = pts.map(p => p.lat), lo = pts.map(p => p.lng), a = Math.min(...la), b = Math.max(...la), c = Math.min(...lo), d = Math.max(...lo);
     c0 = [(a + b) / 2, (c + d) / 2]; z = 17; while(z > 10 && (wx(d,z) - wx(c,z) > 320 || wy(a,z) - wy(b,z) > 380)) z--; ajustado = true; }
@@ -6418,7 +6511,7 @@ function abrirMapa(coordsTxt, alElegir, opts = {}){   // opts: titulo, hint, lin
   let solo = null, zonaSel = null;              // brazo aislado y cobertura tocada
   const {o, cerrar} = ventana(opts.titulo || 'Toca el mapa para marcar el punto',
     `${opts.buscar ? `<div class="row" style="padding:8px 10px;gap:6px;margin:0;flex:none"><input id="mbq" placeholder="Coordenadas o Plus Code" style="margin:0"><button type="button" class="btn sm sec" id="mbyo" style="flex:0 0 auto;width:auto;margin:0" aria-label="Mi ubicación">📍</button><button type="button" class="btn sm" id="mbb" style="flex:0 0 auto;width:auto;margin:0">Buscar</button></div>` : ''}
-    <div class="mv" id="mv"><div id="mt"></div><svg id="ms"><g id="mg"></g></svg><div class="yo hidden" id="myo"></div>
+    ${capas.length ? '<div class="mcap" id="mcap"></div>' : ''}<div class="mv" id="mv"><div id="mt"></div><svg id="ms"><g id="mg"></g></svg><div class="yo hidden" id="myo"></div>
        <svg class="pin hidden" id="mpin" viewBox="0 0 30 40" aria-hidden="true"><path d="M15 39C15 39 2 23 2 14a13 13 0 0 1 26 0c0 9-13 25-13 25z" fill="#d93025" stroke="#a50e0e" stroke-width="1.5"/><circle cx="15" cy="14" r="5" fill="#fff"/></svg>
        <div class="mhint" id="mhint">${opts.hint || 'Toca el mapa donde está el daño.'}</div>
        <div class="mzoom"><button id="mzi" aria-label="Acercar">+</button><button id="mzo" aria-label="Alejar">−</button></div><div class="mattr">© OpenStreetMap</div>
@@ -6435,7 +6528,7 @@ function abrirMapa(coordsTxt, alElegir, opts = {}){   // opts: titulo, hint, lin
       return `<path d="${dd}" fill="${col}" fill-opacity="${on ? '.22' : '.07'}" stroke="${col}" stroke-opacity="${on ? '1' : '.55'}" stroke-width="${on ? 3.5 : 1.5}"/>`;
     }).join('')
     + (trazo && trazo.length ? `<path d="M${trazo.map(([la,lo]) => (wx(lo,z)-ox).toFixed(1)+' '+(wy(la,z)-oy).toFixed(1)).join('L')}" fill="none" stroke="#e8710a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>` + trazo.map(([la,lo], i) => `<circle cx="${(wx(lo,z)-ox).toFixed(1)}" cy="${(wy(la,z)-oy).toFixed(1)}" r="${i === 0 || i === trazo.length - 1 ? 6 : 4}" fill="${i === 0 ? '#1f8a4c' : i === trazo.length - 1 ? '#d93025' : '#e8710a'}" stroke="#fff" stroke-width="2"/>`).join('') : '')
-    + (solo ? [solo] : opts.lineas || []).map(l => `<path d="M${l.c.map(([la,lo]) => (wx(lo,z)-ox).toFixed(1)+' '+(wy(la,z)-oy).toFixed(1)).join('L')}" fill="none" stroke="${l.color || '#7a5cc4'}" stroke-width="${sel && sel.linea === l ? 7 : l.ancho || 3}" stroke-opacity=".85" stroke-linecap="round" stroke-linejoin="round"/>`).join('')
+    + (solo ? [solo] : LIN()).map(l => `<path d="M${l.c.map(([la,lo]) => (wx(lo,z)-ox).toFixed(1)+' '+(wy(la,z)-oy).toFixed(1)).join('L')}" fill="none" stroke="${l.color || '#7a5cc4'}" stroke-width="${sel && sel.linea === l ? 7 : l.ancho || 3}" stroke-opacity=".85" stroke-linecap="round" stroke-linejoin="round"/>`).join('')
     + pts.map(p => `<circle cx="${(wx(p.lng,z)-ox).toFixed(1)}" cy="${(wy(p.lat,z)-oy).toFixed(1)}" r="${p.r || (z >= 16 ? 7 : 5)}" fill="${p.color}" ${p.op ? `fill-opacity="${p.op}"` : ''} stroke="#fff" stroke-width="${p.r ? 1 : 2}"/>`).join('');
   }
   function pintar(){
@@ -6458,8 +6551,10 @@ function abrirMapa(coordsTxt, alElegir, opts = {}){   // opts: titulo, hint, lin
   }
   function info(){
     const el = o.querySelector('#minf');
-    if(opts.soloVer){ el.innerHTML = (sel ? sel.info : `<span class="hint">${opts.lineas && opts.lineas.some(l => l.info) ? 'Toca un brazo, un punto o una cobertura para ver sus datos.' : 'Toca un punto o una cobertura para ver sus datos.'}</span>`)
-        + (solo && (opts.lineas || []).length > 1 ? '<button type="button" class="btn ghost sm" id="mTodos" style="margin-top:8px">↩ Ver todos los brazos</button>' : '');
+    if(opts.soloVer){ el.innerHTML = (sel ? sel.info : `<span class="hint">${LIN().some(l => l.info) ? 'Toca un brazo, un punto o una cobertura para ver sus datos.' : 'Toca un punto o una cobertura para ver sus datos.'}</span>`)
+        + (solo && LIN().length > 1 ? '<button type="button" class="btn ghost sm" id="mTodos" style="margin-top:8px">↩ Ver todos los brazos</button>' : '');
+      if(sel && sel.capa){ el.insertAdjacentHTML('beforeend', `<div class="row" style="margin-top:8px"><a class="btn ghost sm" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${sel.lat},${sel.lng}">🧭 Cómo llegar</a>${sel.acc ? '<button type="button" class="btn sm" id="mAcc">' + esc(sel.acc.txt) + '</button>' : ''}</div>`);
+        const ba = el.querySelector('#mAcc'); if(ba) ba.onclick = () => sel.acc.fn({cerrar}); }
       const t = el.querySelector('#mTodos'); if(t) t.onclick = () => { solo = null; if(sel && sel.linea) sel = null; zonas(); pintar(); info(); };
       if(opts.alInfo && sel) opts.alInfo(el, sel, {cerrar, refrescar: () => { zonas(); pintar(); info(); }});      // 0.49.4: botones bajo los datos (brazo del recorrido)
       return; }
@@ -6496,7 +6591,7 @@ function abrirMapa(coordsTxt, alElegir, opts = {}){   // opts: titulo, hint, lin
         const px = cx - r.width/2 + (e.clientX - r.left), py = cy - r.height/2 + (e.clientY - r.top);
         let cerca = null, dmin = 22; pts.forEach(p => { const dd = Math.hypot(wx(p.lng,z) - px, wy(p.lat,z) - py); if(dd < dmin){ dmin = dd; cerca = p; } });
         if(Q){ const t = Q.tocar(px - (cx - r.width/2), py - (cy - r.height/2)); if(t === 'zoom') { ini = null; pinch = null; return; } if(t && (!cerca || t.d < dmin)) cerca = t; }
-        if(opts.soloVer && !cerca){ let lm = null, dl = 18; (opts.lineas || []).forEach(l => { if(!l.info) return;      // tocar un brazo: se resalta y muestra sus datos
+        if(opts.soloVer && !cerca){ let lm = null, dl = 18; LIN().forEach(l => { if(!l.info) return;      // tocar un brazo: se resalta y muestra sus datos
             for(let i = 1; i < l.c.length; i++){ const ax = wx(l.c[i-1][1],z), ay = wy(l.c[i-1][0],z), bx = wx(l.c[i][1],z), by = wy(l.c[i][0],z), dx = bx - ax, dy = by - ay;
               const t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy || 1))), d = Math.hypot(px - ax - t * dx, py - ay - t * dy); if(d < dl){ dl = d; lm = l; } } });
           if(lm) cerca = {lat: ilat(py, z), lng: ilon(px, z), info: lm.info, linea: lm}; }
@@ -6541,6 +6636,27 @@ function abrirMapa(coordsTxt, alElegir, opts = {}){   // opts: titulo, hint, lin
   var Q = opts.qr ? capaQr(o, opts.qr, {get z(){ return z; }, wx, wy, ilat, ilon, ir: (la, lo, nz) => { z = nz || Math.max(z, 17); cx = wx(lo, z); cy = wy(la, z); zonas(); pintar(); },
     encuadrar: c => { encuadrar(c); zonas(); pintar(); }, zoomEn: (px, py) => { const la = ilat(cy - mv.clientHeight / 2 + py, z), lo = ilon(cx - mv.clientWidth / 2 + px, z); z = Math.min(19, z + 2); cx = wx(lo, z); cy = wy(la, z); zonas(); pintar(); },
     elegir: s2 => { sel = s2; zonas(); pintar(); info(); }, repintar: () => pintar(), cerrar}) : null;
+  // 0.51.8: capas de consulta: cada una carga sus puntos al prenderse; los filtros viven en la barra de arriba
+  const capaOn = new Set(), capaFil = {}, capaN = {};
+  capas.forEach(c => { capaFil[c.id] = Object.fromEntries((c.filtros || []).map(f => [f.k, f.ops(true)[0][0]])); });
+  async function recapas(ajusta){
+    const np = [], nl = [];
+    for(const c of capas){ if(!capaOn.has(c.id)) continue;
+      try{ const d = await c.cargar(capaFil[c.id]); capaN[c.id] = d.puntos.length; np.push(...d.puntos.map(p => ({...p, capa: c.id}))); nl.push(...(d.lineas || [])); }
+      catch(e){ capaOn.delete(c.id); toast(`${c.nom}: ${e.message || e}`, 'warn'); } }
+    if(!o.isConnected) return;
+    capaPts = np; capaLin = nl; pts = [...ptsBase, ...capaPts]; sel = null; zonaSel = null; solo = null;
+    if(ajusta && np.length){ encuadrar(np.map(p => [p.lat, p.lng])); }
+    pintaCapas(); zonas(); pintar(); info();
+  }
+  function pintaCapas(){
+    const bar = o.querySelector('#mcap'); if(!bar) return;
+    bar.innerHTML = capas.map(c => `<button type="button" class="chip ${capaOn.has(c.id) ? 'on' : ''}" data-c="${c.id}"><i style="background:${c.color}"></i>${esc(c.nom)}${capaOn.has(c.id) && capaN[c.id] != null ? ' (' + capaN[c.id] + ')' : ''}</button>`).join('')
+      + capas.filter(c => capaOn.has(c.id)).map(c => (c.filtros || []).map(f => `<select data-cf="${c.id}|${f.k}" aria-label="${esc(f.nom)}">${f.ops().map(([v, t]) => `<option value="${esc(v)}" ${capaFil[c.id][f.k] === v ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`).join('')).join('');
+    bar.querySelectorAll('[data-c]').forEach(b => b.onclick = async () => { const k = b.dataset.c; if(capaOn.has(k)) capaOn.delete(k); else capaOn.add(k); b.disabled = true; await recapas(capaOn.has(k)); });
+    bar.querySelectorAll('[data-cf]').forEach(sl => sl.onchange = async () => { const [k, f] = sl.dataset.cf.split('|'); capaFil[k][f] = sl.value; await recapas(true); });
+  }
+  pintaCapas();
   zonas(); requestAnimationFrame(() => { pintar(); info(); if(Q) Q.listo(); });
 }
 const QR_COL = ['#e6194b', '#3cb44b', '#4363d8', '#f58231', '#911eb4', '#42d4f4', '#f032e6', '#9a6324', '#469990', '#800000', '#808000', '#000075'];
@@ -8478,7 +8594,7 @@ const detAbierta = d => !['TERMINADA', 'REGRESADA'].includes(d.estado);
 const detMin = (a, b) => completa(a) ? Math.max(0, Math.round(((completa(b) ? new Date(b) : new Date(ahoraLocal())) - new Date(a)) / 6e4)) : null;
 const detHoras = (a, b) => { const m = detMin(a, b); return m == null ? '' : Math.round(m / 6) / 10; };
 const detSem = d => completa(d.cayo) ? semanaISO(new Date(d.cayo)).semana : '';
-const detLimites = () => { const s = DET.sem || {}; return {amb: Math.max(5, +s.amb || 30), rojo: Math.max(10, +s.rojo || 60)}; };   // 0.50.1: uno para el distrito (servidor)
+const detLimites = (sem) => { const s = sem || DET.sem || {}; return {amb: Math.max(5, +s.amb || 30), rojo: Math.max(10, +s.rojo || 60)}; };   // 0.50.1: uno para el distrito (servidor)
 // Tipo de trabajo: sale solo de lo que se hizo (o se planea). Con los dos tipos cuenta como aumento; TENGIGA = aumento.
 function detTipoTrabajo(l, tg){ l = l || []; const au = l.some(x => DET_AUMENTO.includes(x)) || (tg && l.length), co = l.filter(x => DET_CORRECCION.includes(x));
   return {tipo: au ? DET_TRABAJO_TIPO[0] : co.length ? DET_TRABAJO_TIPO[1] : '', correccion: au && co.length ? co.join(', ') : ''}; }
@@ -9294,8 +9410,9 @@ function abrirSal1n(docId){ sessionStorage.setItem('fo.salSel', docId); ir('#sal
    Patho lo revisa cada semana; al gerente se le muestra el cierre del mes. Con casillas se elige qué secciones van.
    Nunca lleva notas, bitácora ni nombres de despachos. El tiempo de asignación solo se ve aquí (no sale en Excel ni PDF). */
 const INF_SEC = [['vol', 'Volumen por mes, semana y cluster'], ['aviso', 'Aviso al cliente'], ['aten', 'Tiempo de atención'], ['reg', 'Regresadas a PI por motivo'], ['hechos', 'Atendidas por trabajo realizado'], ['mas', 'Masivas']];
-function datosInforme(desde, hasta){
-  const en = v => { const d = String(v || '').slice(0, 10); return d >= desde && d <= hasta; }, l = DET.lista.filter(d => en(d.cayo)), G = [['OPD', d => !d.tg], ['TENGIGA', d => !!d.tg]];
+function datosInforme(desde, hasta, src){      // 0.51.7: src = {lista, sem} (gerencia usa lo que le manda el servidor, ya limpio)
+  const LL = (src && src.lista) || DET.lista, SEM = src && src.sem;
+  const en = v => { const d = String(v || '').slice(0, 10); return d >= desde && d <= hasta; }, l = LL.filter(d => en(d.cayo)), G = [['OPD', d => !d.tg], ['TENGIGA', d => !!d.tg]];
   const tres = (lista, fn) => [...G.map(([, f]) => fn(lista.filter(f))), fn(lista)];
   const prom = a => a.length ? Math.round(a.reduce((s, x) => s + x, 0) / a.length * 10) / 10 : '';
   const med = a => { if(!a.length) return ''; const b = a.slice().sort((x, y) => x - y), m = b.length >> 1; return b.length % 2 ? b[m] : Math.round((b[m - 1] + b[m]) / 2 * 10) / 10; };
@@ -9304,10 +9421,10 @@ function datosInforme(desde, hasta){
   // volumen
   const ini6 = new Date(+hasta.slice(0, 4), +hasta.slice(5, 7) - 6, 1), meses = []; for(let i = 0; i < 6; i++){ const d = new Date(ini6.getFullYear(), ini6.getMonth() + i, 1); meses.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`); }
   const semanas = [...new Set(l.map(detSem))].filter(Boolean).sort((a, b) => a - b), clusters = [...new Set(l.map(d => d.cluster || 'SIN CLUSTER'))].sort();
-  out.vol = [{t: 'Por mes', cab: ['MES', 'OPD', 'TENGIGA', 'TOTAL'], filas: meses.map(m => [NOM_MES(m).toUpperCase(), ...tres(DET.lista.filter(d => String(d.cayo || '').startsWith(m)), x => x.length)])},
+  out.vol = [{t: 'Por mes', cab: ['MES', 'OPD', 'TENGIGA', 'TOTAL'], filas: meses.map(m => [NOM_MES(m).toUpperCase(), ...tres(LL.filter(d => String(d.cayo || '').startsWith(m)), x => x.length)])},
     {t: 'Por semana', cab: ['SEMANA', 'OPD', 'TENGIGA', 'TOTAL'], filas: semanas.map(s => ['SEMANA ' + s, ...tres(l.filter(d => detSem(d) === s), x => x.length)])},
     {t: 'Por cluster', cab: ['CLUSTER', 'OPD', 'TENGIGA', 'TOTAL'], filas: clusters.map(c => [c, ...tres(l.filter(d => (d.cluster || 'SIN CLUSTER') === c), x => x.length)])}];
-  const L = detLimites(), conHora = x => x.filter(d => completa(d.avisado) && completa(d.cayo)).map(d => detMin(d.cayo, d.avisado));
+  const L = detLimites(SEM), conHora = x => x.filter(d => completa(d.avisado) && completa(d.cayo)).map(d => detMin(d.cayo, d.avisado));
   out.aviso = [{t: 'Aviso al cliente', cab: ['', 'OPD', 'TENGIGA', 'TOTAL'], filas: [
     ['DETENCIONES', ...tres(l, x => x.length)], ['AVISADAS', ...tres(l, x => x.filter(d => d.avisado || d.avisadoImp).length)], ['% AVISADAS', ...tres(l, x => pct(x.filter(d => d.avisado || d.avisadoImp).length, x.length))],
     ['MIN. PROMEDIO AL AVISO', ...tres(l, x => prom(conHora(x)))], [`AVISADAS EN MENOS DE ${L.amb} MIN`, ...tres(l, x => pct(conHora(x).filter(m => m < L.amb).length, conHora(x).length))],
@@ -9329,8 +9446,50 @@ function datosInforme(desde, hasta){
     {t: 'Masivas por causa', cab: ['CAUSA', 'MASIVAS', 'CLIENTES', 'HORAS'], filas: Object.entries(porC).sort((a, b) => b[1][1] - a[1][1]).map(([k, x]) => [k, x[0], Math.round(x[1]), Math.round(x[2] / 6) / 10])}];
   return out;
 }
+const textoPub = () => !GER.t ? 'Cargando…' : (GER.publicadas || []).length ? INF_SEC.filter(([k]) => GER.publicadas.includes(k)).map(s => s[1]).join(' · ') + (GER.pubPor ? ` (publicó ${GER.pubPor}${GER.pubF ? ', ' + fmtLarga(local(GER.pubF)) : ''})` : '') : 'Nada publicado todavía';
 const tablaInf = b => `<h3 style="margin:12px 0 4px">${esc(b.t)}</h3><table class="tdoc"><thead><tr>${b.cab.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${b.filas.map(f => `<tr>${f.map((v, i) => `<td${i ? ' style="text-align:right"' : ''}>${esc(String(v))}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${b.cab.length}" class="hint">Sin datos.</td></tr>`}</tbody></table>`;
+/* 0.51.7 · Gerencia: el administrador publica qué secciones ve; gerencia ve meses (cerrados y el actual) con eso, en pantalla y PDF */
+let GER = LS.get('infGer', {lista: [], publicadas: [], semaforo: null, t: 0});
+async function apiGer(accion, datos){
+  if(!demo()) return api(accion, datos);
+  const pub = LS.get('demoInfPub', {secs: ['vol', 'aten', 'mas'], por: 'ADMIN DEMO', f: new Date().toISOString()});
+  if(accion === 'infGerPublicar'){ const x = {secs: datos.secs || [], por: USER.nombre, f: new Date().toISOString()}; LS.set('demoInfPub', x); return {ok: true, publicadas: x.secs, pubPor: x.por, pubF: x.f}; }
+  const s = LS.get('demoDet', null), base = s ? Object.values(s) : demoDetenciones();
+  const campos = ['cayo', 'avisado', 'avisadoImp', 'termino', 'estado', 'tg', 'cluster', 'motivo', 'trabajo', 'puertosNuevos'];
+  return {ok: true, publicadas: pub.secs, pubPor: pub.por, pubF: pub.f, semaforo: LS.get('demoSem', {amb: 30, rojo: 60}),
+    lista: P('infGer') >= 2 ? undefined : base.map(d => { const o = {}; campos.forEach(k => { if(d[k] !== undefined && d[k] !== '') o[k] = d[k]; }); return o; })};
+}
+async function bajarInfGer(){ try{ const j = await apiGer('infGer', {}); GER = {lista: j.lista || [], publicadas: j.publicadas || [], pubPor: j.pubPor || '', pubF: j.pubF || '', semaforo: j.semaforo || null, t: Date.now()}; if(!demo()) LS.set('infGer', GER); return true; }catch(e){ console.log('infGer', e); return false; } }
+function pdfInforme(t, d, sec){
+  const html = `<!doctype html><html><head><meta charset="utf-8"><title>Informe ${esc(t)}</title><style>body{font:12px Arial,sans-serif;color:#111;margin:24px}h1{font-size:18px;margin:0 0 4px}h2{font-size:15px;margin:18px 0 4px;border-bottom:2px solid #333}h3{font-size:13px;margin:10px 0 4px}
+    table{border-collapse:collapse;width:100%;margin-bottom:6px}th,td{border:1px solid #bbb;padding:3px 6px}th{background:#eee;text-align:left}.hint{color:#777}</style></head><body><h1>Informe de detenciones y masivas</h1><div>${esc(t)} · Puerto Vallarta · generado ${esc(fmtLarga(ahoraLocal()))}</div>
+    ${sec.map(([k, n]) => `<h2>${esc(n)}</h2>${d[k].map(tablaInf).join('')}`).join('')}</body></html>`;
+  const fr = document.createElement('iframe'); fr.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; fr.id = 'igFrame'; document.body.appendChild(fr);
+  fr.contentDocument.open(); fr.contentDocument.write(html); fr.contentDocument.close();
+  toast('Elige "Guardar como PDF" en la ventana de impresión');
+  setTimeout(() => { try{ fr.contentWindow.focus(); fr.contentWindow.print(); }catch(e){} setTimeout(() => fr.remove(), 60000); }, 300);
+}
+function tarjetaInformeGerencia(cont){
+  const pinta = () => {
+    const pub = INF_SEC.filter(([k]) => (GER.publicadas || []).includes(k));
+    const meses = [...new Set([hoyISO().slice(0, 7), ...GER.lista.map(d => String(d.cayo || '').slice(0, 7)).filter(Boolean)])].sort().reverse().slice(0, 18);
+    cont.innerHTML = `<div class="card" id="igGer"><h2>👔 Informe del gerente</h2><div class="hint" style="margin-top:0">Detenciones (OPD y TENGIGA por separado) y masivas del distrito.</div>
+      ${!GER.t ? '<div class="hint">Cargando…</div>' : !pub.length ? '<div class="hint" id="igNada">Aún no hay secciones publicadas para ti.</div>' : `
+      <label>Mes</label><select id="igM">${meses.map(m => `<option value="${m}">${NOM_MES(m)}${m === hoyISO().slice(0, 7) ? ' (en curso)' : ''}</option>`).join('')}</select>
+      <div class="hint">Incluye: ${pub.map(([, n]) => esc(n)).join(' · ')}</div>
+      <div class="row" style="margin-top:8px"><button class="btn sec" id="igV">👁️ Ver</button><button class="btn ghost" id="igPdf">⬇️ PDF</button></div>`}</div>`;
+    if(!pub.length) return;
+    const q = s => cont.querySelector(s);
+    const armar = () => { const m = q('#igM').value, f = new Date(+m.slice(0, 4), +m.slice(5, 7), 0).getDate(), t = NOM_MES(m) + (m === hoyISO().slice(0, 7) ? ' (en curso)' : '');
+      return {t, d: datosInforme(`${m}-01`, `${m}-${f}`, {lista: GER.lista, sem: GER.semaforo}), sec: pub}; };
+    q('#igV').onclick = () => { const {t, d, sec} = armar(); ventana(`Informe · ${t}`, `<div class="mbody">${sec.map(([k, n]) => `<h2 style="margin:10px 0 0">${esc(n)}</h2>${d[k].map(tablaInf).join('')}`).join('')}</div>`); };
+    q('#igPdf').onclick = () => { const {t, d, sec} = armar(); pdfInforme(t, d, sec); };
+  };
+  pinta(); if(verMdr()) mdrDatos();      // las masivas del informe salen del MDR
+  if(!GER.t || Date.now() - GER.t > 120000) bajarInfGer().then(ok => { if(ok && document.body.contains(cont)) pinta(); });
+}
 function tarjetaInformeGer(cont){
+  if(P('infGer') < 2) return tarjetaInformeGerencia(cont);      // 0.51.7: gerencia
   const meses = [...new Set([hoyISO().slice(0, 7), ...DET.lista.map(d => String(d.cayo || '').slice(0, 7)).filter(Boolean)])].sort().reverse().slice(0, 18);
   const lunes = (() => { const x = new Date(); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; })(), sems = [];
   for(let i = 0; i < 10; i++){ const a = new Date(lunes); a.setDate(a.getDate() - 7 * i); const b = new Date(a); b.setDate(b.getDate() + 6); sems.push([local(a).slice(0, 10), local(b).slice(0, 10)]); }
@@ -9339,9 +9498,14 @@ function tarjetaInformeGer(cont){
     <div class="row"><div><label>Periodo</label><select id="igP"><option value="mes">Cierre del mes</option><option value="sem">Semana</option></select></div>
       <div><label>&nbsp;</label><select id="igM">${meses.map(m => `<option value="${m}">${NOM_MES(m)}</option>`).join('')}</select><select id="igS" class="hidden">${sems.map(([a, b]) => `<option value="${a}|${b}">${fmtFecha(a)} a ${fmtFecha(b)}</option>`).join('')}</select></div></div>
     <label>Qué se muestra</label><div class="chips" id="igC">${INF_SEC.map(([k, t]) => `<label class="chip ${secs.has(k) ? 'on' : ''}" style="cursor:pointer"><input type="checkbox" data-s="${k}" ${secs.has(k) ? 'checked' : ''} style="margin-right:4px">${esc(t)}</label>`).join('')}</div>
-    <div class="row" style="margin-top:8px"><button class="btn sec" id="igV">👁️ Ver</button><button class="btn ghost" id="igX">⬇️ Excel</button><button class="btn ghost" id="igPdf">⬇️ PDF</button></div></div>`;
+    <div class="row" style="margin-top:8px"><button class="btn sec" id="igV">👁️ Ver</button><button class="btn ghost" id="igX">⬇️ Excel</button><button class="btn ghost" id="igPdf">⬇️ PDF</button></div>
+    <div class="item" style="margin-top:10px"><span class="nom">Lo que ve gerencia<small id="igPubT">${esc(textoPub())}</small></span><button class="btn sm" id="igPub" style="width:auto;flex:0 0 auto">📤 Publicar lo marcado</button></div></div>`;
   const q = s => cont.querySelector(s);
   q('#igP').onchange = e => { q('#igM').classList.toggle('hidden', e.target.value !== 'mes'); q('#igS').classList.toggle('hidden', e.target.value === 'mes'); };
+  q('#igPub').onclick = async () => { const secs = [...cont.querySelectorAll('[data-s]:checked')].map(x => x.dataset.s);
+    if(!(await preguntar(secs.length ? `Gerencia verá: ${INF_SEC.filter(([k]) => secs.includes(k)).map(s => s[1]).join(', ')}. Nunca ve el tiempo de asignación, notas ni nombres. ¿Publicar?` : 'Gerencia no verá ninguna sección. ¿Publicar así?', 'Publicar'))) return;
+    try{ const j = await apiGer('infGerPublicar', {secs}); GER = {...GER, publicadas: j.publicadas, pubPor: j.pubPor, pubF: j.pubF}; if(!demo()) LS.set('infGer', GER); q('#igPubT').textContent = textoPub(); toast('Publicado para gerencia', 'ok'); }catch(e){ toast(e.message, 'warn'); } };
+  if(!GER.t || Date.now() - GER.t > 120000) bajarInfGer().then(ok => { if(ok && q('#igPubT')) q('#igPubT').textContent = textoPub(); });
   cont.querySelectorAll('[data-s]').forEach(c => c.onchange = () => { c.parentElement.classList.toggle('on', c.checked); PREFS.set({...PREFS.get(), infSec: [...cont.querySelectorAll('[data-s]:checked')].map(x => x.dataset.s)}); });
   const periodo = () => { if(q('#igP').value === 'mes'){ const m = q('#igM').value, f = new Date(+m.slice(0, 4), +m.slice(5, 7), 0).getDate(); return [`${m}-01`, `${m}-${f}`, NOM_MES(m)]; }
     const [a, b] = q('#igS').value.split('|'); return [a, b, `Semana ${fmtFecha(a)} a ${fmtFecha(b)}`]; };
@@ -10386,18 +10550,49 @@ function activarSolBorrado(){
 let DIFM = LS.get('difMas', []);
 const veDifMas = () => editaMasivas() || P('folCap') || P('folCor');
 async function bajarDifMas(){ if(!veDifMas() || demo() || !navigator.onLine) return; try{ const j = await api('difMasivas', {}); DIFM = j.lista || []; LS.set('difMas', DIFM); }catch(e){ console.log('difMas', e); } }
+// 0.51.7: el técnico corrige su folio desde el aviso (en sus 48 h; después lo corrige el sup. interno o el administrador)
+function difEditable(a){
+  const f = a.folioId && buscarFolio(a.folioId); if(f) return puedeEditar(f);
+  if(mando() || P('folCor') >= 2) return true;
+  if(!P('folCor') || !a.creado) return false;
+  const mio = a.registradoPor === USER.id || (USER.cuadrilla && a.cuadrilla === USER.cuadrilla);
+  return mio && Date.now() - new Date(a.creado).getTime() < HORAS_EDICION * 3600e3;
+}
+const difAntesDeHoy = a => a.fecha && local(a.fecha).slice(0, 10) < hoyISO();
 function cardDifMas(){
   if(!veDifMas()) return ''; const l = demo() ? LS.get('demoDifMas', []) : DIFM; if(!l.length) return '';
-  return `<div class="card" id="cDifMas" style="border-color:var(--warn,#e0a400)"><h2 style="margin-top:0">⚠️ Folio distinto a su masiva (${l.length})</h2>
-    <div class="hint" style="margin-top:0">${editaMasivas() ? 'Corrige la masiva (o confirma con el técnico). El aviso se quita solo cuando coinciden.' : 'Tu folio no coincide con la masiva. Si tu dato es el correcto, agrega una nota para el supervisor.'}</div>
-    ${l.map(a => `<div class="item" style="align-items:flex-start"><span class="nom"><b>Folio ${esc(a.sd)}</b>${a.cuadrilla ? ' · ' + esc(cortoU(a.cuadrilla)) : ''}
+  const ed = editaMasivas(), viejos = ed ? l.filter(difAntesDeHoy).length : 0;
+  return `<div class="card" id="cDifMas" style="border-color:var(--warn,#e0a400)"><div class="row" style="align-items:center;margin:0"><h2 style="margin:0;flex:1">⚠️ Folio distinto a su masiva (${l.length})</h2>
+      ${viejos ? `<button class="btn sm ghost" id="dmTodos" style="width:auto;flex:0 0 auto;margin:0">Descartar ${viejos} anterior(es) a hoy</button>` : ''}</div>
+    <div class="hint" style="margin-top:4px">${ed ? 'Corrige la masiva (o confirma con el técnico). El aviso se quita solo cuando coinciden, o descártalo si ya se revisó.' : 'Tu folio no coincide con la masiva. Si tu folio está mal, corrígelo; si tu dato es el correcto, agrega una nota para el supervisor.'}</div>
+    <div class="difLista" style="max-height:340px;overflow-y:auto;overscroll-behavior:contain;margin-top:6px;padding-right:4px">
+    ${l.map(a => { const edF = !ed && difEditable(a);
+      return `<div class="item" style="align-items:flex-start"><span class="nom"><b>Folio ${esc(a.sd)}</b>${a.cuadrilla ? ' · ' + esc(cortoU(a.cuadrilla)) : ''}
       <small>${a.difs.map(d => `${esc(d.campo)}: folio <b>${esc(d.folio)}</b> · masiva <b>${esc(d.masiva)}</b>${d.metros ? ' (' + d.metros + ' m)' : ''}`).join('<br>')}
-      ${(a.notas || []).map(n => `<br>📝 ${esc(n.q)} · ${esc(fmtLarga(n.f) || n.f)}: ${esc(n.t)}`).join('')}</small></span>
-      <span style="display:flex;flex-direction:column;gap:4px;flex:0 0 auto">${editaMasivas() && MASIVAS.some(m => m.id === a.masivaId) ? `<button class="btn sm" data-dmv="${esc(a.masivaId)}" style="width:auto">Abrir masiva</button>` : ''}
-        <button class="btn sm ghost" data-dmn="${esc(a.id)}" style="width:auto">📝 Nota</button></span></div>`).join('')}</div>`;
+      ${(a.notas || []).map(n => `<br>📝 ${esc(n.q)} · ${esc(fmtLarga(n.f) || n.f)}: ${esc(n.t)}`).join('')}
+      ${!ed && !edF ? '<br><span style="color:var(--warn)">Pasaron las 48 h: pide la corrección al sup. interno.</span>' : ''}</small></span>
+      <span style="display:flex;flex-direction:column;gap:4px;flex:0 0 auto">${ed && MASIVAS.some(m => m.id === a.masivaId) ? `<button class="btn sm" data-dmv="${esc(a.masivaId)}" style="width:auto">Abrir masiva</button>` : ''}
+        ${edF && a.folioId ? `<button class="btn sm" data-dme="${esc(a.folioId)}" style="width:auto">✏️ Editar mi folio</button>` : ''}
+        <button class="btn sm ghost" data-dmn="${esc(a.id)}" style="width:auto">📝 Nota</button>
+        ${ed ? `<button class="btn sm ghost" data-dmd="${esc(a.id)}" style="width:auto">Descartar</button>` : ''}</span></div>`; }).join('')}</div></div>`;
+}
+async function descartarDif(datos, msg){
+  if(!(await preguntar(msg, 'Descartar'))) return;
+  if(demo()){ const l = LS.get('demoDifMas', []).filter(a => datos.id ? a.id !== datos.id : !(a.fecha && local(a.fecha).slice(0, 10) < datos.antesDe)); LS.set('demoDifMas', l); toast('Descartado', 'ok'); router(); return; }
+  if(!navigator.onLine) return toast('Necesitas señal', 'warn');
+  try{ const j = await api('descartarDifMasiva', datos); await bajarDifMas(); toast(j.descartados === 1 ? 'Aviso descartado' : `${j.descartados} aviso(s) descartado(s)`, 'ok'); router(); }catch(e){ toast(e.message, 'warn'); }
 }
 function activarDifMas(){
   document.querySelectorAll('[data-dmv]').forEach(b => b.onclick = ev => { ev.stopPropagation(); ir('#masiva/' + b.dataset.dmv); });
+  document.querySelectorAll('[data-dme]').forEach(b => b.onclick = async ev => { ev.stopPropagation(); const id = b.dataset.dme;
+    if(!buscarFolio(id) && !demo() && navigator.onLine) await bajarFolios();
+    if(!buscarFolio(id)) return toast('Ese folio aún no se descarga; ábrelo desde Folios.', 'warn');
+    ir('#editar/' + id); });
+  document.querySelectorAll('[data-dmd]').forEach(b => b.onclick = ev => { ev.stopPropagation();
+    const a = (demo() ? LS.get('demoDifMas', []) : DIFM).find(x => x.id === b.dataset.dmd); if(!a) return;
+    descartarDif({id: a.id}, `¿Descartar el aviso del folio ${a.sd}? Ya no le saldrá a nadie, salvo que la diferencia cambie.`); });
+  const dt = $('#dmTodos'); if(dt) dt.onclick = ev => { ev.stopPropagation(); const n = (demo() ? LS.get('demoDifMas', []) : DIFM).filter(difAntesDeHoy).length;
+    descartarDif({antesDe: hoyISO()}, `¿Descartar ${n} aviso(s) de folios anteriores a hoy? Se dan por revisados; los nuevos seguirán saliendo.`); };
   document.querySelectorAll('[data-dmn]').forEach(b => b.onclick = async ev => { ev.stopPropagation();
     const l = demo() ? LS.get('demoDifMas', []) : DIFM, a = l.find(x => x.id === b.dataset.dmn); if(!a) return;
     const t = await pedirTexto(`Nota sobre el folio ${a.sd} (la ven el supervisor interno y el administrador):`, 'Guardar nota'); if(!t) return;
@@ -10727,7 +10922,7 @@ const PANELES = {
   folios: {t: 'Últimos folios'}, grafica: {t: 'Folios de los últimos 30 días'},
   mdr: {t: 'MDR', ancho: true}, mapa: {t: 'MDR · Mapa de calor', ancho: true}, prev: {t: 'Avance de preventivo'}, tg: {t: 'TENGIGA'}, det: {t: 'Detenciones'}};
 const ORDEN_BASE = ['det', 'nums', 'mdr', 'mapa', 'masivas', 'prev', 'stock', 'folios', 'grafica', 'tg'];   // 0.47.3: sin "Accesos" (ya están en la barra lateral)
-const ORDEN_ROL = {DESPACHO: ['det', 'masivas', 'nums', 'mapa', 'tg'], COORD: ['prev', 'folios', 'nums', 'grafica', 'stock', 'masivas', 'tg', 'mdr', 'mapa']};   // 0.48.1: TENGIGA antes del MDR   // 0.47.3: coordinación ve primero preventivo y folios; el MDR al final
+const ORDEN_ROL = {GERENCIA: ['masivas', 'mapa', 'nums'], DESPACHO: ['det', 'masivas', 'nums', 'mapa', 'tg'], COORD: ['prev', 'folios', 'nums', 'grafica', 'stock', 'masivas', 'tg', 'mdr', 'mapa']};   // 0.48.1: TENGIGA antes del MDR   // 0.47.3: coordinación ve primero preventivo y folios; el MDR al final
 function foliosTodos(){
   const m = new Map(); REMOTOS.concat(FOLIOS).forEach(f => m.set(f.id, f));
   return [...m.values()].filter(f => verFolios() || esMio(f) || miCuadrilla(f));
@@ -10754,10 +10949,10 @@ function contenidoPanel(k, accesos){
     const fs = foliosTodos(), semana = new Date(Date.now() - 6 * 864e5).toISOString().slice(0, 10);
     const pend = FOLIOS.filter(esMio).filter(f => f.estado !== 'enviado').length, abiertas = MASIVAS.filter(m => m.estado !== 'CERRADA').length;
     const cel = (n, t, h, cls = '') => `<button class="dnum ${cls}" onclick="ir('${h}')"><b>${n}</b><span>${t}</span></button>`;
-    const c = [cel(fs.filter(f => local(f.creado).slice(0, 10) === hoy).length, 'Folios hoy', '#folios'),
+    const c = entraFolios() ? [cel(fs.filter(f => local(f.creado).slice(0, 10) === hoy).length, 'Folios hoy', '#folios'),
       cel(fs.filter(f => local(f.creado).slice(0, 10) >= semana).length, 'Folios en 7 días', '#folios'),
-      cel(pend, 'Por enviar', '#folios/pendientes', pend ? 'warn' : 'ok')];
-    if(verMasivas()) c.splice(2, 0, cel(abiertas, 'Masivas abiertas', '#masivas', abiertas ? 'err' : ''));
+      cel(pend, 'Por enviar', '#folios/pendientes', pend ? 'warn' : 'ok')] : [];   // 0.51.7: despacho y gerencia sin folios
+    if(verMasivas()) c.splice(Math.min(2, c.length), 0, cel(abiertas, 'Masivas abiertas', '#masivas', abiertas ? 'err' : ''));
     if(prevVisible()) c.push(cel(PREV.ots.filter(o => String(o.termino || '').startsWith(hoy.slice(0, 7))).length, 'OTs preventivo del mes', '#prev'));
     if(idrVisible()) c.push((n => cel(n, 'IDR por atender', '#idr', n ? 'warn' : ''))(idrAbiertos().length));
     if(verInv()) c.push((n => cel(n, 'Material bajo mínimo', '#inventario', n ? 'err' : 'ok'))(alertasInv().length));
