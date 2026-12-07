@@ -485,7 +485,7 @@ const localStorage = !PRESENTACION ? window.localStorage : (() => {
 })();
 const IDB_DEMO = PRESENTACION ? 'nodo-presentacion' : 'folios-fo-demo';
 const API_URL = 'https://script.google.com/macros/s/AKfycbzI9uNq8muKRdLWnrY6StHGs8bfSvacPbXsOTxjHJPNpU4ZHK_CaRrfD4PDAmNcbt-kHQ/exec';            // URL de la implementación de Apps Script (termina en /exec). Vacío = modo demo.
-const APP_VERSION = '0.51.4';
+const APP_VERSION = '0.51.6';
 const HORAS_EDICION = 48;      // horas que un técnico puede corregir su folio
 const CENTRO_MAPA = [20.66, -105.24];   // donde abre el mapa si aún no hay coordenadas
 const DIAS_HISTORIAL = 30;     // los folios ya enviados se borran del teléfono después de estos días (siguen en Sheets)
@@ -750,7 +750,6 @@ function toast(msg, tipo){            // tipo: 'warn' (falta algo), 'err' (no se
   if(tipo === 'warn' || tipo === 'err') vibrar(70);
   setTimeout(() => t.remove(), tipo ? 5000 : 2800); }
 function vibrar(ms){ try{ if(navigator.vibrate) navigator.vibrate(ms); }catch(e){} }
-async function sha256(s){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''); }
 /* --- Navegación: el botón "atrás" del teléfono regresa a la pantalla anterior --- */
 const MODALES = [];
 // Con el teclado abierto, la ventana se encoge a lo visible para que los botones de abajo queden a la mano
@@ -904,6 +903,7 @@ const PERMISOS = [   // [clave, grupo, nombre, opciones (el índice es el nivel)
   ['tablero', 'Pantalla', 'Tablero de escritorio', ['No', 'Sí']],
   ['usr', 'Administración', 'Usuarios', ['No', 'Gente de campo', 'Todos']],
   ['usrPerm', 'Administración', 'Ajustar permisos de otros', ['No', 'Sí']],
+  ['usrDesp', 'Administración', 'Usuarios de despacho', ['No', 'Sí']],          // 0.51.6: solo ing. de red (y administrador)
   ['seg', 'Administración', 'Seguridad de cuentas', ['No', 'Sí']],
   ['avisos', 'Administración', 'Avisos de la app', ['No', 'Sí']]
 ];
@@ -914,7 +914,7 @@ const PLANTILLAS = {   // lo que cada rol hacía en la 0.46.1 (y lo que confirm�
   SUPINT: { folVer: 1, folCap: 1, folCor: 2, folBor: 0, folXls: 1, mas: 2, mdr: 1, masCond: 1, masPau: 1, docCap: 1, docVer: 2, docEdit: 1, proy: 3, prevVer: 3, prevCap: 2,
     idrVer: 1, idrCap: 2, inv: 3, semanal: 1, repCoord: 2, lev: 1, jump: 2, cat: 1, tablero: 1, usr: 1, usrPerm: 1, mapa: 1, det: 1, rfc: 1, sal1n: 1 },
   SUPERVISOR: { folVer: 1, folCap: 1, folCor: 1, folXls: 1, docCap: 1, prevVer: 2, idrVer: 1, inv: 3, semanal: 1, tablero: 1, rfc: 2 },   // 0.50.0: sup. GTB asigna la cuadrilla de las RFC   // 0.48.6: sin jumpeos (se le manda la info)
-  INGRED: { folVer: 1, folXls: 1, mas: 1, mdr: 1, masPau: 1, docCap: 1, docVer: 2, docEdit: 1, proy: 3, prevVer: 3, idrVer: 1, inv: 2, semanal: 1, repCoord: 2, jump: 2, cat: 1, tablero: 1, tg: 2, det: 2, rfc: 3, sal1n: 2, detAdm: 1, cli: 1 },
+  INGRED: { folVer: 1, folXls: 1, mas: 1, mdr: 1, masPau: 1, docCap: 1, docVer: 2, docEdit: 1, proy: 3, prevVer: 3, idrVer: 1, inv: 2, semanal: 1, repCoord: 2, jump: 2, cat: 1, tablero: 1, tg: 2, det: 2, rfc: 3, sal1n: 2, detAdm: 1, cli: 1, usrDesp: 1 },   // 0.51.6: administra los usuarios de despacho
   // 0.50.0: despacho (oficina, todo el distrito, abajo de ing. de red): detenciones, RFC, salidas del 1N y seguimiento de masivas
   DESPACHO: { folVer: 1, mas: 1, mdr: 1, masPau: 1, docVer: 1, prevVer: 1, idrVer: 1, jump: 1, tg: 2, tablero: 1, det: 2, rfc: 3, sal1n: 2, cli: 1, desc: 0 },   // 0.50.1: sin descargas ni compartir (salvo mensaje al cliente y RFC)
   COORD: { folVer: 1, folXls: 1, mdr: 1, prevVer: 3, idrVer: 1, inv: 2, semanal: 1, repCoord: 2, tablero: 1, tg: 3, det: 1, detAdm: 1, rfc: 1 },   // 0.50.1: detenciones ver + semáforo e importar
@@ -932,9 +932,10 @@ function topesRol_(rol) {
   if (rol === 'ADMIN' || rol === 'DEMO') return PERM_MAX;
   if (rol === 'EXTERNO') return { docCap: 1, desc: 2 };         // póliza: solo documenta 2N
   const t = Object.assign({}, PERM_MAX, SOLO_ADMIN);
-  if (rol !== 'SUPINT') { t.usr = 0; t.usrPerm = 0; }           // usuarios: solo administrador y supervisor interno
+  if (['SUPINT', 'INGRED', 'COORD', 'DESPACHO'].indexOf(rol) < 0) { t.usr = 0; t.usrPerm = 0; }   // 0.51.5: el administrador elige quién da de alta gente de campo (sup. interno por omisión; también ing. de red, coordinación o despacho si se le ajusta)
   if (rol === 'SUPERVISOR') t.jump = 0;                          // 0.48.6: supervisor GTB sin jumpeos
   if (['DESPACHO', 'INGRED'].indexOf(rol) < 0) t.cli = 0;       // 0.50.1: datos del cliente solo despacho, ing. de red y administrador
+  if (rol !== 'INGRED') t.usrDesp = 0;                           // 0.51.6: usuarios de despacho: solo ing. de red y administrador
   if (rol !== 'SUPINT') t.masCond = 0;                           // 0.51.1: condonados solo sup. interno y administrador
   if (['SUPINT', 'DESPACHO', 'INGRED'].indexOf(rol) < 0) t.masPau = 0;   // 0.51.1: pausas: quien las registra, sup. interno y administrador
   return t;
@@ -984,10 +985,7 @@ function ajustesDe_(rol, area, perm) {
 const nivel_ = (u, k) => ((u && (u.permisos && u.permisos.folVer !== undefined ? u.permisos : permisos_(u))) || {})[k] || 0;
 /* ---- fin del bloque de permisos ---- */
 const P = k => USER ? nivel_(USER, k) : 0;          // nivel del permiso k del usuario actual (el servidor manda; esto solo arma la pantalla)
-const veTodo = () => P('folVer') >= 1;                  // folios de todas las cuadrillas
 // SUPERVISOR = supervisor GTB (proveedor). SUPINT = supervisor interno. Desde la 0.47 el rol solo acomoda la pantalla; lo que se puede hacer lo dicen los permisos.
-const esInterno = () => !!USER && USER.rol === 'SUPINT';
-const esSuper = () => !!USER && (USER.rol === 'SUPERVISOR' || USER.rol === 'SUPINT');
 const mando = () => P('folCor') >= 2;                   // corrige folios de todos
 const verMasivas = () => P('mas') >= 1, editaMasivas = () => P('mas') >= 2;
 const oficina = u => !!u && (u.rol === 'INGRED' || u.rol === 'COORD' || u.rol === 'DESPACHO');
@@ -1165,8 +1163,32 @@ async function bajarConfig(){
     LS.set('config', j.config); CFG = normalizarConfig(j.config);
     if(j.config.coberturas && j.config.coberturas !== (LS.get('coberturas', {}) || {}).version) bajarCoberturas();
     if(USER){ const u = (CFG.usuarios||[]).find(x => x.id === USER.id);   // toma cambios de nombre, cuadrilla, etc.
-      if(u){ USER = {...USER, nombre:u.nombre, rol:u.rol, cuadrilla:u.cuadrilla, telefono:u.telefono, area:u.area, noEmpleado:u.noEmpleado}; LS.set('usuario', USER); } }
+      if(u){ const antes = JSON.stringify([USER.rol, USER.permisos || null]);
+        USER = {...USER, nombre:u.nombre, rol:u.rol, cuadrilla:u.cuadrilla, telefono:u.telefono, area:u.area, noEmpleado:u.noEmpleado};
+        if(u.permisos && typeof u.permisos === 'object' && !USER.simulado){ USER.permisos = u.permisos; USER.permisosExtra = u.permisosExtra || ''; }   // 0.51.5: los permisos también se actualizan al sincronizar
+        LS.set('usuario', USER); actualizarPerfil(USER);
+        if(antes !== JSON.stringify([USER.rol, USER.permisos || null])){ if(enInicioG()) redibujarQuieto(); else if(document.body.classList.contains('conlado')) pintarLado(true); } } }
   }catch(e){ console.log('config', e); }
+}
+// 0.51.5: al entrar alguien distinto en el mismo equipo se vacía lo que bajó del servidor la persona anterior
+// (detenciones, masivas con condonados o pausas, RFC, por atender, TENGIGA, avisos y solicitudes). Lo que no se ha subido se queda.
+function limpiarDescargados(){
+  const sinSubir = x => x && x.subida !== x.actualizado;      // detenciones y RFC bajadas traen subida
+  DET = {lista: (DET.lista || []).filter(sinSubir), t: ''}; LS.set('det', DET);
+  RFCS = {lista: (RFCS.lista || []).filter(sinSubir), t: ''}; LS.set('rfc', RFCS);
+  MASIVAS = MASIVAS.filter(m => m.subida !== undefined && m.subida !== m.actualizado); LS.set('masivas', MASIVAS);   // las bajadas no traen subida
+  PA = {lista: [], t: ''}; LS.set('porAtender', PA);
+  SAL = {lista: [], t: ''}; LS.set('sal1n', SAL);
+  SOLB = []; LS.set('solBorrL', SOLB); DIFM = []; LS.set('difMas', DIFM);
+  const tgPend = x => x.subido !== x.actualizado && !x.error; TG.cambios = (TG.cambios || []).filter(tgPend); TG.gbics = (TG.gbics || []).filter(tgPend); TG.sitios = (TG.sitios || []).filter(tgPend);
+  LS.set('tg.cambios', TG.cambios); LS.set('tg.gbics', TG.gbics); LS.set('tg.sitios', TG.sitios); LS.set('tg.t', ''); LS.set('tg.rev', 0);
+  try{ Object.keys(MDR.anio).forEach(a => delete MDR.anio[a]); for(let y = 2023; y <= new Date().getFullYear() + 1; y++) LS.del('mdr' + y); }catch(e){}
+  try{ TJ_MEMO = null; memoInv = null; }catch(e){}
+}
+// 0.51.5: el perfil guardado (entrada con huella sin señal) lleva los mismos datos y permisos que la sesión
+function actualizarPerfil(u){
+  if(demo() || !u || u.simulado) return;
+  try{ const pf = LS.get('perfiles', {}); if(!pf[u.id]) return; const {token, ...resto} = u; pf[u.id] = {...pf[u.id], ...resto}; LS.set('perfiles', pf); }catch(e){}
 }
 async function bajarCoberturas(){
   try{ const j = await api('coberturas', {}); if(j.zonas && j.zonas.length){ LS.set('coberturas', {version: j.version, zonas: j.zonas}); CLUSTERS_GEO = j.zonas; } }catch(e){ console.log('coberturas', e); }
@@ -1255,7 +1277,7 @@ function entradasMenu(){                 // menú lateral de escritorio: lo mism
   if(verInv() || (P('inv') && USER.cuadrilla)) e.push(['#inventario', '📦', 'Inventario']);
   e.push(['-', 'Administración']);
   if(P('lev')) e.push(['#lev', '📐', 'Levantamientos']);
-  if(P('usr')) e.push(['#usuarios', '👥', 'Usuarios']);
+  if(verUsuarios()) e.push(['#usuarios', '👥', 'Usuarios']);
   if(puedeCatalogos()) e.push(['#catalogos', '🗂️', 'Catálogos']);
   if(P('jump')) e.push(['#jumpeos', '🔌', 'Jumpeos en OLT']);
   if(P('avisos')) e.push(['#reportes', '💬', 'Avisos de la app']);
@@ -1465,7 +1487,7 @@ function qrSvg(texto, px = 220){
 }
 
 /* Entrada. Con servidor real:
-   · Con señal, el servidor revisa PIN (y el código de 6 dígitos en Admin, Ing. de red y Coordinación) y que el teléfono esté autorizado;
+   · Con señal, el servidor revisa PIN (y el código de 6 dígitos en Administrador, Ing. de red, Coordinador, Despacho y Supervisor interno) y que el teléfono esté autorizado;
      entrega una llave de sesión que vence y el secreto del teléfono para abrir sus datos cifrados.
    · Sin señal, solo puede entrar quien ya entró antes en este teléfono: el PIN abre la bóveda aquí mismo. */
 // Vigencia de la sesión guardada (el token trae su vencimiento; la firma la revisa el servidor)
@@ -1625,6 +1647,7 @@ function pantallaLogin(){
     USER = demo() ? {...u, ...dat, pin} : {...u, ...dat}; delete USER.pin; if(demo()) USER.pin = pin; LS.set('usuario', USER);
     try{ localStorage.setItem('fo.sesion', JSON.stringify({id: u.id})); }catch(e){}
     if(LS.get('remotosDe', '') !== u.id){ REMOTOS = []; LS.set('remotos', []); LS.set('remotosT', 0); LS.set('remotosDe', u.id); }   // lo descargado era de otra persona
+    if(!demo() && LS.get('datosDe', '') !== u.id){ limpiarDescargados(); LS.set('datosDe', u.id); }   // 0.51.5: lo que bajó otra persona en este equipo
     const cr = LS.get('creds', {}); cr[u.id] = demo() ? pin : USER.token; LS.set('creds', cr);       // para enviar sus folios aunque luego entre otro
     if(!demo()){ LS.del('llaves'); convertirCredsViejas(); bajarConfig(); if(_cambiarPin) setTimeout(() => cambiarPin(true, _cambiarPin), 300); else if(!_privacidad && !_offline) setTimeout(() => avisoPrivacidad(false), 300); }
     FOLIOS.forEach(f => { if(!f.usuario) f.usuario = u.id; }); guardarFolios();
@@ -1710,7 +1733,7 @@ function pantallaInicio(){
       <div class="seccion">Operación</div><div class="tablero">${P('inv') ? inventario : ''}${folios}${P('folCap') && !nfPrimero ? mi('#nuevo', '＋', 'Nuevo folio', 'Capturar un folio') : ''}${P('tg') ? tgT() : ''}</div>
       ${prevVisible() ? `<div class="seccion">Preventivo${PREV_PUBLICO ? '' : ' · en construcción'}</div><div class="tablero">${mi('#prev', '🛠️', 'OTs de preventivo', (n => n + ' OT(s) este mes')(PREV.ots.filter(o => String(o.termino || '').startsWith(hoyISO().slice(0, 7))).length))}
         ${!idrVisible() ? '' : mi('#idr', '📣', 'IDR · Inspector de red', (v => v ? `<span style="color:var(--err)">${v} fuera de plazo</span>` : idrAbiertos().length + ' por atender')(idrAbiertos().filter(idrVencido).length), num(idrAbiertos().length))}</div>` : ''}
-      <div class="seccion">Administración</div><div class="tablero">${!P('lev') ? '' : mi('#lev', '📐', 'Levantamientos', (n => n ? n + ' levantamiento(s)' : 'Postes, registros y conexiones')(LEV.lista.length))}${verReportes() ? repT : ''}${P('usr') ? mi('#usuarios', '👥', 'Usuarios', P('usr') >= 2 ? 'Altas, PIN, cuadrillas y permisos' : 'Técnicos, auxiliares, GTB y externos') : ''}${puedeCatalogos() ? mi('#catalogos', '🗂️', 'Catálogos', 'Clusters, OLT, coberturas y listas') : ''}${P('jump') ? mi('#jumpeos', '🔌', 'Jumpeos en OLT', 'F/S/P, troncal y posición en DFO') : ''}
+      <div class="seccion">Administración</div><div class="tablero">${!P('lev') ? '' : mi('#lev', '📐', 'Levantamientos', (n => n ? n + ' levantamiento(s)' : 'Postes, registros y conexiones')(LEV.lista.length))}${verReportes() ? repT : ''}${verUsuarios() ? mi('#usuarios', '👥', 'Usuarios', P('usr') >= 2 ? 'Altas, PIN, cuadrillas y permisos' : [P('usr') ? 'Técnicos, auxiliares, GTB y externos' : '', P('usrDesp') ? 'Despacho' : ''].filter(Boolean).join(' · ')) : ''}${puedeCatalogos() ? mi('#catalogos', '🗂️', 'Catálogos', 'Clusters, OLT, coberturas y listas') : ''}${P('jump') ? mi('#jumpeos', '🔌', 'Jumpeos en OLT', 'F/S/P, troncal y posición en DFO') : ''}
         ${!P('avisos') ? '' : mi('#reportes', '💬', 'Reportes', (n => n ? `<span style="color:var(--err)">${n} nuevo(s) por revisar</span>` : 'Problemas que avisan desde la app')(repNuevos()), num(repNuevos()))}</div>`;
   } else if(esOficina()){                            // Ing. de red y Coordinador: solo lo que su perfil deja ver
     const t = [], pre = PREV.ots.filter(o => String(o.termino || '').startsWith(hoyISO().slice(0, 7))).length;
@@ -1749,7 +1772,7 @@ function pantallaInicio(){
   cuerpo += accesosExtra(cuerpo, mi);                    // 0.47: lo que sus permisos le dan y su rol no acomoda
   const tab = usaTablero();
   $('#app').innerHTML = `${franjaInicio()}<div class="hola"><b>Hola, ${esc(USER.nombre.split(' ')[0].charAt(0) + USER.nombre.split(' ')[0].slice(1).toLowerCase())}</b>
-     <span>${esPrev() ? 'Preventivo · ' : ''}${esc({ADMIN:'Administrador', INGRED:'Ing. de red', COORD:'Coordinación', DESPACHO:'Despacho', SUPERVISOR:'Supervisor GTB', SUPINT:'Supervisor interno', TECNICO:'Técnico', AUXILIAR:'Auxiliar', DEMO:'Demostración: puedes ver y probar todo; nada se guarda'}[rol] || rol)}${USER.cuadrilla ? ' · ' + esc(USER.cuadrilla) : ''}</span></div>
+     <span>${esPrev() ? 'Preventivo · ' : ''}${esc(rol === 'DEMO' ? 'Demostración: puedes ver y probar todo; nada se guarda' : ROL_NOM[rol] || rol)}${USER.cuadrilla ? ' · ' + esc(USER.cuadrilla) : ''}</span></div>
    ${rol === 'TECNICO' || rol === 'AUXILIAR' ? '' : borrador}${cardSolBorrado()}${cardDifMas()}${cardPorAtender()}${tab ? tableroEscritorio(cuerpo) : cuerpo}
    <div class="pie">Versión ${APP_VERSION}</div>`;
   if(tab){ activarTablero(); PREFS.bajar(); }
@@ -1770,13 +1793,14 @@ function accesosExtra(cuerpo, mi){
    [P('folCap') && !esPrev(), '#nuevo', '＋', 'Nuevo folio', 'Capturar un folio'], [P('inv') && (verInv() || USER.cuadrilla), '#inventario', '📦', 'Inventario', 'Stock de almacén y cuadrillas'],
    [prevVisible(), '#prev', '🛠️', 'Preventivo', 'Recorrido y OTs'],
    [idrVisible(), '#idr', '📣', 'IDR · Inspector de red', 'Anomalías de la red'], [verReportes(), '#informes', '📈', 'Reportes', 'Material, avance, reporte GTB e IDR'],
-   [P('lev'), '#lev', '📐', 'Levantamientos', 'Postes, registros y conexiones'], [P('usr'), '#usuarios', '👥', 'Usuarios', 'Altas, cambios y permisos'],
+   [P('lev'), '#lev', '📐', 'Levantamientos', 'Postes, registros y conexiones'], [verUsuarios(), '#usuarios', '👥', 'Usuarios', 'Altas, cambios y permisos'],
    [puedeCatalogos(), '#catalogos', '🗂️', 'Catálogos', 'Clusters, OLT, coberturas y listas'], [P('jump'), '#jumpeos', '🔌', 'Jumpeos en OLT', 'F/S/P, troncal y posición en DFO'],
    [P('tg'), '#tengiga', '⚡', 'TENGIGA', 'Cambio de GBIC clase D'], [P('avisos'), '#reportes', '💬', 'Avisos de la app', 'Problemas que avisan desde la app']].forEach(([si, h, e, n, d]) => { if(si && !ya(h)) t.push(mi(h, e, n, d)); });
   return t.length ? `<div class="seccion">Otros accesos</div><div class="tablero">${t.join('')}</div>` : '';
 }
 function puedeEditar(f){
   if(mando()) return true;
+  if(!P('folCor') && f.estado === 'enviado') return false;   // 0.51.5: sin "Corregir folios" no se corrige lo enviado (lo que aún no se envía sigue siendo borrador)
   if(!(f.usuario === USER.id || esMio(f) || miCuadrilla(f))) return false;
   return (Date.now() - new Date(f.creado).getTime()) < HORAS_EDICION*3600e3;
 }
@@ -2710,6 +2734,10 @@ const ROLES = [['TECNICO','Técnico'],['AUXILIAR','Auxiliar'],['SUPERVISOR','Sup
 const ROL_NOM = {ADMIN:'Administrador', SUPINT:'Supervisor interno', SUPERVISOR:'Supervisor GTB', INGRED:'Ing. de red', COORD:'Coordinador', DESPACHO:'Despacho', TECNICO:'Técnico', AUXILIAR:'Auxiliar', EXTERNO:'Externo', DEMO:'Demostración'};
 const ROL_COLOR = {ADMIN:'#8b5cf6', SUPINT:'#3d6bff', SUPERVISOR:'#0ea5a4', INGRED:'#e0a400', COORD:'#f97316', DESPACHO:'#db2777', TECNICO:'#1fa855', AUXILIAR:'#5cb85c', EXTERNO:'#8a94a0', DEMO:'#64748b'};
 const ROLES_CAMPO_APP = ['TECNICO','AUXILIAR','SUPERVISOR','EXTERNO'];
+// 0.51.6: roles que administra quien entra (igual que rolesQueAdministra_ de Code.gs): campo con Usuarios, despacho con "Usuarios de despacho"
+const rolesAdministra = () => P('usr') >= 2 ? ROLES.map(r => r[0]) : [...(P('usr') ? ROLES_CAMPO_APP : []), ...(P('usrDesp') ? ['DESPACHO'] : [])];
+const verUsuarios = () => !!P('usr') || !!P('usrDesp');
+const ROLES_2P_APP = ['ADMIN', 'INGRED', 'COORD', 'DESPACHO', 'SUPINT'];   // 0.51.5: igual que ROLES_2PASOS de Code.gs (PIN de 6 y autenticador)
 const ICO_GRUPO = {Folios:'doc', Masivas:'alerta', 'Documentación':'pin', Proyectos:'obra', Preventivo:'llave', Inventario:'caja', Reportes:'barras', Campo:'poste', Pantalla:'casa', 'Administración':'gente', Despacho:'reloj'};
 const telWA = t => { t = String(t||'').replace(/\D/g,''); return t.length === 10 ? '52' + t : t; };
 const iniciales = n => String(n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(x => x[0]).join('');
@@ -2731,7 +2759,7 @@ function resumenPermisos(p){
   const s = t.join(', '); return s ? s.charAt(0).toUpperCase() + s.slice(1) + '.' : 'Sin accesos.';
 }
 async function pantallaUsuarios(){
-  if(!P('usr')){ reemplazar('#'); return; }
+  if(!verUsuarios()){ reemplazar('#'); return; }
   $('#titulo').textContent = 'Usuarios';
   $('#fab').innerHTML = `<button class="fab" id="bNuevoU">+ Nuevo usuario</button>`;
   $('#bNuevoU').onclick = () => editarUsuario(null);
@@ -2739,7 +2767,7 @@ async function pantallaUsuarios(){
   if(!local && !navigator.onLine){ $('#app').innerHTML = `<div class="card">${coco('sinsenal', 'Sin señal', 'Para ver y cambiar usuarios necesitas señal.')}</div>`; return; }
   $('#app').innerHTML = esqueleto('Cargando usuarios…');
   try{
-    LISTA_US = local ? (CFG.usuarios||[]).filter(u => P('usr') >= 2 || ROLES_CAMPO_APP.includes(u.rol)).map(u => ({...u, pin: u.pin || (demo() ? '1234' : ''), activo: u.activo !== false})) : (await api('usuarios', {})).usuarios;
+    LISTA_US = local ? (CFG.usuarios||[]).filter(u => rolesAdministra().includes(u.rol)).map(u => ({...u, pin: u.pin || (demo() ? '1234' : ''), activo: u.activo !== false})) : (await api('usuarios', {})).usuarios;
   }catch(e){ $('#app').innerHTML = `<div class="card">${coco('duda', 'No se pudo cargar', esc(e.message))}</div>`; return; }
   pintarUsuarios('');
 }
@@ -2785,7 +2813,7 @@ function editarUsuario(u){
   const siguiente = sigDe('CUADRILLA'), siguienteP = sigDe('PREVENTIVO');
   let area = u.area === 'PREVENTIVO' ? 'PREVENTIVO' : 'CORRECTIVO';
   const yo = u.id === USER.id, soyAdmin = esAdmin();
-  const ajusta = !yo && (soyAdmin || P('usrPerm') >= 1);       // ¿puede ajustar los permisos de esta persona?
+  const ajusta = !yo && (soyAdmin || P('usrPerm') >= 1 || (P('usrDesp') >= 1 && (u.rol === 'DESPACHO' || nuevo)));       // ¿puede ajustar los permisos de esta persona? (0.51.6: despacho con "Usuarios de despacho")
   const veSeg = !nuevo && !demo() && !esDemoUser() && P('seg') >= 1;
   const original = nuevo ? null : {...permDe(u)};
   let perm = nuevo ? plantillaRol_(u.rol, area) : {...permDe(u)}, rolPrev = u.rol, areaPrev = area;
@@ -2794,7 +2822,7 @@ function editarUsuario(u){
     <div class="utabs" role="tablist"><button type="button" class="utab on" data-t="d">Datos</button><button type="button" class="utab" data-t="p">Permisos <span class="ubadge aj hidden" id="uAjN"></span></button>${veSeg ? '<button type="button" class="utab" data-t="s">Seguridad</button>' : ''}</div>
     <div data-tp="d">
     <label>Nombre completo <span class="req">*</span></label><input id="uNom" value="${esc(u.nombre)}" autocapitalize="characters">
-    <label>Rol</label><select id="uRol" ${yo?'disabled':''}>${ROLES.filter(([v]) => (v !== 'DEMO' || u.rol === 'DEMO' || soyAdmin) && (P('usr') >= 2 || ROLES_CAMPO_APP.includes(v))).map(([v,t]) => `<option value="${v}" ${v===u.rol?'selected':''}>${t}</option>`).join('')}</select>
+    <label>Rol</label><select id="uRol" ${yo?'disabled':''}>${ROLES.filter(([v]) => (v !== 'DEMO' || u.rol === 'DEMO' || soyAdmin) && rolesAdministra().includes(v)).map(([v,t]) => `<option value="${v}" ${v===u.rol?'selected':''}>${t}</option>`).join('')}</select>
     <div class="hint">${yo ? 'No puedes cambiar tu propio rol ni tus permisos.' : 'El rol sugiere los permisos; en la pestaña Permisos los ajustas uno por uno.'}</div>
     <div id="uAreaW"><label>Área</label><div class="chips" id="uArea"><button type="button" class="chip" data-a="CORRECTIVO">Correctivo</button><button type="button" class="chip" data-a="PREVENTIVO">Preventivo</button></div>
       <label>No. de empleado</label><input id="uNoEmp" value="${esc(u.noEmpleado || '')}" placeholder="El que da la empresa" autocapitalize="characters"></div>
@@ -2824,7 +2852,7 @@ function editarUsuario(u){
       <div class="hint">Lo marcado en azul es distinto de lo que trae su rol. El servidor revisa cada permiso: quitar algo aquí lo quita también en el Sheets.</div>
     </div>
     ${veSeg ? `<div data-tp="s" class="hidden">
-      ${['ADMIN','INGRED','COORD','DESPACHO'].includes(u.rol) ? `<div class="item"><span class="nom">Verificación en dos pasos<small>${u.dosPasos ? 'Activa' : 'Se activa la próxima vez que entre'}</small></span>${u.dosPasos && !yo ? '<button type="button" class="btn ghost sm" id="u2p" style="flex:0 0 auto;width:auto">Reiniciar</button>' : ''}</div>` : ''}
+      ${ROLES_2P_APP.includes(u.rol) ? `<div class="item"><span class="nom">Verificación en dos pasos<small>${u.dosPasos ? 'Activa' : 'Se activa la próxima vez que entre'}</small></span>${u.dosPasos && !yo ? '<button type="button" class="btn ghost sm" id="u2p" style="flex:0 0 auto;width:auto">Reiniciar</button>' : ''}</div>` : ''}
       <div class="item"><span class="nom">Aviso de privacidad<small>${u.privacidad ? 'Aceptado' : 'Aún no lo acepta'}</small></span></div>
       <div style="margin-top:8px;font-weight:650">Teléfonos</div>
       ${(u.dispositivos || []).length ? u.dispositivos.map(d => `<div class="item"><span class="nom">${esc(d.nombre || 'Teléfono')} · ${esc(d.id.slice(0, 6))}<small>${esc({APROBADO:'Autorizado', PENDIENTE:'Por aprobar', BLOQUEADO:'Bloqueado', BORRAR:'Dado de baja'}[d.estado] || d.estado)} · último uso ${esc(String(d.ultimo || '').slice(0, 16))}${d.version ? ' · v' + esc(d.version) : ''}</small></span>
@@ -2832,6 +2860,7 @@ function editarUsuario(u){
       ${yo ? '' : `<button type="button" class="btn sec" id="uCerrarS" style="margin-top:10px">Cerrar sus sesiones</button>
       <button type="button" class="btn ghost" id="uBorrarD" style="color:var(--err)">Dar de baja sus teléfonos y borrar datos</button>
       <div class="hint">Cerrar sesiones: tendrá que volver a entrar con su PIN. Dar de baja: para un teléfono perdido o robado; al conectarse, la app borra todo lo de NODO de ese teléfono (también lo de otros usuarios en ese mismo teléfono).</div>`}</div>` : ''}
+    ${!veSeg && !nuevo && !yo && !demo() && u.rol === 'DESPACHO' && P('usrDesp') ? `<div class="item" style="margin-top:10px"><span class="nom">Verificación en dos pasos<small>${u.dosPasos ? 'Activa' : 'Se activa la próxima vez que entre'}</small></span>${u.dosPasos ? '<button type="button" class="btn ghost sm" id="u2p" style="flex:0 0 auto;width:auto">Reiniciar</button>' : ''}</div>` : ''}
     <div id="uErr" class="hint err"></div></div>`,
     `<button class="btn verde" id="uGuardar">${nuevo ? 'Dar de alta' : 'Guardar cambios'}</button>`);
   o.classList.add('uficha');
@@ -2893,7 +2922,7 @@ function editarUsuario(u){
       cuadrilla: rol === 'EXTERNO' && !yo ? MAY(o.querySelector('#uEmp').value).trim() : o.querySelector('#uCua').value, telefono: o.querySelector('#uTel').value, activo: yo ? true : o.querySelector('#uAct').checked, pinNuevo: pinEsc || pinNuevo,
       acceso: MAY(o.querySelector('#uAcc').value).replace(/\s+/g, ''), area: deCampo(rol) ? area : 'CORRECTIVO', noEmpleado: deCampo(rol) ? MAY(o.querySelector('#uNoEmp').value).trim() : ''};
     if(oficina({rol: datos.rol})) datos.cuadrilla = '';
-    if(ajusta){ ajustar(); datos.permisos = {...perm}; }
+    if(ajusta && (soyAdmin || P('usrPerm') >= 1 || datos.rol === 'DESPACHO')){ ajustar(); datos.permisos = {...perm}; }
     if(!datos.nombre.trim()){ verDatos(); err.textContent = 'Escribe el nombre.'; return; }
     if(datos.rol === 'EXTERNO' && !datos.cuadrilla){ verDatos(); err.textContent = 'Escribe la empresa (ej. PÓLIZA).'; return; }
     const otro = LISTA_US.find(x => x.id !== u.id && MAY(x.nombre).trim() === MAY(datos.nombre).trim().replace(/\s+/g,' '));
@@ -2934,7 +2963,7 @@ function editarUsuario(u){
    - Vista previa desde Usuarios: abre NODO con el rol y los permisos de esa persona. En la app real se abre en el espacio
      aparte de la demostración (sin datos del Sheets: solo los catálogos y nombres) y nada sale al servidor. */
 const esSimulado = () => !!USER && !!USER.simulado;
-const PRES_ROLES = [['DEMO', 'Todo'], ['TECNICO', 'Téc. correctivo'], ['TECNICO:PREVENTIVO', 'Téc. preventivo'], ['AUXILIAR', 'Aux. correctivo'], ['AUXILIAR:PREVENTIVO', 'Aux. preventivo'], ['SUPERVISOR', 'Sup. GTB'], ['SUPINT', 'Sup. interno'], ['INGRED', 'Ing. de red'], ['COORD', 'Coordinador'], ['DESPACHO', 'Despacho'], ['EXTERNO', 'Externo'], ['ADMIN', 'Administrador']];
+const PRES_ROLES = [['DEMO', 'Todo'], ['TECNICO', 'Téc. correctivo'], ['TECNICO:PREVENTIVO', 'Téc. preventivo'], ['AUXILIAR', 'Aux. correctivo'], ['AUXILIAR:PREVENTIVO', 'Aux. preventivo'], ['SUPERVISOR', 'Supervisor GTB'], ['SUPINT', 'Supervisor interno'], ['INGRED', 'Ing. de red'], ['COORD', 'Coordinador'], ['DESPACHO', 'Despacho'], ['EXTERNO', 'Externo'], ['ADMIN', 'Administrador']];
 // 0.47.1: datos inventados para la presentación (folios y documentación de ejemplo); se ponen una sola vez
 const SEMILLA_PRES = 8;   // 0.49.0: saturación de 1N y masivas con puerto del DFO; 0.48.7: a dónde va y colonias de ejemplo
 // antes: 0.47.2: masivas, recorrido, OTs e IDR de ejemplo (se vuelve a sembrar si la semilla es más vieja); 0.48.0: TENGIGA
@@ -3056,7 +3085,7 @@ async function vistaPrevia(u, perm){
   localStorage.setItem('fo.espacio', 'demo'); location.replace(location.pathname + '#'); location.reload();
 }
 function salirSimulado(){
-  if(USER && USER.simulado && USER.simulado.base){ USER = USER.simulado.base; LS.set('usuario', USER); reemplazar(P('usr') ? '#usuarios' : '#'); toast('Fin de la vista previa'); return; }
+  if(USER && USER.simulado && USER.simulado.base){ USER = USER.simulado.base; LS.set('usuario', USER); reemplazar(verUsuarios() ? '#usuarios' : '#'); toast('Fin de la vista previa'); return; }
   try{ Object.keys(localStorage).filter(k => k.startsWith('fo.demo.') || k === 'fo.espacio').forEach(k => localStorage.removeItem(k)); indexedDB.deleteDatabase(IDB_DEMO); }catch(e){}
   location.replace(location.pathname + '#'); location.reload();
 }
@@ -4170,36 +4199,6 @@ function analizarKml(txt){
   return {x, pms, puntos, rutas};
 }
 const ES_2N = /\b2\s*N\b|SEGUNDO\s+NIVEL|PRIMERO?S?\s+NIVEL|SPLITTER|\bNAP\b|\bSP\b/i;
-// Lee lo que trae cada cierre del KMZ: nombre (título o ingeniería), descripción con el formato de la ficha, y su ícono
-function fichaKmz(p){
-  const txt = String(p.desc || '').replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|div|tr|li)>/gi, '\n').replace(/<[^>]+>/g, '')
-    .replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
-  const L = txt.split(/\r?\n/).map(l => l.trim()), f = {}, cli = [];
-  const CL = [[/^OLT$/, 'olt'], [/^FRAME$/, 'frame'], [/^SLOT$/, 'slot'], [/^PUERTO$/, 'puerto'], [/^DIR\.?\s*CORE$/, 'core'], [/^POS$/, 'pos'], [/^FIBRA QUE CONECTA$/, 'fibra'],
-    [/^QR$/, 'qr'], [/^POT$/, 'pot'], [/^ELABOR[OÓ]$/, 'elaboro'], [/^DISPONIBLES$/, 'disp'], [/FECHA DE ACTUALIZACI[OÓ]N$/, 'fecha']];
-  for(let n = 0; n < L.length; n++){
-    const m = /^([^:]{2,40}):\s*(.*)$/.exec(L[n]); if(!m) continue;
-    const k = MAY(m[1]).trim(), v = m[2].trim(), pn = /^POS\s*(\d{1,2})$/.exec(k);
-    if(pn){ cli[+pn[1] - 1] = v; continue; }
-    if(k === 'NOTAS'){ const nt = [v]; while(n + 1 < L.length && !/^-{5,}/.test(L[n + 1])) nt.push(L[++n]); f.notas = nt.join('\n').trim(); continue; }
-    const c = CL.find(([r]) => r.test(k)); if(c) f[c[1]] = v;
-  }
-  const nombre = MAY(p.nombre).trim(), lineaIng = L.filter(l => l).slice(0, 4).find(l => /\//.test(l) && !/:/.test(l) && parseIng(l)) || L.filter(l => l).slice(0, 1).find(l => /\//.test(l) && !/:/.test(l)) || '';
-  const ingenieria = /\//.test(nombre) ? nombre : MAY(lineaIng);
-  const tipo = /DIAMOND/i.test(p.icono || '') || /DERIVACI|^CD\b/.test(nombre) ? 'DERIVACION'
-    : /SEGUNDO?S?\s+NIVEL/i.test(p.carpeta || '') ? '2N'
-    : /PRIMERO?S?\s+NIVEL/i.test(p.carpeta || '') || /\dN$/.test(nombre) || (parseIng(ingenieria) && parseIng(ingenieria).sal == null) ? '1N' : '2N';
-  const nPos = cli.length, col = String(p.colorIcono || '').toLowerCase();
-  const capacidad = tipo !== '2N' ? '' : nPos >= 16 ? '1x16' : nPos >= 8 ? '1x8' : col === 'ff00aaff' ? '1x16' : col === 'ffffff55' ? '1x8' : '';
-  const i = parseIng(ingenieria);
-  const r = {tipo, capacidad, ingenieria, titulo: tipo === 'DERIVACION' ? 'CD' : /\//.test(nombre) ? '' : nombre,
-    olt: MAY(f.olt || ''), frame: f.frame || '', slot: f.slot || '', puerto: f.puerto || '', core: f.core || (i ? i.core : ''), pos: f.pos || (i ? String(i.pos) : ''),
-    fibra: f.fibra || fibraIng(i), cap1n: ''};
-  const ex = {t: tipo}; ['qr', 'pot', 'elaboro', 'fecha', 'disp', 'notas'].forEach(k => { if(f[k]) ex[k] = f[k]; });
-  if(cli.length) ex.cli = Array.from({length: cli.length}, (_, n) => cli[n] || '');
-  r.extra = JSON.stringify(ex).slice(0, 4000);
-  return r;
-}
 // Texto de la ficha, igual al formato de los KMZ de ingeniería (la primera línea del globo es el título)
 const fechaDMY = v => /^\d{4}-\d{2}-\d{2}/.test(String(v || '')) ? fmtFecha(local(v)).slice(0, 10) : '';
 function fichaTexto(x, lista){
@@ -4753,12 +4752,6 @@ function editorCantidadesProy(v, cables){
     <div class="step ${u === 'm' ? 'm' : ''}"><button type="button" data-paso="${u === 'm' ? -10 : -1}">−</button><input inputmode="numeric" data-cant="${esc(h)}" value="${esc(v[h] || '')}" placeholder="0"><button type="button" data-paso="${u === 'm' ? 10 : 1}">＋</button></div></div>`;
   const ver = MATERIALES.filter(([h]) => !fuera.has(h) || parseFloat(v[h]) > 0), resto = MATERIALES.filter(m => !ver.includes(m));
   return `${ver.map(fila).join('')}${resto.length ? `<details><summary class="hint" style="padding:8px 0;cursor:pointer">＋ Ver todo (${resto.length} más)</summary>${resto.map(fila).join('')}</details>` : ''}`;
-}
-function editorCantidades(v){
-  const fila = ([h, nom, u]) => `<div class="item ${parseFloat(v[h]) > 0 ? 'con' : ''}"><span class="nom">${esc(nom)}<small>${u === 'm' ? 'metros' : 'piezas'}</small></span>
-    <div class="step ${u === 'm' ? 'm' : ''}"><button type="button" data-paso="${u === 'm' ? -10 : -1}">−</button><input inputmode="numeric" data-cant="${esc(h)}" value="${esc(v[h] || '')}" placeholder="0"><button type="button" data-paso="${u === 'm' ? 10 : 1}">+</button></div></div>`;
-  const com = MAT_COMUNES.map(h => MATERIALES.find(x => x[0] === h)).filter(Boolean), resto = MATERIALES.filter(([h]) => !MAT_COMUNES.includes(h));
-  return `${com.map(fila).join('')}<details ${resto.some(([h]) => parseFloat(v[h]) > 0) ? 'open' : ''}><summary class="hint" style="padding:8px 0;cursor:pointer">＋ Más materiales</summary>${resto.map(fila).join('')}</details>`;
 }
 function activarCantidades(box, alCambiar){
   const leer = () => { const v = {}; box.querySelectorAll('[data-cant]').forEach(i => { const q = parseFloat(i.value); if(q > 0) v[i.dataset.cant] = String(q); i.closest('.item').classList.toggle('con', q > 0); }); alCambiar(v); };
@@ -6707,7 +6700,6 @@ const COL_PASO = 0.004;                                     // igual que en Code
 const celdaCol = (lat, lng) => Math.round(+lat / COL_PASO) + ',' + Math.round(+lng / COL_PASO);
 const coloniasDe = (olt, fsp) => (fspOk(fsp) && DFO.colPor && DFO.colPor.get(llaveP(olt, fsp))) || [];
 const colTxt = (olt, fsp, n) => { const c = coloniasDe(olt, fsp); return c.length ? 'Col. ' + c.slice(0, n || 3).join(', ') + (c.length > (n || 3) ? '…' : '') : ''; };
-const vaTxt = f => [f.va, colTxt(f.olt, f.fsp, 2)].filter(Boolean).join(' · ');
 // 0.48.7: troncal de 96 = 4 secundarias de 24 (secundaria 1 = posiciones 1 a 24, 2 = 25 a 48…)
 const secDe = pos => Math.ceil((+pos || 1) / 24);
 const hiloSec = pos => ((Math.max(1, +pos || 1) - 1) % 24) + 1;
@@ -8413,7 +8405,7 @@ function xlsxRico(hojas){
    · Reporte semanal para GTB: hoja LAYAOUT con el avance y la gráfica de pastel, y la hoja de la semana con las OTs y sus fotos.
    · Material usado en las OTs de preventivo y reporte de IDR. Todo se arma en el teléfono o la computadora; las fotos las da el servidor. */
 const verInformes = () => P('repCoord') >= 1;
-const verReportes = () => verInformes() || !!P('semanal') || !!P('infGer');     // 0.48.5: Reportes es una sola sección; cada tarjeta según permiso
+const verReportes = () => verInformes() || !!P('semanal') || !!P('infGer') || (!!P('folXls') && puedeDesc());   // 0.51.5: Excel completo     // 0.48.5: Reportes es una sola sección; cada tarjeta según permiso
 const FALLA_GTB_BASE = {'GASA CAÍDA': 'GASA - GSA', 'GASA SIN DISPOSITIVOS': 'GASA - GSA', 'GAZA EN LOOP': 'GASA - GSA', 'GAZA SIN DISPOSITIVO': 'GASA - GSA', 'GASA EN LOOP': 'GASA - GSA'};
 function fallaGtb(inc){                  // código de falla de GTB para cada incidencia (Catálogos > Incidencias de preventivo)
   const k = MAY(inc).trim(), m = {}; ((CFG.listas || {}).INC_PREV_GTB || []).forEach(x => { const [a, b] = String(x).split('|'); if(a && b) m[MAY(a).trim()] = b.trim(); });
@@ -9375,13 +9367,14 @@ function tarjetaInformeGer(cont){
 function pantallaInformes(){
   if(!verReportes()) return reemplazar('#');
   $('#titulo').textContent = 'Reportes';
-  if(!verInformes()){ $('#app').innerHTML = `${P('infGer') ? '<div id="iGer"></div>' : ''}${P('semanal') ? '<div id="iSemMat"></div>' : ''}`; if($('#iGer')) tarjetaInformeGer($('#iGer')); if($('#iSemMat')) tarjetaMaterial($('#iSemMat')); return; }     // 0.48.5: supervisor GTB: solo material
+  const compl = P('folXls') && puedeDesc() ? '<div id="iCompl"></div>' : '';
+  if(!verInformes()){ $('#app').innerHTML = `${P('infGer') ? '<div id="iGer"></div>' : ''}${compl}${P('semanal') ? '<div id="iSemMat"></div>' : ''}`; if($('#iGer')) tarjetaInformeGer($('#iGer')); if($('#iSemMat')) tarjetaMaterial($('#iSemMat')); if($('#iCompl')) tarjetaCompleto($('#iCompl')); return; }     // 0.48.5: supervisor GTB: solo material
   const mes = sessionStorage.getItem('fo.infMes') || hoyISO().slice(0, 7), rs = recsDelMes(mes);
   const meses = [...new Set([hoyISO().slice(0, 7), ...REC.lista.map(r => r.mes), ...PREV.ots.map(o => String(o.termino || '').slice(0, 7)).filter(Boolean)])].sort().reverse();
   const lunes = d => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
   const semanas = []; for(let i = 0, l = lunes(new Date()); i < 10; i++){ semanas.push(new Date(l)); l.setDate(l.getDate() - 7); }
   const nomSem = l => { const f = new Date(l); f.setDate(f.getDate() + 6); const dd = d => String(d.getDate()).padStart(2, '0'); return `${dd(l)}–${dd(f)} ${['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][f.getMonth()]} ${f.getFullYear()}`; };
-  $('#app').innerHTML = `${P('infGer') ? '<div id="iGer"></div>' : ''}${P('semanal') ? '<div id="iSemMat"></div>' : ''}<div class="card"><label style="margin-top:0">Mes</label><select id="iMes">${meses.map(m => `<option value="${m}" ${m === mes ? 'selected' : ''}>${NOM_MES(m)}</option>`).join('')}</select></div>
+  $('#app').innerHTML = `${P('infGer') ? '<div id="iGer"></div>' : ''}${compl}${P('semanal') ? '<div id="iSemMat"></div>' : ''}<div class="card"><label style="margin-top:0">Mes</label><select id="iMes">${meses.map(m => `<option value="${m}" ${m === mes ? 'selected' : ''}>${NOM_MES(m)}</option>`).join('')}</select></div>
    <div class="card"><h2>📈 Avance de preventivo</h2><div class="hint" style="margin-top:0">Formato de la coordinadora: ID, troncal, brazo, medidas, OTs, fechas, estatus, usuario y cuadrilla.</div>
      ${rs.length ? rs.map(r => { const con = r.brazos.filter(b => b.gid).length;
        return `<div class="item"><span class="nom"><b>${esc(r.nombre)}</b><small>${r.brazos.length} brazos · ${con ? `${con} con ID` : '<span style="color:var(--warn)">sin ID: carga el Excel de brazos</span>'}</small></span></div>
@@ -9393,6 +9386,7 @@ function pantallaInformes(){
    <div class="card"><h2>📣 IDR</h2><div class="hint" style="margin-top:0">Anomalías reportadas en ${NOM_MES(mes)} y las que siguen abiertas: estado, prioridad, plazo y OT que las atendió.</div><button class="btn sec" id="iIdr">⬇️ Reporte de IDR</button></div>`;
   if($('#iSemMat')) tarjetaMaterial($('#iSemMat'));
   if($('#iGer')) tarjetaInformeGer($('#iGer'));
+  if($('#iCompl')) tarjetaCompleto($('#iCompl'));
   $('#iMes').onchange = e => { sessionStorage.setItem('fo.infMes', e.target.value); pantallaInformes(); };
   document.querySelectorAll('[data-iids]').forEach(i => i.addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if(f) cargarIdsBrazos(REC.lista.find(r => r.id === i.dataset.iids), f); }));
   document.querySelectorAll('[data-iav]').forEach(b => b.onclick = () => excelAvance(REC.lista.find(r => r.id === b.dataset.iav), mes));
@@ -9400,6 +9394,52 @@ function pantallaInformes(){
   $('#iIdr').onclick = () => excelIdr(mes);
   if(!pantallaInformes.bajando){ pantallaInformes.bajando = true;
     Promise.all([bajarPrev().catch(() => {}), bajarIdr().catch(() => {})]).finally(() => { pantallaInformes.bajando = false; }); }
+}
+// 0.51.5 · Excel completo: todos los folios de Hoja 1 en un rango (el servidor lee la hoja entera, también lo de AppSheet),
+// las detenciones del rango (sin datos de clientes, solo con permiso) y el cruce folio ↔ detención por OS u OT con los tiempos.
+function tarjetaCompleto(el){
+  const hoy = hoyISO(), ve = verDet();
+  el.innerHTML = `<div class="card"><h2>📚 Excel completo</h2><div class="hint" style="margin-top:0">Todos los folios del Sheets en el rango (no solo los últimos 30 días)${ve ? ', las detenciones y qué folio atendió cada detención, con sus tiempos' : ''}. Sin datos de clientes.</div>
+    <div class="row"><div><label>Desde</label><input type="date" id="xcD" value="${hoy.slice(0, 4)}-01-01"></div><div><label>Hasta</label><input type="date" id="xcH" value="${hoy}"></div></div>
+    <button class="btn" id="xcOk">⬇️ Excel completo</button></div>`;
+  el.querySelector('#xcOk').onclick = () => excelCompleto(el.querySelector('#xcD').value, el.querySelector('#xcH').value);
+}
+const soloDig = v => String(v || '').replace(/\D/g, '');
+const aT = v => String(v || '').trim().replace(' ', 'T').slice(0, 16);
+const horasEntre = (a, b) => { const m = durMin(aT(a), aT(b)); return completa(aT(a)) && completa(aT(b)) ? Math.round(m / 6) / 10 : ''; };
+async function excelCompleto(desde, hasta){
+  if(!desde || !hasta || hasta < desde) return toast('Revisa las fechas', 'warn');
+  const {o} = ventana('Excel completo', '<div class="mbody"><div class="vacio carga">Leyendo el Sheets completo… (puede tardar unos segundos)</div></div>');
+  try{
+    let cab, filas;
+    if(demo()){ const l = [...FOLIOS, ...REMOTOS].filter(f => f.d); cab = [...new Set(l.flatMap(f => Object.keys(f.d).filter(k => !k.startsWith('_'))))];
+      filas = l.filter(f => { const d = String(f.d['FECHA Y HORA DE ASIGNACIÓN'] || f.d['FECHA Y HORA DE LLEGADA'] || f.creado || '').slice(0, 10); return d >= desde && d <= hasta; }).map(f => cab.map(k => String(f.d[k] == null ? '' : f.d[k]).replace('T', ' '))); }
+    else{ if(!navigator.onLine) throw new Error('Necesitas señal para leer el Sheets.'); const j = await api('foliosRango', {desde, hasta}); cab = j.cab; filas = j.filas; }
+    const ix = n => cab.indexOf(n), iF = ix('FOLIO/OS'), iO = ix('OT'), iA = ix('FECHA Y HORA DE ASIGNACIÓN'), iL = ix('FECHA Y HORA DE LLEGADA'), iH = ix('HORA FINAL'), iC = ix('CUADRILLA'), iT = ix('TECNICO QUE ATIENDE');
+    filas.sort((a, b) => String(a[iA] || a[iL] || '').localeCompare(String(b[iA] || b[iL] || '')));
+    const hojas = [{hoja: 'FOLIOS', cab, filas, anchos: cab.map(c => Math.min(28, Math.max(10, c.length + 2)))}];
+    let nDet = 0, nCru = 0;
+    if(verDet()){
+      if(!demo()) await bajarDet();
+      const dets = DET.lista.filter(d => { const c = String(d.cayo || '').slice(0, 10); return c >= desde && c <= hasta; }).sort((a, b) => String(a.cayo).localeCompare(String(b.cayo)));
+      nDet = dets.length;
+      if(dets.length){
+        const anchos = [14, 10, 13, 12, 17, 17, 9, 17, 14, 17, 13, 22, 16, 24, 26, 26, 20, 10, 10, 10, 8, 24, 24, 16, 9, 10, 14, 14, 14, 20, 50];
+        hojas.push({hoja: 'DETENCIONES', cab: CAB_DET, filas: filasDet(dets), anchos});
+        const porOs = new Map(), porOt = new Map();
+        filas.forEach(f => { const os = iF >= 0 ? soloDig(f[iF]) : '', ot = iO >= 0 ? soloDig(f[iO]) : ''; if(os) (porOs.get(os) || porOs.set(os, []).get(os)).push(f); if(ot) (porOt.get(ot) || porOt.set(ot, []).get(ot)).push(f); });
+        const cru = dets.map(d => { const fs = (porOs.get(soloDig(d.os)) || []).concat(soloDig(d.ot) ? (porOt.get(soloDig(d.ot)) || []) : []), f = fs[fs.length - 1];
+          if(f) nCru++;
+          return [d.os || '', d.ot || '', d.tg ? 'TENGIGA' : 'OPD', d.estado || '', fmtLarga(d.cayo), fmtLarga(d.asignado), d.cuadrilla || '', f ? 'SÍ' : 'NO',
+            f && iL >= 0 ? f[iL] : '', f && iH >= 0 ? f[iH] : '', f && iC >= 0 ? f[iC] : '', f && iT >= 0 ? f[iT] : '',
+            horasEntre(d.cayo, d.asignado), f && iL >= 0 ? horasEntre(d.asignado, f[iL]) : '', f && iH >= 0 ? horasEntre(d.cayo, f[iH]) : '']; });
+        hojas.push({hoja: 'FOLIO-DETENCION', cab: ['OS', 'OT', 'OPD/TENGIGA', 'ESTADO', 'CAÍDA', 'ASIGNADA', 'CUADRILLA ASIGNADA', '¿TIENE FOLIO?', 'LLEGADA (FOLIO)', 'HORA FINAL (FOLIO)', 'CUADRILLA (FOLIO)', 'TÉCNICO', 'HORAS CAÍDA → ASIGNACIÓN', 'HORAS ASIGNACIÓN → LLEGADA', 'HORAS CAÍDA → FIN'],
+          filas: cru, anchos: [14, 12, 12, 12, 17, 17, 14, 10, 17, 17, 14, 22, 12, 12, 12]});
+      }
+    }
+    if(!filas.length && !nDet){ o.querySelector('.mbody').innerHTML = '<div class="hint">No hay folios ni detenciones en ese rango.</div>'; return; }
+    entregarArchivo(xlsxLibro(hojas), `NODO completo ${desde} a ${hasta}.xlsx`, o, {t: 'Excel listo', h: `${filas.length} folio(s)${verDet() ? ` · ${nDet} detención(es), ${nCru} con folio` : ''}`});
+  }catch(e){ o.querySelector('.mbody').innerHTML = `<div class="hint err">${esc(e.message)}</div>`; }
 }
 async function cargarIdsBrazos(r, file){
   if(!r) return;
@@ -9494,20 +9534,6 @@ async function reporteSemanalGtb(lun){
     entregarArchivo(blob, `Reporte semanal preventivo ${hojaSem} ${NOM_MES(mes)}.xlsx`, o,
       {t: 'Reporte listo', h: `${ots.length} OT(s) · ${imgs.length} foto(s) · ${hechos} de ${n} brazos${sinFoto.length ? ` · ${new Set(sinFoto).size} OT sin foto disponible` : ''}`});
   }catch(e){ o.querySelector('.mbody').innerHTML = `<div class="hint err">${esc(e.message)}</div>`; }
-}
-function excelMaterialPrev(mes){
-  const ots = PREV.ots.filter(o => String(o.termino || '').startsWith(mes)).sort((a, b) => String(a.termino).localeCompare(String(b.termino)));
-  if(!ots.length) return toast('No hay OTs de preventivo en ' + NOM_MES(mes) + '.');
-  const {o} = ventana('Material usado', '<div class="mbody"><div class="vacio carga">Armando el Excel…</div></div>', '', true);
-  const mats = MAT_PREV.map(([h, n, u]) => ({k: invClave_(h), n, u})), cant = (x, k) => parseFloat((x.mat || {})[k]) || 0;
-  const usados = mats.filter(m => ots.some(x => cant(x, m.k) > 0));
-  const det = [['FECHA', 'OT', 'BRAZO', 'INCIDENCIA', 'CUADRILLA', 'TECNICO', 'CLUSTER', ...usados.map(m => m.n + (m.u === 'm' ? ' (m)' : ''))].map(v => ({v, s: 'h'})),
-    ...ots.map(x => [diaD(x.fin || x.termino), isFinite(+x.ot) ? +x.ot : x.ot, x.brazo || '', x.incidencia || '', x.cuadrilla || '', x.tecnico || '', x.clusterExacto || x.cluster || '', ...usados.map(m => cant(x, m.k) || '')])];
-  const cuas = [...new Set(ots.map(x => x.cuadrilla || 'SIN CUADRILLA'))].sort();
-  const tot = [['MATERIAL', 'UNIDAD', ...cuas, 'TOTAL'].map(v => ({v, s: 'h'})), ...usados.map(m => { const por = cuas.map(c => ots.filter(x => (x.cuadrilla || 'SIN CUADRILLA') === c).reduce((s, x) => s + cant(x, m.k), 0));
-    return [m.n, m.u === 'm' ? 'metros' : 'piezas', ...por, por.reduce((a, b) => a + b, 0)]; })];
-  entregarArchivo(xlsxRico([{nombre: 'Totales', filas: tot, anchos: [30, 10, ...cuas.map(() => 16), 10]}, {nombre: 'Por OT', filas: det, anchos: [12, 11, 14, 22, 16, 22, 22, ...usados.map(() => 12)], filtro: true}]),
-    `Material preventivo ${NOM_MES(mes)}.xlsx`, o, {t: 'Excel listo', h: `${ots.length} OT(s) · ${usados.length} material(es)`});
 }
 function excelIdr(mes){
   const l = IDR.lista.filter(i => String(i.fecha || i.creado || '').startsWith(mes) || i.estado !== 'ATENDIDO').sort((a, b) => String(a.fecha || a.creado).localeCompare(String(b.fecha || b.creado)));
@@ -10451,7 +10477,7 @@ async function cerrarSesion(){
 /* ===== Ajustes: cambiar PIN, ayuda y aviso de problemas ===== */
 function cambiarPin(obligatorio, motivo){
   if(cambiarPin.abierta) return; cambiarPin.abierta = true;
-  const largo = !demo() && USER && ['ADMIN', 'INGRED', 'COORD', 'DESPACHO'].includes(USER.rol) ? 6 : 4;
+  const largo = !demo() && USER && ROLES_2P_APP.includes(USER.rol) ? 6 : 4;
   const {o, cerrar} = ventana(obligatorio ? 'Cambia tu PIN para seguir' : 'Cambiar mi PIN', `<div class="mbody">
     ${obligatorio ? `<div class="hint warn" style="margin-top:0">${esc(motivo || 'Tu PIN actual no es seguro.')} Hasta que lo cambies, la app no envía ni descarga nada.</div>` : ''}
     <label>PIN actual</label><input id="kAct" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
@@ -10505,7 +10531,7 @@ function pantallaAjustes(){
   const chips = (id, clave, def, ops) => `<div class="chips" id="${id}">${ops.map(([k, t]) => `<button type="button" class="chip ${LS.get(clave, def) === k ? 'on' : ''}" data-k="${k}">${t}</button>`).join('')}</div>`;
   $('#app').innerHTML = `
    <div class="card"><h2>Mi cuenta</h2><b>${esc(USER.nombre)}</b>
-     <div class="hint">${esc({ADMIN:'Administrador', INGRED:'Ing. de red', COORD:'Coordinación', DESPACHO:'Despacho', SUPERVISOR:'Supervisor GTB', SUPINT:'Supervisor interno', TECNICO:'Técnico', AUXILIAR:'Auxiliar', EXTERNO:'Externo', DEMO:'Demostración'}[USER.rol] || USER.rol)}${USER.cuadrilla ? ' · ' + esc(USER.cuadrilla) : ''}${USER.telefono ? ' · ' + esc(USER.telefono) : ''}</div>
+     <div class="hint">${esc(ROL_NOM[USER.rol] || USER.rol)}${USER.cuadrilla ? ' · ' + esc(USER.cuadrilla) : ''}${USER.telefono ? ' · ' + esc(USER.telefono) : ''}</div>
      <div class="hint">Para cambiar tus datos, pídelo al administrador.</div>
      <button class="btn sec" id="aPin">Cambiar mi PIN</button>
      <button class="btn ghost" id="btnSalir">Cerrar sesión</button></div>
