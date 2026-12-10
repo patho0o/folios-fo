@@ -205,6 +205,10 @@ video.qr{width:100%;border-radius:12px;background:#000;max-height:60vh;object-fi
 .tile .ico{margin-bottom:2px}.tile .num{position:absolute;top:10px;right:10px;background:var(--err);color:#fff;border-radius:999px;font-size:12px;font-weight:700;padding:2px 8px}
 .tablero .tile:last-child:nth-child(odd){grid-column:1 / -1;min-height:0;flex-direction:row;align-items:center;gap:12px;flex-wrap:wrap}
 #lado{display:none}
+.mbtn{border:0;background:transparent;color:var(--gris);cursor:pointer;font-size:12px;padding:2px 6px;border-radius:6px}.mbtn:hover{background:var(--sugbg)}.mbtn.x{color:var(--err)}
+.as{color:var(--gris);cursor:grab;font-size:15px;padding:0 4px}.arr-sobre{outline:2px dashed var(--azul);outline-offset:-2px}
+.tedit{position:relative;display:flex}.tedit>.tile{padding-bottom:32px!important;flex:1;flex-direction:column!important;min-height:104px!important;gap:6px!important}.tedit .tb{position:absolute;bottom:4px;right:4px;display:flex;gap:2px;z-index:2;background:var(--sup);border-radius:8px}
+.seccion .tb2{margin-left:8px}
 @media (min-width:1000px){
   body.conlado{padding-left:236px}
   body.conlado #lado{display:flex;flex-direction:column;gap:2px;position:fixed;left:0;top:0;bottom:0;width:236px;z-index:8;background:var(--sup);border-right:1px solid var(--borde);padding:14px 10px;overflow:auto}
@@ -212,6 +216,7 @@ video.qr{width:100%;border-radius:12px;background:#000;max-height:60vh;object-fi
   #lado .marca small{display:block;font-size:12px;font-weight:500;color:var(--gris);letter-spacing:0}
   #lado a{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;color:var(--txt);text-decoration:none;cursor:pointer;font-size:14px}
   #lado a:hover{background:var(--fondo)}#lado a.on{background:var(--sugbg);color:var(--azul);font-weight:650}
+  #lado .sep.ed{display:flex;align-items:center;cursor:grab;padding-right:4px}#lado .eit{display:flex;align-items:center;gap:2px;padding:4px 6px;border-radius:8px;font-size:13px;background:var(--fondo);margin:1px 0;cursor:grab}#lado .eit .nm{flex:1}#lado a.fija{opacity:.6;cursor:default}
   #lado .sep{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--gris);padding:12px 12px 4px}
   body.conlado #nav{display:none!important}
   body.conlado .bar{left:236px}
@@ -486,7 +491,7 @@ const localStorage = !PRESENTACION ? window.localStorage : (() => {
 })();
 const IDB_DEMO = PRESENTACION ? 'nodo-presentacion' : 'folios-fo-demo';
 const API_URL = 'https://script.google.com/macros/s/AKfycbzI9uNq8muKRdLWnrY6StHGs8bfSvacPbXsOTxjHJPNpU4ZHK_CaRrfD4PDAmNcbt-kHQ/exec';            // URL de la implementación de Apps Script (termina en /exec). Vacío = modo demo.
-const APP_VERSION = '0.51.8';
+const APP_VERSION = '0.51.9';
 const HORAS_EDICION = 48;      // horas que un técnico puede corregir su folio
 const CENTRO_MAPA = [20.66, -105.24];   // donde abre el mapa si aún no hay coordenadas
 const DIAS_HISTORIAL = 30;     // los folios ya enviados se borran del teléfono después de estos días (siguen en Sheets)
@@ -1261,49 +1266,138 @@ $('#btnAtras').onclick = () => volver(padreDe(location.hash));
 /* ===== Pantallas ===== */
 // Barra de abajo: Inicio, Folios, Mapa y Ajustes. Se esconde sola cuando la pantalla tiene sus propios botones (formularios).
 const escritorio = () => matchMedia('(min-width:1000px)').matches;
-function entradasMenu(){                 // menú lateral de escritorio: lo mismo que el tablero de inicio, según el perfil
-  const r = USER.rol;
-  if(r === 'EXTERNO') return [['#docs', 'mapa', 'Documentación'], ['#ajustes', 'ajustes', 'Ajustes']];
-  const e = [['#', 'casa', 'Inicio']];
-  if(P('folCap') && !esPrev()) e.push(['#nuevo', '＋', 'Nuevo folio']);
-  if(verFolios() || P('folCap')) e.push(['#folios', '📄', verFolios() ? 'Folios' : 'Mis folios']);
-  if(verMasivas()) e.push(['#masivas', '🚨', 'Masivas']);
-  e.push(['-', 'Red']);
-  if(puedeDoc()) e.push(['#docs', '📍', 'Documentación']);
-  if(admDocs()) e.push(['#docfol', 'doc', 'Por documentar']);
-  if(verMapa()) e.push(['mapa', 'mapa', 'Mapa']);
-  if(verSal()) e.push(['#sal1n', 'capas', 'Salidas del 1N']);     // 0.50.0
-  if(verProy()) e.push(['#proyectos', '🏗️', 'Proyectos']);
-  if(prevVisible()) e.push(['#prev', '🛠️', 'Preventivo']);
-  if(idrVisible() || prevVisible()) e.push(['#idr', '📣', 'IDR']);
-  if(P('tg')) e.push(['#tengiga', '⚡', 'TENGIGA']);
-  if(verReportes()) e.push(['#informes', '📈', 'Reportes']);
-  if(verDet() || verRfc()) e.push(['-', 'Despacho']);     // 0.50.0
-  if(verDet()) e.push(['#detenciones', 'reloj', 'Detenciones']);
-  if(verRfc()) e.push(['#rfc', 'calendario', rfcTec() ? 'Mi RFC' : 'RFC']);
-  e.push(['-', 'Material']);
-  if(verInv() || (P('inv') && USER.cuadrilla)) e.push(['#inventario', '📦', 'Inventario']);
-  e.push(['-', 'Administración']);
-  if(P('lev')) e.push(['#lev', '📐', 'Levantamientos']);
-  if(verUsuarios()) e.push(['#usuarios', '👥', 'Usuarios']);
-  if(puedeCatalogos()) e.push(['#catalogos', '🗂️', 'Catálogos']);
-  if(P('jump')) e.push(['#jumpeos', '🔌', 'Jumpeos en OLT']);
-  if(P('avisos')) e.push(['#reportes', '💬', 'Avisos de la app']);
-  e.push(['-', ''], ['#ajustes', 'ajustes', 'Ajustes']);
-  return e.filter((x, i, a) => x[0] !== '-' || (a[i + 1] && a[i + 1][0] !== '-'));
+/* 0.51.9: menú con bloques con título. Se puede reordenar y ocultar (botón ✎ Ordenar); se guarda por usuario en PREFS.menu
+   (b: orden de bloques, i: orden de secciones, oc: ocultas). Lo mismo se ve en la barra lateral (escritorio) y en el inicio del teléfono. */
+const BLOQUES = ['Operación', 'Red', 'Trabajos', 'Almacén', 'Reportes', 'Administración'];
+function entradasBase(){                 // todas las secciones del perfil, cada una con su bloque: [ruta, ícono, título, bloque]
+  const e = [], a = (k, ic, t, b) => e.push([k, ic, t, b]);
+  if(P('folCap') && !esPrev()) a('#nuevo', '＋', 'Nuevo folio', 'Operación');
+  if(verFolios() || P('folCap')) a('#folios', '📄', verFolios() ? 'Folios' : 'Mis folios', 'Operación');
+  if(verMasivas()) a('#masivas', '🚨', 'Masivas', 'Operación');
+  if(verDet()) a('#detenciones', 'reloj', 'Detenciones', 'Operación');
+  if(verRfc()) a('#rfc', 'calendario', rfcTec() ? 'Mi RFC' : 'RFC', 'Operación');
+  if(puedeDoc()) a('#docs', '📍', 'Documentación', 'Red');
+  if(admDocs()) a('#docfol', 'doc', 'Por documentar', 'Red');
+  if(verMapa()) a('mapa', 'mapa', 'Mapa', 'Red');
+  if(verSal()) a('#sal1n', 'capas', 'Salidas del 1N', 'Red');
+  if(P('jump')) a('#jumpeos', '🔌', 'Jumpeos en OLT', 'Red');
+  if(P('tg')) a('#tengiga', '⚡', 'TENGIGA', 'Red');
+  if(verProy()) a('#proyectos', '🏗️', 'Proyectos', 'Trabajos');
+  if(P('lev')) a('#lev', '📐', 'Levantamientos', 'Trabajos');
+  if(prevVisible()) a('#prev', '🛠️', 'Preventivo', 'Trabajos');
+  if(idrVisible() || prevVisible()) a('#idr', '📣', 'IDR', 'Trabajos');
+  if(verInv() || (P('inv') && USER.cuadrilla)) a('#inventario', '📦', 'Inventario', 'Almacén');
+  if(verReportes()) a('#informes', '📈', 'Reportes', 'Reportes');
+  if(verUsuarios()) a('#usuarios', '👥', 'Usuarios', 'Administración');
+  if(puedeCatalogos()) a('#catalogos', '🗂️', 'Catálogos', 'Administración');
+  if(P('avisos')) a('#reportes', '💬', 'Avisos de la app', 'Administración');
+  return e;
 }
+function bloquesDePerfil(){               // orden de los bloques según lo que hace cada perfil
+  const r = USER.rol, o = (...x) => [...x, ...BLOQUES.filter(b => !x.includes(b))];
+  if(r === 'TECNICO' || r === 'AUXILIAR') return esPrev() ? o('Trabajos', 'Operación', 'Almacén', 'Red') : o('Operación', 'Almacén', 'Red', 'Trabajos');
+  if(r === 'SUPINT') return o('Operación', 'Almacén', 'Red', 'Trabajos');
+  if(r === 'INGRED') return o('Red', 'Trabajos', 'Operación', 'Almacén');
+  if(r === 'COORD') return o('Reportes', 'Trabajos', 'Operación', 'Red', 'Almacén');
+  if(r === 'GERENCIA') return o('Operación', 'Reportes');
+  return BLOQUES.slice();
+}
+const menuPref = () => { const m = PREFS.get().menu; return m && typeof m === 'object' ? m : {}; };
+function entradasMenu(sinPrefs){         // menú lateral de escritorio: lo mismo que el tablero de inicio, según el perfil
+  if(USER.rol === 'EXTERNO') return [['#docs', 'mapa', 'Documentación'], ['#ajustes', 'ajustes', 'Ajustes']];
+  const base = entradasBase(), pm = sinPrefs ? {} : menuPref(), oc = new Set(pm.oc || []);
+  let bl = bloquesDePerfil(); if(Array.isArray(pm.b)) bl = [...pm.b.filter(b => bl.includes(b)), ...bl.filter(b => !pm.b.includes(b))];
+  const idx = Array.isArray(pm.i) && pm.i.length ? pm.i : USER.rol === 'DESPACHO' ? ['#detenciones', '#rfc'] : [], pos = k => { const i = idx.indexOf(k); return i < 0 ? 1e3 : i; };
+  const e = [['#', 'casa', 'Inicio']];
+  bl.forEach(b => { const its = base.map((x, n) => [x, n]).filter(([x]) => x[3] === b && !oc.has(x[0])).sort((p, q) => pos(p[0][0]) - pos(q[0][0]) || p[1] - q[1]).map(p => p[0]);
+    if(its.length){ e.push(['-', b]); its.forEach(x => e.push([x[0], x[1], x[2]])); } });
+  e.push(['-', ''], ['#ajustes', 'ajustes', 'Ajustes']);
+  return e;
+}
+const menuOcultas = () => { const oc = new Set(menuPref().oc || []); return entradasBase().filter(x => oc.has(x[0])); };
+function menuEstado(){                    // [{b: bloque, it: [rutas]}] tal como se ve ahora
+  const bl = []; let cur = null;
+  entradasMenu().forEach(x => { if(x[0] === '-'){ cur = x[1] ? {b: x[1], it: []} : null; if(cur) bl.push(cur); } else if(cur) cur.it.push(x[0]); });
+  return bl;
+}
+let MENU_EDIT = false;
+function menuGuardar(bl){ const p = PREFS.get(), pm = p.menu || {}; p.menu = {b: bl.map(x => x.b), i: bl.flatMap(x => x.it), oc: pm.oc || []}; PREFS.set(p); menuRepintar(); }
+function menuRepintar(){ try{ pintarLado(true); }catch(e){} if(!escritorio() && enInicioG()) router(); }
+function menuMover(k, d){
+  const bl = menuEstado();
+  if(k[0] === '@'){ const i = bl.findIndex(x => '@' + x.b === k), j = i + d; if(i < 0 || j < 0 || j >= bl.length) return; [bl[i], bl[j]] = [bl[j], bl[i]]; }
+  else { const g = bl.find(x => x.it.includes(k)); if(!g) return; const i = g.it.indexOf(k), j = i + d; if(j < 0 || j >= g.it.length) return; [g.it[i], g.it[j]] = [g.it[j], g.it[i]]; }
+  menuGuardar(bl);
+}
+function menuSoltar(k, destino){          // arrastrar: k queda antes de destino (bloques con bloques, secciones dentro de su bloque)
+  if(!k || !destino || k === destino) return; const bl = menuEstado();
+  if(k[0] === '@'){ if(destino[0] !== '@') return; const i = bl.findIndex(x => '@' + x.b === k); if(i < 0) return; const [x] = bl.splice(i, 1), j = bl.findIndex(y => '@' + y.b === destino); bl.splice(j < 0 ? bl.length : j, 0, x); }
+  else { const g = bl.find(x => x.it.includes(k)); if(!g || !g.it.includes(destino)) return; g.it.splice(g.it.indexOf(k), 1); g.it.splice(g.it.indexOf(destino), 0, k); }
+  menuGuardar(bl);
+}
+function menuOcultar(k, ocultar){
+  const p = PREFS.get(), pm = p.menu || {}, oc = new Set(pm.oc || []); if(ocultar) oc.add(k); else oc.delete(k);
+  p.menu = {...pm, oc: [...oc]}; if(!p.menu.oc.length && !p.menu.b && !p.menu.i) delete p.menu; PREFS.set(p); menuRepintar();
+}
+function menuOrdenar(on){ MENU_EDIT = on; menuRepintar(); if(escritorio()) return; router(); }
+function menuRestablecer(){ const p = PREFS.get(); delete p.menu; PREFS.set(p); menuRepintar(); toast('Menú como venía', 'ok'); }
+const asaMenu = '<span class="as">≡</span>';
+function ladoEdicion(){
+  const info = {}, oc = menuOcultas(); entradasBase().forEach(x => info[x[0]] = x);
+  const btn = (k, c = '') => `<button type="button" class="mbtn" data-nmv="${esc(k)}|-1">▲</button><button type="button" class="mbtn" data-nmv="${esc(k)}|1">▼</button>${c}`;
+  return `<div class="hint" style="padding:0 12px 8px">Arrastra ≡ o usa ▲▼. La ✕ quita la sección (queda en Ocultas).</div>
+    <a data-l="#" class="fija"><span>Inicio</span></a>`
+    + menuEstado().map(g => `<div class="sep ed" draggable="true" data-ed="@${esc(g.b)}">${asaMenu}<span style="flex:1">${esc(g.b)}</span>${btn('@' + g.b)}</div>`
+      + g.it.map(k => `<div class="eit" draggable="true" data-ed="${esc(k)}">${asaMenu}<span class="nm">${esc((info[k] || [])[2] || k)}</span>${btn(k, `<button type="button" class="mbtn x" data-noc="${esc(k)}">✕</button>`)}</div>`).join('')).join('')
+    + (oc.length ? `<div class="sep">Ocultas</div><div style="display:flex;flex-wrap:wrap;gap:6px;padding:0 8px">${oc.map(x => `<button type="button" class="chip" data-nmas="${esc(x[0])}">＋ ${esc(x[2])}</button>`).join('')}</div>` : '')
+    + `<div class="sep"></div><a data-l="#ajustes" class="fija"><span>Ajustes</span></a>
+    <div style="display:flex;gap:6px;padding:10px 4px 0"><button type="button" class="btn verde sm" data-nord="0" style="margin:0">Listo</button><button type="button" class="btn ghost sm" data-nord="r" style="margin:0">Como venía</button></div>`;
+}
+// Inicio del teléfono: los cuadros se agrupan con los mismos bloques y el mismo orden; con ✎ Ordenar se mueven y se quitan
+function agruparInicio(cuerpo, mi){
+  const tiles = new Map(), e = entradasMenu(), edit = MENU_EDIT;
+  let resto = cuerpo.replace(/<a class="tile" onclick="ir\('([^']+)'\)">[\s\S]*?<\/a>/g, (t, h) => { if(!tiles.has(h)) tiles.set(h, t); return ''; });
+  resto = resto.replace(/<div class="seccion">[^<]*<\/div>\s*<div class="tablero">\s*<\/div>/g, '').replace(/<div class="tablero">\s*<\/div>/g, '');
+  const items = e.filter(x => x[0] !== '-' && x[0] !== '#' && x[0] !== '#ajustes' && x[0] !== 'mapa'), conTitulo = items.length > 5 || edit;
+  const gen = ([k, ic, t]) => { const [kk, cc] = ICO_TABLERO[ic] || [ic, 'var(--txt)']; return `<a class="tile" onclick="ir('${k}')">${icono(kk, cc)}<b>${esc(t)}</b></a>`; };
+  const bl = [], aTile = ([k, ic, t]) => { let h = tiles.get(k); if(!h){ if(resto.includes(`'${k}'`) && !edit) return ''; h = gen([k, ic, t]); }
+    return edit ? `<div class="tedit" data-ed="${esc(k)}" draggable="true">${h.replace(/ onclick="[^"]*"/, '')}<span class="tb"><button type="button" class="mbtn" data-nmv="${esc(k)}|-1">↑</button><button type="button" class="mbtn" data-nmv="${esc(k)}|1">↓</button><button type="button" class="mbtn x" data-noc="${esc(k)}">✕</button></span></div>` : h; };
+  let cur = null; e.forEach(x => { if(x[0] === '-'){ cur = x[1] ? {b: x[1], t: []} : null; if(cur) bl.push(cur); } else if(cur && x[0] !== '#' && x[0] !== '#ajustes' && x[0] !== 'mapa'){ const t = aTile(x); if(t) cur.t.push(t); } });
+  const cuerpoNuevo = bl.filter(g => g.t.length).map(g => (conTitulo ? `<div class="seccion"${edit ? ` data-ed="@${esc(g.b)}" draggable="true"` : ''}>${esc(g.b)}${edit ? ` <span class="tb2"><button type="button" class="mbtn" data-nmv="@${esc(g.b)}|-1">↑</button><button type="button" class="mbtn" data-nmv="@${esc(g.b)}|1">↓</button></span>` : ''}</div>` : '') + `<div class="tablero">${g.t.join('')}</div>`).join('');
+  const oc = menuOcultas().filter(x => x[0] !== 'mapa');
+  const barra = edit ? `<div class="card"><b>Ordenar el inicio</b><div class="hint">↑↓ mueven; ✕ quita. Lo que quites queda en Ocultas.</div>
+      ${oc.length ? `<div class="chips" style="margin:6px 0">${oc.map(x => `<button type="button" class="chip" data-nmas="${esc(x[0])}">＋ ${esc(x[2])}</button>`).join('')}</div>` : ''}
+      <div class="row"><button type="button" class="btn verde" data-nord="0">Listo</button><button type="button" class="btn ghost" data-nord="r">Como venía</button></div></div>` : '';
+  const boton = !edit && !escritorio() && items.length > 1 ? `<button type="button" class="btn ghost sm" data-nord="1" style="margin:4px auto 0;width:auto">✎ Ordenar</button>` : '';
+  return barra + resto + cuerpoNuevo + boton;
+}
+document.addEventListener('click', ev => {
+  const t = ev.target.closest && ev.target.closest('[data-nmv],[data-noc],[data-nmas],[data-nord]'); if(!t) return;
+  if(t.dataset.nmv){ const [k, d] = t.dataset.nmv.split('|'); return menuMover(k, +d); }
+  if(t.dataset.noc) return menuOcultar(t.dataset.noc, true);
+  if(t.dataset.nmas) return menuOcultar(t.dataset.nmas, false);
+  if(t.dataset.nord === 'r') return menuRestablecer();
+  menuOrdenar(t.dataset.nord === '1');
+});
+let menuArrastra = null;
+document.addEventListener('dragstart', ev => { const t = ev.target.closest && ev.target.closest('[data-ed]'); if(!t || !MENU_EDIT) return; menuArrastra = t.dataset.ed; try{ ev.dataTransfer.setData('text/plain', menuArrastra); ev.dataTransfer.effectAllowed = 'move'; }catch(e){} });
+document.addEventListener('dragover', ev => { const t = ev.target.closest && ev.target.closest('[data-ed]'); if(!t || !MENU_EDIT || !menuArrastra) return; ev.preventDefault(); document.querySelectorAll('.arr-sobre').forEach(x => x.classList.remove('arr-sobre')); if(t.dataset.ed !== menuArrastra) t.classList.add('arr-sobre'); });
+document.addEventListener('drop', ev => { const t = ev.target.closest && ev.target.closest('[data-ed]'); if(!t || !MENU_EDIT || !menuArrastra) return; ev.preventDefault(); const k = menuArrastra; menuArrastra = null; menuSoltar(k, t.dataset.ed); });
+document.addEventListener('dragend', () => { menuArrastra = null; document.querySelectorAll('.arr-sobre').forEach(x => x.classList.remove('arr-sobre')); });
 function pintarLado(logged){
-  const l = $('#lado'); document.body.classList.toggle('conlado', logged); l.classList.toggle('hidden', !logged); if(!logged){ l.innerHTML = ''; return; }
+  const l = $('#lado'); document.body.classList.toggle('conlado', logged); l.classList.toggle('hidden', !logged); if(!logged){ l.innerHTML = ''; MENU_EDIT = false; return; }
   const h = location.hash || '#', raiz = '#' + (h.slice(1).split('/')[0] || ''), alias = {'#ver':'#folios', '#editar':'#folios', '#doc2n':'#docs', '#docfol':'#docs', '#pdoc':'#docs', '#proyecto':'#proyectos', '#inc':'#proyectos', '#inv':'#inventario'};
   const ent = entradasMenu(), act = ent.some(e => e[0] === raiz) ? raiz : alias[raiz] || raiz;     // 0.48.3: si la sección tiene su propia entrada (Por documentar), se marca esa
+  if(MENU_EDIT){ l.innerHTML = `<div class="marca">NODO<small>${esc(USER.nombre)}</small></div>` + ladoEdicion(); l.querySelectorAll('[data-l]').forEach(a => a.onclick = null); return; }
   l.innerHTML = `<div class="marca">NODO<small>${esc(USER.nombre)}</small></div>` + ent.map(([k, ic, t]) => k === '-' ? `<div class="sep">${esc(ic)}</div>`
     : `<a data-l="${k}" class="${k === act ? 'on' : ''}">${t ? (([k2, c2]) => icono(k2, c2, 18))(ICO_TABLERO[ic] || [ic, 'currentColor']) : ''}<span>${esc(t)}</span></a>`).join('');
   l.querySelectorAll('[data-l]').forEach(a => a.onclick = () => { const k = a.dataset.l; if(k === 'mapa') return mapaDocs(); if(k === act && raiz === k) return; ir(k); });
+  if(USER.rol !== 'EXTERNO') l.insertAdjacentHTML('beforeend', `<button type="button" class="btn ghost sm" data-nord="1" style="margin:10px 4px 0;width:auto">✎ Ordenar</button>`);     // 0.51.9
 }
 // 0.49.3: barra de abajo configurable: Inicio fijo + 3 botones a elegir entre las secciones del perfil (guardado por usuario)
 const NAV_CORTO = {'#nuevo': 'Nuevo', '#docs': 'Docs', '#docfol': 'Por doc.', '#proyectos': 'Proyectos', '#inventario': 'Inventario', '#masivas': 'Masivas', '#tengiga': 'TENGIGA', '#jumpeos': 'Jumpeos', '#reportes': 'Avisos', '#lev': 'Levant.', '#catalogos': 'Catálogos', '#ajustes': 'Ajustes', '#detenciones': 'Detenc.', '#rfc': 'RFC', '#sal1n': 'Salidas 1N'};
 const navIco = ic => (ICO_TABLERO[ic] || [EMO_ICO[ic] || ic])[0];
-const navOpc = () => { const v = new Set(); return entradasMenu().filter(e => e[0] !== '-' && e[0] !== '#' && !v.has(e[0]) && v.add(e[0])).map(([k, ic, t]) => [k, navIco(ic), NAV_CORTO[k] || t]); };
+const navOpc = () => { const v = new Set(); return entradasMenu(true).filter(e => e[0] !== '-' && e[0] !== '#' && !v.has(e[0]) && v.add(e[0])).map(([k, ic, t]) => [k, navIco(ic), NAV_CORTO[k] || t]); };
 function navDefecto(){
   const ext = USER.rol === 'EXTERNO';
   const tercero = verMapa() ? ['mapa', 'mapa', 'Mapa'] : esPrev() && prevVisible() ? ['#prev', 'llave', 'Preventivo'] : P('folCap') && !ext ? ['#nuevo', 'mas', 'Nuevo'] : ['#docs', 'mapa', 'Docs'];   // 0.47.1: sin mapa, el botón lleva a capturar
@@ -1780,6 +1874,7 @@ function pantallaInicio(){
   cuerpo = cuerpo.replace(/<div class="seccion">[^<]*<\/div><div class="tablero">\s*<\/div>/g, '');   // sin secciones vacías
   cuerpo += accesosExtra(cuerpo, mi);                    // 0.47: lo que sus permisos le dan y su rol no acomoda
   const tab = usaTablero();
+  if(!tab && rol !== 'EXTERNO') cuerpo = agruparInicio(cuerpo, mi);      // 0.51.9: bloques y orden del menú, también en el teléfono
   $('#app').innerHTML = `${franjaInicio()}<div class="hola"><b>Hola, ${esc(USER.nombre.split(' ')[0].charAt(0) + USER.nombre.split(' ')[0].slice(1).toLowerCase())}</b>
      <span>${esPrev() ? 'Preventivo · ' : ''}${esc(rol === 'DEMO' ? 'Demostración: puedes ver y probar todo; nada se guarda' : ROL_NOM[rol] || rol)}${USER.cuadrilla ? ' · ' + esc(USER.cuadrilla) : ''}</span></div>
    ${rol === 'TECNICO' || rol === 'AUXILIAR' ? '' : borrador}${cardSolBorrado()}${cardDifMas()}${cardPorAtender()}${tab ? tableroEscritorio(cuerpo) : cuerpo}
@@ -2481,6 +2576,10 @@ function pantallaMasiva(id){
   const L = CFG.listas, olts = [...new Set(Object.values(CFG.clusters||{}).flatMap(c => c.olts||[]))];
   const oltsDe = (cl, actual) => { const l = cl && CFG.clusters[cl] ? [...CFG.clusters[cl].olts] : [...olts]; if(actual && !l.includes(actual)) l.push(actual); return l; };
   const tecs = (CFG.usuarios||[]).filter(u => u.rol === 'TECNICO' && u.activo !== false && u.area !== 'PREVENTIVO').map(u => u.nombre);
+  (m.tecnicos || []).forEach(t => { if(!tecs.includes(t)) tecs.push(t); });      // 0.51.9: los técnicos ya puestos se ven aunque la lista del teléfono esté vacía
+  const faltanListas = !(CFG.usuarios || []).some(u => u.rol === 'TECNICO') || !((L || {}).CAUSA || []).length;
+  if(faltanListas && !demo() && navigator.onLine && !pantallaMasiva.bajando){ pantallaMasiva.bajando = true;      // 0.51.9: si faltan técnicos o causas, se bajan solos (una vez)
+    bajarConfig().finally(() => { pantallaMasiva.bajando = false; if(location.hash === '#masiva/' + id && !MODALES.length && !document.activeElement.matches('input,textarea,select')) pantallaMasiva(id); }); }
   const op = (lista, val, vacio = 'Selecciona') => `<option value="">${vacio}</option>` + lista.map(x => `<option value="${esc(x)}" ${x===val?'selected':''}>${esc(x)}</option>`).join('');
   const fh = (k, label) => { const [f, t] = String(m[k]||'').split('T');
     return `<label>${label}</label><div class="fh" data-mfh="${k}"><input type="date" value="${esc(f||'')}">${campoHora('', t)}</div>
@@ -2509,7 +2608,7 @@ function pantallaMasiva(id){
      ${fh('asignacion','Fecha y hora de asignación (cuando llegó el mensaje)')}
      ${m.ingeniero ? `<div class="hint" style="margin-top:8px">NOC: ${esc(m.ingeniero)}${m.link ? ` · <a href="${esc(m.link)}" target="_blank" rel="noopener">ticket</a>` : ''}</div>` : ''}
    </details>
-   <div class="card"><h2>Técnicos</h2><div class="chips" id="mTec">${tecs.map(t => `<button type="button" class="chip ${(m.tecnicos||[]).includes(t)?'on':''}">${esc(t)}</button>`).join('')}</div>
+   <div class="card"><h2>Técnicos</h2>${faltanListas ? `<div class="hint warn" style="margin-bottom:8px">Faltan técnicos o causas en este teléfono. <button type="button" class="chip" id="mListas">Actualizar usuarios y listas</button></div>` : ''}<div class="chips" id="mTec">${tecs.map(t => `<button type="button" class="chip ${(m.tecnicos||[]).includes(t)?'on':''}">${esc(t)}</button>`).join('')}</div>
      <button type="button" class="btn ghost" id="mTraer">⟵ Traer datos del folio del técnico</button><div class="hint" id="mTraerH"></div></div>
    <div class="card" id="mAfect" hidden></div>
    ${P('masPau') ? '<div class="card" id="mPausas"></div>' : ''}
@@ -2680,11 +2779,12 @@ function pantallaMasiva(id){
   document.querySelectorAll('[data-ff]').forEach(e => e.addEventListener('input', () => { const [fo, k] = e.dataset.ff.split('|'), f = m.folios.find(x => x.folio === fo);
     if(!f) return; f[k] = e.value; juntarFolios(m); $('#mTot').innerHTML = `Total: <b>${esc(m.clientesTP)}</b> Totalplay, ${esc(m.clientesEnlace)} enlace, ${esc(m.clientesTFE)} TFE · OLT ${esc(m.olt)}`; cambio(); }));
   // --- traer lo que ya capturó el técnico en su folio (mismo número)
+  if($('#mListas')) $('#mListas').onclick = async () => { if(demo()) return toast('Modo demo: no hay servidor'); if(!navigator.onLine) return toast('Necesitas señal'); toast('Actualizando…'); await bajarConfig(); toast('Usuarios y listas actualizados', 'ok'); if(location.hash === '#masiva/' + id) pantallaMasiva(id); };
   $('#mTraer').onclick = async () => {
     const h = $('#mTraerH'); h.textContent = 'Buscando…';
     if(!demo() && navigator.onLine){ try{ await bajarFolios(); }catch(e){} }
-    const nums = (m.folios || [{folio: m.folio}]).map(x => String(x.folio)), f = [...FOLIOS, ...REMOTOS].find(x => nums.includes(String(x.d['FOLIO/OS'])) || String(x.d['FOLIO/OS']) === String(m.folio));
-    if(!f){ h.textContent = 'Aún no hay un folio con ese número capturado por el técnico.'; return; }
+    const nums = (m.folios || [{folio: m.folio}]).map(x => String(x.folio)), f = [...FOLIOS, ...REMOTOS].find(x => nums.includes(String(x.d['FOLIO/OS'])) || String(x.d['FOLIO/OS']) === String(m.folio) || (m.ot && String(m.ot).trim() && String(x.d['OT'] || '').trim() === String(m.ot).trim()));
+    if(!f){ h.textContent = `No encontré un folio capturado con ${nums.filter(Boolean).map(n => 'el número ' + n).join(' ni ') || 'ese número'}${m.ot ? ' ni con la OT ' + m.ot : ''}. Revisa que el técnico ya lo haya enviado y que el número sea el mismo.`; return; }
     const d = f.d, poner = (k, v) => { if(v && !m[k]) m[k] = v; };
     poner('coordDanio', d['COORDENADAS']); poner('causa', (CFG.listas.CAUSA||[]).find(c => canonCausa(c) === canonCausa(d['CAUSA DE DAÑO'])) || '');
     poner('llegada', d['FECHA Y HORA DE LLEGADA']); poner('horaFinal', d['HORA FINAL']); poner('ubicacion', d['UBICACIÓN DEL DAÑO']);
@@ -3087,7 +3187,7 @@ async function vistaPrevia(u, perm){
     location.replace(location.pathname + '#'); router(); toast('Vista previa: así ve NODO ' + u.nombre); return;
   }
   if(!(await preguntar(`Se abre NODO como lo vería ${u.nombre} (${ROL_NOM[u.rol] || u.rol}), sin datos del Sheets y sin enviar nada. Para regresar toca "Salir" en la franja de arriba y entra con tu PIN. ¿Abrir la vista previa?`, 'Abrir vista previa'))) return;
-  const c = LS.get('config', {}) || {};
+  const c0 = LS.get('config', {}) || {}, c = c0.listas && Object.keys(c0.listas).length && (c0.usuarios || []).length ? c0 : (CFG || c0);     // 0.51.9: "Ver como" no arma listas vacías
   const min = {listas: c.listas || {}, clusters: c.clusters || {}, sugerencias: c.sugerencias, coberturas: c.coberturas, usuarios: (c.usuarios || []).map(x => ({id: x.id, nombre: x.nombre, rol: x.rol, cuadrilla: x.cuadrilla, area: x.area, activo: true}))};
   try{ Object.keys(localStorage).filter(k => k.startsWith('fo.demo.')).forEach(k => localStorage.removeItem(k)); }catch(e){}
   ESPACIO = 'fo.demo.'; LS.set('usuario', vista); LS.set('config', min);
@@ -3900,7 +4000,7 @@ async function mapaDocs(foco, qrSolo){
 /* --- 0.51.8: capas de consulta del Mapa (apagadas por omisión; solo para oficina; sin datos del cliente) ---
    Cada capa lleva su permiso: la ve quien ya ve esa sección. Técnicos, auxiliares, sup. GTB, externos y gerencia no las ven. */
 const capasRolOk = () => !!USER && !['TECNICO', 'AUXILIAR', 'SUPERVISOR', 'EXTERNO', 'GERENCIA'].includes(USER.rol);
-const verMapa = () => !!USER && (P('mapa') >= 1 || capasConsulta().length > 0);
+const verMapa = () => !!USER && USER.rol !== 'INGRED' && (P('mapa') >= 1 || capasConsulta().length > 0);     // 0.51.9: el ing. de red ya no ve la sección Mapa (los mapas dentro de otras pantallas se quedan)
 const CAPA_COL = {pdoc: '#e8710a', mas: '#d93025', det: '#e0a400', rfc: '#3d6bff', rie: '#8b5cf6', sal: '#0ea5a4', rein: '#c026d3'};
 const mapaPunto = (c, lat, lng, color, info, extra) => ({lat, lng, color, info, ...(extra || {})});
 function capasConsulta(){
@@ -6041,8 +6141,12 @@ function pantallaLev(id){
   $('#lvEd').onclick = () => {
     const {o, cerrar} = ventana('Levantamiento', `<div class="mbody"><label>Nombre</label><input id="leN" value="${esc(L.nombre)}" autocapitalize="characters">
       <label>KMZ de fondo</label><select id="leK"><option value="">(ninguno)</option>${DOCS.capas.map(c => `<option value="${esc(c.id)}" ${c.id === L.capa ? 'selected' : ''}>${esc(c.nombre)}</option>`).join('')}</select>
+      ${admDocs() ? `<label class="btn ghost sm" style="text-align:center;display:block;margin-top:6px">＋ Cargar KMZ nuevo<input type="file" id="leKf" accept=".kmz,.kml,application/vnd.google-earth.kmz,application/vnd.google-earth.kml+xml,application/zip,application/octet-stream" hidden></label>` : '<div class="hint">¿Falta el KMZ? Pídele al administrador que lo cargue en Documentación.</div>'}
       <label>Notas</label><textarea id="leT" rows="3">${esc(L.notas || '')}</textarea></div>`,
       '<button class="btn ghost" id="leB" style="color:var(--err);flex:.7">Borrar</button><button class="btn verde" id="leOk">Guardar</button>', true);
+    const kf = o.querySelector('#leKf');      // 0.51.9: cargar un KMZ nuevo desde aquí y dejarlo elegido
+    if(kf) kf.addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if(!f) return;
+      cargarKmz(f, capa => { const sel = o.querySelector('#leK'); sel.innerHTML = '<option value="">(ninguno)</option>' + DOCS.capas.map(c => `<option value="${esc(c.id)}">${esc(c.nombre)}</option>`).join(''); sel.value = capa.id; toast('KMZ elegido como fondo. Toca Guardar.', 'ok'); }); });
     o.querySelector('#leOk').onclick = () => { L.nombre = MAY(o.querySelector('#leN').value).trim() || L.nombre; L.capa = o.querySelector('#leK').value; L.notas = o.querySelector('#leT').value.trim(); tocarLev(L); cerrar(); setTimeout(() => router(), 60); subirLev(); };
     o.querySelector('#leB').onclick = async () => { if(!await preguntar(`¿Borrar el levantamiento ${L.nombre} con sus ${L.puntos.length} puntos?`, 'Borrar', 'Cancelar')) return;
       LEV.lista = LEV.lista.filter(x => x !== L); guardarLev(); L.puntos.forEach(p => { if(p._fotoPend) IDB.quitar(p._fotoPend).catch(() => {}); });
@@ -10912,7 +11016,8 @@ const PREFS = {
   async subir(){ if(demo() || !USER || !navigator.onLine) return; try{ await api('guardarPrefs', {prefs: this.get()}); }catch(e){ console.log('prefs', e); } },
   async bajar(){ if(demo() || !USER || !navigator.onLine || this.bajadas === USER.id) return;
     try{ const j = await api('prefs', {}); this.bajadas = USER.id; const antes = JSON.stringify(this.get());
-      if(j.prefs && JSON.stringify(j.prefs) !== antes && Object.keys(j.prefs).length){ LS.set('prefs.' + USER.id, j.prefs); if((location.hash === '' || location.hash === '#') && !MODALES.length) router(); } }catch(e){} }
+      if(j.prefs && JSON.stringify(j.prefs) !== antes && Object.keys(j.prefs).length){ const nv = {...j.prefs}; if(!nv.menu && this.get().menu) nv.menu = this.get().menu; LS.set('prefs.' + USER.id, nv);      // 0.51.9: el menú propio no se pierde si el servidor aún no lo guarda
+         if((location.hash === '' || location.hash === '#') && !MODALES.length) router(); } }catch(e){} }
 };
 
 /* --- Tablero de escritorio: paneles que se arrastran, se ocultan y se guardan por usuario --- */
