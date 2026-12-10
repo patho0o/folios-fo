@@ -209,6 +209,8 @@ video.qr{width:100%;border-radius:12px;background:#000;max-height:60vh;object-fi
 .as{color:var(--gris);cursor:grab;font-size:15px;padding:0 4px}.arr-sobre{outline:2px dashed var(--azul);outline-offset:-2px}
 .tedit{position:relative;display:flex}.tedit>.tile{padding-bottom:32px!important;flex:1;flex-direction:column!important;min-height:104px!important;gap:6px!important}.tedit .tb{position:absolute;bottom:4px;right:4px;display:flex;gap:2px;z-index:2;background:var(--sup);border-radius:8px}
 .seccion .tb2{margin-left:8px}
+.mbtn.ico{font-size:17px;padding:4px 8px;border-radius:8px;line-height:1}.mbtn.ico.on{background:var(--azul);color:#fff}.hola{position:relative}.hola .mbtn.ico{position:absolute;right:0;top:0}
+.fila-inicio{display:flex;align-items:center;gap:2px}.fila-inicio a{flex:1}
 @media (min-width:1000px){
   body.conlado{padding-left:236px}
   body.conlado #lado{display:flex;flex-direction:column;gap:2px;position:fixed;left:0;top:0;bottom:0;width:236px;z-index:8;background:var(--sup);border-right:1px solid var(--borde);padding:14px 10px;overflow:auto}
@@ -491,7 +493,7 @@ const localStorage = !PRESENTACION ? window.localStorage : (() => {
 })();
 const IDB_DEMO = PRESENTACION ? 'nodo-presentacion' : 'folios-fo-demo';
 const API_URL = 'https://script.google.com/macros/s/AKfycbzI9uNq8muKRdLWnrY6StHGs8bfSvacPbXsOTxjHJPNpU4ZHK_CaRrfD4PDAmNcbt-kHQ/exec';            // URL de la implementación de Apps Script (termina en /exec). Vacío = modo demo.
-const APP_VERSION = '0.51.9';
+const APP_VERSION = '0.51.10';
 const HORAS_EDICION = 48;      // horas que un técnico puede corregir su folio
 const CENTRO_MAPA = [20.66, -105.24];   // donde abre el mapa si aún no hay coordenadas
 const DIAS_HISTORIAL = 30;     // los folios ya enviados se borran del teléfono después de estos días (siguen en Sheets)
@@ -817,7 +819,7 @@ function ventana(titulo, cuerpo, pie, flotante){
 const RUEDA_H = 44, MESES_C = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const RUEDA_SEL = 'input[type="date"],input[type="time"],input[type="datetime-local"]';
 function abrirRueda(el){
-  const tipo = el.type, conF = tipo !== 'time', conH = tipo !== 'date', v = el.value || '', ahora = new Date();
+  const tipo = el.dataset.hora !== undefined ? 'time' : el.type, conF = tipo !== 'time', conH = tipo !== 'date', v = el.value || '', ahora = new Date();
   const m = v.match(/^(\d{4})-(\d\d)-(\d\d)/), t = (tipo === 'time' ? v : v.split('T')[1] || '').match(/^(\d\d):(\d\d)/);
   let Y = m ? +m[1] : ahora.getFullYear(), M = m ? +m[2] - 1 : ahora.getMonth(), D = m ? +m[3] : ahora.getDate(), H = t ? +t[1] : ahora.getHours(), Mi = t ? +t[2] : ahora.getMinutes();
   const anios = []; for(let a = Math.min(Y, ahora.getFullYear()) - 2; a <= Math.max(Y, ahora.getFullYear()) + 2; a++) anios.push(a);
@@ -830,7 +832,7 @@ function abrirRueda(el){
   const {o, cerrar} = ventana(titulo, `<div class="mbody rueda">
       ${conF ? `<div class="rfila">${col('d', dias)}${col('m', MESES_C)}${col('a', anios)}</div>` : ''}
       ${conH ? `<div class="rfila">${col('h', horas)}<div class="rsep">:</div>${col('mi', mins)}${col('ap', ['a.m.', 'p.m.'])}</div>` : ''}</div>`,
-    '<div class="rbtns"><button type="button" class="btn ghost" id="rBor">Borrar</button><button type="button" class="btn ghost" id="rCan">Cancelar</button><button type="button" class="btn" id="rOk">Establecer</button></div>', true);
+    '<div class="rbtns"><button type="button" class="btn ghost" id="rBor">Borrar</button>' + (conH ? '<button type="button" class="btn ghost" id="rAhora">Ahora</button>' : '') + '<button type="button" class="btn ghost" id="rCan">Cancelar</button><button type="button" class="btn" id="rOk">Establecer</button></div>', true);
   o.classList.add('ruedaM');
   const c = k => o.querySelector(`[data-col="${k}"]`), ir_ = (k, i) => { const e = c(k); if(e) e.scrollTop = i * RUEDA_H; }, idx = k => { const e = c(k); return e ? Math.max(0, Math.min(e.querySelectorAll('.ritem').length - 1, Math.round(e.scrollTop / RUEDA_H))) : 0; };
   const marca = () => o.querySelectorAll('.rcol').forEach(e => { const i = idx(e.dataset.col); e.querySelectorAll('.ritem').forEach(x => x.classList.toggle('on', +x.dataset.i === i)); });
@@ -839,6 +841,8 @@ function abrirRueda(el){
     e.addEventListener('click', ev => { const it = ev.target.closest('.ritem'); if(it) e.scrollTo({top: +it.dataset.i * RUEDA_H, behavior: 'smooth'}); }); });
   const poner = val => { el.value = val; el.dispatchEvent(new Event('input', {bubbles: true})); el.dispatchEvent(new Event('change', {bubbles: true})); };
   o.querySelector('#rCan').onclick = cerrar;
+  const bA = o.querySelector('#rAhora'); if(bA) bA.onclick = () => { const d = new Date(); ir_('h', (d.getHours() % 12 || 12) - 1); ir_('mi', d.getMinutes()); ir_('ap', d.getHours() >= 12 ? 1 : 0);   // 0.51.10: "Ahora"
+    if(conF){ ir_('d', d.getDate() - 1); ir_('m', d.getMonth()); ir_('a', anios.indexOf(d.getFullYear())); } setTimeout(marca, 80); };
   o.querySelector('#rBor').onclick = () => { cerrar(); poner(''); };
   o.querySelector('#rOk').onclick = () => {
     let f = '', h = '';
@@ -1094,14 +1098,14 @@ new MutationObserver(ms => ms.forEach(m => {    // botón deshabilitado con "…
   const b = m.target.closest && m.target.closest('button') || (m.target.parentElement && m.target.parentElement.closest('button'));
   if(b) b.classList.toggle('ocupado', b.disabled && /…\s*$/.test(b.textContent));
 })).observe(document.body, {subtree:true, attributes:true, attributeFilter:['disabled'], childList:true, characterData:true});
-async function api(accion, datos, cred){
+async function api(accion, datos, cred, espera){   // 0.51.10: espera = ms para envíos grandes (importar)
   if(esDemoUser()){
     if(SIMULADO[accion]){ await new Promise(r => setTimeout(r, 150)); return {ok: true, ...SIMULADO[accion](datos || {})}; }
     if(NO_EN_DEMO.includes(accion)) throw new Error('Usuario de demostración: esto no se guarda.');
     if(USER.simulado) throw new Error('Vista previa: aquí no se consulta el servidor.');   // nunca sale nada con una identidad de prueba
   }
   cred = cred || {id: USER && USER.id, token: USER && USER.token};
-  const ctl = new AbortController(), reloj = setTimeout(() => ctl.abort(), ESPERA_SERVIDOR);
+  const ctl = new AbortController(), reloj = setTimeout(() => ctl.abort(), espera || ESPERA_SERVIDOR);
   let r; cargando(1);
   try{
     r = await fetch(API_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, signal: ctl.signal,
@@ -1168,12 +1172,32 @@ function sesionCerrada(msg){
   const pf = LS.get('perfiles', {}); if(pf[USER.id]){ delete pf[USER.id].token; LS.set('perfiles', pf); }
   USER = null; LS.del('usuario'); toast(msg || 'Vuelve a entrar con tu PIN.'); reemplazar('#');
 }
+/* 0.51.10: aviso "Servidor desactualizado". Si el Code.gs publicado es más viejo que lo que esta app necesita, secciones enteras
+   (ej. Detenciones) no aparecen porque el servidor no conoce sus permisos. Al administrador se le dice qué hacer; a los demás, que le avisen. */
+const SERVIDOR_REQUERIDO = '0.51.10';
+const verMenorApp = (a, b) => { const x = String(a || '0').split('.').map(Number), y = String(b).split('.').map(Number); for(let i = 0; i < 3; i++){ if((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) < (y[i] || 0); } return false; };
+function revisarServidor(j){
+  if(!USER || USER.simulado) return;
+  const u = ((j.config || {}).usuarios || []).find(x => x.id === USER.id), faltan = u && u.permisos && typeof u.permisos === 'object' ? PERM_CLAVES.filter(k => !(k in u.permisos)) : [];
+  const viejo = !j.servidor || verMenorApp(j.servidor, SERVIDOR_REQUERIDO) || faltan.length;
+  revisarServidor.viejo = !!viejo; revisarServidor.ver = j.servidor || 'anterior a 0.51.10'; revisarServidor.faltan = faltan;
+  const b = $('#avServ'); if(!viejo){ if(b) b.remove(); return; }
+  if(b || sessionStorage.getItem('fo.avServ')) return;
+  const f = document.createElement('div'); f.id = 'avServ'; f.className = 'card';
+  f.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:76px;z-index:60;max-width:520px;width:calc(100% - 24px);border:2px solid var(--warn);box-shadow:0 6px 24px rgba(0,0,0,.35)';
+  f.innerHTML = USER.rol === 'ADMIN'
+    ? `<b style="color:var(--warn)">⚠️ Servidor desactualizado</b><div class="hint" style="margin-top:4px">La app es ${esc(APP_VERSION)} y el Code.gs publicado es ${esc(revisarServidor.ver)}. Mientras no lo publiques, algunas secciones no aparecen o no guardan${faltan.length ? ` (permisos que el servidor no conoce: ${esc(faltan.slice(0, 6).join(', '))}${faltan.length > 6 ? '…' : ''})` : ''}.</div>
+       <div class="hint">Apps Script → pega el Code.gs nuevo → Guardar → Implementar → Administrar implementaciones → ✏️ → Nueva versión → Implementar. Luego sal y vuelve a entrar.</div>
+       <div class="row" style="margin-top:6px"><button type="button" class="btn ghost sm" id="avServX" style="margin:0">Entendido</button></div>`
+    : `<b style="color:var(--warn)">⚠️ Servidor desactualizado</b><div class="hint" style="margin-top:4px">Algunas secciones pueden no aparecer. Avísale al administrador.</div><div class="row" style="margin-top:6px"><button type="button" class="btn ghost sm" id="avServX" style="margin:0">Entendido</button></div>`;
+  document.body.appendChild(f); f.querySelector('#avServX').onclick = () => { sessionStorage.setItem('fo.avServ', '1'); f.remove(); };
+}
 async function bajarConfig(){
   if(demo() || !navigator.onLine) return;
   try{
     const j = await api('config', {}, USER && USER.token ? undefined : {});
     if(j.config.publica) return;                 // sin sesión ya no hay lista de usuarios
-    LS.set('config', j.config); CFG = normalizarConfig(j.config);
+    LS.set('config', j.config); CFG = normalizarConfig(j.config); revisarServidor(j);
     if(j.config.coberturas && j.config.coberturas !== (LS.get('coberturas', {}) || {}).version) bajarCoberturas();
     if(USER){ const u = (CFG.usuarios||[]).find(x => x.id === USER.id);   // toma cambios de nombre, cuadrilla, etc.
       if(u){ const antes = JSON.stringify([USER.rol, USER.permisos || null]);
@@ -1346,7 +1370,7 @@ function ladoEdicion(){
   const info = {}, oc = menuOcultas(); entradasBase().forEach(x => info[x[0]] = x);
   const btn = (k, c = '') => `<button type="button" class="mbtn" data-nmv="${esc(k)}|-1">▲</button><button type="button" class="mbtn" data-nmv="${esc(k)}|1">▼</button>${c}`;
   return `<div class="hint" style="padding:0 12px 8px">Arrastra ≡ o usa ▲▼. La ✕ quita la sección (queda en Ocultas).</div>
-    <a data-l="#" class="fija"><span>Inicio</span></a>`
+    <div class="fila-inicio"><a data-l="#" class="fija"><span>Inicio</span></a><button type="button" class="mbtn ico on" data-nord="0" title="Terminar de ordenar" aria-label="Terminar de ordenar">✎</button></div>`
     + menuEstado().map(g => `<div class="sep ed" draggable="true" data-ed="@${esc(g.b)}">${asaMenu}<span style="flex:1">${esc(g.b)}</span>${btn('@' + g.b)}</div>`
       + g.it.map(k => `<div class="eit" draggable="true" data-ed="${esc(k)}">${asaMenu}<span class="nm">${esc((info[k] || [])[2] || k)}</span>${btn(k, `<button type="button" class="mbtn x" data-noc="${esc(k)}">✕</button>`)}</div>`).join('')).join('')
     + (oc.length ? `<div class="sep">Ocultas</div><div style="display:flex;flex-wrap:wrap;gap:6px;padding:0 8px">${oc.map(x => `<button type="button" class="chip" data-nmas="${esc(x[0])}">＋ ${esc(x[2])}</button>`).join('')}</div>` : '')
@@ -1368,8 +1392,7 @@ function agruparInicio(cuerpo, mi){
   const barra = edit ? `<div class="card"><b>Ordenar el inicio</b><div class="hint">↑↓ mueven; ✕ quita. Lo que quites queda en Ocultas.</div>
       ${oc.length ? `<div class="chips" style="margin:6px 0">${oc.map(x => `<button type="button" class="chip" data-nmas="${esc(x[0])}">＋ ${esc(x[2])}</button>`).join('')}</div>` : ''}
       <div class="row"><button type="button" class="btn verde" data-nord="0">Listo</button><button type="button" class="btn ghost" data-nord="r">Como venía</button></div></div>` : '';
-  const boton = !edit && !escritorio() && items.length > 1 ? `<button type="button" class="btn ghost sm" data-nord="1" style="margin:4px auto 0;width:auto">✎ Ordenar</button>` : '';
-  return barra + resto + cuerpoNuevo + boton;
+  return barra + resto + cuerpoNuevo;
 }
 document.addEventListener('click', ev => {
   const t = ev.target.closest && ev.target.closest('[data-nmv],[data-noc],[data-nmas],[data-nord]'); if(!t) return;
@@ -1390,9 +1413,9 @@ function pintarLado(logged){
   const ent = entradasMenu(), act = ent.some(e => e[0] === raiz) ? raiz : alias[raiz] || raiz;     // 0.48.3: si la sección tiene su propia entrada (Por documentar), se marca esa
   if(MENU_EDIT){ l.innerHTML = `<div class="marca">NODO<small>${esc(USER.nombre)}</small></div>` + ladoEdicion(); l.querySelectorAll('[data-l]').forEach(a => a.onclick = null); return; }
   l.innerHTML = `<div class="marca">NODO<small>${esc(USER.nombre)}</small></div>` + ent.map(([k, ic, t]) => k === '-' ? `<div class="sep">${esc(ic)}</div>`
+    : k === '#' ? `<div class="fila-inicio"><a data-l="#" class="${'#' === act ? 'on' : ''}">${icono(...(ICO_TABLERO[ic] || [ic, 'currentColor']), 18)}<span>${esc(t)}</span></a><button type="button" class="mbtn ico" data-nord="1" title="Ordenar el menú" aria-label="Ordenar el menú">✎</button></div>`
     : `<a data-l="${k}" class="${k === act ? 'on' : ''}">${t ? (([k2, c2]) => icono(k2, c2, 18))(ICO_TABLERO[ic] || [ic, 'currentColor']) : ''}<span>${esc(t)}</span></a>`).join('');
   l.querySelectorAll('[data-l]').forEach(a => a.onclick = () => { const k = a.dataset.l; if(k === 'mapa') return mapaDocs(); if(k === act && raiz === k) return; ir(k); });
-  if(USER.rol !== 'EXTERNO') l.insertAdjacentHTML('beforeend', `<button type="button" class="btn ghost sm" data-nord="1" style="margin:10px 4px 0;width:auto">✎ Ordenar</button>`);     // 0.51.9
 }
 // 0.49.3: barra de abajo configurable: Inicio fijo + 3 botones a elegir entre las secciones del perfil (guardado por usuario)
 const NAV_CORTO = {'#nuevo': 'Nuevo', '#docs': 'Docs', '#docfol': 'Por doc.', '#proyectos': 'Proyectos', '#inventario': 'Inventario', '#masivas': 'Masivas', '#tengiga': 'TENGIGA', '#jumpeos': 'Jumpeos', '#reportes': 'Avisos', '#lev': 'Levant.', '#catalogos': 'Catálogos', '#ajustes': 'Ajustes', '#detenciones': 'Detenc.', '#rfc': 'RFC', '#sal1n': 'Salidas 1N'};
@@ -1875,7 +1898,7 @@ function pantallaInicio(){
   cuerpo += accesosExtra(cuerpo, mi);                    // 0.47: lo que sus permisos le dan y su rol no acomoda
   const tab = usaTablero();
   if(!tab && rol !== 'EXTERNO') cuerpo = agruparInicio(cuerpo, mi);      // 0.51.9: bloques y orden del menú, también en el teléfono
-  $('#app').innerHTML = `${franjaInicio()}<div class="hola"><b>Hola, ${esc(USER.nombre.split(' ')[0].charAt(0) + USER.nombre.split(' ')[0].slice(1).toLowerCase())}</b>
+  $('#app').innerHTML = `${franjaInicio()}<div class="hola">${!tab && rol !== 'EXTERNO' && !escritorio() ? `<button type="button" class="mbtn ico${MENU_EDIT ? ' on' : ''}" data-nord="${MENU_EDIT ? 0 : 1}" title="Ordenar el menú" aria-label="Ordenar el menú">✎</button>` : ''}<b>Hola, ${esc(USER.nombre.split(' ')[0].charAt(0) + USER.nombre.split(' ')[0].slice(1).toLowerCase())}</b>
      <span>${esPrev() ? 'Preventivo · ' : ''}${esc(rol === 'DEMO' ? 'Demostración: puedes ver y probar todo; nada se guarda' : ROL_NOM[rol] || rol)}${USER.cuadrilla ? ' · ' + esc(USER.cuadrilla) : ''}</span></div>
    ${rol === 'TECNICO' || rol === 'AUXILIAR' ? '' : borrador}${cardSolBorrado()}${cardDifMas()}${cardPorAtender()}${tab ? tableroEscritorio(cuerpo) : cuerpo}
    <div class="pie">Versión ${APP_VERSION}</div>`;
@@ -6046,7 +6069,9 @@ const guardarLev = () => { LS.set('lev', LEV); pintarPendientes(); };
 const levPorSubir = () => P('lev') ? LEV.lista.filter(l => l.subida !== l.actualizado).length : 0;
 const levDe = id => LEV.lista.find(l => l.id === id);
 const tocarLev = L => { L.actualizado = new Date().toISOString(); guardarLev(); };
-const metrosConex = (L, c) => { const a = L.puntos.find(p => p.id === c.a), b = L.puntos.find(p => p.id === c.b); return a && b ? Math.round(docMetros_(a.lat, a.lng, b.lat, b.lng)) : 0; };
+// 0.51.10: una conexión puede tener forma: c.v = [[lat, lng], …] son los vértices entre los dos puntos (sin v = recta)
+const caminoConex = (L, c) => { const a = L.puntos.find(p => p.id === c.a), b = L.puntos.find(p => p.id === c.b); return a && b ? [[+a.lat, +a.lng], ...(c.v || []), [+b.lat, +b.lng]] : []; };
+const metrosConex = (L, c) => { const r = caminoConex(L, c); let m = 0; for(let i = 0; i < r.length - 1; i++) m += docMetros_(r[i][0], r[i][1], r[i + 1][0], r[i + 1][1]); return Math.round(m); };
 const etiquetaNueva = (L, tipo) => { const pre = TIPOS_LEV[tipo][1]; let n = 0; L.puntos.forEach(p => { const m = new RegExp('^' + pre + '(\\d+)$').exec(p.et || ''); if(m) n = Math.max(n, +m[1]); }); return pre + (n + 1); };
 async function apiLev(accion, datos){
   if(!demo()) return api(accion, datos);
@@ -6217,7 +6242,7 @@ async function mapaLev(L){
   if(pts().length){ const la = pts().map(p => +p.lat), lo = pts().map(p => +p.lng), a = Math.min(...la), b = Math.max(...la), c = Math.min(...lo), d = Math.max(...lo);
     c0 = [(a + b) / 2, (c + d) / 2]; while(z > 11 && (wx(d, z) - wx(c, z) > 320 || wy(a, z) - wy(b, z) > 400)) z--; }
   else if(lineasF.length){ c0 = lineasF[0].c[0]; z = 16; }
-  let cx = wx(c0[1], z), cy = wy(c0[0], z), sel = null, modo = 'ver', tipoConex = 'AEREO', alta = null, cambio = false;
+  let cx = wx(c0[1], z), cy = wy(c0[0], z), sel = null, modo = 'ver', tipoConex = 'AEREO', alta = null, cambio = false, vert = [], cxSel = null, vsel = null, tipoV = 'POSTE', nuevosV = [];
   const {o, cerrar} = ventana('Mapa · ' + L.nombre, `<div class="mv" id="mv"><div id="mt"></div><svg id="ms"><g id="mg"></g></svg><div class="yo hidden" id="myo"></div>
       <div class="mhint" id="mhint"></div><div class="mzoom"><button id="mzi" aria-label="Acercar">+</button><button id="mzo" aria-label="Alejar">−</button></div><div class="mattr">© OpenStreetMap</div></div>
     <div class="minfo" id="minf"></div>`, '<div id="lmPie" style="display:flex;gap:8px;width:100%"></div>');
@@ -6232,8 +6257,14 @@ async function mapaLev(L){
       im.style.left = (tx * 256 - x0) + 'px'; im.style.top = (ty * 256 - y0) + 'px'; }
     for(const [k, im] of tiles) if(!vistos.has(k)){ im.remove(); tiles.delete(k); }
     let h = lineasF.map(l => `<path d="M${l.c.map(([la, lo]) => X(lo).toFixed(1) + ' ' + Y(la).toFixed(1)).join('L')}" fill="none" stroke="${l.color || '#7a5cc4'}" stroke-width="2.5" stroke-opacity=".4"/>`).join('');
-    h += L.conex.map(c => { const a = P(c.a), b = P(c.b); if(!a || !b) return '';
-      return `<line x1="${X(+a.lng).toFixed(1)}" y1="${Y(+a.lat).toFixed(1)}" x2="${X(+b.lng).toFixed(1)}" y2="${Y(+b.lat).toFixed(1)}" stroke="${CONEX_LEV[c.tipo][1]}" stroke-width="3.5" ${c.tipo === 'SUBTERRANEO' ? 'stroke-dasharray="9 6"' : ''}/>`; }).join('');
+    const ruta = r => 'M' + r.map(([la, lo]) => X(lo).toFixed(1) + ' ' + Y(la).toFixed(1)).join('L');
+    h += L.conex.map(c => { const r = caminoConex(L, c); if(!r.length) return '';
+      return `<path d="${ruta(r)}" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="${c.id === cxSel ? '#ffb020' : CONEX_LEV[c.tipo][1]}" stroke-width="${c.id === cxSel ? 5 : 3.5}" ${c.tipo === 'SUBTERRANEO' ? 'stroke-dasharray="9 6"' : ''}/>`; }).join('');
+    if(modo === 'conectar' && sel && P(sel)){ const r = [[+P(sel).lat, +P(sel).lng], ...vert];
+      h += `<path d="${ruta(r)}" fill="none" stroke="#ffb020" stroke-width="3.5" stroke-dasharray="3 5"/>` + vert.map(([la, lo]) => `<circle cx="${X(lo).toFixed(1)}" cy="${Y(la).toFixed(1)}" r="6" fill="#fff" stroke="#ffb020" stroke-width="3"/>`).join(''); }
+    if(modo === 'forma'){ const c = L.conex.find(x => x.id === cxSel), r = c ? caminoConex(L, c) : [];
+      for(let i = 0; i < r.length - 1; i++) h += `<circle cx="${((X(r[i][1]) + X(r[i + 1][1])) / 2).toFixed(1)}" cy="${((Y(r[i][0]) + Y(r[i + 1][0])) / 2).toFixed(1)}" r="6" fill="#fff" fill-opacity=".55" stroke="#ffb020" stroke-width="2"/>`;
+      (c && c.v || []).forEach(([la, lo], i) => { h += `<circle cx="${X(lo).toFixed(1)}" cy="${Y(la).toFixed(1)}" r="${i === vsel ? 10 : 8}" fill="${i === vsel ? '#ffb020' : '#fff'}" stroke="#ffb020" stroke-width="3"/>`; }); }
     h += pts().map(p => { const x = X(+p.lng), y = Y(+p.lat), r = p.id === sel ? 11 : 8, col = TIPOS_LEV[p.tipo][2];
       return (p.tipo === 'POSTE' ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${col}" stroke="${p.id === sel ? '#ffb020' : '#fff'}" stroke-width="${p.id === sel ? 4 : 2}"/>`
         : `<rect x="${(x - r).toFixed(1)}" y="${(y - r).toFixed(1)}" width="${2 * r}" height="${2 * r}" rx="2" fill="${col}" stroke="${p.id === sel ? '#ffb020' : '#fff'}" stroke-width="${p.id === sel ? 4 : 2}"/>`)
@@ -6243,60 +6274,90 @@ async function mapaLev(L){
   }
   function ui(){
     const pie = o.querySelector('#lmPie'), inf = o.querySelector('#minf'), hint = o.querySelector('#mhint'), p = sel && P(sel);
-    if(modo === 'conectar'){ hint.textContent = `Toca el punto que conecta con ${p.et}.`;
+    if(modo === 'varios'){ hint.textContent = 'Toca el mapa: cada toque deja un punto. Cambia el tipo cuando lo necesites.';
+      inf.innerHTML = `<div class="chips" id="lmTv">${Object.entries(TIPOS_LEV).map(([k, [t]]) => `<button type="button" class="chip ${tipoV === k ? 'on' : ''}" data-tv="${k}">${t}</button>`).join('')}</div><div class="hint" style="margin:6px 0 0">${nuevosV.length} punto(s) agregados en esta tanda</div>`;
+      pie.innerHTML = '<button class="btn ghost" id="lmUn"' + (nuevosV.length ? '' : ' disabled') + '>↶ Deshacer</button><button class="btn ghost" id="lmYoV" style="flex:.6">📍 Aquí</button><button class="btn" id="lmCan">Terminar</button>';
+    } else if(modo === 'forma'){ const c = L.conex.find(x => x.id === cxSel);
+      hint.textContent = 'Arrastra un vértice · arrastra un punto blanco de en medio para doblar el tramo · toca un vértice para quitarlo.';
+      inf.innerHTML = c ? `<b>${esc((P(c.a) || {}).et)} ↔ ${esc((P(c.b) || {}).et)}</b> · ${CONEX_LEV[c.tipo][0].toLowerCase()} · ${metrosConex(L, c)} m · ${(c.v || []).length} vértice(s)` : '';
+      pie.innerHTML = '<button class="btn ghost" id="lmQv"' + (vsel != null ? '' : ' disabled') + '>Quitar vértice</button><button class="btn ghost" id="lmBc" style="color:var(--err)">Borrar conexión</button><button class="btn" id="lmOkF" style="flex:.6">Listo</button>';
+    } else if(modo === 'conectar'){ hint.textContent = vert.length ? `Sigue tocando para doblar la línea; toca el punto final para terminar (${vert.length} vértice${vert.length > 1 ? 's' : ''}).` : `Toca el punto que conecta con ${p.et}, o toca el mapa para dar forma a la línea.`;
       inf.innerHTML = `<div class="chips" id="lmCx">${Object.entries(CONEX_LEV).map(([k, [t]]) => `<button type="button" class="chip ${tipoConex === k ? 'on' : ''}" data-cx="${k}">${t}</button>`).join('')}</div>`;
-      pie.innerHTML = '<button class="btn ghost" id="lmCan">Terminar de conectar</button>';
+      pie.innerHTML = '<button class="btn ghost" id="lmUv"' + (vert.length ? '' : ' disabled') + '>↶ Vértice</button><button class="btn ghost" id="lmCan">Terminar de conectar</button>';
     } else if(modo === 'alta'){ hint.textContent = `Toca el mapa donde está el ${TIPOS_LEV[alta][0].toLowerCase()}.`; inf.innerHTML = '';
       pie.innerHTML = '<button class="btn ghost" id="lmCan">Cancelar</button>';
     } else if(p){ const con = L.conex.filter(c => c.a === p.id || c.b === p.id);
-      hint.textContent = 'Arrastra el punto para moverlo · toca una conexión para borrarla.';
+      hint.textContent = 'Arrastra el punto para moverlo · toca una conexión para darle forma o borrarla.';
       inf.innerHTML = `<b>${esc(p.et)}</b> · ${TIPOS_LEV[p.tipo][0]}${p.estado ? ' · ' + esc(p.estado) : ''}<div class="hint" style="margin:0">${con.length ? con.map(c => `${esc((P(c.a === p.id ? c.b : c.a) || {}).et || '')} (${CONEX_LEV[c.tipo][0].toLowerCase()}, ${metrosConex(L, c)} m)`).join(' · ') : 'Sin conexiones'}</div>`;
       pie.innerHTML = '<button class="btn ghost" id="lmEd">Editar</button><button class="btn" id="lmCon">🔗 Conectar</button><button class="btn ghost" id="lmOk" style="flex:.6">Listo</button>';
-    } else { hint.textContent = 'Toca un punto para elegirlo · toca una conexión para borrarla.';
+    } else { hint.textContent = 'Toca un punto para elegirlo · toca una conexión para darle forma o borrarla.';
       inf.innerHTML = `${L.puntos.length} puntos · ${L.conex.length} conexiones`;
-      pie.innerHTML = '<button class="btn ghost" id="lmAP">＋ Poste</button><button class="btn ghost" id="lmAR">＋ Registro</button><button class="btn ghost" id="lmYo" style="flex:.5">📍</button>'; }
+      pie.innerHTML = '<button class="btn ghost" id="lmAP">＋ Poste</button><button class="btn ghost" id="lmAR">＋ Registro</button><button class="btn ghost" id="lmVs">＋ Varios</button><button class="btn ghost" id="lmYo" style="flex:.4">📍</button>'; }
     const b = s => o.querySelector(s);
     o.querySelectorAll('#lmCx .chip').forEach(c => c.onclick = () => { tipoConex = c.dataset.cx; ui(); });
-    if(b('#lmCan')) b('#lmCan').onclick = () => { modo = 'ver'; alta = null; pintar(); ui(); };
+    o.querySelectorAll('#lmTv .chip').forEach(c => c.onclick = () => { tipoV = c.dataset.tv; ui(); });
+    if(b('#lmCan')) b('#lmCan').onclick = () => { modo = 'ver'; alta = null; vert = []; nuevosV = []; pintar(); ui(); };
+    if(b('#lmUv')) b('#lmUv').onclick = () => { vert.pop(); pintar(); ui(); };
+    if(b('#lmVs')) b('#lmVs').onclick = () => { modo = 'varios'; nuevosV = []; sel = null; ui(); };
+    if(b('#lmUn')) b('#lmUn').onclick = () => { const id = nuevosV.pop(); L.puntos = L.puntos.filter(x => x.id !== id); L.conex = L.conex.filter(x => x.a !== id && x.b !== id); guarda(); pintar(); ui(); };
+    if(b('#lmYoV')) b('#lmYoV').onclick = async () => { try{ const g = await gpsLev(); yo = [g.lat, g.lng]; cx = wx(g.lng, z); cy = wy(g.lat, z); nuevoV(+g.lat.toFixed(6), +g.lng.toFixed(6), g.prec); }catch(e){ toast(e.message); } };
+    if(b('#lmQv')) b('#lmQv').onclick = () => { const c = L.conex.find(x => x.id === cxSel); if(c && vsel != null){ c.v.splice(vsel, 1); if(!c.v.length) delete c.v; vsel = null; guarda(); pintar(); ui(); } };
+    if(b('#lmBc')) b('#lmBc').onclick = async () => { const c = L.conex.find(x => x.id === cxSel); if(c && await preguntar(`¿Borrar la conexión ${(P(c.a) || {}).et} ↔ ${(P(c.b) || {}).et}?`, 'Borrar', 'Cancelar')){ L.conex = L.conex.filter(x => x !== c); cxSel = null; vsel = null; modo = 'ver'; guarda(); pintar(); ui(); } };
+    if(b('#lmOkF')) b('#lmOkF').onclick = () => { modo = 'ver'; cxSel = null; vsel = null; pintar(); ui(); };
     if(b('#lmOk')) b('#lmOk').onclick = () => { sel = null; pintar(); ui(); };
-    if(b('#lmCon')) b('#lmCon').onclick = () => { modo = 'conectar'; tipoConex = p.tipo === 'REGISTRO' ? 'SUBTERRANEO' : 'AEREO'; ui(); };
+    if(b('#lmCon')) b('#lmCon').onclick = () => { modo = 'conectar'; vert = []; tipoConex = p.tipo === 'REGISTRO' ? 'SUBTERRANEO' : 'AEREO'; ui(); };
     if(b('#lmEd')) b('#lmEd').onclick = () => { const id = sel; cerrar(); setTimeout(() => puntoLev(L, id), 80); };
     if(b('#lmAP')) b('#lmAP').onclick = () => { modo = 'alta'; alta = 'POSTE'; ui(); };
     if(b('#lmAR')) b('#lmAR').onclick = () => { modo = 'alta'; alta = 'REGISTRO'; ui(); };
     if(b('#lmYo')) b('#lmYo').onclick = async () => { try{ const g = await gpsLev(); yo = [g.lat, g.lng]; cx = wx(g.lng, z); cy = wy(g.lat, z); pintar(); }catch(e){ toast(e.message); } };
   }
   const guarda = () => { cambio = true; tocarLev(L); };
+  function nuevoV(la, lo, prec){ const p = {id: uuid(), tipo: tipoV, et: etiquetaNueva(L, tipoV), lat: la, lng: lo, prec: prec || '', fecha: new Date().toISOString(), notas: ''};
+    L.puntos.push(p); nuevosV.push(p.id); guarda(); pintar(); ui(); }
+  const posDe = (px, py) => [+ilat(cy - mv.clientHeight / 2 + py, z).toFixed(6), +ilon(cx - mv.clientWidth / 2 + px, z).toFixed(6)];
+  const asaEn = (px, py) => { const c = L.conex.find(x => x.id === cxSel); if(!c) return null; const r = caminoConex(L, c);
+    for(let i = 1; i < r.length - 1; i++) if(Math.hypot(X(r[i][1]) - px, Y(r[i][0]) - py) < 18) return {c, t: 'v', i: i - 1};
+    for(let i = 0; i < r.length - 1; i++) if(Math.hypot((X(r[i][1]) + X(r[i + 1][1])) / 2 - px, (Y(r[i][0]) + Y(r[i + 1][0])) / 2 - py) < 16) return {c, t: 'm', i};
+    return null; };
   function zoom(dz){ const nz = Math.max(11, Math.min(20, z + dz)); if(nz === z) return; const la = ilat(cy, z), lo = ilon(cx, z); z = nz; cx = wx(lo, z); cy = wy(la, z); pintar(); }
   const ptrs = new Map(); let ini = null, pinch = null, arr = null;
   const rel = (ex, ey) => { const r = mv.getBoundingClientRect(); return [ex - r.left, ey - r.top]; };
   const puntoEn = (px, py) => { let m = null, d0 = 20; pts().forEach(p => { const d = Math.hypot(X(+p.lng) - px, Y(+p.lat) - py); if(d < d0){ d0 = d; m = p; } }); return m; };
-  const conexEn = (px, py) => { let m = null, d0 = 12; L.conex.forEach(c => { const a = P(c.a), b = P(c.b); if(!a || !b) return; const ax = X(+a.lng), ay = Y(+a.lat), dx = X(+b.lng) - ax, dy = Y(+b.lat) - ay;
-    const t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy || 1))), d = Math.hypot(px - ax - t * dx, py - ay - t * dy); if(d < d0){ d0 = d; m = c; } }); return m; };
+  const conexEn = (px, py) => { let m = null, d0 = 14; L.conex.forEach(c => { const r = caminoConex(L, c);
+    for(let i = 0; i < r.length - 1; i++){ const ax = X(r[i][1]), ay = Y(r[i][0]), dx = X(r[i + 1][1]) - ax, dy = Y(r[i + 1][0]) - ay;
+      const t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy || 1))), d = Math.hypot(px - ax - t * dx, py - ay - t * dy); if(d < d0){ d0 = d; m = c; } } }); return m; };
   mv.addEventListener('pointerdown', e => { if(e.target.closest('.mzoom,.mhint')) return; mv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]);
-    if(ptrs.size === 1){ const [px, py] = rel(e.clientX, e.clientY), p = modo === 'ver' && sel ? puntoEn(px, py) : null;
+    if(ptrs.size === 1){ const [px, py] = rel(e.clientX, e.clientY), p = modo === 'ver' && sel ? puntoEn(px, py) : null, hh = modo === 'forma' ? asaEn(px, py) : null;
+      if(hh){ arr = {h: hh, x: e.clientX, y: e.clientY, mov: false}; ini = null; return; }
       if(p && p.id === sel){ arr = {p, x: e.clientX, y: e.clientY, mov: false}; ini = null; return; }
       ini = {x: e.clientX, y: e.clientY, cx, cy, mov: false}; }
     if(ptrs.size === 2){ const [a, b] = [...ptrs.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); if(ini) ini.mov = true; arr = null; } });
   mv.addEventListener('pointermove', e => { if(!ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId, [e.clientX, e.clientY]);
     if(ptrs.size === 2 && pinch){ const [a, b] = [...ptrs.values()], dd = Math.hypot(a[0] - b[0], a[1] - b[1]); if(dd / pinch > 1.5){ zoom(1); pinch = dd; } else if(dd / pinch < .67){ zoom(-1); pinch = dd; } return; }
     if(arr){ if(!arr.mov && Math.hypot(e.clientX - arr.x, e.clientY - arr.y) > 6) arr.mov = true;
+      if(arr.mov && arr.h){ const [px, py] = rel(e.clientX, e.clientY), pos = posDe(px, py), h = arr.h; h.c.v = h.c.v || [];
+        if(h.t === 'm'){ h.c.v.splice(h.i, 0, pos); h.t = 'v'; } else h.c.v[h.i] = pos; vsel = h.i; pintar(); return; }
       if(arr.mov){ const [px, py] = rel(e.clientX, e.clientY); arr.p.lat = +ilat(cy - mv.clientHeight / 2 + py, z).toFixed(6); arr.p.lng = +ilon(cx - mv.clientWidth / 2 + px, z).toFixed(6); arr.p.prec = ''; pintar(); } return; }
     if(!ini) return; const dx = e.clientX - ini.x, dy = e.clientY - ini.y; if(Math.abs(dx) + Math.abs(dy) > 8) ini.mov = true;
     if(ini.mov){ cx = ini.cx - dx; cy = ini.cy - dy; pintar(); } });
   const fin = async e => { if(!ptrs.has(e.pointerId)) return; ptrs.delete(e.pointerId);
     if(ptrs.size === 1){ const [q] = [...ptrs.values()]; ini = {x: q[0], y: q[1], cx, cy, mov: true}; pinch = null; return; }
     if(ptrs.size) return;
-    if(arr){ const a = arr; arr = null; if(a.mov){ guarda(); ui(); } return; }
+    if(arr){ const a = arr; arr = null; if(a.mov){ guarda(); ui(); } else if(a.h && a.h.t === 'v'){ vsel = vsel === a.h.i ? null : a.h.i; pintar(); ui(); } return; }
     if(ini && !ini.mov && e.type === 'pointerup'){ const [px, py] = rel(e.clientX, e.clientY), p = puntoEn(px, py);
       if(modo === 'alta'){ const t = alta; modo = 'ver'; alta = null; cerrar(); setTimeout(() => puntoLev(L, null, {tipo: t, lat: +ilat(cy - mv.clientHeight / 2 + py, z).toFixed(6), lng: +ilon(cx - mv.clientWidth / 2 + px, z).toFixed(6)}), 80); }
       else if(modo === 'conectar'){ if(p && p.id !== sel){
           if(L.conex.some(c => (c.a === sel && c.b === p.id) || (c.b === sel && c.a === p.id))) toast('Ya están conectados');
-          else { L.conex.push({id: uuid(), a: sel, b: p.id, tipo: tipoConex}); guarda(); toast(`${P(sel).et} ↔ ${p.et}`); }
-          sel = p.id; pintar(); ui(); } }       // sigue conectando desde el nuevo punto (para tramos seguidos)
+          else { L.conex.push({id: uuid(), a: sel, b: p.id, tipo: tipoConex, ...(vert.length ? {v: vert.slice()} : {})}); guarda(); toast(`${P(sel).et} ↔ ${p.et}`); }
+          vert = []; sel = p.id; pintar(); ui(); }
+        else if(!p){ vert.push(posDe(px, py)); pintar(); ui(); } }       // sigue conectando desde el nuevo punto (para tramos seguidos)
+      else if(modo === 'varios'){ if(p) toast('Ahí ya hay ' + p.et); else nuevoV(...posDe(px, py)); }
+      else if(modo === 'forma'){ const c = conexEn(px, py);
+        if(c){ cxSel = c.id; vsel = null; } else if(p){ modo = 'ver'; cxSel = null; vsel = null; sel = p.id; } else vsel = null;
+        pintar(); ui(); }
       else if(p){ sel = p.id; pintar(); ui(); }
       else { const c = conexEn(px, py);
-        if(c && await preguntar(`¿Borrar la conexión ${(P(c.a) || {}).et} ↔ ${(P(c.b) || {}).et}?`, 'Borrar', 'Cancelar')){ L.conex = L.conex.filter(x => x !== c); guarda(); }
-        else if(!c){ sel = null; }
+        if(c){ modo = 'forma'; cxSel = c.id; vsel = null; sel = null; } else sel = null;
         pintar(); ui(); } }
     ini = null; pinch = null; };
   mv.addEventListener('pointerup', fin); mv.addEventListener('pointercancel', fin);
@@ -6318,7 +6379,7 @@ function kmzLev(L){
 ${est.map(([t, h, c]) => `<Style id="lev_${t}"><IconStyle><color>${c}</color><Icon><href>${h}</href></Icon></IconStyle></Style>`).join('')}
 ${Object.entries(CONEX_LEV).map(([k, [, c]]) => `<Style id="cx_${k}"><LineStyle><color>ff${c.slice(5, 7)}${c.slice(3, 5)}${c.slice(1, 3)}</color><width>3</width></LineStyle></Style>`).join('')}
 ${Object.keys(TIPOS_LEV).map(t => { const ps = L.puntos.filter(p => p.tipo === t && p.lat); return ps.length ? `<Folder><name>${TIPOS_LEV[t][0].toUpperCase()}S (${ps.length})</name>${ps.map(p => `<Placemark><name>${esc(p.et)}</name><description>${esc(ficha(p))}</description><styleUrl>#lev_${t}</styleUrl><Point><coordinates>${p.lng},${p.lat},0</coordinates></Point></Placemark>`).join('')}</Folder>` : ''; }).join('')}
-${L.conex.length ? `<Folder><name>CONEXIONES (${L.conex.length})</name>${Object.keys(CONEX_LEV).map(k => { const cs = L.conex.filter(c => c.tipo === k && P(c.a) && P(c.b)); return cs.length ? `<Folder><name>${CONEX_LEV[k][0].toUpperCase()}</name>${cs.map(c => `<Placemark><name>${esc(P(c.a).et)} - ${esc(P(c.b).et)}</name><description>${CONEX_LEV[k][0]} · ${metrosConex(L, c)} m</description><styleUrl>#cx_${k}</styleUrl><LineString><tessellate>1</tessellate><coordinates>${P(c.a).lng},${P(c.a).lat},0 ${P(c.b).lng},${P(c.b).lat},0</coordinates></LineString></Placemark>`).join('')}</Folder>` : ''; }).join('')}</Folder>` : ''}
+${L.conex.length ? `<Folder><name>CONEXIONES (${L.conex.length})</name>${Object.keys(CONEX_LEV).map(k => { const cs = L.conex.filter(c => c.tipo === k && P(c.a) && P(c.b)); return cs.length ? `<Folder><name>${CONEX_LEV[k][0].toUpperCase()}</name>${cs.map(c => `<Placemark><name>${esc(P(c.a).et)} - ${esc(P(c.b).et)}</name><description>${CONEX_LEV[k][0]} · ${metrosConex(L, c)} m</description><styleUrl>#cx_${k}</styleUrl><LineString><tessellate>1</tessellate><coordinates>${caminoConex(L, c).map(([la, lo]) => lo + ',' + la + ',0').join(' ')}</coordinates></LineString></Placemark>`).join('')}</Folder>` : ''; }).join('')}</Folder>` : ''}
 </Document></kml>`;
   const k = new TextEncoder().encode(kml), {o} = ventana('KMZ del levantamiento', '<div class="mbody"><div class="vacio carga">Armando…</div></div>', '', true);
   entregarArchivo(armarZip([{nombre: 'doc.kml', met: 0, crc: crc32(k), csz: k.length, usz: k.length, datos: k}]), `${L.nombre} levantamiento ${hoy}.kmz`, o);
@@ -7882,6 +7943,14 @@ const TG = {cambios: LS.get('tg.cambios', []), gbics: LS.get('tg.gbics', []), si
 const guardarTG = () => { LS.set('tg.cambios', TG.cambios); LS.set('tg.gbics', TG.gbics); LS.set('tg.sitios', TG.sitios); LS.set('tg.ajustes', TG.ajustes || {}); };
 const TG_EST = {SOLICITADO: ['Por atender', 'var(--azul)'], COLOCADO: ['Colocado · falta portal', 'var(--warn)'], PORTAL: ['En portal · falta regresar', '#8b5cf6'], REGRESADO: ['Regresado', 'var(--ok)'], DISPONIBLE: ['Disponible', 'var(--ok)']};
 const tgSerie = v => MAY(v).replace(/[^A-Z0-9]/g, '');
+// 0.51.10: series del stock más parecidas a lo que se alcanzó a leer (termina igual, contiene, o pocas letras distintas)
+function tgParecidos(txt, lista, n){
+  const q = tgSerie(txt); if(q.length < 3) return [];
+  const dist = (a, b) => { const d = Array.from({length: b.length + 1}, (_, j) => j); for(let i = 1; i <= a.length; i++){ let p = d[0]; d[0] = i;
+      for(let j = 1; j <= b.length; j++){ const t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, p + (a[i - 1] === b[j - 1] ? 0 : 1)); p = t; } } return d[b.length]; };
+  return [...new Set(lista.map(tgSerie))].map(s => ({s, p: s === q ? -1 : s.endsWith(q) ? 0 : s.includes(q) ? 1 : 2 + dist(q, q.length < s.length ? s.slice(-q.length) : s)}))
+    .filter(x => x.p <= 1 || x.p - 2 <= Math.max(1, Math.floor(q.length / 4))).sort((a, b) => a.p - b.p || a.s.localeCompare(b.s)).slice(0, n || 3).map(x => x.s);
+}
 // 0.48.2: nombre de OLT sin espacios, guiones ni "_" sobrantes al final (MEZCALES_2_NAY_ = MEZCALES_2_NAY)
 const tgOltL = v => MAY(v == null ? '' : v).trim().replace(/[\s_\-]+$/, '');
 const tgOltsCat = () => [...new Set(Object.values(CFG.clusters || {}).flatMap(c => c.olts || []).map(tgOltL).filter(Boolean))].sort();
@@ -8097,19 +8166,41 @@ async function escanearCodigo(conocidos){
   if(!('BarcodeDetector' in window) || !navigator.mediaDevices){ toast('Este teléfono no lee códigos de barras desde la app: escribe el número de serie.', 'warn'); return ''; }
   let det; try{ const f = await BarcodeDetector.getSupportedFormats(); det = new BarcodeDetector({formats: f.filter(x => ['code_128', 'code_39', 'code_93', 'codabar', 'ean_13', 'itf', 'qr_code', 'data_matrix'].includes(x))}); }
   catch(e){ toast('No se pudo usar el lector de códigos.', 'warn'); return ''; }
-  let stream; try{ stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: {ideal: 'environment'}}}); }
-  catch(e){ toast('Sin permiso para la cámara.', 'warn'); return ''; }
+  // 0.51.10: más resolución y enfoque continuo; zoom 2x, linterna y tocar para enfocar (donde el teléfono lo permite)
+  let stream; try{ stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: {ideal: 'environment'}, width: {ideal: 1920}, height: {ideal: 1080}, advanced: [{focusMode: 'continuous'}]}}); }
+  catch(e){ try{ stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: {ideal: 'environment'}}}); }catch(e2){ toast('Sin permiso para la cámara.', 'warn'); return ''; } }
+  const pista = stream.getVideoTracks()[0], caps = (pista && pista.getCapabilities) ? (() => { try{ return pista.getCapabilities() || {}; }catch(e){ return {}; } })() : {};
+  const ajustar = async a => { try{ await pista.applyConstraints({advanced: [a]}); return true; }catch(e){ return false; } };
   return new Promise(res => {
-    let fin = false; const vistos = new Set();
-    const {o, cerrar} = ventana('Escanear número de serie', `<div class="mbody"><video playsinline muted style="width:100%;border-radius:12px;background:#000"></video>
-      <div class="hint">Apunta al código de barras del número de serie (S/N). Si la etiqueta trae varios códigos, elige el correcto abajo.</div><div id="scOps"></div></div>`, null);
+    let fin = false, zoom = 1, luz = false; const vistos = new Set();
+    const {o, cerrar} = ventana('Escanear número de serie', `<div class="mbody"><div id="scCaja" style="position:relative;overflow:hidden;border-radius:12px;background:#000">
+        <video playsinline muted style="width:100%;display:block;transform-origin:center;cursor:crosshair"></video>
+        <div style="position:absolute;left:20%;right:20%;top:35%;bottom:35%;border:2px solid rgba(255,255,255,.7);border-radius:8px;pointer-events:none"></div></div>
+      <div class="row" style="margin-top:8px;gap:6px"><button type="button" class="btn ghost sm" id="scZoom" style="margin:0">🔍 Zoom 2x</button><button type="button" class="btn ghost sm" id="scLuz" style="margin:0" ${caps.torch ? '' : 'hidden'}>🔦 Linterna</button></div>
+      <div class="hint">Apunta al código de barras o al cuadrito (DataMatrix) del número de serie (S/N), dentro del recuadro. Toca la imagen para enfocar. Si la etiqueta trae varios códigos, elige el correcto abajo.</div><div id="scOps"></div>
+      ${conocidos && conocidos.size ? `<label>¿No lo lee? Escribe lo que alcances a ver</label><input id="scTx" autocapitalize="characters" autocomplete="off" placeholder="Ej. últimos 5 caracteres"><div id="scPar"></div>` : ''}</div>`, null);
     const v = o.querySelector('video'); v.srcObject = stream; v.play().catch(() => {});
     const terminar = val => { if(fin) return; fin = true; stream.getTracks().forEach(t => t.stop()); res(val || ''); if(o.isConnected) cerrar(); };
     o.addEventListener('cerrar', () => terminar(''));
+    o.querySelector('#scZoom').onclick = async () => { zoom = zoom === 1 ? 2 : 1;
+      const hw = caps.zoom && caps.zoom.max >= 1.5 && await ajustar({zoom: Math.min(zoom, caps.zoom.max)});
+      v.style.transform = hw || zoom === 1 ? '' : 'scale(2)'; o.querySelector('#scZoom').textContent = zoom === 1 ? '🔍 Zoom 2x' : '🔍 Zoom 1x'; };
+    o.querySelector('#scLuz').onclick = async () => { luz = !luz; if(!await ajustar({torch: luz})){ luz = false; toast('Este teléfono no deja prender la linterna desde la app.', 'warn'); } o.querySelector('#scLuz').classList.toggle('on', luz); };
+    v.onclick = async ev => { const r = v.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width, y = (ev.clientY - r.top) / r.height, fm = caps.focusMode || [];
+      const ok = (fm.includes('single-shot') && await ajustar({focusMode: 'single-shot', pointsOfInterest: [{x, y}]})) || (fm.includes('continuous') && await ajustar({focusMode: 'continuous', pointsOfInterest: [{x, y}]}));
+      toast(ok ? 'Enfocando…' : 'Acerca o aleja el teléfono despacio para que enfoque.'); };
+    const tx = o.querySelector('#scTx'); if(tx) tx.oninput = () => { const l = tgParecidos(tx.value, [...conocidos], 5);
+      o.querySelector('#scPar').innerHTML = l.length ? '<div class="hint">Del stock, los más parecidos:</div>' + l.map(s => `<button type="button" class="btn ghost sm" style="margin-top:6px" data-sc="${esc(s)}">${esc(s)}</button>`).join('') : (tgSerie(tx.value).length >= 3 ? '<div class="hint">Nada parecido en el stock.</div>' : '');
+      o.querySelectorAll('#scPar [data-sc]').forEach(b => b.onclick = () => terminar(b.dataset.sc)); };
     const ops = () => { o.querySelector('#scOps').innerHTML = [...vistos].map(s => `<button class="btn ghost sm" style="margin-top:6px" data-sc="${esc(s)}">${esc(s)}</button>`).join('');
-      o.querySelectorAll('[data-sc]').forEach(b => b.onclick = () => terminar(b.dataset.sc)); };
+      o.querySelectorAll('#scOps [data-sc]').forEach(b => b.onclick = () => terminar(b.dataset.sc)); };
+    const cv = document.createElement('canvas');
+    const leer = async () => { let cs = await det.detect(v);
+      if(!cs.length && v.videoWidth){ const w = v.videoWidth / 2, h = v.videoHeight / 2; cv.width = w * 2; cv.height = h * 2;   // sin nada: el centro ampliado al doble (letra chica)
+        cv.getContext('2d').drawImage(v, w / 2, h / 2, w, h, 0, 0, w * 2, h * 2); cs = await det.detect(cv); }
+      return cs; };
     const ciclo = async () => { if(fin) return;
-      try{ const cs = await det.detect(v); const nuevos = cs.map(x => tgSerie(x.rawValue)).filter(s => s.length >= 6);
+      try{ const cs = await leer(); const nuevos = cs.map(x => tgSerie(x.rawValue)).filter(s => s.length >= 6);
         const bueno = nuevos.find(s => conocidos && conocidos.has(s)); if(bueno) return terminar(bueno);
         nuevos.forEach(s => vistos.add(s)); if(vistos.size === 1 && nuevos.length === 1 && !(conocidos && conocidos.size)) return terminar(nuevos[0]); if(nuevos.length) ops(); }catch(e){}
       setTimeout(ciclo, 250); };
@@ -8143,8 +8234,9 @@ function editarCambioTG(c, hecho, soloOtOs){
     <div id="tgDestB" ${x.tipo === 'MIGRACION' ? '' : 'hidden'}><div id="tgDOw"><label>OLT destino</label><select id="tgDO"></select><div class="hint">Solo las OLTs del mismo sitio.</div></div>
       <label>F/S/P destino</label><div class="row"><input id="tgDF" inputmode="numeric" value="${esc(df[0] || '0')}" aria-label="Frame destino"><input id="tgDS" inputmode="numeric" value="${esc(df[1] || '')}" placeholder="slot"><input id="tgDP" inputmode="numeric" value="${esc(df[2] || '')}" placeholder="puerto"></div>
       <div class="hint">El GBIC clase D va en el puerto destino. Al atender se actualizan el DFO, la OLT, los cierres y los QR.</div><div class="hint" id="tgDestH"></div></div></div>
+    <div class="row"><div><label>OT</label><input id="tgOt" inputmode="numeric" value="${esc(x.ot)}"></div><div><label>OS</label><input id="tgOs" value="${esc(x.os)}" autocapitalize="characters"></div></div>
+    <div class="hint">${atender ? 'OT y OS vienen de la solicitud; corrígelas si cambiaron.' : conHecho ? '' : 'Captúralas al solicitar: al técnico le salen ya puestas.'}</div>
     <div id="tgHechoB" ${conHecho ? '' : 'hidden'}>${sec(3, 'Cambio hecho')}
-      <div class="row"><div><label style="margin-top:0">OT</label><input id="tgOt" inputmode="numeric" value="${esc(x.ot)}"></div><div><label style="margin-top:0">OS</label><input id="tgOs" value="${esc(x.os)}" autocapitalize="characters"></div></div>
       <label>Número de serie del GBIC clase D</label><div class="row"><input id="tgSer" value="${esc(x.serie)}" autocapitalize="characters" placeholder="Escanea o escribe"><button type="button" class="btn ghost sm" id="tgScan" style="flex:0 0 auto;width:auto">📷 Escanear</button></div>
       <div class="hint" id="tgSerH"></div></div>
     ${sec(conHecho ? 4 : 3, 'Nota')}<input id="tgNota" value="${esc(x.nota || '')}" placeholder="Opcional">
@@ -8161,7 +8253,7 @@ function editarCambioTG(c, hecho, soloOtOs){
     q('#tgDO').innerHTML = l.map(k => `<option value="${esc(k)}" ${k === (l.includes(cur) ? cur : ol) ? 'selected' : ''}>${esc(k)}${k === ol ? ' (la misma)' : ''}</option>`).join('');
     q('#tgDOw').hidden = l.length < 2; }
   // Atender: tal cual bloquea las secciones 1 y 2; "Hubo cambios" las abre
-  const bloquear = b => { q('#tgSol').querySelectorAll('input, select').forEach(i => { i.disabled = b; }); q('#tgSol').style.opacity = b ? '.6' : ''; };
+  const bloquear = b => { q('#tgSol').querySelectorAll('input, select').forEach(i => { if(i.id !== 'tgOt' && i.id !== 'tgOs'){ i.disabled = b; i.style.opacity = b ? '.6' : ''; } }); };   // 0.51.10: OT y OS siempre editables
   if(atender){ bloquear(true);
     o.querySelectorAll('#tgModo [data-m]').forEach(b => b.onclick = () => { o.querySelectorAll('#tgModo [data-m]').forEach(y => y.classList.toggle('on', y === b)); const cam = b.dataset.m === 'cam';
       bloquear(!cam); q('#tgModoH').textContent = cam ? 'Corrige lo que cambió en sitio: se guarda así y se aplica en el DFO, la OLT, los QR y los cierres.' : 'Se registra como se pidió.'; q('#tgOk').textContent = cam ? 'Guardar con cambios' : 'Dar como hecho'; }); }
@@ -8175,8 +8267,8 @@ function editarCambioTG(c, hecho, soloOtOs){
     if(otroP) av.push(`Ya hay un cambio en ${olt} ${fsp} (${(TG_EST[otroP.estado] || [otroP.estado])[0].toLowerCase()}${otroP.rfc ? ', RFC ' + otroP.rfc : ''}).`);
     let sh = '';
     if(s && conHecho){ const usado = TG.cambios.find(y => y.id !== x.id && y.serie === s && y.estado !== 'SOLICITADO'), g = TG.gbics.find(y => y.serie === s);
-      sh = usado ? `<span style="color:var(--err)">Ese GBIC ya se usó en ${esc(usado.olt)} ${esc(usado.fsp)}.</span>` : g ? `En stock${g.reserva ? ' · reserva ' + esc(g.reserva) : ''}${g.entregadoA ? ' · entregado a ' + esc(g.entregadoA) : ''}` : '<span style="color:var(--warn)">No está en el stock: se guarda igual (sin reserva).</span>'; }
-    q('#tgSerH').innerHTML = sh; q('#tgAviso').innerHTML = av.map(t => `<span style="color:var(--warn)">${esc(t)}</span>`).join('<br>');
+      sh = usado ? `<span style="color:var(--err)">Ese GBIC ya se usó en ${esc(usado.olt)} ${esc(usado.fsp)}.</span>` : g ? `En stock${g.reserva ? ' · reserva ' + esc(g.reserva) : ''}${g.entregadoA ? ' · entregado a ' + esc(g.entregadoA) : ''}` : '<span style="color:var(--warn)">No está en el stock: se guarda igual (sin reserva).</span>' + (p => p.length ? `<br>¿Es alguno de estos? ${p.map(y => `<button type="button" class="chip" data-par="${esc(y)}">${esc(y)}</button>`).join(' ')}` : '')(tgParecidos(s, tgDisponibles().map(g => g.serie), 3)); }
+    q('#tgSerH').innerHTML = sh; q('#tgSerH').querySelectorAll('[data-par]').forEach(b => b.onclick = () => { q('#tgSer').value = b.dataset.par; revisa(); }); q('#tgAviso').innerHTML = av.map(t => `<span style="color:var(--warn)">${esc(t)}</span>`).join('<br>');
     // 0.48.6: si el destino está ocupado, es intercambio (origen → destino y destino → origen); 0.49.2: el destino puede ser otra OLT del sitio
     const mig = q('#tgTipo').value === 'MIGRACION', dest = `${num('#tgDF') || '0'}/${num('#tgDS')}/${num('#tgDP')}`, od = tgOltL(q('#tgDO').value || olt), mismo = dest === fsp && od === olt; let inter = false;
     q('#tgDestB').hidden = !mig;
@@ -8207,7 +8299,7 @@ function editarCambioTG(c, hecho, soloOtOs){
     const antes = [x.olt, x.fsp, x.tipo || 'GBIC', x.oltDest || '', x.fspDest || ''].join('|');
     Object.assign(x, {tipo: mig ? 'MIGRACION' : 'GBIC', fspDest: mig ? dest : '', oltDest: mig ? od : '', intercambio: mig && inter});
     Object.assign(x, {rfc: MAY(q('#tgRfc').value.trim()), olt, fsp, sitio: MAY(q('#tgSit').value.trim()), cms: MAY(q('#tgCms').value.trim()), nota: q('#tgNota').value.trim(),
-      ot: hechoYa ? MAY(q('#tgOt').value.trim()) : '', os: hechoYa ? MAY(q('#tgOs').value.trim()) : '', serie: hechoYa ? serie : ''});
+      ot: MAY(q('#tgOt').value.trim()), os: MAY(q('#tgOs').value.trim()), serie: hechoYa ? serie : ''});
     if(x.incompleto && x.rfc && x.olt && /^\d+\/\d+\/\d+$/.test(x.fsp)) x.incompleto = false;
     if(nuevo) Object.assign(x, {id: uuid(), fechaSol: ahoraLocal()});
     if(atender){ await cargarDfoLocal(); x.estado = 'COLOCADO'; x.fecha = ahoraLocal(); x.atendidoPor = USER.nombre;
@@ -8685,7 +8777,7 @@ const fallaDeHecho = t => !t ? '' : t === 'ATENUACIÓN' ? 'ATENUACIÓN' : t === 
 // 0.51.4: trabajo por realizar / lo que se hizo = una sola opción (tocar otra la cambia; tocar la misma la quita)
 const chipUno = (sel, t) => { const ya = sel.has(t); sel.clear(); if(!ya) sel.add(t); };
 const DET_MOTIVOS = ['MANDADA POR ERROR', 'SIN VALIDACIÓN', 'FALTA DE INFORMACIÓN'];
-const DET_EST = {PENDIENTE: ['Pendiente', '#e0a400'], AVISADA: ['Avisada', '#3d6bff'], ASIGNADA: ['Asignada', '#0ea5a4'], TERMINADA: ['Terminada', 'var(--ok)'], REGRESADA: ['Regresada a PI', '#8a94a0']};
+const DET_EST = {PENDIENTE: ['Pendiente', '#e0a400'], AVISADA: ['Avisada', '#3d6bff'], ASIGNADA: ['Asignada', '#0ea5a4'], PAUSADA: ['Pausada', '#8b5cf6'], TERMINADA: ['Terminada', 'var(--ok)'], REGRESADA: ['Regresada a PI', '#8a94a0']};
 let DET = LS.get('det', {lista: [], t: ''});
 // 0.51.3: las detenciones de la 0.50.0 no traen trabajo planeado/hecho ni notas como lista; sin esto la ficha no abría
 const detNorm = d => ({...d, planeado: Array.isArray(d.planeado) ? d.planeado : [], trabajo: Array.isArray(d.trabajo) ? d.trabajo : [], notas: Array.isArray(d.notas) ? d.notas : []});
@@ -8711,13 +8803,14 @@ function detSemaforo(d){
   return [m >= L.rojo ? 'err' : m >= L.amb ? 'warn' : '', 'Sin aviso · ' + durTexto(m)];
 }
 const detVieja = d => detAbierta(d) && (detMin(d.cayo) || 0) > 3 * 1440;   // más de 3 días sin cerrar
-async function apiDet(accion, datos){
-  if(!demo()) return api(accion, datos);
+async function apiDet(accion, datos, espera){
+  if(!demo()) return api(accion, datos, undefined, espera);
   let s = LS.get('demoDet', null);
   if(!s){ s = {}; demoDetenciones().forEach(d => { s[d.id] = d; }); }
   const pa = LS.get('demoPa', {});
   const r = (() => {
     if(accion === 'detenciones') return {lista: Object.values(s).map(d => ({...d, cli: !!(DEMO_CLI[d.id] || d._cliDemo) || undefined})), semaforo: LS.get('demoSem', {amb: 30, rojo: 60})};
+    if(accion === 'detencionesRango'){ const l = Object.values(s).filter(d => { const c = String(d.cayo || '').slice(0, 10); return c >= datos.desde && c <= datos.hasta; }); return {total: l.length, lista: l}; }
     if(accion === 'detSemaforo'){ if(!(datos.rojo > datos.amb)) throw new Error('El rojo debe ser después del ámbar'); LS.set('demoSem', {amb: datos.amb, rojo: datos.rojo}); return {semaforo: {amb: datos.amb, rojo: datos.rojo}}; }
     if(accion === 'verCliente') return {cliente: DEMO_CLI[datos.id] || null};
     if(accion === 'guardarDetenciones'){ let g = 0, rep = 0; const out = [];
@@ -8752,12 +8845,15 @@ function demoDetenciones(){        // datos inventados (sin clientes reales)
     b(9, {tg: true, tipo: 'AC/CP', olt: 'VALLARTA_JAL', fsp: '0/5/2', cuenta: '0100000002', qr: 'QR-DEMO-9', cayo: f(3), faltaRfc: true, tgSol: 'tgd-det-demo-9', planeado: ['CAMBIO DE GBIC']})];
 }
 let subiendoDet = false;
+const DET_LOTE = 50, DET_ESPERA = 90000;   // 0.51.10: detenciones por envío y ms de espera (antes 200 y 30 s: la importación grande se cortaba)
+// 0.51.10: en el equipo solo se quedan las abiertas y las cerradas del último año (lo mismo que manda el servidor); las demás viven en el Sheets
+const detEnVentana = d => detAbierta(d) || String(d.cayo || d.actualizado || '').slice(0, 10) >= new Date(Date.now() - 400 * 864e5).toISOString().slice(0, 10);
 async function subirDet(){
   if(subiendoDet || !USER || !capDet() || (!demo() && !navigator.onLine)) return;
   const pend = DET.lista.filter(d => d.subida !== d.actualizado); if(!pend.length) return;
   subiendoDet = true;
-  try{ for(let i = 0; i < pend.length; i += 200){ const lote = pend.slice(i, i + 200), vers = lote.map(d => d.actualizado);
-      const j = await apiDet('guardarDetenciones', {lista: lote.map(d => { const x = {...d}; delete x.subida; delete x.cli; if(DET_CLI[d.id] && DET_CLI[d.id].subir) x.cliente = {nombre: DET_CLI[d.id].nombre, tel: DET_CLI[d.id].tel}; return x; })});
+  try{ for(let i = 0; i < pend.length; i += DET_LOTE){ const lote = pend.slice(i, i + DET_LOTE), vers = lote.map(d => d.actualizado);   // 0.51.10: lotes chicos
+      const j = await apiDet('guardarDetenciones', {lista: lote.map(d => { const x = {...d}; delete x.subida; delete x.cli; if(DET_CLI[d.id] && DET_CLI[d.id].subir) x.cliente = {nombre: DET_CLI[d.id].nombre, tel: DET_CLI[d.id].tel}; return x; })}, DET_ESPERA);
       lote.forEach((d, k) => { d.subida = vers[k]; if(DET_CLI[d.id]) DET_CLI[d.id].subir = false; });
       (j.lista || []).forEach(r => { const k = DET.lista.findIndex(x => x.id === r.id); if(k >= 0 && String(r.actualizado) >= String(DET.lista[k].actualizado)) DET.lista[k] = {...r, subida: r.actualizado}; }); }
     guardarDet(); }catch(e){ console.log('det', e); } finally { subiendoDet = false; }
@@ -8797,12 +8893,12 @@ function pantallaDet(sinBajar){
   const bt = (id, t, extra = '') => `<button class="btn ghost sm" id="${id}" style="flex:0 0 auto;width:auto;margin:0" ${extra}>${t}</button>`;
   $('#app').innerHTML = `<div class="card"><div class="row" style="align-items:center;flex-wrap:wrap;gap:8px">
       ${capDet() ? '<button class="btn" id="dtN" style="flex:0 0 auto;width:auto;margin:0">＋ Nueva detención</button>' : ''}
-      ${puedeDesc() ? bt('dtX', '⬇️ Excel') : ''}
+      ${puedeDesc() ? bt('dtX', '⬇️ Excel') : ''}${bt('dtV', '🗂️ Ver anteriores')}
       ${admDet() ? bt('dtS', `⏱️ Semáforo ${L.amb}/${L.rojo} min`) : `<span class="hint" style="margin:0">⏱️ Semáforo ${L.amb}/${L.rojo} min</span>`}</div>
     ${rojas.length || viejas.length ? `<div class="hint err" style="margin-top:8px">${rojas.length ? `${rojas.length} sin avisar al cliente desde hace más de ${L.rojo} min. ` : ''}${viejas.length ? `${viejas.length} llevan más de 3 días sin cerrar.` : ''}</div>` : ''}
     ${capDet() ? '<div class="hint" style="margin-top:6px">Toca una detención para avisar al cliente, asignarla a la cuadrilla, regresarla a PI o terminarla.</div>' : ''}
     ${frfc.length ? `<div class="hint warn" style="margin-top:4px">${frfc.length} TENGIGA con "Falta RFC": el ing. de red la pone al atender la solicitud en TENGIGA.</div>` : ''}
-    <div class="pseg" style="margin-top:8px" id="dtF">${[['ABIERTAS', 'Abiertas'], ['PENDIENTE', 'Pendientes'], ['AVISADA', 'Avisadas'], ['ASIGNADA', 'Asignadas'], ['TERMINADA', 'Terminadas'], ['REGRESADA', 'Regresadas'], ['TODAS', 'Todas']]
+    <div class="pseg" style="margin-top:8px" id="dtF">${[['ABIERTAS', 'Abiertas'], ['PENDIENTE', 'Pendientes'], ['AVISADA', 'Avisadas'], ['ASIGNADA', 'Asignadas'], ['PAUSADA', 'Pausadas'], ['TERMINADA', 'Terminadas'], ['REGRESADA', 'Regresadas'], ['TODAS', 'Todas']]
       .map(([k, t]) => `<button data-f="${k}" class="${k === f ? 'on' : ''}">${t} (${cnt(k)})</button>`).join('')}</div>
     <div class="row" style="margin-top:8px"><input id="dtQ" placeholder="Buscar OS, OT, cluster, F/S/P, cuadrilla o comentario" value="${esc(q0)}"><select id="dtG" style="flex:0 0 150px"><option value="">OPD y TENGIGA</option><option value="OPD" ${g === 'OPD' ? 'selected' : ''}>Solo OPD</option><option value="TG" ${g === 'TG' ? 'selected' : ''}>Solo TENGIGA</option></select></div></div>
     <div class="card tw" style="padding:4px 6px"><table class="tdoc" id="dtT"><thead><tr><th>OS</th><th>Tipo</th><th>Cluster</th><th>Cayó</th><th>Aviso al cliente</th><th>Estado</th><th>Detenida</th><th>Nota</th></tr></thead><tbody></tbody></table></div>`;
@@ -8823,6 +8919,7 @@ function pantallaDet(sinBajar){
     if(ev.target.closest('[data-as]')) setTimeout(() => { const b = document.querySelector('.modal #fdAs'); if(b) b.click(); }, 60); };      // 0.51.4: Asignar directo desde la tabla
   const n = $('#dtN'); if(n) n.onclick = () => nuevaDet();
   const x = $('#dtX'); if(x) x.onclick = excelDet;
+  $('#dtV').onclick = verAnterioresDet;
   const ss = $('#dtS'); if(ss) ss.onclick = async () => { const {o, cerrar} = ventana('Semáforo del aviso', `<div class="mbody"><div class="hint" style="margin-top:0">Minutos desde que cayó la detención sin avisar al cliente. Es uno para todo el distrito.</div>
       <div class="row"><div><label>Ámbar a los</label><input id="sA" type="number" min="5" value="${L.amb}"></div><div><label>Rojo a los</label><input id="sR" type="number" min="10" value="${L.rojo}"></div></div></div>`, '<button class="btn" id="sOk">Guardar</button>');
     o.querySelector('#sOk').onclick = async () => { const a = +o.querySelector('#sA').value || 30, r = +o.querySelector('#sR').value || 60; if(r <= a) return toast('El rojo debe ser después del ámbar', 'warn');
@@ -8916,7 +9013,7 @@ function fichaDet(d0){
     ${fila('OS padre', padre && padre.os)}${hijas.length ? fila('OS que resuelve', hijas.map(x => x.os).join(', ')) : ''}${fila('QR del 2N nuevo', d.qr2n)}
     ${d.tg ? fila('TENGIGA', [d.olt, d.fsp, d.cuenta && 'cuenta ' + d.cuenta, d.qr, d.rfc ? 'RFC ' + d.rfc : 'Falta RFC'].filter(Boolean).join(' · ')) : ''}${fila('Comentarios', d.comentarios)}
     <div class="row arriba">${hora('cayo', 'Cayó', '')}${hora('avisado', 'Aviso al cliente', d.avisado ? `${d.avisoPor || ''}${d.avisoMedio ? ' · ' + (d.avisoMedio === 'WHATSAPP' ? 'WhatsApp' : 'copió el mensaje') : ''}` : '')}${hora('asignado', 'Asignada', d.asignado ? [d.asignoPor, d.cuadrilla].filter(Boolean).join(' · ') : '')}</div>
-    ${ed && detAbierta(d) ? `<div class="row" style="margin-top:8px;flex-wrap:wrap;gap:6px"><button type="button" class="btn sec" id="fdCop" data-cli-ok>📋 Copiar mensaje</button><button type="button" class="btn sec" id="fdWa" data-cli-ok>📲 WhatsApp</button><button type="button" class="btn sec" id="fdAs">✔ Asignada</button></div>
+    ${ed && detAbierta(d) ? `<div class="row" style="margin-top:8px;flex-wrap:wrap;gap:6px"><button type="button" class="btn sec" id="fdCop" data-cli-ok>📋 Copiar mensaje</button><button type="button" class="btn sec" id="fdWa" data-cli-ok>📲 WhatsApp</button><button type="button" class="btn sec" id="fdAs">✔ Asignada</button>${d.estado === 'PAUSADA' ? '<button type="button" class="btn sec" id="fdRe">▶ Reanudar</button>' : '<button type="button" class="btn sec" id="fdPa">⏸ Pausar</button>'}</div>
       <div id="fdNomB" class="hidden"><label>Nombre del titular (para el mensaje)</label><input id="fdNom" autocomplete="off"></div>` : ''}
     ${verCli() && d.cli ? '<button type="button" class="btn ghost sm" id="fdVer" style="margin-top:6px">👁️ Ver nombre y teléfono</button><div class="hint" id="fdCli"></div>' : ''}
     <div class="card" style="margin:10px 0 0;padding:10px"><b>Puerto y 2N cercanos</b><div id="fdCerca">${htmlCercanos(d)}</div></div>
@@ -8939,6 +9036,10 @@ function fichaDet(d0){
       <label>Hora</label><input type="datetime-local" id="asH" value="${esc(d.asignado || ahoraLocal())}"><div class="hint">A la cuadrilla le aparece un folio "Por atender" con OS, OT, tipo, coordenadas y trabajo planeado.</div></div>`, '<button class="btn" id="asOk">Asignar</button>', true);
     v.o.querySelector('#asOk').onclick = async () => { const c = v.o.querySelector('#asC').value, h = v.o.querySelector('#asH').value || ahoraLocal(); if(!c) return toast('Elige la cuadrilla', 'warn'); if(h < d.cayo) return toast('La asignación es antes de la caída', 'warn');
       await cambiarDet(d, {estado: 'ASIGNADA', asignado: h, cuadrilla: c, asignoPor: USER.nombre}, 'Asignada a ' + c); v.cerrar(); setTimeout(listo, 80); toast('Asignada a ' + c, 'ok'); }; };
+  // 0.51.10: pausar (sigue abierta, con motivo en la bitácora) y reanudar (vuelve a como estaba)
+  const pa = q('#fdPa'); if(pa) pa.onclick = () => { const v = ventana('Pausar detención', `<div class="mbody"><label style="margin-top:0">Motivo (opcional)</label><input id="paM" placeholder="Ej. cliente no está, falta material, permiso"><div class="hint">Sigue abierta; se ve en "Pausadas".</div></div>`, '<button class="btn" id="paOk">Pausar</button>', true);
+    v.o.querySelector('#paOk').onclick = () => { const m = v.o.querySelector('#paM').value.trim(); cambiarDet(d, {estado: 'PAUSADA'}, 'Pausada' + (m ? ': ' + m : '')); v.cerrar(); setTimeout(listo, 80); }; };
+  const re = q('#fdRe'); if(re) re.onclick = () => { cambiarDet(d, {estado: d.asignado ? 'ASIGNADA' : d.avisado ? 'AVISADA' : 'PENDIENTE'}, 'Reanudada'); listo(); };
   const vc = q('#fdVer'); if(vc) vc.onclick = async () => { const c = await cliDe(d, 'VER'); q('#fdCli').textContent = c ? `${c.nombre || 'sin nombre'} · ${c.tel || 'sin teléfono'}` : 'Sin datos (o ya se borraron).'; };
   const nb = q('#dtNotaB'); if(nb) nb.onclick = () => { const t = q('#dtNota').value.trim(); if(!t) return; cambiarDet(d, {}, t);
     q('#dtBit').insertAdjacentHTML('afterbegin', `<div class="hint" style="margin:2px 0"><b>${esc(fmtLarga(ahoraLocal()))}</b> · ${esc(USER.nombre)}: ${esc(t)}</div>`); q('#dtNota').value = ''; };
@@ -9017,6 +9118,28 @@ function filasDet(l){
 }
 const CAB_DET = ['OS', 'OT', 'TIPO', 'OPD/TENGIGA', 'FECHA DE DETENCIÓN', 'AVISO AL CLIENTE', 'MIN. AL AVISO', 'FECHA ASIGNACIÓN', 'CUADRILLA', 'FECHA DE TÉRMINO', 'STATUS', 'MOTIVO DE REGRESO', 'CLUSTER', 'TIPO DE TRABAJO',
   'TRABAJO POR REALIZAR', 'TRABAJO REALIZADO', 'CORRECCIÓN ANOTADA', 'PUERTOS NUEVOS HABILITADOS', 'TIEMPO OS DETENIDA (H)', 'TIEMPO OS ASIGNADA (H)', 'SEMANA', 'COORDENADAS DOMICILIO', 'DÓNDE SE TRABAJÓ', 'OLT', 'F/S/P', 'RFC', 'CUENTA', 'QR', 'QR 2N NUEVO', 'FALTA', 'COMENTARIOS'];
+// 0.51.10: "Ver anteriores": cerradas de cualquier fecha, pedidas al servidor por rango (en el equipo solo vive el último año)
+function verAnterioresDet(){
+  const hoy = new Date(), iso = d => local(d).slice(0, 10), corte = new Date(Date.now() - 400 * 864e5);
+  const {o} = ventana('Detenciones anteriores', `<div class="mbody"><div class="row"><div><label style="margin-top:0">Desde</label><input type="date" id="vaD" value="${hoy.getFullYear() - 1}-01-01"></div>
+      <div><label style="margin-top:0">Hasta</label><input type="date" id="vaH" value="${iso(corte)}"></div></div>
+      <div class="hint">Por fecha en que cayó. Solo para consultar: no se guardan en este equipo.</div><div class="row" style="margin-top:8px;gap:6px"><button type="button" class="btn" id="vaOk" style="margin:0">Buscar</button>${puedeDesc() ? '<button type="button" class="btn ghost" id="vaX" style="margin:0" disabled>⬇️ Excel</button>' : ''}</div>
+      <div id="vaR"></div></div>`, null);
+  let lista = [];
+  o.querySelector('#vaOk').onclick = async () => { const a = o.querySelector('#vaD').value, b = o.querySelector('#vaH').value, r = o.querySelector('#vaR');
+    if(!a || !b || b < a) return toast('Elige el rango de fechas', 'warn');
+    r.innerHTML = '<div class="vacio carga">Buscando…</div>';
+    try{ const j = await apiDet('detencionesRango', {desde: a, hasta: b}, DET_ESPERA); lista = (j.lista || []).map(detNorm);
+      r.innerHTML = `<div class="hint">${(j.total || lista.length).toLocaleString('es-MX')} detención(es)${j.total > lista.length ? ` · se muestran ${lista.length.toLocaleString('es-MX')}; acorta el rango` : ''}</div>
+        <div class="tw"><table class="tdoc"><thead><tr><th>OS</th><th>Tipo</th><th>Cluster</th><th>Cayó</th><th>Estado</th><th>Trabajo</th></tr></thead><tbody>${lista.slice(0, 1000).map(d => { const e = DET_EST[d.estado] || DET_EST.PENDIENTE;
+          return `<tr><td><b>${esc(d.os || '—')}</b>${d.tg ? ' <span class="dch t">TENGIGA</span>' : ''}<br><small class="hint">OT ${esc(d.ot || '—')}</small></td><td>${esc(d.tipo || '')}</td><td>${esc(d.cluster || '')}</td><td>${esc(fmtLarga(d.cayo))}</td>
+            <td><span style="color:${e[1]};font-weight:600">${esc(e[0])}</span>${d.motivo ? `<br><small class="hint">${esc(d.motivo)}</small>` : ''}</td><td class="tx"><small>${esc(((detAbierta(d) ? d.planeado : d.trabajo) || []).join(', '))}</small></td></tr>`; }).join('') || '<tr><td colspan="6" class="hint">Nada en ese rango.</td></tr>'}</tbody></table></div>`;
+      const bx = o.querySelector('#vaX'); if(bx) bx.disabled = !lista.length; }
+    catch(e){ r.innerHTML = `<div class="hint err">${esc(e.message)}</div>`; } };
+  const bx = o.querySelector('#vaX'); if(bx) bx.onclick = () => { if(!lista.length) return;
+    const anchos = [14, 10, 13, 12, 17, 17, 9, 17, 14, 17, 13, 22, 16, 24, 26, 26, 20, 10, 10, 10, 8, 24, 24, 16, 9, 10, 14, 14, 14, 20, 50], a = o.querySelector('#vaD').value, b = o.querySelector('#vaH').value;
+    entregarArchivo(xlsxLibro([{hoja: 'OPD', cab: CAB_DET, filas: filasDet(lista.filter(d => !d.tg)), anchos}, {hoja: 'TENGIGA', cab: CAB_DET, filas: filasDet(lista.filter(d => d.tg)), anchos}]), `Detenciones ${a} a ${b}.xlsx`, o, {t: 'Excel listo', h: `${lista.length} detención(es)`}); };
+}
 function excelDet(){        // sin nombres ni teléfonos ni quién avisó
   const hoy = hoyISO();
   const {o, cerrar} = ventana('Excel de detenciones', `<div class="mbody"><div class="row"><div><label style="margin-top:0">Desde</label><input type="date" id="exD" value="${hoy.slice(0, 8)}01"></div><div><label style="margin-top:0">Hasta</label><input type="date" id="exH" value="${hoy}"></div></div>
@@ -9033,7 +9156,7 @@ async function importarPoliza(file){
   try{
     const hojas = await leerXlsxHojas(new Uint8Array(await file.arrayBuffer())), out = [], clis = {};
     const fecha = v => typeof v === 'number' && v > 20000 ? fechaExcel(v) : (completa(String(v || '')) ? String(v).slice(0, 16) : fechaDeTexto ? (fechaDeTexto(String(v || '')) || '') : '');
-    const estado = s => { s = sinAcento(MAY(s || '')).trim(); return s === 'TERMINADA' ? 'TERMINADA' : s === 'REGRESADA' || s === 'CANCELADA' ? 'REGRESADA' : s === 'PAUSADA' || s === 'EN TRABAJO' ? 'ASIGNADA' : 'PENDIENTE'; };
+    const estado = s => { s = sinAcento(MAY(s || '')).trim(); return s === 'TERMINADA' ? 'TERMINADA' : s === 'REGRESADA' || s === 'CANCELADA' ? 'REGRESADA' : s === 'PAUSADA' ? 'PAUSADA' : s === 'EN TRABAJO' ? 'ASIGNADA' : 'PENDIENTE'; };   // 0.51.10: Pausada ya existe
     hojas.filter(h => /^CONTROL 20\d\d$|^TEN ?GIGA$/.test(sinAcento(MAY(h.nombre)).trim())).forEach(h => {
       const tg = /GIGA/.test(MAY(h.nombre)), fi = h.filas.findIndex(r => (r || []).some(c => MAY(c).trim() === 'OS')); if(fi < 0) return;
       const cab = h.filas[fi].map(c => sinAcento(MAY(c || '')).trim()), c = re => cab.findIndex(x => re.test(x));
@@ -9062,12 +9185,35 @@ async function importarPoliza(file){
       <div class="hint">${verCli() ? `Nombre y teléfono: de ${nCli} abierta(s), cifrados en el servidor (no en este equipo); de las cerradas no se importan.` : 'No se importan nombre ni teléfono del titular (tu usuario no tiene "Datos del cliente").'} Nunca la liga de WhatsApp ni el técnico.</div>`;
     let pie = o.querySelector('.mpie'); if(!pie){ pie = document.createElement('div'); pie.className = 'mpie'; o.appendChild(pie); }
     pie.innerHTML = `<button class="btn" id="ipOk" ${nuevas.length ? '' : 'disabled'}>Importar ${nuevas.length}</button>`;
-    pie.querySelector('#ipOk').onclick = async () => { nuevas.forEach(d => DET.lista.push(d)); guardarDet(); cerrar(); toast(`${nuevas.length} detenciones importadas`, 'ok');
-      setTimeout(() => trasCarga(() => pantallaDet(true)), 80);
+    // 0.51.10: se sube en lotes chicos con el avance a la vista; si un lote falla se reintenta, y si no se puede, lo que falta queda
+    // por subir en este equipo (se reintenta solo). Al final, un resumen. Lo que el servidor ya tenía (misma OS) cuenta como repetida.
+    pie.querySelector('#ipOk').onclick = async () => {
+      const total = nuevas.length, cuerpo = o.querySelector('.mbody'); let hechas = 0, guardadas = 0, repetidas = 0, error = '';
+      pie.innerHTML = '';
+      const avance = () => { cuerpo.innerHTML = `<div class="vacio carga">Subiendo al servidor… <b id="ipAv">${hechas.toLocaleString('es-MX')} de ${total.toLocaleString('es-MX')}</b></div>
+        <div style="height:8px;border-radius:4px;background:var(--linea,#3a3f47);overflow:hidden;margin:8px 0"><div style="height:100%;width:${total ? Math.round(hechas / total * 100) : 100}%;background:var(--ok)"></div></div>
+        <div class="hint">No cierres esta ventana hasta que termine.</div>`; };
       const lote = l => l.map(d => clis[d.id] ? {...d, cliente: clis[d.id]} : d);
-      try{ for(let i = 0; i < nuevas.length; i += 200){ const l = nuevas.slice(i, i + 200), j = await apiDet('guardarDetenciones', {lista: lote(l), importar: true}); l.forEach(d => { d.subida = d.actualizado; delete clis[d.id]; });
-          (j.lista || []).forEach(r => { const k = DET.lista.findIndex(x => x.id === r.id); if(k >= 0) DET.lista[k] = {...r, subida: r.actualizado}; }); } guardarDet(); }
-      catch(e){ toast('Se subirán al reconectar (sin nombre ni teléfono): ' + e.message, 'warn'); } };
+      for(let i = 0; i < total; i += DET_LOTE){
+        const l = nuevas.slice(i, i + DET_LOTE); avance(); let j = null;
+        for(let intento = 0; intento < 3 && !j; intento++){
+          try{ j = await apiDet('guardarDetenciones', {lista: lote(l), importar: true}, DET_ESPERA); }
+          catch(e){ error = e.message; if(e.codigo) break; await new Promise(r => setTimeout(r, 2000 * (intento + 1))); } }
+        if(!j) break;
+        guardadas += +j.guardadas || 0; repetidas += +j.repetidas || 0; hechas += l.length;
+        l.forEach(d => { d.subida = d.actualizado; delete clis[d.id]; if(detEnVentana(d)) DET.lista.push(d); });
+      }
+      const faltan = nuevas.slice(hechas);           // lo que no se pudo subir se queda para reintentar (sin nombre ni teléfono)
+      faltan.forEach(d => { delete clis[d.id]; DET.lista.push(d); });
+      guardarDet();
+      const viejas = nuevas.slice(0, hechas).filter(d => !detEnVentana(d)).length;
+      cuerpo.innerHTML = `<div class="hint ${faltan.length ? 'warn' : 'ok'}" style="margin-top:0"><b>${faltan.length ? 'Importación incompleta' : 'Importación terminada'}</b></div>
+        <div class="hint">Guardadas: <b>${guardadas.toLocaleString('es-MX')}</b> · Ya estaban (misma OS): <b>${repetidas.toLocaleString('es-MX')}</b>${faltan.length ? ` · Faltan: <b>${faltan.length.toLocaleString('es-MX')}</b>` : ''}</div>
+        ${faltan.length ? `<div class="hint warn">${esc(error)} Las que faltan se quedan en este equipo y se suben solas al reconectar (sin nombre ni teléfono). También puedes volver a importar el mismo Excel: las que ya están se saltan.</div>` : ''}
+        ${viejas ? `<div class="hint">${viejas.toLocaleString('es-MX')} cerrada(s) con más de un año quedan en el Sheets; en la app se ven las abiertas y las cerradas del último año.</div>` : ''}`;
+      pie.innerHTML = '<button class="btn" id="ipFin">Listo</button>';
+      pie.querySelector('#ipFin').onclick = () => { cerrar(); setTimeout(() => trasCarga(() => pantallaDet(true)), 80); };
+      toast(faltan.length ? `Faltan ${faltan.length} por subir` : `${guardadas} detenciones importadas`, faltan.length ? 'warn' : 'ok'); };
   }catch(e){ o.querySelector('.mbody').innerHTML = `<div class="hint err">${esc(e.message)}</div>`; }
 }
 /* ===== RFC: ventanas de mantenimiento (0.50.0; 0.50.1 tipos de CONTROL, ruta, pestañas, filtros, importar, sup. GTB y técnicos) =====
@@ -10051,31 +10197,9 @@ function porPasos(raiz, pasos, op = {}){   // pasos: [[título, [elementos]], �
   pintar();
 }
 
-/* ===== Selector de hora propio =====
-   El reloj de Android se corta en algunas pantallas: los campos de hora (input[data-hora]) abren este selector.
-   Horas en cuadrícula, minutos de 5 en 5 y ±1 para la hora exacta (ej. la del mensaje del NOC). */
-function elegirHora(inp){
-  const [h0, m0] = /^\d{1,2}:\d{2}$/.test(inp.value) ? inp.value.split(':').map(Number) : (d => [d.getHours(), Math.round(d.getMinutes() / 5) * 5 % 60])(new Date());
-  let H = h0, M = m0;
-  const dos = n => String(n).padStart(2, '0');
-  const {o, cerrar} = ventana('Hora', `<div class="mbody"><div class="horaGrande" id="hgV"></div>
-    <div class="hint" style="margin:6px 0 4px">Hora</div><div class="horaGrid" id="hgH">${Array.from({length:24}, (_, i) => `<button type="button" data-h="${i}">${dos(i)}</button>`).join('')}</div>
-    <div class="hint" style="margin:10px 0 4px">Minutos</div><div class="horaGrid" id="hgM">${Array.from({length:12}, (_, i) => `<button type="button" data-m="${i * 5}">${dos(i * 5)}</button>`).join('')}</div>
-    <div class="row" style="margin-top:10px"><button type="button" class="btn sec" id="hgMenos">− 1 min</button><button type="button" class="btn sec" id="hgMas">+ 1 min</button><button type="button" class="btn sec" id="hgAhora">Ahora</button></div></div>`,
-    `<button type="button" class="btn ghost" id="hgBorrar" style="flex:.5">Borrar</button><button type="button" class="btn" id="hgOk">Listo</button>`, true);
-  const pintar = () => { o.querySelector('#hgV').textContent = dos(H) + ':' + dos(M);
-    o.querySelectorAll('[data-h]').forEach(b => b.classList.toggle('on', +b.dataset.h === H)); o.querySelectorAll('[data-m]').forEach(b => b.classList.toggle('on', +b.dataset.m === M)); };
-  o.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { H = +b.dataset.h; pintar(); });
-  o.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { M = +b.dataset.m; pintar(); });
-  o.querySelector('#hgMenos').onclick = () => { const t = (H * 60 + M + 1439) % 1440; H = Math.floor(t / 60); M = t % 60; pintar(); };
-  o.querySelector('#hgMas').onclick = () => { const t = (H * 60 + M + 1) % 1440; H = Math.floor(t / 60); M = t % 60; pintar(); };
-  o.querySelector('#hgAhora').onclick = () => { const d = new Date(); H = d.getHours(); M = d.getMinutes(); pintar(); };
-  const poner = v => { inp.value = v; inp.dispatchEvent(new Event('input', {bubbles:true})); inp.dispatchEvent(new Event('change', {bubbles:true})); cerrar(); };
-  o.querySelector('#hgOk').onclick = () => poner(dos(H) + ':' + dos(M));
-  o.querySelector('#hgBorrar').onclick = () => poner('');
-  pintar();
-}
-document.addEventListener('click', e => { const i = e.target.closest && e.target.closest('input[data-hora]'); if(i){ e.preventDefault(); i.blur(); elegirHora(i); } });
+/* ===== Campos de hora propios (input[data-hora]) =====
+   0.51.10: abren la misma rueda que las fechas (minutos de 1 en 1 y botón "Ahora"); antes era una cuadrícula con minutos de 5 en 5. */
+document.addEventListener('click', e => { const i = e.target.closest && e.target.closest('input[data-hora]'); if(i && !i.disabled){ e.preventDefault(); i.blur(); abrirRueda(i); } });
 const campoHora = (attrs, v) => `<input type="text" data-hora inputmode="none" autocomplete="off" placeholder="--:--" value="${esc(v || '')}" ${attrs}>`;
 
 /* ===== Formulario ===== */
