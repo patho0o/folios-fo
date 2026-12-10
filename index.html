@@ -163,6 +163,7 @@ details.gr .cnt{margin-left:auto;font-weight:400;font-size:13px;color:var(--gris
 .mv svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .mv .pin{position:absolute;width:30px;height:40px;margin:-40px 0 0 -15px;pointer-events:none;z-index:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
 .mv svg.pin{inset:auto}
+.mv .yo.rum::after{content:'';position:absolute;left:50%;top:50%;width:0;height:0;margin:-8px 0 0 -6px;border:6px solid transparent;border-bottom:10px solid #1a73e8;transform-origin:6px 8px;transform:rotate(var(--r,0deg)) translateY(-19px)}
 .mv .yo{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.2),0 0 0 8px rgba(26,115,232,.18);pointer-events:none;z-index:1}
 .mhint{position:absolute;left:10px;top:10px;right:64px;z-index:2;background:rgba(255,255,255,.95);color:#1c2127;border-radius:8px;padding:8px 10px;font-size:13px;box-shadow:0 1px 4px rgba(0,0,0,.15)}
 .mzoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px;z-index:2}
@@ -206,7 +207,7 @@ video.qr{width:100%;border-radius:12px;background:#000;max-height:60vh;object-fi
 .tablero .tile:last-child:nth-child(odd){grid-column:1 / -1;min-height:0;flex-direction:row;align-items:center;gap:12px;flex-wrap:wrap}
 #lado{display:none}
 .mbtn{border:0;background:transparent;color:var(--gris);cursor:pointer;font-size:12px;padding:2px 6px;border-radius:6px}.mbtn:hover{background:var(--sugbg)}.mbtn.x{color:var(--err)}
-.as{color:var(--gris);cursor:grab;font-size:15px;padding:0 4px}.arr-sobre{outline:2px dashed var(--azul);outline-offset:-2px}
+.as{color:var(--gris);cursor:grab;font-size:18px;padding:4px 8px;touch-action:none;user-select:none;-webkit-user-select:none}.arr-sobre{box-shadow:inset 0 3px 0 var(--azul)}.arr-despues{box-shadow:inset 0 -3px 0 var(--azul)}.tedit.arr-sobre{box-shadow:inset 3px 0 0 var(--azul)}.tedit.arr-despues{box-shadow:inset -3px 0 0 var(--azul)}.arrastrando{opacity:.45}
 .tedit{position:relative;display:flex}.tedit>.tile{padding-bottom:32px!important;flex:1;flex-direction:column!important;min-height:104px!important;gap:6px!important}.tedit .tb{position:absolute;bottom:4px;right:4px;display:flex;gap:2px;z-index:2;background:var(--sup);border-radius:8px}
 .seccion .tb2{margin-left:8px}
 .mbtn.ico{font-size:17px;padding:4px 8px;border-radius:8px;line-height:1}.mbtn.ico.on{background:var(--azul);color:#fff}.hola{position:relative}.hola .mbtn.ico{position:absolute;right:0;top:0}
@@ -395,10 +396,10 @@ body.entrada.conlogo .logoEntrada{display:block;position:absolute;left:16px;top:
 .mcausa i{display:block;height:5px;border-radius:3px;background:var(--err);opacity:.75;margin:5px 0 3px}
 .panel .ph{display:flex;align-items:center;gap:8px;margin:-2px 0 10px}
 .panel .ph b{flex:1;font-size:15px;font-weight:650}
-.panel .asa{cursor:grab;color:var(--tenue);padding:4px;border-radius:6px;display:flex;user-select:none}.panel .asa:hover{color:var(--txt);background:var(--fondo)}
+.panel .asa{cursor:grab;color:var(--tenue);padding:4px;border-radius:6px;display:flex;user-select:none;touch-action:none}.panel .asa:hover{color:var(--txt);background:var(--fondo)}
 .panel .px{border:0;background:none;color:var(--tenue);cursor:pointer;border-radius:6px;padding:4px;display:flex}.panel .px:hover{color:var(--txt);background:var(--fondo)}
 .panel .pv{border:0;background:none;color:var(--azul);font-size:13px;cursor:pointer;padding:4px 6px}
-.panel.arrastrando{opacity:.4}.panel.destino{box-shadow:0 0 0 2px var(--azul)}
+.panel.arrastrando{opacity:.4}.panel.destino{box-shadow:0 0 0 2px var(--azul)}.panel.d-izq{box-shadow:inset 4px 0 0 var(--azul),0 0 0 1px var(--azul)}.panel.d-der{box-shadow:inset -4px 0 0 var(--azul),0 0 0 1px var(--azul)}.panel.d-arr{box-shadow:inset 0 4px 0 var(--azul),0 0 0 1px var(--azul)}.panel.d-aba{box-shadow:inset 0 -4px 0 var(--azul),0 0 0 1px var(--azul)}
 .dnums{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
 .dnum{background:var(--fondo);border-radius:12px;padding:12px;cursor:pointer;border:1px solid transparent;text-align:left;color:var(--txt);font:inherit}
 .dnum:hover{border-color:var(--azul)}.dnum b{display:block;font-size:26px;font-weight:700;line-height:1.1}.dnum span{font-size:12.5px;color:var(--gris)}
@@ -493,7 +494,7 @@ const localStorage = !PRESENTACION ? window.localStorage : (() => {
 })();
 const IDB_DEMO = PRESENTACION ? 'nodo-presentacion' : 'folios-fo-demo';
 const API_URL = 'https://script.google.com/macros/s/AKfycbzI9uNq8muKRdLWnrY6StHGs8bfSvacPbXsOTxjHJPNpU4ZHK_CaRrfD4PDAmNcbt-kHQ/exec';            // URL de la implementación de Apps Script (termina en /exec). Vacío = modo demo.
-const APP_VERSION = '0.51.10';
+const APP_VERSION = '0.51.11';
 const HORAS_EDICION = 48;      // horas que un técnico puede corregir su folio
 const CENTRO_MAPA = [20.66, -105.24];   // donde abre el mapa si aún no hay coordenadas
 const DIAS_HISTORIAL = 30;     // los folios ya enviados se borran del teléfono después de estos días (siguen en Sheets)
@@ -1174,7 +1175,7 @@ function sesionCerrada(msg){
 }
 /* 0.51.10: aviso "Servidor desactualizado". Si el Code.gs publicado es más viejo que lo que esta app necesita, secciones enteras
    (ej. Detenciones) no aparecen porque el servidor no conoce sus permisos. Al administrador se le dice qué hacer; a los demás, que le avisen. */
-const SERVIDOR_REQUERIDO = '0.51.10';
+const SERVIDOR_REQUERIDO = '0.51.11';
 const verMenorApp = (a, b) => { const x = String(a || '0').split('.').map(Number), y = String(b).split('.').map(Number); for(let i = 0; i < 3; i++){ if((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) < (y[i] || 0); } return false; };
 function revisarServidor(j){
   if(!USER || USER.simulado) return;
@@ -1327,6 +1328,15 @@ function bloquesDePerfil(){               // orden de los bloques según lo que 
   return BLOQUES.slice();
 }
 const menuPref = () => { const m = PREFS.get().menu; return m && typeof m === 'object' ? m : {}; };
+const nombreBloque = b => ((menuPref().n || {})[b]) || b;   // 0.51.11: cada quien puede renombrar los títulos de bloque (no las secciones)
+function menuRenombrar(b){
+  const {o, cerrar} = ventana('Nombre del bloque', `<div class="mbody"><label style="margin-top:0">Nombre</label><input id="rbN" maxlength="24" value="${esc(nombreBloque(b))}"><div class="hint">Solo cambia cómo lo ves tú. Original: ${esc(b)}.</div></div>`,
+    '<button type="button" class="btn ghost" id="rbO" style="flex:.6">Original</button><button type="button" class="btn" id="rbOk">Guardar</button>', true);
+  const poner = v => { const p = PREFS.get(), pm = p.menu || {}, n = {...(pm.n || {})}; v = String(v || '').replace(/[<>"]/g, '').replace(/\s+/g, ' ').trim().slice(0, 24);
+    if(v && v !== b) n[b] = v; else delete n[b]; p.menu = {...pm, n}; if(!Object.keys(n).length) delete p.menu.n; PREFS.set(p); cerrar(); menuRepintar(); };
+  o.querySelector('#rbOk').onclick = () => poner(o.querySelector('#rbN').value); o.querySelector('#rbO').onclick = () => poner('');
+  const i = o.querySelector('#rbN'); i.focus(); i.select(); i.onkeydown = e => { if(e.key === 'Enter') poner(i.value); };
+}
 function entradasMenu(sinPrefs){         // menú lateral de escritorio: lo mismo que el tablero de inicio, según el perfil
   if(USER.rol === 'EXTERNO') return [['#docs', 'mapa', 'Documentación'], ['#ajustes', 'ajustes', 'Ajustes']];
   const base = entradasBase(), pm = sinPrefs ? {} : menuPref(), oc = new Set(pm.oc || []);
@@ -1345,7 +1355,7 @@ function menuEstado(){                    // [{b: bloque, it: [rutas]}] tal como
   return bl;
 }
 let MENU_EDIT = false;
-function menuGuardar(bl){ const p = PREFS.get(), pm = p.menu || {}; p.menu = {b: bl.map(x => x.b), i: bl.flatMap(x => x.it), oc: pm.oc || []}; PREFS.set(p); menuRepintar(); }
+function menuGuardar(bl){ const p = PREFS.get(), pm = p.menu || {}; p.menu = {b: bl.map(x => x.b), i: bl.flatMap(x => x.it), oc: pm.oc || []}; if(pm.n) p.menu.n = pm.n; PREFS.set(p); menuRepintar(); }
 function menuRepintar(){ try{ pintarLado(true); }catch(e){} if(!escritorio() && enInicioG()) router(); }
 function menuMover(k, d){
   const bl = menuEstado();
@@ -1353,26 +1363,26 @@ function menuMover(k, d){
   else { const g = bl.find(x => x.it.includes(k)); if(!g) return; const i = g.it.indexOf(k), j = i + d; if(j < 0 || j >= g.it.length) return; [g.it[i], g.it[j]] = [g.it[j], g.it[i]]; }
   menuGuardar(bl);
 }
-function menuSoltar(k, destino){          // arrastrar: k queda antes de destino (bloques con bloques, secciones dentro de su bloque)
-  if(!k || !destino || k === destino) return; const bl = menuEstado();
-  if(k[0] === '@'){ if(destino[0] !== '@') return; const i = bl.findIndex(x => '@' + x.b === k); if(i < 0) return; const [x] = bl.splice(i, 1), j = bl.findIndex(y => '@' + y.b === destino); bl.splice(j < 0 ? bl.length : j, 0, x); }
-  else { const g = bl.find(x => x.it.includes(k)); if(!g || !g.it.includes(destino)) return; g.it.splice(g.it.indexOf(k), 1); g.it.splice(g.it.indexOf(destino), 0, k); }
+function menuSoltar(k, destino, despues){   // arrastrar: k queda antes (o después) de destino (bloques con bloques, secciones dentro de su bloque)
+  if(!k || !destino || k === destino) return; const bl = menuEstado(), d = despues ? 1 : 0;
+  if(k[0] === '@'){ if(destino[0] !== '@') return; const i = bl.findIndex(x => '@' + x.b === k); if(i < 0) return; const [x] = bl.splice(i, 1), j = bl.findIndex(y => '@' + y.b === destino); bl.splice(j < 0 ? bl.length : j + d, 0, x); }
+  else { const g = bl.find(x => x.it.includes(k)); if(!g || !g.it.includes(destino)) return; g.it.splice(g.it.indexOf(k), 1); g.it.splice(g.it.indexOf(destino) + d, 0, k); }
   menuGuardar(bl);
 }
 function menuOcultar(k, ocultar){
   const p = PREFS.get(), pm = p.menu || {}, oc = new Set(pm.oc || []); if(ocultar) oc.add(k); else oc.delete(k);
-  p.menu = {...pm, oc: [...oc]}; if(!p.menu.oc.length && !p.menu.b && !p.menu.i) delete p.menu; PREFS.set(p); menuRepintar();
+  p.menu = {...pm, oc: [...oc]}; if(!p.menu.oc.length && !p.menu.b && !p.menu.i && !p.menu.n) delete p.menu; PREFS.set(p); menuRepintar();
 }
 function menuOrdenar(on){ MENU_EDIT = on; menuRepintar(); if(escritorio()) return; router(); }
 function menuRestablecer(){ const p = PREFS.get(); delete p.menu; PREFS.set(p); menuRepintar(); toast('Menú como venía', 'ok'); }
 const asaMenu = '<span class="as">≡</span>';
 function ladoEdicion(){
   const info = {}, oc = menuOcultas(); entradasBase().forEach(x => info[x[0]] = x);
-  const btn = (k, c = '') => `<button type="button" class="mbtn" data-nmv="${esc(k)}|-1">▲</button><button type="button" class="mbtn" data-nmv="${esc(k)}|1">▼</button>${c}`;
-  return `<div class="hint" style="padding:0 12px 8px">Arrastra ≡ o usa ▲▼. La ✕ quita la sección (queda en Ocultas).</div>
+  const btn = (k, c = '') => c;            // 0.51.11: sin flechas (Patho): solo arrastrar ≡ y ✕
+  return `<div class="hint" style="padding:0 12px 8px">Arrastra ≡ para mover. ✏️ cambia el nombre del bloque. La ✕ quita la sección (queda en Ocultas).</div>
     <div class="fila-inicio"><a data-l="#" class="fija"><span>Inicio</span></a><button type="button" class="mbtn ico on" data-nord="0" title="Terminar de ordenar" aria-label="Terminar de ordenar">✎</button></div>`
-    + menuEstado().map(g => `<div class="sep ed" draggable="true" data-ed="@${esc(g.b)}">${asaMenu}<span style="flex:1">${esc(g.b)}</span>${btn('@' + g.b)}</div>`
-      + g.it.map(k => `<div class="eit" draggable="true" data-ed="${esc(k)}">${asaMenu}<span class="nm">${esc((info[k] || [])[2] || k)}</span>${btn(k, `<button type="button" class="mbtn x" data-noc="${esc(k)}">✕</button>`)}</div>`).join('')).join('')
+    + menuEstado().map(g => `<div class="sep ed" data-ed="@${esc(g.b)}">${asaMenu}<span style="flex:1">${esc(nombreBloque(g.b))}</span><button type="button" class="mbtn" data-nren="${esc(g.b)}" title="Cambiar el nombre" aria-label="Cambiar el nombre">✏️</button></div>`
+      + g.it.map(k => `<div class="eit" data-ed="${esc(k)}">${asaMenu}<span class="nm">${esc((info[k] || [])[2] || k)}</span>${btn(k, `<button type="button" class="mbtn x" data-noc="${esc(k)}">✕</button>`)}</div>`).join('')).join('')
     + (oc.length ? `<div class="sep">Ocultas</div><div style="display:flex;flex-wrap:wrap;gap:6px;padding:0 8px">${oc.map(x => `<button type="button" class="chip" data-nmas="${esc(x[0])}">＋ ${esc(x[2])}</button>`).join('')}</div>` : '')
     + `<div class="sep"></div><a data-l="#ajustes" class="fija"><span>Ajustes</span></a>
     <div style="display:flex;gap:6px;padding:10px 4px 0"><button type="button" class="btn verde sm" data-nord="0" style="margin:0">Listo</button><button type="button" class="btn ghost sm" data-nord="r" style="margin:0">Como venía</button></div>`;
@@ -1385,34 +1395,46 @@ function agruparInicio(cuerpo, mi){
   const items = e.filter(x => x[0] !== '-' && x[0] !== '#' && x[0] !== '#ajustes' && x[0] !== 'mapa'), conTitulo = items.length > 5 || edit;
   const gen = ([k, ic, t]) => { const [kk, cc] = ICO_TABLERO[ic] || [ic, 'var(--txt)']; return `<a class="tile" onclick="ir('${k}')">${icono(kk, cc)}<b>${esc(t)}</b></a>`; };
   const bl = [], aTile = ([k, ic, t]) => { let h = tiles.get(k); if(!h){ if(resto.includes(`'${k}'`) && !edit) return ''; h = gen([k, ic, t]); }
-    return edit ? `<div class="tedit" data-ed="${esc(k)}" draggable="true">${h.replace(/ onclick="[^"]*"/, '')}<span class="tb"><button type="button" class="mbtn" data-nmv="${esc(k)}|-1">↑</button><button type="button" class="mbtn" data-nmv="${esc(k)}|1">↓</button><button type="button" class="mbtn x" data-noc="${esc(k)}">✕</button></span></div>` : h; };
+    return edit ? `<div class="tedit" data-ed="${esc(k)}">${h.replace(/ onclick="[^"]*"/, '')}<span class="tb"><span class="as mbtn" title="Arrastrar">≡</span><button type="button" class="mbtn x" data-noc="${esc(k)}">✕</button></span></div>` : h; };
   let cur = null; e.forEach(x => { if(x[0] === '-'){ cur = x[1] ? {b: x[1], t: []} : null; if(cur) bl.push(cur); } else if(cur && x[0] !== '#' && x[0] !== '#ajustes' && x[0] !== 'mapa'){ const t = aTile(x); if(t) cur.t.push(t); } });
-  const cuerpoNuevo = bl.filter(g => g.t.length).map(g => (conTitulo ? `<div class="seccion"${edit ? ` data-ed="@${esc(g.b)}" draggable="true"` : ''}>${esc(g.b)}${edit ? ` <span class="tb2"><button type="button" class="mbtn" data-nmv="@${esc(g.b)}|-1">↑</button><button type="button" class="mbtn" data-nmv="@${esc(g.b)}|1">↓</button></span>` : ''}</div>` : '') + `<div class="tablero">${g.t.join('')}</div>`).join('');
+  const cuerpoNuevo = bl.filter(g => g.t.length).map(g => (conTitulo ? `<div class="seccion"${edit ? ` data-ed="@${esc(g.b)}"` : ''}>${edit ? '<span class="as" title="Arrastrar">≡</span> ' : ''}${esc(nombreBloque(g.b))}${edit ? ` <button type="button" class="mbtn" data-nren="${esc(g.b)}" aria-label="Cambiar el nombre">✏️</button>` : ''}</div>` : '') + `<div class="tablero">${g.t.join('')}</div>`).join('');
   const oc = menuOcultas().filter(x => x[0] !== 'mapa');
-  const barra = edit ? `<div class="card"><b>Ordenar el inicio</b><div class="hint">↑↓ mueven; ✕ quita. Lo que quites queda en Ocultas.</div>
+  const barra = edit ? `<div class="card"><b>Ordenar el inicio</b><div class="hint">Mantén y arrastra ≡ para mover; ✕ quita. Lo que quites queda en Ocultas.</div>
       ${oc.length ? `<div class="chips" style="margin:6px 0">${oc.map(x => `<button type="button" class="chip" data-nmas="${esc(x[0])}">＋ ${esc(x[2])}</button>`).join('')}</div>` : ''}
       <div class="row"><button type="button" class="btn verde" data-nord="0">Listo</button><button type="button" class="btn ghost" data-nord="r">Como venía</button></div></div>` : '';
   return barra + resto + cuerpoNuevo;
 }
 document.addEventListener('click', ev => {
-  const t = ev.target.closest && ev.target.closest('[data-nmv],[data-noc],[data-nmas],[data-nord]'); if(!t) return;
+  const t = ev.target.closest && ev.target.closest('[data-nmv],[data-noc],[data-nmas],[data-nord],[data-nren]'); if(!t) return;
+  if(t.dataset.nren) return menuRenombrar(t.dataset.nren);
   if(t.dataset.nmv){ const [k, d] = t.dataset.nmv.split('|'); return menuMover(k, +d); }
   if(t.dataset.noc) return menuOcultar(t.dataset.noc, true);
   if(t.dataset.nmas) return menuOcultar(t.dataset.nmas, false);
   if(t.dataset.nord === 'r') return menuRestablecer();
   menuOrdenar(t.dataset.nord === '1');
 });
-let menuArrastra = null;
-document.addEventListener('dragstart', ev => { const t = ev.target.closest && ev.target.closest('[data-ed]'); if(!t || !MENU_EDIT) return; menuArrastra = t.dataset.ed; try{ ev.dataTransfer.setData('text/plain', menuArrastra); ev.dataTransfer.effectAllowed = 'move'; }catch(e){} });
-document.addEventListener('dragover', ev => { const t = ev.target.closest && ev.target.closest('[data-ed]'); if(!t || !MENU_EDIT || !menuArrastra) return; ev.preventDefault(); document.querySelectorAll('.arr-sobre').forEach(x => x.classList.remove('arr-sobre')); if(t.dataset.ed !== menuArrastra) t.classList.add('arr-sobre'); });
-document.addEventListener('drop', ev => { const t = ev.target.closest && ev.target.closest('[data-ed]'); if(!t || !MENU_EDIT || !menuArrastra) return; ev.preventDefault(); const k = menuArrastra; menuArrastra = null; menuSoltar(k, t.dataset.ed); });
-document.addEventListener('dragend', () => { menuArrastra = null; document.querySelectorAll('.arr-sobre').forEach(x => x.classList.remove('arr-sobre')); });
+/* 0.51.11: arrastrar con dedo o ratón (pointer events; el arrastre de HTML5 no funciona con el dedo). Se toma de ≡;
+   al pasar sobre otra fila se marca dónde cae (antes o después) y al soltar se acomoda. Cerca de los bordes se desplaza solo. */
+let menuArr = null;
+const menuMarca = (t, desp) => { document.querySelectorAll('.arr-sobre,.arr-despues').forEach(x => x.classList.remove('arr-sobre', 'arr-despues')); if(t) t.classList.add(desp ? 'arr-despues' : 'arr-sobre'); };
+document.addEventListener('pointerdown', ev => { if(!MENU_EDIT) return; const a = ev.target.closest && ev.target.closest('.as'); const el = a && a.closest('[data-ed]'); if(!el) return;
+  ev.preventDefault(); menuArr = {k: el.dataset.ed, el, t: null, desp: false, id: ev.pointerId}; el.classList.add('arrastrando'); try{ a.setPointerCapture(ev.pointerId); }catch(e){} });
+document.addEventListener('pointermove', ev => { if(!menuArr || ev.pointerId !== menuArr.id) return; ev.preventDefault();
+  const bajo = document.elementFromPoint(ev.clientX, ev.clientY), t = bajo && bajo.closest && bajo.closest('[data-ed]');
+  const ok = t && t !== menuArr.el && (menuArr.k[0] === '@') === (t.dataset.ed[0] === '@');
+  if(ok){ const r = t.getBoundingClientRect(), enRejilla = t.classList.contains('tedit'); menuArr.t = t; menuArr.desp = enRejilla ? ev.clientX > r.left + r.width / 2 : ev.clientY > r.top + r.height / 2; menuMarca(t, menuArr.desp); }
+  else { menuArr.t = null; menuMarca(null); }
+  const lado = $('#lado'), cont = lado && lado.contains(menuArr.el) ? lado : null, h = cont ? cont.getBoundingClientRect() : {top: 0, bottom: innerHeight};
+  const v = ev.clientY < h.top + 50 ? -12 : ev.clientY > h.bottom - 50 ? 12 : 0; if(v){ if(cont) cont.scrollBy(0, v); else window.scrollBy(0, v); } }, {passive: false});
+const menuFinArr = ev => { if(!menuArr || (ev && ev.pointerId !== menuArr.id)) return; const {k, t, desp, el} = menuArr; menuArr = null; el.classList.remove('arrastrando'); menuMarca(null);
+  if(t && ev && ev.type === 'pointerup') menuSoltar(k, t.dataset.ed, desp); };
+document.addEventListener('pointerup', menuFinArr); document.addEventListener('pointercancel', menuFinArr);
 function pintarLado(logged){
   const l = $('#lado'); document.body.classList.toggle('conlado', logged); l.classList.toggle('hidden', !logged); if(!logged){ l.innerHTML = ''; MENU_EDIT = false; return; }
   const h = location.hash || '#', raiz = '#' + (h.slice(1).split('/')[0] || ''), alias = {'#ver':'#folios', '#editar':'#folios', '#doc2n':'#docs', '#docfol':'#docs', '#pdoc':'#docs', '#proyecto':'#proyectos', '#inc':'#proyectos', '#inv':'#inventario'};
   const ent = entradasMenu(), act = ent.some(e => e[0] === raiz) ? raiz : alias[raiz] || raiz;     // 0.48.3: si la sección tiene su propia entrada (Por documentar), se marca esa
   if(MENU_EDIT){ l.innerHTML = `<div class="marca">NODO<small>${esc(USER.nombre)}</small></div>` + ladoEdicion(); l.querySelectorAll('[data-l]').forEach(a => a.onclick = null); return; }
-  l.innerHTML = `<div class="marca">NODO<small>${esc(USER.nombre)}</small></div>` + ent.map(([k, ic, t]) => k === '-' ? `<div class="sep">${esc(ic)}</div>`
+  l.innerHTML = `<div class="marca">NODO<small>${esc(USER.nombre)}</small></div>` + ent.map(([k, ic, t]) => k === '-' ? `<div class="sep">${esc(ic ? nombreBloque(ic) : '')}</div>`
     : k === '#' ? `<div class="fila-inicio"><a data-l="#" class="${'#' === act ? 'on' : ''}">${icono(...(ICO_TABLERO[ic] || [ic, 'currentColor']), 18)}<span>${esc(t)}</span></a><button type="button" class="mbtn ico" data-nord="1" title="Ordenar el menú" aria-label="Ordenar el menú">✎</button></div>`
     : `<a data-l="${k}" class="${k === act ? 'on' : ''}">${t ? (([k2, c2]) => icono(k2, c2, 18))(ICO_TABLERO[ic] || [ic, 'currentColor']) : ''}<span>${esc(t)}</span></a>`).join('');
   l.querySelectorAll('[data-l]').forEach(a => a.onclick = () => { const k = a.dataset.l; if(k === 'mapa') return mapaDocs(); if(k === act && raiz === k) return; ir(k); });
@@ -6122,7 +6144,11 @@ function pantallaLevs(sinBajar){
   $('#lvNuevo').onclick = () => {
     const {o, cerrar} = ventana('Nuevo levantamiento', `<div class="mbody"><label>Nombre</label><input id="lvN" autocapitalize="characters" placeholder="Ej. POSTES AV. MÉXICO">
       <label>Mostrar de fondo el KMZ de</label><select id="lvK"><option value="">(ninguno)</option>${DOCS.capas.map(c => `<option value="${esc(c.id)}">${esc(c.nombre)}</option>`).join('')}</select>
+      ${admDocs() ? `<label class="btn ghost sm" style="text-align:center;display:block;margin-top:6px">＋ Cargar KMZ nuevo<input type="file" id="lvKf" accept=".kmz,.kml,application/vnd.google-earth.kmz,application/vnd.google-earth.kml+xml,application/zip,application/octet-stream" hidden></label>` : ''}
       <div id="lvE" class="hint err"></div></div>`, '<button class="btn verde" id="lvOk">Crear</button>', true);
+    const kf = o.querySelector('#lvKf');      // 0.51.10: cargar un KMZ nuevo desde el alta y dejarlo elegido
+    if(kf) kf.addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if(!f) return;
+      cargarKmz(f, capa => { const sel = o.querySelector('#lvK'); sel.innerHTML = '<option value="">(ninguno)</option>' + DOCS.capas.map(c => `<option value="${esc(c.id)}">${esc(c.nombre)}</option>`).join(''); sel.value = capa.id; toast('KMZ elegido como fondo. Toca Crear.', 'ok'); }); });
     o.querySelector('#lvN').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase(); });
     o.querySelector('#lvOk').onclick = () => { const n = MAY(o.querySelector('#lvN').value).trim(); if(!n){ o.querySelector('#lvE').textContent = 'Escribe el nombre.'; return; }
       const ahora = new Date().toISOString(), L = {id: uuid(), nombre: n, capa: o.querySelector('#lvK').value, notas: '', creado: ahora, actualizado: ahora, subida: '', puntos: [], conex: []};
@@ -6131,6 +6157,36 @@ function pantallaLevs(sinBajar){
   document.querySelectorAll('[data-lv]').forEach(el => el.onclick = () => ir('#lev/' + el.dataset.lv));
   if(!sinBajar && (!LEV.t || Date.now() - new Date(LEV.t) > 60000)) bajarLev().then(() => { if(location.hash === '#lev' && !MODALES.length) pantallaLevs(true); });
 }
+/* --- Seguir ubicación (0.51.11): watchPosition + pantalla encendida (Wake Lock) --- */
+const mtLL = (a, b) => { const k = Math.PI / 180, dx = (b[1] - a[1]) * k * Math.cos(a[0] * k), dy = (b[0] - a[0]) * k; return 6371000 * Math.hypot(dx, dy); };
+function seguirUbic(alLeer, alFallar){      // alLeer({lat, lng, prec, rumbo|null}); devuelve {iniciar, parar, activo, wake}
+  let w = null, wl = null, act = false, ult = 0, vio = false, aviso = null;
+  const luz = async () => { try{ if(act && navigator.wakeLock && document.visibilityState === 'visible' && !(wl && !wl.released)) wl = await navigator.wakeLock.request('screen'); }catch(e){} };
+  const alVer = () => { if(document.visibilityState === 'visible') luz(); };   // el navegador suelta el bloqueo al cambiar de app: se vuelve a pedir
+  const api = {
+    wake: !!navigator.wakeLock,
+    get activo(){ return act; },
+    iniciar(){
+      if(act) return true; if(!navigator.geolocation) return false;
+      act = true; vio = false;
+      w = navigator.geolocation.watchPosition(p => {
+        const t = Date.now(), c = p.coords; if(t - ult < 2000) return; if(vio && c.accuracy > 80) return; ult = t; vio = true;
+        alLeer({lat: c.latitude, lng: c.longitude, prec: Math.round(c.accuracy), rumbo: (c.heading != null && !isNaN(c.heading) && c.speed > 0.5) ? c.heading : null});
+      }, e => { if(e.code === 1){ api.parar(); if(alFallar) alFallar(e); } }, {enableHighAccuracy: true, maximumAge: 5000, timeout: 30000});
+      document.addEventListener('visibilitychange', alVer); luz();
+      aviso = setTimeout(() => { if(act) toast('Llevas 30 min siguiendo el GPS; gasta batería. Toca ◎ para parar.'); }, 30 * 60000);
+      return true;
+    },
+    parar(){
+      if(!act) return; act = false;
+      if(w !== null) navigator.geolocation.clearWatch(w); w = null; clearTimeout(aviso);
+      document.removeEventListener('visibilitychange', alVer);
+      if(wl){ try{ wl.release(); }catch(e){} wl = null; }
+    }
+  };
+  return api;
+}
+const msgSeguir = s => s.wake ? 'Siguiendo tu ubicación · la pantalla no se apagará' : 'Siguiendo tu ubicación. Este navegador no evita que se apague la pantalla.';
 // GPS: la mejor lectura en unos segundos
 function gpsLev(){
   return new Promise((res, rej) => {
@@ -6246,7 +6302,7 @@ async function mapaLev(L){
   const {o, cerrar} = ventana('Mapa · ' + L.nombre, `<div class="mv" id="mv"><div id="mt"></div><svg id="ms"><g id="mg"></g></svg><div class="yo hidden" id="myo"></div>
       <div class="mhint" id="mhint"></div><div class="mzoom"><button id="mzi" aria-label="Acercar">+</button><button id="mzo" aria-label="Alejar">−</button></div><div class="mattr">© OpenStreetMap</div></div>
     <div class="minfo" id="minf"></div>`, '<div id="lmPie" style="display:flex;gap:8px;width:100%"></div>');
-  const mv = o.querySelector('#mv'), mt = o.querySelector('#mt'), mg = o.querySelector('#mg'), tiles = new Map(); let yo = null;
+  const mv = o.querySelector('#mv'), mt = o.querySelector('#mt'), mg = o.querySelector('#mg'), tiles = new Map(); let yo = null, rumL = null, sigL = null, centL = false, ultL = null, huella = [];
   const X = lo => wx(lo, z) - cx + mv.clientWidth / 2, Y = la => wy(la, z) - cy + mv.clientHeight / 2;
   const P = id => L.puntos.find(p => p.id === id);
   function pintar(){
@@ -6269,8 +6325,9 @@ async function mapaLev(L){
       return (p.tipo === 'POSTE' ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${col}" stroke="${p.id === sel ? '#ffb020' : '#fff'}" stroke-width="${p.id === sel ? 4 : 2}"/>`
         : `<rect x="${(x - r).toFixed(1)}" y="${(y - r).toFixed(1)}" width="${2 * r}" height="${2 * r}" rx="2" fill="${col}" stroke="${p.id === sel ? '#ffb020' : '#fff'}" stroke-width="${p.id === sel ? 4 : 2}"/>`)
         + (z >= 17 ? `<text x="${(x + r + 3).toFixed(1)}" y="${(y + 4).toFixed(1)}" font-size="12" font-weight="700" fill="#111" stroke="#fff" stroke-width="3" paint-order="stroke">${esc(p.et)}</text>` : ''); }).join('');
+    if(huella.length > 1) h += `<path d="${ruta(huella)}" fill="none" stroke="#1a73e8" stroke-width="4" stroke-opacity=".6" stroke-dasharray="2 6" stroke-linecap="round" stroke-linejoin="round"/>`;
     mg.innerHTML = h;
-    const yoEl = o.querySelector('#myo'); if(yo){ yoEl.classList.remove('hidden'); yoEl.style.left = X(yo[1]) + 'px'; yoEl.style.top = Y(yo[0]) + 'px'; }
+    const yoEl = o.querySelector('#myo'); if(yo){ yoEl.classList.remove('hidden'); yoEl.style.left = X(yo[1]) + 'px'; yoEl.style.top = Y(yo[0]) + 'px'; yoEl.classList.toggle('rum', rumL != null); if(rumL != null) yoEl.style.setProperty('--r', rumL + 'deg'); }
   }
   function ui(){
     const pie = o.querySelector('#lmPie'), inf = o.querySelector('#minf'), hint = o.querySelector('#mhint'), p = sel && P(sel);
@@ -6292,7 +6349,7 @@ async function mapaLev(L){
       pie.innerHTML = '<button class="btn ghost" id="lmEd">Editar</button><button class="btn" id="lmCon">🔗 Conectar</button><button class="btn ghost" id="lmOk" style="flex:.6">Listo</button>';
     } else { hint.textContent = 'Toca un punto para elegirlo · toca una conexión para darle forma o borrarla.';
       inf.innerHTML = `${L.puntos.length} puntos · ${L.conex.length} conexiones`;
-      pie.innerHTML = '<button class="btn ghost" id="lmAP">＋ Poste</button><button class="btn ghost" id="lmAR">＋ Registro</button><button class="btn ghost" id="lmVs">＋ Varios</button><button class="btn ghost" id="lmYo" style="flex:.4">📍</button>'; }
+      pie.innerHTML = '<button class="btn ghost" id="lmAP">＋ Poste</button><button class="btn ghost" id="lmAR">＋ Registro</button><button class="btn ghost" id="lmVs">＋ Varios</button><button class="btn' + (sigL && sigL.activo ? '' : ' ghost') + '" id="lmYo" style="flex:.4">' + (sigL && sigL.activo && centL ? '◎' : '📍') + '</button>'; }
     const b = s => o.querySelector(s);
     o.querySelectorAll('#lmCx .chip').forEach(c => c.onclick = () => { tipoConex = c.dataset.cx; ui(); });
     o.querySelectorAll('#lmTv .chip').forEach(c => c.onclick = () => { tipoV = c.dataset.tv; ui(); });
@@ -6309,8 +6366,22 @@ async function mapaLev(L){
     if(b('#lmEd')) b('#lmEd').onclick = () => { const id = sel; cerrar(); setTimeout(() => puntoLev(L, id), 80); };
     if(b('#lmAP')) b('#lmAP').onclick = () => { modo = 'alta'; alta = 'POSTE'; ui(); };
     if(b('#lmAR')) b('#lmAR').onclick = () => { modo = 'alta'; alta = 'REGISTRO'; ui(); };
-    if(b('#lmYo')) b('#lmYo').onclick = async () => { try{ const g = await gpsLev(); yo = [g.lat, g.lng]; cx = wx(g.lng, z); cy = wy(g.lat, z); pintar(); }catch(e){ toast(e.message); } };
+    if(b('#lmYo')) b('#lmYo').onclick = async () => {
+      if(sigL && sigL.activo){                       // ya sigue: ◎ = parar; 📍 (mapa movido) = recentrar
+        if(centL){ sigL.parar(); centL = false; ui(); return; }
+        centL = true; if(yo){ cx = wx(yo[1], z); cy = wy(yo[0], z); ultL = yo.slice(); } pintar(); ui(); return; }
+      try{ const g = await gpsLev(); yo = [g.lat, g.lng]; cx = wx(g.lng, z); cy = wy(g.lat, z); pintar(); }catch(e){ toast(e.message); return; }
+      huella = []; centL = true; ultL = yo.slice();
+      sigL = seguirUbic(g => {
+        if(!o.isConnected) return sigL.parar();
+        yo = [g.lat, g.lng]; rumL = g.rumbo;
+        if(!huella.length || mtLL(huella[huella.length - 1], yo) > 3){ huella.push(yo.slice()); if(huella.length > 3000) huella.shift(); }
+        if(centL && ultL && (Math.abs(wx(ultL[1], z) - cx) > 30 || Math.abs(wy(ultL[0], z) - cy) > 30)){ centL = false; ui(); }   // moviste el mapa: deja de centrar
+        if(centL){ cx = wx(yo[1], z); cy = wy(yo[0], z); ultL = yo.slice(); }
+        pintar(); }, () => { centL = false; toast('Permiso de ubicación negado'); ui(); });
+      if(sigL.iniciar()){ toast(msgSeguir(sigL)); ui(); } };
   }
+  o.addEventListener('cerrar', () => { if(sigL) sigL.parar(); });
   const guarda = () => { cambio = true; tocarLev(L); };
   function nuevoV(la, lo, prec){ const p = {id: uuid(), tipo: tipoV, et: etiquetaNueva(L, tipoV), lat: la, lng: lo, prec: prec || '', fecha: new Date().toISOString(), notas: ''};
     L.puntos.push(p); nuevosV.push(p.id); guarda(); pintar(); ui(); }
@@ -6781,7 +6852,22 @@ function abrirMapa(coordsTxt, alElegir, opts = {}){   // opts: titulo, hint, lin
       pintar(); info();
     }, () => { if(marcar) toast('No se pudo obtener el GPS'); }, {enableHighAccuracy:true, timeout:20000, maximumAge:30000});
   };
-  o.querySelector('#mgps').onclick = () => buscarYo(true);
+  let sig = null, centrando = false, ultC = null, rumbo = null;
+  const botonYo = () => { const b = o.querySelector('#mgps'); if(b) b.textContent = sig && sig.activo ? (centrando ? '◎ Siguiendo · parar' : '📍 Recentrar') : '📍 Mi ubicación'; };
+  const pararSig = () => { if(sig) sig.parar(); centrando = false; botonYo(); };
+  o.addEventListener('cerrar', () => { if(sig) sig.parar(); });
+  o.querySelector('#mgps').onclick = () => {
+    if(sig && sig.activo){                         // ya sigue: parar, o recentrar si se movió el mapa
+      if(centrando) return pararSig();
+      centrando = true; if(yo){ cx = wx(yo[1], z); cy = wy(yo[0], z); ultC = yo.slice(); zonas(); pintar(); } botonYo(); return; }
+    buscarYo(true);
+    sig = seguirUbic(g => {
+      if(!o.isConnected) return pararSig();
+      yo = [g.lat, g.lng]; rumbo = g.rumbo; yoEl.classList.toggle('rum', rumbo != null); if(rumbo != null) yoEl.style.setProperty('--r', rumbo + 'deg');
+      if(centrando && ultC && (Math.abs(wx(ultC[1], z) - cx) > 30 || Math.abs(wy(ultC[0], z) - cy) > 30)){ centrando = false; botonYo(); }   // moviste el mapa: deja de centrar
+      if(centrando){ cx = wx(yo[1], z); cy = wy(yo[0], z); ultC = yo.slice(); zonas(); }
+      pintar(); info(); }, () => { centrando = false; botonYo(); toast('Permiso de ubicación negado'); });
+    if(sig.iniciar()){ centrando = true; ultC = null; toast(msgSeguir(sig)); botonYo(); } };
   if(opts.buscar){                               // buscador arriba del mapa: ¿este punto es de algún brazo?
     const ir = (la, lo) => { const r = opts.buscar(la, lo) || {}; sel = {lat: la, lng: lo, info: r.info || '', buscado: true}; zonaSel = null;
       if(r.linea){ solo = r.linea; sel.linea = r.linea; encuadrar(r.linea.c.concat([[la, lo]])); } else { solo = null; z = Math.max(z, 16); cx = wx(lo, z); cy = wy(la, z); }
@@ -8813,16 +8899,16 @@ async function apiDet(accion, datos, espera){
     if(accion === 'detencionesRango'){ const l = Object.values(s).filter(d => { const c = String(d.cayo || '').slice(0, 10); return c >= datos.desde && c <= datos.hasta; }); return {total: l.length, lista: l}; }
     if(accion === 'detSemaforo'){ if(!(datos.rojo > datos.amb)) throw new Error('El rojo debe ser después del ámbar'); LS.set('demoSem', {amb: datos.amb, rojo: datos.rojo}); return {semaforo: {amb: datos.amb, rojo: datos.rojo}}; }
     if(accion === 'verCliente') return {cliente: DEMO_CLI[datos.id] || null};
-    if(accion === 'guardarDetenciones'){ let g = 0, rep = 0; const out = [];
+    if(accion === 'guardarDetenciones'){ let g = 0, rep = 0; const out = [], nuevas = [];
       (datos.lista || []).forEach(x => { const d = {...x}; const cli = d.cliente; delete d.cliente;
-        const ya = Object.values(s).find(y => y.os && y.os === d.os && !!y.tg === !!d.tg && y.id !== d.id);
+        const ya = Object.values(s).find(y => y.os && y.os === d.os && !!y.tg === !!d.tg && y.id !== d.id && String(y.cayo || '').slice(0, 10) === String(d.cayo || '').slice(0, 10));   // 0.51.11: OS + día
         if(ya && datos.importar){ rep++; return; } const y = s[d.id]; if(y && String(y.actualizado) > String(d.actualizado)) return;
         if(cli && detAbierta(d) && (cli.nombre || cli.tel)) DEMO_CLI[d.id] = cli;
         if(d.tg && !d.tgSol && detAbierta(d)){ d.tgSol = 'tgd-' + d.id; d.faltaRfc = !d.rfc; }
         if(d.estado === 'ASIGNADA' && d.cuadrilla){ const k = 'pa-' + d.id; if(!pa[k] || pa[k].estado !== 'HECHO') pa[k] = {id: k, estado: 'POR_ATENDER', origen: 'DETENCION', detId: d.id, cuadrilla: d.cuadrilla, os: d.os, ot: d.ot, tipo: d.tipo, coords: d.coords, planeado: d.planeado || [], tg: d.tg, olt: d.olt, fsp: d.fsp}; d.paId = k; }
         if(d.estado === 'REGRESADA' && pa['pa-' + d.id] && pa['pa-' + d.id].estado === 'POR_ATENDER') pa['pa-' + d.id].estado = 'QUITADO';
-        s[d.id] = d; g++; out.push({...d, cli: !!DEMO_CLI[d.id] || undefined}); });
-      LS.set('demoPa', pa); return {guardadas: g, repetidas: rep, lista: out}; }
+        if(!s[d.id]) nuevas.push(d.id); s[d.id] = d; g++; if(!datos.importar) out.push({...d, cli: !!DEMO_CLI[d.id] || undefined}); });
+      LS.set('demoPa', pa); return {guardadas: g, repetidas: rep, actualizadas: 0, movidas: [], nuevas, lista: out}; }
     if(accion === 'porAtender') return {lista: Object.values(pa).filter(p => p.estado === 'POR_ATENDER' && (oficina(USER) || ['ADMIN', 'DEMO', 'SUPINT'].includes(USER.rol) || p.cuadrilla === USER.cuadrilla))};
     if(accion === 'folioHallazgo'){ const p = {...datos.pa, id: 'pa-h-' + uuid(), estado: 'POR_ATENDER', origen: 'HALLAZGO', os: detOs(datos.pa.os), por: USER.nombre}; pa[p.id] = p; LS.set('demoPa', pa); return {pa: p}; }
     throw new Error('Acción desconocida'); })();
@@ -9156,7 +9242,7 @@ async function importarPoliza(file){
   try{
     const hojas = await leerXlsxHojas(new Uint8Array(await file.arrayBuffer())), out = [], clis = {};
     const fecha = v => typeof v === 'number' && v > 20000 ? fechaExcel(v) : (completa(String(v || '')) ? String(v).slice(0, 16) : fechaDeTexto ? (fechaDeTexto(String(v || '')) || '') : '');
-    const estado = s => { s = sinAcento(MAY(s || '')).trim(); return s === 'TERMINADA' ? 'TERMINADA' : s === 'REGRESADA' || s === 'CANCELADA' ? 'REGRESADA' : s === 'PAUSADA' ? 'PAUSADA' : s === 'EN TRABAJO' ? 'ASIGNADA' : 'PENDIENTE'; };   // 0.51.10: Pausada ya existe
+    const estado = s => { s = sinAcento(MAY(s || '')).trim(); return s === 'TERMINADA' ? 'TERMINADA' : s === 'REGRESADA' || s === 'CANCELADA' ? 'REGRESADA' : s === 'PAUSADA' ? 'PAUSADA' : s === 'EN TRABAJO' || s === 'ASIGNADA' ? 'ASIGNADA' : s === 'AVISADA' ? 'AVISADA' : 'PENDIENTE'; };   // 0.51.10: Pausada; 0.51.11: Asignada y Avisada tal cual
     hojas.filter(h => /^CONTROL 20\d\d$|^TEN ?GIGA$/.test(sinAcento(MAY(h.nombre)).trim())).forEach(h => {
       const tg = /GIGA/.test(MAY(h.nombre)), fi = h.filas.findIndex(r => (r || []).some(c => MAY(c).trim() === 'OS')); if(fi < 0) return;
       const cab = h.filas[fi].map(c => sinAcento(MAY(c || '')).trim()), c = re => cab.findIndex(x => re.test(x));
@@ -9178,9 +9264,13 @@ async function importarPoliza(file){
         out.push(d); });
     });
     if(!out.length) throw new Error('No encontré las hojas CONTROL 20xx o TEN GIGA con la columna OS.');
-    const ya = new Set(DET.lista.map(x => x.os + (x.tg ? '|TG' : ''))), vistos = new Set(), nuevas = out.filter(d => { const k = d.os + (d.tg ? '|TG' : ''); if(ya.has(k) || vistos.has(k)) return false; vistos.add(k); return true; });
+    // 0.51.11: una detención = OS + OPD/TENGIGA + día en que cayó (la misma OS puede volver a detenerse). Se mandan todas: el servidor
+    // crea las nuevas, actualiza el estado de las que nadie movió en NODO y reporta las que sí se movieron.
+    const kDet = d => d.os + (d.tg ? '|TG' : '') + '|' + String(d.cayo || '').slice(0, 10);
+    const ya = new Set(DET.lista.map(kDet)), vistos = new Set(), nuevas = out.filter(d => { const k = kDet(d); if(vistos.has(k)) return false; vistos.add(k); return true; }), nLoc = nuevas.filter(d => !ya.has(kDet(d))).length;
     const nCli = nuevas.filter(d => clis[d.id]).length, sinOt = nuevas.filter(d => detAbierta(d) && !d.ot).length, sinCo = nuevas.filter(d => detAbierta(d) && !d.coords).length;
-    o.querySelector('.mbody').innerHTML = `<div class="hint" style="margin-top:0">Se leyeron ${out.length} renglones: <b>${nuevas.length}</b> nuevas (${nuevas.filter(d => !d.tg).length} OPD, ${nuevas.filter(d => d.tg).length} TENGIGA) y ${out.length - nuevas.length} que ya estaban (no se tocan).</div>
+    o.querySelector('.mbody').innerHTML = `<div class="hint" style="margin-top:0">Se leyeron ${out.length} renglones: <b>${nuevas.length}</b> detenciones (${nuevas.filter(d => !d.tg).length} OPD, ${nuevas.filter(d => d.tg).length} TENGIGA)${out.length - nuevas.length ? `; ${out.length - nuevas.length} renglón(es) repetido(s) en el Excel` : ''}. En este equipo no están ${nLoc}.</div>
+      <div class="hint">Las que ya estén se comparan: si en el Excel cambió el estado y nadie la movió en NODO, se actualiza; si ya se movió en NODO, no se toca y te la listo al final.</div>
       ${sinOt || sinCo ? `<div class="hint warn">Entran con marca: ${sinOt} "Falta OT" y ${sinCo} "Falta coordenadas".</div>` : ''}
       <div class="hint">${verCli() ? `Nombre y teléfono: de ${nCli} abierta(s), cifrados en el servidor (no en este equipo); de las cerradas no se importan.` : 'No se importan nombre ni teléfono del titular (tu usuario no tiene "Datos del cliente").'} Nunca la liga de WhatsApp ni el técnico.</div>`;
     let pie = o.querySelector('.mpie'); if(!pie){ pie = document.createElement('div'); pie.className = 'mpie'; o.appendChild(pie); }
@@ -9188,7 +9278,7 @@ async function importarPoliza(file){
     // 0.51.10: se sube en lotes chicos con el avance a la vista; si un lote falla se reintenta, y si no se puede, lo que falta queda
     // por subir en este equipo (se reintenta solo). Al final, un resumen. Lo que el servidor ya tenía (misma OS) cuenta como repetida.
     pie.querySelector('#ipOk').onclick = async () => {
-      const total = nuevas.length, cuerpo = o.querySelector('.mbody'); let hechas = 0, guardadas = 0, repetidas = 0, error = '';
+      const total = nuevas.length, cuerpo = o.querySelector('.mbody'); let hechas = 0, guardadas = 0, repetidas = 0, actualizadas = 0, error = ''; const movidas = [];
       pie.innerHTML = '';
       const avance = () => { cuerpo.innerHTML = `<div class="vacio carga">Subiendo al servidor… <b id="ipAv">${hechas.toLocaleString('es-MX')} de ${total.toLocaleString('es-MX')}</b></div>
         <div style="height:8px;border-radius:4px;background:var(--linea,#3a3f47);overflow:hidden;margin:8px 0"><div style="height:100%;width:${total ? Math.round(hechas / total * 100) : 100}%;background:var(--ok)"></div></div>
@@ -9200,20 +9290,23 @@ async function importarPoliza(file){
           try{ j = await apiDet('guardarDetenciones', {lista: lote(l), importar: true}, DET_ESPERA); }
           catch(e){ error = e.message; if(e.codigo) break; await new Promise(r => setTimeout(r, 2000 * (intento + 1))); } }
         if(!j) break;
-        guardadas += +j.guardadas || 0; repetidas += +j.repetidas || 0; hechas += l.length;
-        l.forEach(d => { d.subida = d.actualizado; delete clis[d.id]; if(detEnVentana(d)) DET.lista.push(d); });
+        guardadas += +j.guardadas || 0; repetidas += +j.repetidas || 0; actualizadas += +j.actualizadas || 0; hechas += l.length; movidas.push(...(j.movidas || []));
+        const nv = Array.isArray(j.nuevas) ? new Set(j.nuevas) : null;      // servidor anterior a 0.51.11: no dice cuáles; se agregan las que no estaban
+        l.forEach(d => { d.subida = d.actualizado; delete clis[d.id]; if((nv ? nv.has(d.id) : !ya.has(kDet(d))) && detEnVentana(d)) DET.lista.push(d); });
+        (j.lista || []).forEach(r => { const k = DET.lista.findIndex(x => x.id === r.id); if(k >= 0) DET.lista[k] = detNorm({...r, subida: r.actualizado}); else if(detEnVentana(r)) DET.lista.push(detNorm({...r, subida: r.actualizado})); });
       }
       const faltan = nuevas.slice(hechas);           // lo que no se pudo subir se queda para reintentar (sin nombre ni teléfono)
-      faltan.forEach(d => { delete clis[d.id]; DET.lista.push(d); });
+      faltan.forEach(d => { delete clis[d.id]; if(!ya.has(kDet(d))) DET.lista.push(d); });
       guardarDet();
-      const viejas = nuevas.slice(0, hechas).filter(d => !detEnVentana(d)).length;
+      const viejas = nuevas.slice(0, hechas).filter(d => !detEnVentana(d) && !ya.has(kDet(d))).length;
       cuerpo.innerHTML = `<div class="hint ${faltan.length ? 'warn' : 'ok'}" style="margin-top:0"><b>${faltan.length ? 'Importación incompleta' : 'Importación terminada'}</b></div>
-        <div class="hint">Guardadas: <b>${guardadas.toLocaleString('es-MX')}</b> · Ya estaban (misma OS): <b>${repetidas.toLocaleString('es-MX')}</b>${faltan.length ? ` · Faltan: <b>${faltan.length.toLocaleString('es-MX')}</b>` : ''}</div>
+        <div class="hint">Nuevas: <b>${guardadas.toLocaleString('es-MX')}</b> · Actualizadas: <b>${actualizadas.toLocaleString('es-MX')}</b> · Sin cambios: <b>${repetidas.toLocaleString('es-MX')}</b>${faltan.length ? ` · Faltan: <b>${faltan.length.toLocaleString('es-MX')}</b>` : ''}</div>
         ${faltan.length ? `<div class="hint warn">${esc(error)} Las que faltan se quedan en este equipo y se suben solas al reconectar (sin nombre ni teléfono). También puedes volver a importar el mismo Excel: las que ya están se saltan.</div>` : ''}
+        ${movidas.length ? `<div class="hint warn">${movidas.length} ya se movieron en NODO y no se tocaron; revisa si el Excel o NODO es el bueno:</div><div class="tw" style="max-height:180px;overflow:auto"><table class="tdoc"><thead><tr><th>OS</th><th>En NODO</th><th>En el Excel</th></tr></thead><tbody>${movidas.map(m => `<tr><td><b>${esc(m.os)}</b></td><td>${esc((DET_EST[m.nodo] || [m.nodo])[0])}</td><td>${esc((DET_EST[m.excel] || [m.excel])[0])}</td></tr>`).join('')}</tbody></table></div>` : ''}
         ${viejas ? `<div class="hint">${viejas.toLocaleString('es-MX')} cerrada(s) con más de un año quedan en el Sheets; en la app se ven las abiertas y las cerradas del último año.</div>` : ''}`;
       pie.innerHTML = '<button class="btn" id="ipFin">Listo</button>';
       pie.querySelector('#ipFin').onclick = () => { cerrar(); setTimeout(() => trasCarga(() => pantallaDet(true)), 80); };
-      toast(faltan.length ? `Faltan ${faltan.length} por subir` : `${guardadas} detenciones importadas`, faltan.length ? 'warn' : 'ok'); };
+      toast(faltan.length ? `Faltan ${faltan.length} por subir` : `${guardadas} nuevas · ${actualizadas} actualizadas`, faltan.length ? 'warn' : 'ok'); };
   }catch(e){ o.querySelector('.mbody').innerHTML = `<div class="hint err">${esc(e.message)}</div>`; }
 }
 /* ===== RFC: ventanas de mantenimiento (0.50.0; 0.50.1 tipos de CONTROL, ruta, pestañas, filtros, importar, sup. GTB y técnicos) =====
@@ -11466,7 +11559,7 @@ function tableroEscritorio(accesos){
     ${ocultos.map(k => `<button class="chip add" onclick="mostrarPanel('${k}')">${svgIe('mas')} ${esc(PANELES[k].t)}</button>`).join('')}
     ${(PREFS.get()[kTab('orden')] || ocultos.length || Object.keys(PREFS.get()[kTab('tam')] || {}).length) ? `<button class="chip" onclick="restablecerTablero()">Restablecer</button>` : ''}</div>`;
   return pers + `<div class="dash" id="dash">${vis.map(k => { const t = tamPanel(k); return `<section class="panel w${t.w}${t.a ? ' alto' : ''}" data-p="${k}">
-    <div class="ph"><span class="asa" draggable="true" title="Arrastrar para acomodar">${svgIe('asa')}</span><b>${esc(PANELES[k].t)}</b>
+    <div class="ph"><span class="asa" title="Arrastrar para acomodar">${svgIe('asa')}</span><b>${esc(PANELES[k].t)}</b>
     <button class="px" title="Tamaño del panel" onclick="menuTam('${k}', this)" style="font-size:16px;line-height:16px">⤢</button>
     <button class="px" title="Ocultar este panel" onclick="ocultarPanel('${k}')">${svgIe('x')}</button></div>${contenidoPanel(k, accesos)}</section>`; }).join('')}</div>`;
 }
@@ -11489,15 +11582,25 @@ function mostrarPanel(k){ const p = PREFS.get(), c = kTab('ocultos'); PREFS.set(
 function restablecerTablero(){ const p = PREFS.get(); delete p[kTab('orden')]; delete p[kTab('ocultos')]; delete p[kTab('tam')]; PREFS.set(p); router(); }
 function activarTablero(){
   const d = $('#dash'); if(!d) return; let arr = null; pintarMapaCalor();
-  d.querySelectorAll('.asa').forEach(a => a.addEventListener('dragstart', e => { arr = a.closest('.panel'); arr.classList.add('arrastrando');
-    e.dataTransfer.effectAllowed = 'move'; try{ e.dataTransfer.setData('text/plain', arr.dataset.p); e.dataTransfer.setDragImage(arr, 20, 20); }catch(x){} }));
-  d.addEventListener('dragover', e => { if(!arr) return; e.preventDefault(); const p = e.target.closest('.panel'); d.querySelectorAll('.destino').forEach(x => x.classList.remove('destino'));
-    if(p && p !== arr){ p.classList.add('destino'); const r = p.getBoundingClientRect(), antes = r.width > d.clientWidth * .8 ? e.clientY < r.top + r.height / 2 : (e.clientX < r.left + r.width / 2 && e.clientY < r.bottom);
-      if(antes) p.before(arr); else p.after(arr); } });
-  const fin = () => { if(!arr) return; arr.classList.remove('arrastrando'); d.querySelectorAll('.destino').forEach(x => x.classList.remove('destino')); arr = null;
-    const {orden, ocultos} = ordenTablero(), vistos = [...d.querySelectorAll('.panel')].map(p => p.dataset.p);
+  /* 0.51.11: antes los paneles se movían en vivo mientras se arrastraba; al reacomodarse, el panel bajo el cursor cambiaba y
+     brincaba de un lado a otro (parpadeo, y de izquierda a derecha se trababa). Ahora solo se marca dónde va a caer y se mueve al soltar.
+     Con pointer events: funciona igual con ratón y con el dedo. */
+  const marcas = ['destino', 'd-izq', 'd-der', 'd-arr', 'd-aba'], limpiar = () => d.querySelectorAll('.panel').forEach(x => x.classList.remove(...marcas));
+  d.querySelectorAll('.asa').forEach(a => a.addEventListener('pointerdown', e => { if(e.button > 0) return; e.preventDefault();
+    arr = {p: a.closest('.panel'), id: e.pointerId, dest: null, antes: false}; arr.p.classList.add('arrastrando'); try{ a.setPointerCapture(e.pointerId); }catch(x){} }));
+  const mover = e => { if(!arr || e.pointerId !== arr.id) return; e.preventDefault();
+    const bajo = document.elementFromPoint(e.clientX, e.clientY), p = bajo && bajo.closest && bajo.closest('#dash .panel'); limpiar();
+    if(p && p !== arr.p){ const r = p.getBoundingClientRect(), ancho = r.width > d.clientWidth * .8, antes = ancho ? e.clientY < r.top + r.height / 2 : e.clientX < r.left + r.width / 2;
+      arr.dest = p; arr.antes = antes; p.classList.add(ancho ? (antes ? 'd-arr' : 'd-aba') : (antes ? 'd-izq' : 'd-der')); }
+    else arr.dest = null;
+    const v = e.clientY < 60 ? -14 : e.clientY > innerHeight - 60 ? 14 : 0; if(v) window.scrollBy(0, v); };
+  const fin = e => { if(!arr || (e && e.pointerId !== arr.id)) return; const {p, dest, antes} = arr; arr = null; p.classList.remove('arrastrando'); limpiar();
+    if(!dest || !e || e.type !== 'pointerup') return; if(antes) dest.before(p); else dest.after(p);
+    const {orden} = ordenTablero(), vistos = [...d.querySelectorAll('.panel')].map(x => x.dataset.p);
     guardarOrden(vistos.concat(orden.filter(k => !vistos.includes(k)))); };
-  d.addEventListener('drop', e => { e.preventDefault(); fin(); }); d.addEventListener('dragend', fin);
+  if(activarTablero.quitar) activarTablero.quitar();          // un solo juego de escuchas aunque el tablero se redibuje
+  document.addEventListener('pointermove', mover, {passive: false}); document.addEventListener('pointerup', fin); document.addEventListener('pointercancel', fin);
+  activarTablero.quitar = () => { document.removeEventListener('pointermove', mover); document.removeEventListener('pointerup', fin); document.removeEventListener('pointercancel', fin); };
 }
 
 if(USER) USER.nombre = MAY(USER.nombre);
