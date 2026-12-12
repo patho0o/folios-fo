@@ -1,5 +1,5 @@
 /**
- * NODO (folios FO) · servidor en Apps Script                            versión 0.51.11
+ * NODO (folios FO) · servidor en Apps Script                            versión 0.51.13
  * Pega este archivo en el Apps Script del Sheets (Extensiones > Apps Script).
  * La app web manda aquí los folios y este código los escribe en "Hoja 1".
  *
@@ -324,6 +324,7 @@ function doPost(e) {
     if (req.accion === 'guardarIncidencia') { exige_(user, 'proy', 3, 'Tu usuario no puede modificar proyectos.'); return json_(guardarIncidencia_(req.incidencia || {}, req.foto, req.fotoCorr)); }
     if (req.accion === 'fotosInc') { exige_(user, 'proy', 1, 'Tu usuario no tiene acceso a proyectos.'); return json_({ ok: true, fotos: (req.ids || []).slice(0, 60).map(id => ({ id: id, b64: esArchivoNodo_(id) ? b64DeArchivo_(id) : '' })) }); }
     if (req.accion === 'adjuntarActa') { exige_(user, 'proy', 3, 'Tu usuario no puede modificar proyectos.'); return json_(adjuntarActa_(req)); }
+    if (req.accion === 'condonacionReal') { exige_(user, 'masCond', 1, 'Solo el supervisor interno y el administrador capturan condonados.'); return json_(condonacionReal_(req, user)); }   // 0.51.13
     if (req.accion === 'mdr') { exige_(user, 'mdr', 1, 'Tu usuario no ve el MDR.'); return json_(mdr_(String(req.anio || ''), user)); }
     if (req.accion === 'importarMasivas') { exige_(user, 'masAdm', 1, 'Solo el administrador puede hacer esto.'); return json_(importarMasivas_(req.masivas || [])); }
     if (req.accion === 'masivaParaFolio') return json_(masivaParaFolio_(String(req.folio || '')));
@@ -1812,7 +1813,7 @@ function hojaMasivas_() {
 }
 /* 0.51.1 · Reglas de masivas: condonados solo sup. interno y administrador (masCond); pausas solo quien las registra
  * (sup. interno, despacho, ing. de red) y administrador (masPau); cierre con datos obligatorios (el administrador puede cerrar con motivo). */
-const CAMPOS_COND = ['condonada', 'condClientes', 'condRev'];
+const CAMPOS_COND = ['condonada', 'condClientes', 'condRev', 'condPend', 'condEst', 'condReal'];   // 0.51.13: pendiente hasta fin de mes, estimado y captura real
 const CAMPOS_PAUSA = ['pausas', 'pausaIni', 'pausaFin', 'motivoPausa'];
 function masivaPara_(user, m) {             // lo que cada quien puede ver de una masiva
   if (!m) return m;
@@ -1826,7 +1827,7 @@ function faltanCierre_(m) {                 // los mismos que la app (faltanCier
   const t = k => String(m[k] == null ? '' : m[k]).trim(), f = [];
   const cli = (Number(m.clientesTP) || 0) + (Number(m.clientesEnlace) || 0) + (Number(m.clientesTFE) || 0);
   if (!(cli > 0)) f.push('Clientes afectados');
-  if (!m.condonada && !m.condRev) f.push('Condonados (sí o no)');
+  if (!m.condonada && !m.condRev && !m.condPend) f.push('Condonados (sí o no)');   // 0.51.13: "Pendiente (fin de mes)" también cuenta
   if (!t('causa')) f.push('Causa del daño');
   if (!completa_(m.llegada)) f.push('Hora de llegada');
   if (!completa_(m.horaFinal)) f.push('Hora final de reparación');
@@ -1865,6 +1866,18 @@ function guardarMasiva_(m, user, opc) {
     } else if (!opc.importar) {
       if (!puede_(user, 'masCond', 1)) CAMPOS_COND.forEach(k => { delete m[k]; });
       if (!puede_(user, 'masPau', 1)) CAMPOS_PAUSA.forEach(k => { delete m[k]; });
+    }
+    // 0.51.13: condonados pendientes hasta fin de mes. Al capturar lo real queda en LOG_CAMBIOS (estimado contra real) y en condReal quién y cuándo.
+    if (!opc.importar && puede_(user, 'masCond', 1)) {
+      if (m.condPend && m.condonada) m.condPend = false;
+      if (!m.condPend) m.condEst = null;
+      else if (m.condEst != null && m.condEst !== '') m.condEst = Math.max(0, Math.round(Number(m.condEst)) || 0);
+      if (ant && ant.condPend && !m.condPend && (m.condonada || m.condRev)) {
+        const est = ant.condEst == null || ant.condEst === '' ? '' : String(ant.condEst);
+        m.condReal = { q: user.nombre || '', f: Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd'T'HH:mm"), est: est };
+        try { hoja_('LOG_CAMBIOS').appendRow(seguro_([new Date(), m.id, String(m.folio || ''), user.nombre || '', 'MASIVA CONDONACION REAL', 'Estimado → real',
+          est || 'sin estimado', m.condonada ? 'Condonada: ' + (String(m.condClientes || '').trim() || 'todos') + ' clientes' : 'No condonada'])); } catch (e) {}
+      } else if (ant && ant.condReal && !m.condReal) m.condReal = ant.condReal;
     }
     // 0.51.1: cierre con los datos obligatorios; el administrador puede cerrar con faltantes si da el motivo
     if (!opc.importar && m.estado === 'CERRADA' && (!ant || ant.estado !== 'CERRADA')) {
@@ -2217,7 +2230,7 @@ function json_(o) {
  *  · Bitácora en la hoja SEGURIDAD, avisos por Telegram y resumen diario.
  *  · Todo lo que se escribe en las hojas pasa por celda_() para que nadie pueda meter fórmulas.
  * ===================================================================================== */
-const VERSION_SERVIDOR = '0.51.12';   // 0.51.10: versión de este Code.gs (súbela en cada entrega que cambie Code.gs)
+const VERSION_SERVIDOR = '0.51.13';   // 0.51.10: versión de este Code.gs (súbela en cada entrega que cambie Code.gs)
 const VERSION_MINIMA = '0.51.7';   // 0.51.7: gerencia y despacho sin folios; 0.51.5: los teléfonos con versiones anteriores tienen que actualizar antes de enviar                // la app más vieja que se acepta
 const ROLES_2PASOS = ['ADMIN', 'INGRED', 'COORD', 'DESPACHO', 'SUPINT', 'GERENCIA'];   // 0.51.5: también el supervisor interno (PIN de 6 y autenticador)
 const ROLES_OFICINA_SES = ['ADMIN', 'INGRED', 'COORD', 'DESPACHO', 'GERENCIA'];          // sesión corta (7 días) y aviso de entrada nocturna
@@ -2933,7 +2946,27 @@ function guardarTengiga_(user, req) {
 
 /* ---------- Meta de masivas (0.42): todas las masivas del año, ligeras, para el panel; e importación del MDR ---------- */
 const CAMPOS_MDR = ['id', 'folio', 'ot', 'folios', 'olt', 'puerto', 'cluster', 'clusterExacto', 'clientesTP', 'clientesEnlace', 'clientesTFE', 'asignacion', 'llegada', 'horaFinal', 'pausas', 'pausaIni', 'pausaFin',
-  'condonada', 'condClientes', 'causa', 'coordDanio', 'coordPunto', 'tecnicos', 'estado', 'origen', 'descripcion', 'actualizado'];
+  'condonada', 'condClientes', 'condRev', 'condPend', 'condEst', 'condReal', 'causa', 'coordDanio', 'coordPunto', 'tecnicos', 'estado', 'origen', 'descripcion', 'actualizado'];
+// 0.51.13: a fin de mes se captura lo real de una masiva que quedó "Pendiente (fin de mes)". Solo cambia los campos de condonados
+// (el resto de la masiva queda como está en el Sheets) y anota en LOG_CAMBIOS el estimado contra lo real.
+function condonacionReal_(req, user) {
+  const id = String(req.id || ''); if (!/^[\w-]{6,60}$/.test(id)) throw new Error('Masiva inválida.');
+  const lock = candado_();
+  try {
+    const h = hojaMasivas_(), n = h.getLastRow(); let fila = -1;
+    if (n > 1) { const hit = h.getRange(2, 1, n - 1, 1).createTextFinder(id).matchEntireCell(true).findNext(); if (hit) fila = hit.getRow(); }
+    if (fila < 0) throw new Error('Esa masiva aún no está en el Sheets.');
+    let m; try { m = JSON.parse(String(h.getRange(fila, 9).getValue() || '{}')); } catch (e) { throw new Error('No se pudo leer la masiva.'); }
+    const si = req.condonada === true, cli = si ? String(req.condClientes == null ? '' : req.condClientes).replace(/\D/g, '').slice(0, 7) : '';
+    const est = m.condEst == null || m.condEst === '' ? '' : String(m.condEst);
+    const f = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd'T'HH:mm");
+    Object.assign(m, { condonada: si, condClientes: cli, condRev: true, condPend: false, condEst: null, condReal: { q: user.nombre || '', f: f, est: est }, actualizado: new Date().toISOString() });
+    h.getRange(fila, 8, 1, 2).setValues(seguro_([[m.actualizado, JSON.stringify(m)]]));
+    try { hoja_('LOG_CAMBIOS').appendRow(seguro_([new Date(), m.id, String(m.folio || ''), user.nombre || '', 'MASIVA CONDONACION REAL', 'Estimado → real',
+      est || 'sin estimado', si ? 'Condonada: ' + (cli || 'todos') + ' clientes' : 'No condonada'])); } catch (e) {}
+    return { ok: true, masiva: masivaPara_(user, m) };
+  } finally { lock.releaseLock(); }
+}
 function mdr_(anio, user) {
   const h = hojaMasivas_(), n = h.getLastRow(); if (n < 2) return { ok: true, masivas: [] };
   const out = [];

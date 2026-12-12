@@ -82,6 +82,10 @@ textarea{min-height:80px;resize:vertical}
 .tira{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none}.tira::-webkit-scrollbar{display:none}.tira .chip{flex:none}
 .hint{font-size:13px;color:var(--gris);margin-top:4px}
 .hint.ok{color:var(--ok)}.hint.warn{color:var(--warn)}.hint.err{color:var(--err)}
+/* 0.51.13: barra de carga de las subidas */
+.bcarga{height:8px;border-radius:4px;background:var(--linea,#3a3f47);overflow:hidden;margin:8px 0}.bcarga i{display:block;height:100%;background:var(--ok);transition:width .25s}.bcarga.indet i{width:35%;animation:bcIndet 1.2s ease-in-out infinite}.bcarga.err i{background:var(--err)}.bcarga.warn i{background:var(--warn)}
+@keyframes bcIndet{0%{margin-left:-35%}100%{margin-left:100%}}
+@media (prefers-reduced-motion:reduce){.bcarga.indet i{animation:none;width:100%;opacity:.5}}
 .faltan .estado{font-size:11px;margin-left:6px}.resalta{outline:2px solid var(--err);outline-offset:2px;border-radius:10px}.fh{display:flex;gap:8px}.fh input{min-width:0;width:auto}.fh input[type=date]{flex:1.3 1 0}.fh input[type=time],.fh input[data-hora]{flex:1 1 0}
 .item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--linea)}
 .item:last-child{border-bottom:0}
@@ -390,7 +394,7 @@ body.entrada.conlogo .logoEntrada{display:block;position:absolute;left:16px;top:
 .mcalM .mtip{position:absolute;z-index:4;background:var(--sup);color:var(--txt);border:1px solid var(--borde,#3a3b40);border-radius:10px;padding:7px 9px;font-size:12px;pointer-events:none;box-shadow:var(--sombra);max-width:240px;display:none}.panel.alto .mcalM{height:560px}
 /* 0.50.0: 257 px tapa la línea de 1 px entre mosaicos (zoom de Windows 125 %) */.dt2{display:grid;grid-template-columns:minmax(260px,330px) 1fr;gap:12px;align-items:start}@media(max-width:900px){.dt2{grid-template-columns:1fr}}
 .rfcG{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:8px}.rfcH{text-align:center;font-size:11px;color:var(--gris)}.rfcD{min-height:96px;border:1px solid var(--borde,#3335);border-radius:6px;padding:4px;font-size:12.5px;overflow:hidden;min-width:0;cursor:pointer}.rfcD.sel{background:color-mix(in srgb,var(--azul) 14%,transparent)}.rfcG.grande{gap:5px}.rfcD small{font-weight:700}.rfcD.vac{border:0}.rfcD.hoy{outline:2px solid var(--azul)}
-.rueda{display:flex;flex-direction:column;gap:18px;align-items:center;padding:14px 8px}.rfila{display:flex;align-items:center;gap:14px}.rcol{height:132px;width:84px;overflow-y:scroll;scroll-snap-type:y mandatory;scroll-padding-top:44px;scrollbar-width:none;position:relative;-webkit-mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent);background:linear-gradient(transparent 43px,var(--gris) 43px,var(--gris) 45px,transparent 45px,transparent 87px,var(--gris) 87px,var(--gris) 89px,transparent 89px)}.rcol::-webkit-scrollbar{display:none}.rpad{height:44px}.ritem{height:44px;line-height:44px;text-align:center;font-size:20px;color:var(--gris);scroll-snap-align:start;cursor:pointer;user-select:none}.ritem.on{color:inherit;font-size:24px;font-weight:600}.rsep{font-size:22px;color:var(--gris)}.modal.flot.ruedaM{height:auto;max-width:380px}.ruedaM .mbody{flex:none}.ruedaM .rbtns{display:flex;width:100%;gap:6px}.ruedaM .rbtns .btn{flex:1;margin:0}
+.rueda{display:flex;flex-direction:column;gap:18px;align-items:center;padding:14px 8px}.rfila{display:flex;align-items:center;gap:14px}.rcol{height:132px;width:84px;overflow-y:scroll;scroll-snap-type:y mandatory;scroll-padding-top:44px;scrollbar-width:none;position:relative;-webkit-mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent);background:linear-gradient(transparent 43px,var(--gris) 43px,var(--gris) 45px,transparent 45px,transparent 87px,var(--gris) 87px,var(--gris) 89px,transparent 89px)}.rcol::-webkit-scrollbar{display:none}.rpad{height:44px}.ritem{height:44px;line-height:44px;text-align:center;font-size:20px;color:var(--gris);scroll-snap-align:start;cursor:pointer;user-select:none}.ritem.on{color:inherit;font-size:24px;font-weight:600}.rsep{font-size:22px;color:var(--gris)}.modal.flot.ruedaM{height:auto;max-width:380px}.ruedaM .mbody{flex:none}.ruedaM .rbtns2{display:flex;flex-direction:column;width:100%;gap:6px}.ruedaM .rbtns{display:flex;width:100%;gap:6px}.ruedaM .rbtns .btn{flex:1;margin:0;min-width:0;white-space:nowrap}
 .rfcD a{display:block;margin-top:3px;padding:3px 5px;background:var(--fondo);border-radius:4px;cursor:pointer;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rfcD a span{display:block;color:var(--gris);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media(max-width:700px){.rfcD{min-height:60px;font-size:10.5px}.rfcD a span{display:none}}
 .mcalM img{position:absolute;width:257px;height:257px;filter:grayscale(.35) brightness(.8);pointer-events:none}.mcalM svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .mcalC{max-height:330px;overflow:auto}.panel.alto .mcalC{max-height:560px}
@@ -402,7 +406,7 @@ body.entrada.conlogo .logoEntrada{display:block;position:absolute;left:16px;top:
 .panel .asa{cursor:grab;color:var(--tenue);padding:4px;border-radius:6px;display:flex;user-select:none;touch-action:none}.panel .asa:hover{color:var(--txt);background:var(--fondo)}
 .panel .px{border:0;background:none;color:var(--tenue);cursor:pointer;border-radius:6px;padding:4px;display:flex}.panel .px:hover{color:var(--txt);background:var(--fondo)}
 .panel .pv{border:0;background:none;color:var(--azul);font-size:13px;cursor:pointer;padding:4px 6px}
-.panel.arrastrando{opacity:.4}.panel.destino{box-shadow:0 0 0 2px var(--azul)}.panel.d-izq{box-shadow:inset 4px 0 0 var(--azul),0 0 0 1px var(--azul)}.panel.d-der{box-shadow:inset -4px 0 0 var(--azul),0 0 0 1px var(--azul)}.panel.d-arr{box-shadow:inset 0 4px 0 var(--azul),0 0 0 1px var(--azul)}.panel.d-aba{box-shadow:inset 0 -4px 0 var(--azul),0 0 0 1px var(--azul)}
+.panel.arrastrando{opacity:.4}.panel.destino{box-shadow:0 0 0 3px var(--azul);background-image:linear-gradient(rgba(66,133,244,.10),rgba(66,133,244,.10))}.panel.d-izq{box-shadow:inset 4px 0 0 var(--azul),0 0 0 1px var(--azul)}.panel.d-der{box-shadow:inset -4px 0 0 var(--azul),0 0 0 1px var(--azul)}.panel.d-arr{box-shadow:inset 0 4px 0 var(--azul),0 0 0 1px var(--azul)}.panel.d-aba{box-shadow:inset 0 -4px 0 var(--azul),0 0 0 1px var(--azul)}
 .dnums{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
 .dnum{background:var(--fondo);border-radius:12px;padding:12px;cursor:pointer;border:1px solid transparent;text-align:left;color:var(--txt);font:inherit}
 .dnum:hover{border-color:var(--azul)}.dnum b{display:block;font-size:26px;font-weight:700;line-height:1.1}.dnum span{font-size:12.5px;color:var(--gris)}
@@ -497,7 +501,7 @@ const localStorage = !PRESENTACION ? window.localStorage : (() => {
 })();
 const IDB_DEMO = PRESENTACION ? 'nodo-presentacion' : 'folios-fo-demo';
 const API_URL = 'https://script.google.com/macros/s/AKfycbzI9uNq8muKRdLWnrY6StHGs8bfSvacPbXsOTxjHJPNpU4ZHK_CaRrfD4PDAmNcbt-kHQ/exec';            // URL de la implementación de Apps Script (termina en /exec). Vacío = modo demo.
-const APP_VERSION = '0.51.12';
+const APP_VERSION = '0.51.13';
 const HORAS_EDICION = 48;      // horas que un técnico puede corregir su folio
 const CENTRO_MAPA = [20.66, -105.24];   // donde abre el mapa si aún no hay coordenadas
 const DIAS_HISTORIAL = 30;     // los folios ya enviados se borran del teléfono después de estos días (siguen en Sheets)
@@ -818,6 +822,31 @@ function ventana(titulo, cuerpo, pie, flotante){
   return {o, cerrar};
 }
 
+/* ===== 0.51.13 · Barra de carga común para las subidas (Excel, KMZ, documentos) con resumen al terminar =====
+   cargaAvance(titulo, v): con v = {o, cerrar} de una ventana ya abierta, esconde su contenido y su pie mientras sube (si falla, .error()
+   lo regresa tal cual para reintentar); sin v abre su propia ventana flotante.
+   .paso(hechos, total, texto): total 0 = barra sin porcentaje (una sola llamada al servidor) · .fin(html, tipo, alListo) · .error() */
+function cargaAvance(titulo, v){
+  v = v || ventana(titulo, '<div class="mbody"></div>', '', true);
+  const o = v.o, cuerpo = o.querySelector('.mbody'), caja = document.createElement('div'), n0 = x => (+x || 0).toLocaleString('es-MX');
+  caja.className = 'mbody cavance'; if(cuerpo){ cuerpo.after(caja); cuerpo.style.display = 'none'; } else o.appendChild(caja);
+  let pie = o.querySelector('.mpie'); if(pie) pie.style.display = 'none';
+  const ca = {o, cerrar: v.cerrar,
+    paso(h, t, txt){ const pc = t ? Math.min(100, Math.round(h / t * 100)) : 0;
+      caja.innerHTML = `<div class="hint" style="margin-top:0">${esc(txt || 'Subiendo…')}${t ? ` <b class="caN">${n0(h)} de ${n0(t)}</b>` : ''}</div>
+        <div class="bcarga${t ? '' : ' indet'}"><i${t ? ` style="width:${pc}%"` : ''}></i></div><div class="hint">No cierres esta ventana hasta que termine.</div>`; return ca; },
+    fin(html, tipo, alListo){ tipo = tipo || 'ok';
+      caja.innerHTML = `<div class="hint ${tipo} caFin" style="margin-top:0"><b>${tipo === 'ok' ? 'Carga terminada' : tipo === 'warn' ? 'Carga incompleta' : 'No se pudo cargar'}</b></div>
+        <div class="bcarga ${tipo === 'ok' ? '' : tipo}"><i style="width:100%"></i></div>${html || ''}`;
+      if(!pie){ pie = document.createElement('div'); pie.className = 'mpie'; o.appendChild(pie); }
+      pie.style.display = ''; pie.innerHTML = '<button class="btn" data-clisto>Listo</button>';
+      let hecho = false; const listo = () => { if(hecho) return; hecho = true; if(alListo) setTimeout(alListo, 80); };
+      o.addEventListener('cerrar', listo);
+      pie.querySelector('[data-clisto]').onclick = () => { v.cerrar(); listo(); }; return ca; },
+    error(){ caja.remove(); if(cuerpo) cuerpo.style.display = ''; if(pie) pie.style.display = ''; return ca; }};
+  return ca.paso(0, 0);
+}
+
 /* ===== 0.51.4 · Selector de fecha y hora tipo rueda (como el de Android al que están acostumbrados los técnicos) =====
    Se usa en todos los campos de fecha, hora y fecha-hora al tocarlos. El valor y los eventos input/change son los mismos que con el selector del navegador. */
 const RUEDA_H = 44, MESES_C = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
@@ -836,7 +865,7 @@ function abrirRueda(el){
   const {o, cerrar} = ventana(titulo, `<div class="mbody rueda">
       ${conF ? `<div class="rfila">${col('d', dias)}${col('m', MESES_C)}${col('a', anios)}</div>` : ''}
       ${conH ? `<div class="rfila">${col('h', horas)}<div class="rsep">:</div>${col('mi', mins)}${col('ap', ['a.m.', 'p.m.'])}</div>` : ''}</div>`,
-    '<div class="rbtns"><button type="button" class="btn ghost" id="rBor">Borrar</button>' + (conH ? '<button type="button" class="btn ghost" id="rAhora">Ahora</button>' : '') + '<button type="button" class="btn ghost" id="rCan">Cancelar</button><button type="button" class="btn" id="rOk">Establecer</button></div>', true);
+    '<div class="rbtns2"><div class="rbtns"><button type="button" class="btn ghost" id="rBor">Borrar</button>' + (conH ? '<button type="button" class="btn ghost" id="rAhora">Ahora</button>' : '') + '</div><div class="rbtns"><button type="button" class="btn ghost" id="rCan">Cancelar</button><button type="button" class="btn" id="rOk">Establecer</button></div></div>', true);
   o.classList.add('ruedaM');
   const c = k => o.querySelector(`[data-col="${k}"]`), ir_ = (k, i) => { const e = c(k); if(e) e.scrollTop = i * RUEDA_H; }, idx = k => { const e = c(k); return e ? Math.max(0, Math.min(e.querySelectorAll('.ritem').length - 1, Math.round(e.scrollTop / RUEDA_H))) : 0; };
   const marca = () => o.querySelectorAll('.rcol').forEach(e => { const i = idx(e.dataset.col); e.querySelectorAll('.ritem').forEach(x => x.classList.toggle('on', +x.dataset.i === i)); });
@@ -858,6 +887,30 @@ function abrirRueda(el){
 document.addEventListener('pointerdown', e => { const el = e.target && e.target.closest && e.target.closest(RUEDA_SEL); if(!el || el.disabled || el.dataset.nativo) return; el.readOnly = true; el.dataset.rueda = '1'; }, true);
 document.addEventListener('click', e => { const el = e.target && e.target.closest && e.target.closest(RUEDA_SEL); if(!el || el.disabled || !el.dataset.rueda) return; e.preventDefault(); el.blur(); abrirRueda(el); }, true);
 document.addEventListener('keydown', e => { const el = e.target && e.target.closest && e.target.closest(RUEDA_SEL); if(el && el.dataset.rueda && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); abrirRueda(el); } }, true);
+/* ===== 0.51.13 · Rueda de duración (horas y minutos de 1 en 1) para el ETR de la masiva y la ETA de la pausa =====
+   Sustituye a las listas de minutos (de 5 en 5 y de 15 en 15). El total en minutos queda en data-min; el campo muestra "1 h 30 min". */
+const fmtDur = t => { t = Math.max(0, Math.round(+t || 0)); const h = Math.floor(t / 60), mi = t % 60; return t ? [h ? h + ' h' : '', mi ? mi + ' min' : ''].filter(Boolean).join(' ') : '0 min'; };
+const campoDur = (attrs, min, maxh) => `<input type="text" data-dur data-min="${Math.max(0, Math.round(+min || 0))}" data-maxh="${maxh || 12}" inputmode="none" autocomplete="off" readonly value="${fmtDur(min)}" ${attrs}>`;
+function ponerDur(el, min){ const tope = (+el.dataset.maxh || 12) * 60 + 59; min = Math.max(0, Math.min(tope, Math.round(+min || 0)));
+  el.dataset.min = String(min); el.value = fmtDur(min); el.dispatchEvent(new Event('input', {bubbles: true})); el.dispatchEvent(new Event('change', {bubbles: true})); }
+function abrirRuedaDur(el){
+  const maxh = +el.dataset.maxh || 12, t = Math.min(maxh * 60 + 59, +el.dataset.min || 0), dd = n => String(n).padStart(2, '0');
+  const col = (k, items) => `<div class="rcol" data-col="${k}"><div class="rpad"></div>${items.map((x, j) => `<div class="ritem" data-i="${j}">${x}</div>`).join('')}<div class="rpad"></div></div>`;
+  const horas = []; for(let i = 0; i <= maxh; i++) horas.push(i + ' h');
+  const mins = []; for(let i = 0; i < 60; i++) mins.push(dd(i) + ' min');
+  const {o, cerrar} = ventana(el.getAttribute('aria-label') || 'Duración', `<div class="mbody rueda"><div class="rfila">${col('h', horas)}${col('mi', mins)}</div></div>`,
+    '<div class="rbtns2"><div class="rbtns"><button type="button" class="btn ghost" id="rBor">Borrar</button></div><div class="rbtns"><button type="button" class="btn ghost" id="rCan">Cancelar</button><button type="button" class="btn" id="rOk">Establecer</button></div></div>', true);
+  o.classList.add('ruedaM', 'ruedaDur');
+  const c = k => o.querySelector(`[data-col="${k}"]`), ir_ = (k, i) => { c(k).scrollTop = i * RUEDA_H; }, idx = k => { const e = c(k); return Math.max(0, Math.min(e.querySelectorAll('.ritem').length - 1, Math.round(e.scrollTop / RUEDA_H))); };
+  const marca = () => o.querySelectorAll('.rcol').forEach(e => { const i = idx(e.dataset.col); e.querySelectorAll('.ritem').forEach(x => x.classList.toggle('on', +x.dataset.i === i)); });
+  requestAnimationFrame(() => { ir_('h', Math.floor(t / 60)); ir_('mi', t % 60); marca(); });
+  o.querySelectorAll('.rcol').forEach(e => { e.addEventListener('scroll', () => { clearTimeout(e._t); e._t = setTimeout(marca, 60); }, {passive: true});
+    e.addEventListener('click', ev => { const it = ev.target.closest('.ritem'); if(it) e.scrollTo({top: +it.dataset.i * RUEDA_H, behavior: 'smooth'}); }); });
+  o.querySelector('#rCan').onclick = cerrar;
+  o.querySelector('#rBor').onclick = () => { cerrar(); ponerDur(el, 0); };
+  o.querySelector('#rOk').onclick = () => { const v = idx('h') * 60 + idx('mi'); cerrar(); ponerDur(el, v); };
+}
+document.addEventListener('click', e => { const i = e.target.closest && e.target.closest('input[data-dur]'); if(i && !i.disabled){ e.preventDefault(); i.blur(); abrirRuedaDur(i); } });
 
 /* ===== Estado ===== */
 const MAY = s => String(s||'').toUpperCase();
@@ -1178,7 +1231,7 @@ function sesionCerrada(msg){
 }
 /* 0.51.10: aviso "Servidor desactualizado". Si el Code.gs publicado es más viejo que lo que esta app necesita, secciones enteras
    (ej. Detenciones) no aparecen porque el servidor no conoce sus permisos. Al administrador se le dice qué hacer; a los demás, que le avisen. */
-const SERVIDOR_REQUERIDO = '0.51.12';
+const SERVIDOR_REQUERIDO = '0.51.13';
 const verMenorApp = (a, b) => { const x = String(a || '0').split('.').map(Number), y = String(b).split('.').map(Number); for(let i = 0; i < 3; i++){ if((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) < (y[i] || 0); } return false; };
 function revisarServidor(j){
   if(!USER || USER.simulado) return;
@@ -1925,7 +1978,7 @@ function pantallaInicio(){
   if(!tab && rol !== 'EXTERNO') cuerpo = agruparInicio(cuerpo, mi);      // 0.51.9: bloques y orden del menú, también en el teléfono
   $('#app').innerHTML = `${franjaInicio()}<div class="hola">${!tab && rol !== 'EXTERNO' && !escritorio() ? `<button type="button" class="mbtn ico${MENU_EDIT ? ' on' : ''}" data-nord="${MENU_EDIT ? 0 : 1}" title="Ordenar el menú" aria-label="Ordenar el menú">✎</button>` : ''}<b>Hola, ${esc(USER.nombre.split(' ')[0].charAt(0) + USER.nombre.split(' ')[0].slice(1).toLowerCase())}</b>
      <span>${esPrev() ? 'Preventivo · ' : ''}${esc(rol === 'DEMO' ? 'Demostración: puedes ver y probar todo; nada se guarda' : ROL_NOM[rol] || rol)}${USER.cuadrilla ? ' · ' + esc(USER.cuadrilla) : ''}</span></div>
-   ${rol === 'TECNICO' || rol === 'AUXILIAR' ? '' : borrador}${cardSolBorrado()}${cardDifMas()}${cardPorAtender()}${tab ? tableroEscritorio(cuerpo) : cuerpo}
+   ${rol === 'TECNICO' || rol === 'AUXILIAR' ? '' : borrador}${cardSolBorrado()}${cardDifMas()}${cardCondPend()}${cardPorAtender()}${tab ? tableroEscritorio(cuerpo) : cuerpo}
    <div class="pie">Versión ${APP_VERSION}</div>`;
   if(tab){ activarTablero(); PREFS.bajar(); }
   const rm = $('#recMapa'); if(rm) rm.onclick = e => { e.stopPropagation(); const rs = recsDelMes(hoyISO().slice(0, 7)); if(rs.length === 1) mapaRecorrido(rs[0], hoyISO().slice(0, 7)); else ir('#prev'); };   // 0.49.4
@@ -2002,6 +2055,9 @@ async function bajarFolios(){
    Conforme el técnico reporta, se llenan los datos de cada etapa y se copian los 3 mensajes.
    Se guarda en el teléfono y en la hoja MASIVAS del Sheets (para verlo desde otro teléfono). */
 let MASIVAS = LS.get('masivas', []);
+// 0.51.13: condonados (solo sup. interno y administrador). condPend = "Pendiente (fin de mes)", condEst = clientes estimados (opcional),
+// condReal = quién capturó lo real y cuándo (también queda en LOG_CAMBIOS del Sheets)
+const CAMPOS_COND = ['condonada', 'condClientes', 'condRev', 'condPend', 'condEst', 'condReal'];
 const guardarMasivas = () => LS.set('masivas', MASIVAS);
 function leerAsignacion(txt){
   const t = String(txt||''), m = (re, i = 1) => { const x = t.match(re); return x ? x[i].trim() : ''; };
@@ -2053,7 +2109,7 @@ const masivaDeFolio = (folio, abiertas) => MASIVAS.find(x => (!abiertas || x.est
 // "45 min", "1 hr 30 min", "1.5 hrs" → [horas, minutos] (minutos de 5 en 5)
 function leerEtr(t){
   t = String(t || ''); const h = t.match(/([\d.]+)\s*h/i), mi = t.match(/(\d+)\s*min/i);
-  let tot = Math.round(((h ? parseFloat(h[1]) * 60 : 0) + (mi ? +mi[1] : 0)) / 5) * 5; if(t && !tot) tot = 5;
+  let tot = Math.round((h ? parseFloat(h[1]) * 60 : 0) + (mi ? +mi[1] : 0)); if(t && !tot) tot = 1;      // 0.51.13: minutos de 1 en 1 (antes de 5 en 5)
   return [Math.min(12, Math.floor(tot / 60)), tot % 60];
 }
 // 0.49.3: masiva con más de un daño (casos raros). m.danos = [{folio, causa, accion, etr, calibre, coord, qr, mat, mat3, nFotos}]; el daño 1 es el de la masiva.
@@ -2238,16 +2294,18 @@ function metaMes(mes){                      // META_MDR en Catálogos: "AAAA-MM|
   const n = (v, d) => isFinite(parseFloat(v)) ? parseFloat(v) : d;
   return {desde: r[0], base: n(r[1], META_BASE.base), indice: n(r[2], 2.5), horas: n(r[3], 2), umbralI: n(r[4], 85), umbralT: n(r[5], 85)};
 }
-function calcMdr(mes, todas, sim){            // sim: {extra:[{cli, min}], cond:Set de ids}
+function calcMdr(mes, todas, sim, conEst){   // sim: {extra:[{cli, min}], cond:Set de ids} · conEst (0.51.13): las pendientes cuentan con su estimado
   const cfg = metaMes(mes), l = todas.filter(m => mesDe(m.asignacion) === mes && (m.estado === 'CERRADA' || completa(m.asignacion)));
-  let cli = 0, cond = 0, min = 0, minCond = 0;
-  const filas = l.map(m => { const c = cliM(m), t = minEfM(m), cd = (m.condonada || (sim && sim.cond.has(m.id))) ? Math.min(c, +m.condClientes || c) : 0;
+  let cli = 0, cond = 0, min = 0, minCond = 0, pend = 0, est = 0;
+  const filas = l.map(m => { const c = cliM(m), t = minEfM(m), e = m.condPend && !m.condonada ? Math.min(c, Math.max(0, +m.condEst || 0)) : 0;
+    const cd = (m.condonada || (sim && sim.cond.has(m.id))) ? Math.min(c, +m.condClientes || c) : conEst ? e : 0;
+    if(m.condPend && !m.condonada){ pend++; est += e; }
     cli += c; min += c * t; cond += cd; minCond += cd * t; return {m, c, t, cd}; });
   (sim ? sim.extra : []).forEach(e => { cli += e.cli; min += e.cli * e.min; });
   const nc = cli - cond, ind = cfg.base ? nc / cfg.base : 0, cumI = ind ? Math.min(1, cfg.indice / 100 / ind) : 1;
   const prom = nc ? (min - minCond) / nc : 0, horas = prom / 60, cumT = horas ? Math.min(1, cfg.horas / horas) : 1;
   const logI = cumI * 100 >= cfg.umbralI, logT = logI && cumT * 100 >= cfg.umbralT;
-  return {mes, cfg, filas, cli, cond, nc, min, minCond, ind, cumI, prom, horas, cumT, logI, logT, permitidos: Math.floor(cfg.base * cfg.indice / 100), restantes: Math.floor(cfg.base * cfg.indice / 100) - nc,
+  return {mes, cfg, filas, cli, cond, pend, est, nc, min, minCond, ind, cumI, prom, horas, cumT, logI, logT, permitidos: Math.floor(cfg.base * cfg.indice / 100), restantes: Math.floor(cfg.base * cfg.indice / 100) - nc,
     bono: logI && logT ? 'Bonificación completa' : logI ? 'Solo bonificación de clientes' : 'Sin bonificación'};
 }
 const MDR = {anio: {}, sim: {extra: [], cond: new Set()}};
@@ -2257,12 +2315,46 @@ async function bajarMdr(anio){
   try{ const r = await api('mdr', {anio}); MDR.anio[anio] = r.masivas || []; LS.set(k, MDR.anio[anio]); }catch(e){ console.log('mdr', e); }
 }
 const masivasMdr = anio => { const m = new Map((MDR.anio[anio] || []).map(x => [x.id, x])); MASIVAS.forEach(x => { if(String(x.asignacion || '').startsWith(anio)) m.set(x.id, x); }); return [...m.values()]; };
+// 0.51.13: 'paso' si el mes ya terminó, 'fin' en los últimos 3 días del mes, '' si no
+function condFinMes(mes){ const hoy = hoyISO(), mh = hoy.slice(0, 7); if(mes < mh) return 'paso'; if(mes > mh) return '';
+  const ult = new Date(+mes.slice(0, 4), +mes.slice(5, 7), 0).getDate(); return +hoy.slice(8, 10) >= ult - 2 ? 'fin' : ''; }
+function cardCondPend(){                    // 0.51.13: aviso de fin de mes en Inicio (sup. interno y administrador)
+  const l = condPorCapturar(); if(!l.length) return '';
+  const mes = l.map(m => mesDe(m.asignacion)).sort()[0];
+  return `<div class="card" id="avisoCond" style="cursor:pointer;border-color:var(--warn)" onclick="sessionStorage.setItem('fo.mdrMes','${mes}');ir('#mdr')"><b style="color:var(--warn)">⚠️ Condonaciones por capturar: ${l.length}</b>
+    <div class="hint">Es fin de mes: captura cuántos clientes condonaron de verdad en las masivas que quedaron pendientes. Toca para abrir la meta de masivas ›</div></div>`;
+}
+// Masivas con condonación pendiente que ya toca capturar (para el aviso de Inicio)
+function condPorCapturar(){ if(!USER || !P('masCond')) return [];
+  return MASIVAS.filter(m => m.condPend && !m.condonada && mesDe(m.asignacion) && condFinMes(mesDe(m.asignacion))); }
+function capturarCondReal(m, anio){        // 0.51.13: lo real a fin de mes (queda quién y cuándo; el servidor lo anota en LOG_CAMBIOS)
+  const c = cliM(m); let si = null;
+  const {o, cerrar} = ventana('Condonación real · ' + (m.folio || m.olt || ''), `<div class="mbody"><div class="hint" style="margin-top:0">${c} clientes afectados · estimado ${m.condEst == null || m.condEst === '' ? 'sin estimado' : esc(m.condEst)}</div>
+      <label>¿La condonaron?</label><div class="chips" id="crR"><button type="button" class="chip" data-cr="SI">Sí</button><button type="button" class="chip" data-cr="NO">No</button></div>
+      <div id="crBox" class="hidden"><label>Clientes condonados</label><input id="crN" type="number" inputmode="numeric" placeholder="todos (${c})" value="${esc(m.condEst == null ? '' : m.condEst)}"></div>
+      <div class="hint err" id="crErr"></div></div>`, '<button class="btn verde" id="crOk">Guardar lo real</button>');
+  o.querySelectorAll('[data-cr]').forEach(b => b.onclick = () => { si = b.dataset.cr === 'SI'; o.querySelectorAll('[data-cr]').forEach(x => x.classList.toggle('on', x === b)); o.querySelector('#crBox').classList.toggle('hidden', !si); });
+  o.querySelector('#crOk').onclick = async () => {
+    if(si === null) return o.querySelector('#crErr').textContent = 'Elige sí o no.';
+    const n = String(o.querySelector('#crN').value).trim(); if(si && n !== '' && !(+n >= 0)) return o.querySelector('#crErr').textContent = 'Pon un número de clientes.';
+    const cl = si ? (n === '' ? '' : String(Math.min(c, Math.round(+n)))) : '', b = o.querySelector('#crOk');
+    // Solo se mandan los campos de condonados: el servidor cambia esos y deja el resto de la masiva como está en el Sheets
+    let nueva = {condonada: si, condClientes: cl, condRev: true, condPend: false, condEst: null, condReal: {q: USER.nombre, f: ahoraLocal(), est: m.condEst == null ? '' : String(m.condEst)}, actualizado: new Date().toISOString()};
+    if(!demo()){ if(!navigator.onLine) return o.querySelector('#crErr').textContent = 'Necesitas señal para guardar lo real.';
+      b.disabled = true; b.textContent = 'Guardando…';
+      try{ const j = await api('condonacionReal', {id: m.id, condonada: si, condClientes: cl}); if(j.masiva) nueva = {...nueva, ...Object.fromEntries(CAMPOS_COND.concat('actualizado').map(k => [k, j.masiva[k]]))}; }
+      catch(e){ b.disabled = false; b.textContent = 'Guardar lo real'; return o.querySelector('#crErr').textContent = e.message; } }
+    const x = MASIVAS.find(y => y.id === m.id); if(x){ const alDia = x.subida === x.actualizado; Object.assign(x, nueva); if(alDia && !demo()) x.subida = x.actualizado; guardarMasivas(); }
+    Object.assign(m, nueva); (MDR.anio[anio] || []).forEach((y, i, a) => { if(y.id === m.id) a[i] = {...y, ...nueva}; }); LS.set('mdr' + anio, MDR.anio[anio] || []);
+    cerrar(); toast(si ? 'Condonada: ' + (cl || 'todos') + ' clientes' : 'No condonada', 'ok'); setTimeout(pantallaMdr, 80); };
+}
 function pantallaMdr(){
   if(!verMasivas() || !P('masCond')){ reemplazar(verMasivas() ? '#masivas' : '#'); return; }   // 0.51.1: índice y meta solo con condonados
   $('#titulo').textContent = 'Meta de masivas';
   const mes = sessionStorage.getItem('fo.mdrMes') || hoyISO().slice(0, 7), anio = mes.slice(0, 4);
   if(!MDR.anio[anio]){ MDR.anio[anio] = LS.get('mdr' + anio, []); bajarMdr(anio).then(() => { if(location.hash === '#mdr' && !MODALES.length) pantallaMdr(); }); }
   const todas = masivasMdr(anio), r = calcMdr(mes, todas), sim = MDR.sim, haySim = sim.extra.length || sim.cond.size, rs = haySim ? calcMdr(mes, todas, sim) : null;
+  const re = r.pend ? calcMdr(mes, todas, null, true) : null, finMes = condFinMes(mes);      // 0.51.13: condonaciones pendientes (real contra estimado)
   const meses = [...new Set([hoyISO().slice(0, 7), ...todas.map(m => mesDe(m.asignacion))].filter(Boolean))].sort().reverse();
   const NOM = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'], nm = x => NOM.at(+x.slice(5, 7) - 1) + ' ' + x.slice(0, 4);
   const val = (a, b, f) => `<b>${esc(f(a))}</b>${b != null && b !== false ? ` <span class="hint" style="margin:0;display:inline">→ ${esc(f(b))}</span>` : ''}`;
@@ -2280,14 +2372,21 @@ function pantallaMdr(){
       ${fila('Clientes afectados', r.nc, rs && rs.nc, n0)}${fila('Minutos afectados', r.min - r.minCond, rs && rs.min - rs.minCond, n0)}
       ${fila('Minutos promedio', r.prom, rs && rs.prom, x => x.toFixed(2))}${fila('<b>Horas promedio</b>', r.horas, rs && rs.horas, x => x.toFixed(2))}${fila('Meta', r.cfg.horas, undefined, x => x.toFixed(2) + ' h')}${fila('<b>Cumplimiento</b>', r.cumT, rs && rs.cumT, pct)}
       ${!r.logI ? '<div class="hint warn">Sin la meta de clientes, la de tiempo no cuenta.</div>' : ''}</div>
-    <div class="card" style="text-align:center"><b style="font-size:17px;color:${r.logI ? (r.logT ? 'var(--ok,#1f8a4c)' : '#e0a400') : 'var(--err)'}">${esc(r.bono)}</b>${rs ? `<div class="hint">Con la simulación: <b>${esc(rs.bono)}</b></div>` : ''}</div>
+    <div class="card" style="text-align:center"><b style="font-size:17px;color:${r.logI ? (r.logT ? 'var(--ok,#1f8a4c)' : '#e0a400') : 'var(--err)'}">${esc(r.bono)}</b>${rs ? `<div class="hint">Con la simulación: <b>${esc(rs.bono)}</b></div>` : ''}${re ? `<div class="hint">Con lo estimado de las pendientes: <b>${esc(re.bono)}</b></div>` : ''}</div>
+    ${re ? `<div class="card" id="mdPend"><h2>Condonaciones pendientes (${r.pend})</h2>
+      ${finMes ? `<div class="hint warn" style="margin-top:0" id="mdPendAv">${finMes === 'paso' ? 'Ya terminó el mes' : 'Ya es fin de mes'}: captura cuántos clientes condonaron de verdad en cada una.</div>` : '<div class="hint" style="margin-top:0">La bonificación se conoce a fin de mes. Mientras, el índice se ve con lo real (solo confirmadas) y con lo estimado.</div>'}
+      <div class="f" style="padding:3px 0;display:flex;justify-content:space-between;gap:10px"><span></span><span class="hint" style="margin:0"><b>Real</b> · Estimado</span></div>
+      ${[['Clientes condonados', r.cond, re.cond, n0], ['Índice de fallas', r.ind, re.ind, pct], ['Cumplimiento índice', r.cumI, re.cumI, pct], ['Horas promedio', r.horas, re.horas, x => x.toFixed(2)], ['Cumplimiento tiempo', r.cumT, re.cumT, pct]]
+        .map(([t, a, b, f]) => `<div class="f" style="padding:3px 0;display:flex;justify-content:space-between;gap:10px"><span>${t}</span><span><b>${esc(f(a))}</b> · ${esc(f(b))}</span></div>`).join('')}
+      <div class="hint">Estimado de clientes por condonar: <b>${n0(r.est)}</b>${r.filas.some(f => f.m.condPend && !f.m.condonada && (f.m.condEst == null || f.m.condEst === '')) ? ' (hay pendientes sin estimado: cuentan como 0)' : ''}.</div>
+      ${r.filas.filter(f => f.m.condPend && !f.m.condonada).map(f => `<div class="item"><span class="nom">${esc(f.m.folio || '')} · ${esc(f.m.olt || '')}<small>${f.c} clientes · estimado ${f.m.condEst == null || f.m.condEst === '' ? '—' : esc(f.m.condEst)}</small></span><button class="btn sm" data-creal="${esc(f.m.id)}" style="width:auto">Capturar real</button></div>`).join('')}</div>` : ''}
     <div class="card"><h2>🔮 Simular</h2><div class="hint" style="margin-top:0">Agrega afectaciones posibles o marca masivas que esperas que condonen. No se guarda nada.</div>
       <div class="row"><div><label>Clientes</label><input id="sCli" type="number" inputmode="numeric" placeholder="100"></div><div><label>Horas efectivas</label><input id="sHr" inputmode="decimal" placeholder="2.5"></div></div>
       <button class="btn ghost" id="sAdd">＋ Agregar afectación supuesta</button>
       ${sim.extra.map((e, i) => `<div class="f" style="padding:4px 0;display:flex;justify-content:space-between;gap:10px;align-items:center"><span>Supuesta ${i + 1}: ${e.cli} clientes · ${(e.min / 60).toFixed(2)} h</span><button class="btn ghost sm" data-sx="${i}" style="width:auto;color:var(--err)">✕</button></div>`).join('')}
       ${haySim ? '<button class="btn ghost sm" id="sClr">Limpiar simulación</button>' : ''}</div>
     <div class="card"><h2>Masivas del mes (${r.filas.length})</h2>${r.filas.length ? [...r.filas].sort((a, b) => b.c * b.t - a.c * a.t).map(f => `<div class="item" style="align-items:flex-start">
-        <span class="nom">${esc(f.m.folio || '')} · ${esc(f.m.olt || '')}<small>${esc(fmtLarga(f.m.asignacion))} · ${f.c} clientes · ${esc(durTexto(Math.round(f.t)))} · ${n0(f.c * f.t)} min·cliente${f.m.condonada ? ' · <b>condonada</b>' : ''}${f.m.estado !== 'CERRADA' ? ' · en curso' : ''}${f.m.causa ? '<br>' + esc(f.m.causa) : ''}</small></span>
+        <span class="nom">${esc(f.m.folio || '')} · ${esc(f.m.olt || '')}<small>${esc(fmtLarga(f.m.asignacion))} · ${f.c} clientes · ${esc(durTexto(Math.round(f.t)))} · ${n0(f.c * f.t)} min·cliente${f.m.condonada ? ' · <b>condonada</b>' : f.m.condPend ? ' · <b>condonación pendiente</b>' : ''}${f.m.estado !== 'CERRADA' ? ' · en curso' : ''}${f.m.causa ? '<br>' + esc(f.m.causa) : ''}</small></span>
         ${f.m.condonada ? '' : `<label style="flex:0 0 auto;font-size:12px;display:flex;gap:4px;align-items:center"><input type="checkbox" data-sc="${esc(f.m.id)}" ${sim.cond.has(f.m.id) ? 'checked' : ''}>condonar</label>`}</div>`).join('') : '<div class="hint">Sin masivas en este mes.</div>'}</div>
     <div class="card"><h2>Causas del mes</h2>${Object.entries(porCausa).sort((a, b) => b[1][1] - a[1][1]).map(([k, v]) => `<div class="f" style="padding:3px 0;display:flex;justify-content:space-between;gap:10px"><span>${esc(k)}</span><span>${v[0]} · <b>${n0(v[1])}</b> clientes</span></div>`).join('') || '<div class="hint">—</div>'}
       <button class="btn ghost" id="mdMapa" style="margin-top:8px">🗺️ Mapa de calor del mes</button></div>
@@ -2303,6 +2402,7 @@ function pantallaMdr(){
   document.querySelectorAll('[data-sx]').forEach(b => b.onclick = () => { sim.extra.splice(+b.dataset.sx, 1); pantallaMdr(); });
   document.querySelectorAll('[data-sc]').forEach(b => b.onchange = () => { b.checked ? sim.cond.add(b.dataset.sc) : sim.cond.delete(b.dataset.sc); pantallaMdr(); });
   if($('#sClr')) $('#sClr').onclick = () => { MDR.sim = {extra: [], cond: new Set()}; pantallaMdr(); };
+  document.querySelectorAll('[data-creal]').forEach(b => b.onclick = () => { const m = todas.find(x => x.id === b.dataset.creal); if(m) capturarCondReal(m, anio); });
   $('#mdMapa').onclick = () => { const mx = Math.max(1, ...r.filas.map(f => f.c));
     const pts = r.filas.map(f => { const c = parseCoords(f.m.coordDanio || ''); return c && {lat: c[0], lng: c[1], color: f.m.condonada ? '#8a8a8a' : '#ff3b30', op: .45, r: 6 + 22 * Math.sqrt(f.c / mx),
       info: `<b>${esc(f.m.folio || '')}</b> · ${f.c} clientes · ${esc(durTexto(Math.round(f.t)))}<br><span class="hint">${esc(f.m.causa || '')} · ${esc(f.m.olt || '')}</span>`}; }).filter(Boolean)
@@ -2339,7 +2439,7 @@ function exportarMdr(anio, todas){
   const filas = l.map(m => { const [f, sl, pu] = String(m.puerto || '').split('/'), ps = (m.pausas || []).filter(p => p.ini), t = minEfM(m);
     return [((m.folios || []).length > 1 ? m.folios.map(x => x.folio).join('/') : m.folio) || '', m.olt || '', f || '', sl || '', pu || '', cliM(m) - (+m.clientesEnlace || 0) - (+m.clientesTFE || 0), m.clientesEnlace || '', m.clientesTFE || '',
       fmtLarga(m.asignacion).slice(0, 10), NOM.at(+m.asignacion.slice(5, 7) - 1), sem(m.asignacion), fmtLarga(m.asignacion), ps.length ? 'TRUE' : 'FALSE', ps.length ? fmtLarga(ps[0].ini) : '', ps.length ? fmtLarga(ps.at(-1).fin) : '',
-      fmtLarga(m.horaFinal), Math.round(t * 100) / 100, Math.round(cliM(m) * t), (m.tecnicos || []).join(' , '), m.coordDanio || m.coordPunto || '', m.causa || '', m.descripcion || '', m.condonada ? 'SI' : '',
+      fmtLarga(m.horaFinal), Math.round(t * 100) / 100, Math.round(cliM(m) * t), (m.tecnicos || []).join(' , '), m.coordDanio || m.coordPunto || '', m.causa || '', m.descripcion || '', m.condonada ? 'SI' : m.condPend ? 'PENDIENTE' : '',
       (m.danos || []).map((d, i) => `DAÑO ${i + 2}: ${[d.causa, d.coord, d.qr].filter(Boolean).join(' · ')}`).join(' | ')];
   });
   const meses = [...new Set(l.map(m => mesDe(m.asignacion)))].sort(), ctl = meses.map(ms => { const r = calcMdr(ms, todas);
@@ -2376,7 +2476,7 @@ async function reporteMasivas(){
     const r2 = x => Math.round(x * 100) / 100, grupo = f => { const g = {}; l.forEach(m => [].concat(f(m)).forEach(k => { const x = g[k] = g[k] || [0, 0, 0]; x[0]++; x[1] += cliM(m); x[2] += minEfM(m); }));
       return Object.entries(g).sort((a, b) => b[1][1] - a[1][1]).map(([k, x]) => [k, x[0], Math.round(x[1]), r2(x[2] / 60)]); };
     const filas = l.map(m => [((m.folios || []).length > 1 ? m.folios.map(x => x.folio).join('/') : m.folio) || '', fmtLarga(m.asignacion), m.horaFinal ? fmtLarga(m.horaFinal) : '', oltsM(m).join(', '), m.puerto || '', m.cluster || '',
-      Math.round(cliM(m)), r2(minEfM(m) / 60), cau(m), m.coordDanio || m.coordPunto || '', m.estado || '', ...(P('masCond') ? [m.condonada ? 'SI' : ''] : []), m.descripcion || '']);
+      Math.round(cliM(m)), r2(minEfM(m) / 60), cau(m), m.coordDanio || m.coordPunto || '', m.estado || '', ...(P('masCond') ? [m.condonada ? 'SI' : m.condPend ? 'PENDIENTE' : ''] : []), m.descripcion || '']);
     const nom = `Masivas ${q('#rmD').value} a ${q('#rmH').value}${q('#rmO').value ? ' ' + q('#rmO').value : ''}${q('#rmC').value ? ' ' + q('#rmC').value : ''}`.replace(/[\\/:*?"<>|]/g, '-');
     entregarArchivo(xlsxLibro([{hoja: 'MASIVAS', cab: ['FOLIO', 'ASIGNACIÓN', 'HORA FINAL', 'OLT', 'PUERTO', 'CLUSTER', 'CLIENTES', 'HORAS EFECTIVAS', 'CAUSA', 'COORDENADAS', 'ESTADO', ...(P('masCond') ? ['CONDONADA'] : []), 'DESCRIPCIÓN'], filas,
         anchos: [16, 17, 17, 18, 10, 14, 10, 10, 24, 24, 10, ...(P('masCond') ? [10] : []), 50]},
@@ -2403,9 +2503,16 @@ function importarMdr(anio){
           causa: I.ca >= 0 ? String(r[I.ca] || '') : '', descripcion: I.de >= 0 ? String(r[I.de] || '') : '', estado: 'CERRADA', origen: 'MDR', enviados: {1: 'mdr', 2: 'mdr', 3: 'mdr'}, actualizado: ahora}); ya.add(sd); });
       if(!nuevas.length){ h.textContent = 'No hay masivas nuevas en el archivo: ya estaban todas.'; return; }
       if(!(await preguntar(`Se agregan ${nuevas.length} masivas de ${anio} al historial de NODO. ¿Continuar?`, 'Importar'))){ h.textContent = ''; return; }
-      if(!demo()) for(let i = 0; i < nuevas.length; i += 100){ h.textContent = `Subiendo ${Math.min(i + 100, nuevas.length)} de ${nuevas.length}…`; await api('importarMasivas', {masivas: nuevas.slice(i, i + 100)}); }
-      MDR.anio[anio] = [...(MDR.anio[anio] || []), ...nuevas]; LS.set('mdr' + anio, MDR.anio[anio]);
-      toast(nuevas.length + ' masivas importadas'); pantallaMdr();
+      h.textContent = '';             // 0.51.13: barra de carga y resumen al terminar
+      const ca = cargaAvance(`Importar MDR ${anio}`), tot = nuevas.length; let hechas = 0, error = '';
+      if(!demo()) for(let i = 0; i < tot; i += 100){ ca.paso(hechas, tot, 'Subiendo masivas…');
+        try{ await api('importarMasivas', {masivas: nuevas.slice(i, i + 100)}); }catch(e){ error = e.message || String(e); break; }
+        hechas = Math.min(i + 100, tot); }
+      else hechas = tot;
+      MDR.anio[anio] = [...(MDR.anio[anio] || []), ...nuevas.slice(0, hechas)]; LS.set('mdr' + anio, MDR.anio[anio]);
+      const cli = nuevas.slice(0, hechas).reduce((s, m) => s + cliM(m), 0);
+      ca.fin(`<div class="hint">Masivas de ${anio}: <b>${hechas.toLocaleString('es-MX')}</b> · ${cli.toLocaleString('es-MX')} clientes afectados${error ? ` · Faltan: <b>${(tot - hechas).toLocaleString('es-MX')}</b>` : ''}</div>${error ? `<div class="hint warn">${esc(error)} Vuelve a importar el mismo Excel: las que ya están se saltan.</div>` : ''}`, error ? 'warn' : 'ok', () => pantallaMdr());
+      toast(error ? `Faltan ${tot - hechas} por subir` : hechas + ' masivas importadas', error ? 'warn' : 'ok');
     }catch(e){ h.textContent = e.message; }
   };
   inp.click();
@@ -2448,8 +2555,7 @@ function solicitarPausa(m, alGuardar){
     <label style="margin-top:0">Motivo</label><select id="pMot">${MOTIVOS_PAUSA.map(x => `<option>${esc(x)}</option>`).join('')}</select>
     <input id="pMotO" class="hidden" placeholder="Escribe el motivo" autocapitalize="characters" style="margin-top:6px">
     <label>Inicio de la pausa</label><div class="fh" id="pIni"><input type="date" value="${ah.slice(0, 10)}">${campoHora('', ah.slice(11, 16))}</div>
-    <label>ETA para retomar labores (lo que solicitas)</label><div class="row"><select id="pEh" aria-label="Horas">${Array.from({length: 25}, (_, i) => `<option value="${i}" ${i === 1 ? 'selected' : ''}>${i} h</option>`).join('')}</select>
-      <select id="pEm" aria-label="Minutos">${[0, 15, 30, 45].map(x => `<option value="${x}">${String(x).padStart(2, '0')} min</option>`).join('')}</select></div>
+    <label>ETA para retomar labores (lo que solicitas)</label><div class="row">${campoDur('id="pEd" aria-label="ETA para retomar labores"', 60, 24)}</div>
     <label>Contexto de la pausa</label><textarea id="pCtx" placeholder="SE LLEGA A SITIO, FRACCIONAMIENTO NO PERMITE ACCESO POR HORARIO…"></textarea>
     <label>Alternativa de la reparación</label><input id="pAlt" value="SIN ALTERNATIVA" autocapitalize="characters">
     <label>¿Hay redundancia? Especificar enlace</label><input id="pRed" value="NO" autocapitalize="characters">
@@ -2461,7 +2567,7 @@ function solicitarPausa(m, alGuardar){
     const [d, t] = q('#pIni').querySelectorAll('input'), ini = d.value && t.value ? d.value + 'T' + t.value : '';
     if(!ini) return toast('Pon la fecha y hora de inicio');
     const mot = q('#pMot').value === 'OTRO' ? MAY(q('#pMotO').value.trim()) : q('#pMot').value; if(!mot) return toast('Escribe el motivo');
-    const h = +q('#pEh').value, mi = +q('#pEm').value, eta = [h ? `${h} HORA${h > 1 ? 'S' : ''}` : '', mi ? `${mi} MIN` : ''].filter(Boolean).join(' ');
+    const dur = +q('#pEd').dataset.min || 0, h = Math.floor(dur / 60), mi = dur % 60, eta = [h ? `${h} HORA${h > 1 ? 'S' : ''}` : '', mi ? `${mi} MIN` : ''].filter(Boolean).join(' ');
     const p = {id: uuid(), ini, fin: '', motivo: mot, eta, regreso: (h || mi) ? masMin(ini, h * 60 + mi) : '', contexto: q('#pCtx').value.trim(),
       alternativa: q('#pAlt').value.trim(), redundancia: q('#pRed').value.trim(), portal: q('#pPor').value.trim(), por: USER.nombre};
     pausasDe(m).push(p); sincPausas(m); alGuardar(); cerrar();
@@ -2539,7 +2645,7 @@ const FALTAN_M = {1: [['punto', 'Punto de medición'], ['llegada', 'Hora de lleg
 function faltanCierre(m){
   const t = k => String(m[k] == null ? '' : m[k]).trim(), f = [];
   if(!(cliM(m) > 0)) f.push('Clientes afectados');
-  if(!m.condonada && !m.condRev) f.push('Condonados (sí o no)');
+  if(!m.condonada && !m.condRev && !m.condPend) f.push('Condonados (sí o no)');      // 0.51.13: "Pendiente (fin de mes)" también cuenta
   if(!t('causa')) f.push('Causa del daño');
   if(!completa(m.llegada)) f.push('Hora de llegada');
   if(!completa(m.horaFinal)) f.push('Hora final de reparación');
@@ -2552,7 +2658,7 @@ function faltanCierre(m){
 // 0.51.1: lo que este usuario no debe ver de una masiva (también lo quita el servidor)
 function limpiarMasivaLocal(m){
   if(!USER || !m || demo()) return m;     // en la presentación se cambia de rol: los datos de ejemplo no se borran (la pantalla igual los esconde)
-  if(!P('masCond')) ['condonada', 'condClientes', 'condRev'].forEach(k => { delete m[k]; });
+  if(!P('masCond')) CAMPOS_COND.forEach(k => { delete m[k]; });
   if(!P('masPau')){ ['pausaIni', 'pausaFin', 'motivoPausa'].forEach(k => { delete m[k]; }); m.pausas = []; }
   return m;
 }
@@ -2663,8 +2769,7 @@ function pantallaMasiva(id){
    ${etapa(1, '1. Llegada', `<label>Punto de medición</label><select data-m="punto">${op(PUNTOS, m.punto)}</select>${fh('llegada','Llegada')}${coord('coordPunto','Coordenadas del punto de medición')}`)}
    ${etapa(2, '2. Daño encontrado', `<label>Causa del daño</label><button type="button" class="selbtn" id="mCausa"><span>${esc(m.causa || 'Toca para buscar')}</span><span class="ch">⌕</span></button>
      ${txt('accion','Acción correctiva','SE ACOMODA Y SE REEMPALMA')}
-     <label>ETR (tiempo estimado)</label><div class="row" id="mEtr">${(([h, mi]) => `<select id="mEtrH" aria-label="Horas">${Array.from({length: 13}, (_, i) => `<option value="${i}" ${i === h ? 'selected' : ''}>${i} h</option>`).join('')}</select>
-       <select id="mEtrM" aria-label="Minutos">${[0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55].map(x => `<option value="${x}" ${x === mi ? 'selected' : ''}>${String(x).padStart(2, '0')} min</option>`).join('')}</select>`)(leerEtr(m.etr))}</div>
+     <label>ETR (tiempo estimado)</label><div class="row" id="mEtr">${(([h, mi]) => campoDur('id="mEtrD" aria-label="ETR (tiempo estimado)"', h * 60 + mi, 12))(leerEtr(m.etr))}</div>
      <div class="hint" id="mEtrT">${m.etr ? 'En el mensaje: ' + esc(m.etr) : 'Elige horas y minutos.'}</div>
      <div class="row" id="mEtrMas" style="margin-top:6px;flex-wrap:wrap">${[15, 30, 40, 60].map(x => `<button type="button" class="btn ghost sm" data-etrm="${x}" style="flex:0 0 auto;width:auto">+${x} min</button>`).join('')}</div>
      <div class="hint" id="mEtrHist">${(m.etrHist || []).slice(-3).map(h => esc(`${fmtLarga(h.f)} · ${h.t}`)).join('<br>')}</div>
@@ -2680,8 +2785,11 @@ function pantallaMasiva(id){
      ${fh('horaFinal','Hora final de reparación')}<label>Material utilizado</label><div class="hint" id="mMat3H">${m.mat3 ? '' : 'Tomado de los materiales del mensaje 2. Cámbialo solo si se usó otra cosa.'}</div>${editorMat(3, m)}
      <div class="hint" id="mAtn"></div><div class="hint">Las pausas se llenan solas en este mensaje desde la tarjeta "Pausas".</div>`)}
    ${P('masCond') ? `<div class="card" id="mMetaC"><h2>Meta y condonados</h2><div class="hint" id="mMeta" style="margin-top:0"></div>
-     <label>¿Condonada? (no cuenta para la meta)</label><div class="chips" id="mCondR"><button type="button" class="chip ${m.condonada ? 'on' : ''}" data-cond="SI">Sí</button><button type="button" class="chip ${!m.condonada && m.condRev ? 'on' : ''}" data-cond="NO">No</button></div>
+     <label>¿Condonada? (no cuenta para la meta)</label><div class="chips" id="mCondR"><button type="button" class="chip ${m.condonada ? 'on' : ''}" data-cond="SI">Sí</button><button type="button" class="chip ${!m.condonada && m.condRev ? 'on' : ''}" data-cond="NO">No</button><button type="button" class="chip ${m.condPend ? 'on' : ''}" data-cond="PEND">Pendiente (fin de mes)</button></div>
      <div id="mCondBox" class="${m.condonada ? '' : 'hidden'}"><label>Clientes condonados</label><input id="mCondN" type="number" inputmode="numeric" value="${esc(m.condClientes || '')}" placeholder="todos"></div>
+     <div id="mCondPBox" class="${m.condPend ? '' : 'hidden'}"><label>Clientes que esperas que condonen (estimado, opcional)</label><input id="mCondE" type="number" inputmode="numeric" value="${esc(m.condEst == null ? '' : m.condEst)}" placeholder="sin estimado">
+       <div class="hint">La bonificación se conoce a fin de mes: ahí capturas lo real en Meta de masivas. Mientras, el índice se ve real y estimado.</div></div>
+     ${m.condReal ? `<div class="hint">Real capturado por ${esc(m.condReal.q || '')} el ${esc(fmtLarga(String(m.condReal.f || '').slice(0, 16)))}${m.condReal.est != null && m.condReal.est !== '' ? ` (estimado era ${esc(m.condReal.est)})` : ''}.</div>` : ''}
      <div class="hint">Solo lo ven el supervisor interno y el administrador.</div></div>` : ''}
    </div>`;
   $('#bar').classList.remove('hidden');
@@ -2726,20 +2834,22 @@ function pantallaMasiva(id){
   const pintaMeta = () => { if(!$('#mMeta')) return; const c = cliM(m), t = minEfM(m); $('#mMeta').innerHTML = `${c} cliente(s) · ${t ? esc(durTexto(Math.round(t))) + ' efectivos' : 'sin hora final'} · <b>${(c * t).toLocaleString('es-MX')}</b> minutos afectados${m.estado !== 'CERRADA' && !completa(m.horaFinal) ? ' (hasta ahora)' : ''}`; };
   pintaMeta(); fo.addEventListener('input', () => setTimeout(pintaMeta, 0)); fo.addEventListener('change', () => setTimeout(pintaMeta, 0));
   if($('#mCondR')) document.querySelectorAll('#mCondR [data-cond]').forEach(b => b.onclick = () => {   // 0.51.1: sí o no (obligatorio para cerrar)
-    m.condonada = b.dataset.cond === 'SI'; m.condRev = true; if(!m.condonada) m.condClientes = '';
-    document.querySelectorAll('#mCondR [data-cond]').forEach(x => x.classList.toggle('on', x === b)); $('#mCondBox').classList.toggle('hidden', !m.condonada); cambio(); });
+    const pend = b.dataset.cond === 'PEND';      // 0.51.13: pendiente hasta fin de mes (cuenta como respondido para cerrar)
+    m.condonada = b.dataset.cond === 'SI'; m.condPend = pend; m.condRev = !pend; if(!m.condonada) m.condClientes = ''; if(!pend) m.condEst = null;
+    document.querySelectorAll('#mCondR [data-cond]').forEach(x => x.classList.toggle('on', x === b)); $('#mCondBox').classList.toggle('hidden', !m.condonada); $('#mCondPBox').classList.toggle('hidden', !pend); cambio(); });
   if($('#mCondN')) $('#mCondN').oninput = e => { m.condClientes = e.target.value; cambio(); };
+  if($('#mCondE')) $('#mCondE').oninput = e => { const v = String(e.target.value).trim(); m.condEst = v === '' ? null : Math.max(0, Math.round(+v) || 0); cambio(); };
   document.querySelectorAll('#fm details[data-et]').forEach(d => { if(+d.dataset.et) d.querySelector('summary').insertAdjacentHTML('afterend', '<div class="hint warn hfalta" style="margin-top:0"></div>'); });
   pintaFaltan();
   fo.addEventListener('input', e => { const k = e.target.dataset.m; if(k){ m[k] = e.target.value; cambio(); } });
   activarMat(m, cambio); pintarDanos(m, cambio);
   $('#mCausa').onclick = () => elegirDeLista('Causa del daño', (L.CAUSA||[]).filter(c => !SOLO_OPERACION.includes(canonCausa(c))), m.causa, v => { m.causa = v; $('#mCausa').firstElementChild.textContent = v || 'Toca para buscar'; cambio(); });
-  const etr = () => { const h = +$('#mEtrH').value, mi = +$('#mEtrM').value;
+  const etr = () => { const t = +$('#mEtrD').dataset.min || 0, h = Math.floor(t / 60), mi = t % 60;
     m.etr = [h ? `${h} hr${h > 1 ? 's' : ''}` : '', mi ? `${mi} min` : ''].filter(Boolean).join(' '); $('#mEtrT').textContent = m.etr ? 'En el mensaje: ' + m.etr : 'Elige horas y minutos.'; cambio(); };
-  $('#mEtrH').onchange = etr; $('#mEtrM').onchange = etr;
+  $('#mEtrD').onchange = etr;
   document.querySelectorAll('#mEtrMas [data-etrm]').forEach(b => b.onclick = () => {      // 0.49.3: "actualizar ETR 40 min más"
-    const [h, mi] = leerEtr(m.etr), tot = Math.min(12 * 60 + 55, h * 60 + mi + +b.dataset.etrm), antes = m.etr || '0 min';
-    $('#mEtrH').value = String(Math.floor(tot / 60)); $('#mEtrM').value = String(tot % 60); etr();
+    const [h, mi] = leerEtr(m.etr), tot = Math.min(12 * 60 + 59, h * 60 + mi + +b.dataset.etrm), antes = m.etr || '0 min';
+    const ed = $('#mEtrD'); ed.dataset.min = String(tot); ed.value = fmtDur(tot); etr();
     m.etrHist = [...(m.etrHist || []), {f: ahoraLocal(), q: USER.nombre, t: `ETR +${b.dataset.etrm} min (${antes} → ${m.etr})`}].slice(-20);
     $('#mEtrHist').innerHTML = m.etrHist.slice(-3).map(x => esc(`${fmtLarga(x.f)} · ${x.t}`)).join('<br>'); cambio(); toast('ETR: ' + m.etr, 'ok'); });
   $('#mQrEsc').onclick = () => escanearQR(v => { m.qr = v; $('#mQr').value = v; toast('QR leído: ' + v); cambio(); });
@@ -2776,7 +2886,7 @@ function pantallaMasiva(id){
     const n = +b.dataset.msg, f = faltanM(m, n);
     if(f.length && !(await preguntar(`Faltan datos importantes: ${f.join(', ')}. ¿Armar el mensaje así?`, 'Armar así', 'Completar'))){
       const d = b.closest('details'), k = (FALTAN_M[n].find(([, t]) => t === f[0]) || [])[0];
-      const sel = {causa: '#mCausa', etr: '#mEtrH', mat2: '.matm[data-matn="2"]', tecnicos: '#mTec', llegada: '[data-mfh="llegada"] input', horaFinal: '[data-mfh="horaFinal"] input', coordDanio: '[data-m="coordDanio"]'}[k] || `[data-m="${k}"]`;
+      const sel = {causa: '#mCausa', etr: '#mEtrD', mat2: '.matm[data-matn="2"]', tecnicos: '#mTec', llegada: '[data-mfh="llegada"] input', horaFinal: '[data-mfh="horaFinal"] input', coordDanio: '[data-m="coordDanio"]'}[k] || `[data-m="${k}"]`;
       const i = k && document.querySelector('#fm ' + sel); if(i){ const dd = i.closest('details'); if(dd) dd.open = true; i.scrollIntoView({behavior: 'smooth', block: 'center'}); try{ i.focus({preventScroll: true}); }catch(e){}
         i.classList.add('resalta'); setTimeout(() => i.classList.remove('resalta'), 2500); } return; }
     if(n === 3 && !m.ubicacion && parseCoords(m.coordDanio || '') && !demo() && navigator.onLine){   // falta la dirección: se busca antes de armar el mensaje
@@ -4497,11 +4607,13 @@ async function cargarKmz(file, alCargar){
     const puntos = A.puntos.filter(p => !esGaza(p) && sel.has(p.carpeta || '(sin carpeta)')).map(p => { const r = clusterDe(p.lat, p.lng), {desc, icono, colorIcono, ...q} = p;
       return {...q, ...fichaKmz(p), cluster: r ? r.cluster : ''}; });
     const b = o.querySelector('#kOk'); b.disabled = true; b.textContent = 'Cargando…';
+    const ca = cargaAvance('', {o, cerrar}).paso(0, 0, `Subiendo ${nombre}…`);      // 0.51.13: barra de carga y resumen
     try{
       const j = await apiDoc('cargarCapa', {nombre, tipo: esZip(bytes) ? 'kmz' : 'kml', archivo: bytesAb64(bytes), puntos, rutas: A.rutas});
-      cerrar(); toast(`KMZ cargado: ${j.pendientes} 2N pendientes${j.ligados ? ', ' + j.ligados + ' ya documentados ligados' : ''}`);
-      await bajarDocs(); if(alCargar) alCargar(j.capa); else router();
-    }catch(e){ err.textContent = e.message; b.disabled = false; b.textContent = 'Cargar'; }
+      ca.paso(0, 0, 'Actualizando la documentación…'); await bajarDocs().catch(() => {});
+      ca.fin(`<div class="hint">${esc(nombre)}: <b>${j.pendientes}</b> 2N pendientes${j.ligados ? ` · <b>${j.ligados}</b> ya documentados ligados` : ''} · ${A.rutas.length} rutas</div>`, 'ok', () => { if(alCargar) alCargar(j.capa); else router(); });
+      toast(`KMZ cargado: ${j.pendientes} 2N pendientes${j.ligados ? ', ' + j.ligados + ' ya documentados ligados' : ''}`);
+    }catch(e){ ca.error(); err.textContent = e.message; b.disabled = false; b.textContent = 'Cargar'; }
   };
 }
 function elegirDescarga(){
@@ -4976,7 +5088,7 @@ function pantallaProyecto(id){
     const h = $('#pActaH');
     if(!demo() && !navigator.onLine){ h.className = 'hint warn'; h.textContent = 'Necesitas señal para subir el documento.'; return; }
     if(f.size > 20e6){ h.className = 'hint err'; h.textContent = 'El archivo pesa más de 20 MB.'; return; }
-    h.className = 'hint'; h.textContent = 'Subiendo…';
+    h.className = 'hint'; h.innerHTML = `Subiendo ${esc(f.name)}…<div class="bcarga indet"><i></i></div>`;      // 0.51.13: barra de carga
     try{ const j = await apiProy('adjuntarActa', {proyecto: p.id, nombreProyecto: p.nombre, nombre: f.name, mime: f.type || 'application/octet-stream', archivo: await blobAb64(f)});
       p.actas.push(j.acta); cambio(); subirProy(); pantallaProyecto(id); toast('Documento guardado en Drive'); }
     catch(err){ h.className = 'hint err'; h.textContent = err.message; }
@@ -5978,8 +6090,11 @@ async function cargarRecorrido(file, alCargar){
     b.disabled = true; b.textContent = 'Cargando…';
     const viejo = REC.lista.find(r => r.mes === mes && MAY(r.nombre) === MAY(nombre)), rec = {id: viejo ? viejo.id : uuid(), mes, nombre, brazos, actualizado: new Date().toISOString()};
     if(viejo) rec.brazos.forEach(x => { const y = viejo.brazos.find(z => z.n === x.n); if(y && y.estado === 'CONCLUIDO') Object.assign(x, {estado: y.estado, por: y.por, cuando: y.cuando}); });
-    try{ await apiRec('guardarRecorrido', {recorrido: rec}); REC.lista = REC.lista.filter(r => r.id !== rec.id).concat(rec); guardarRec(); cerrar(); toast('Recorrido cargado'); if(alCargar) alCargar(rec); else router(); }
-    catch(e){ b.disabled = false; b.textContent = 'Cargar recorrido'; o.querySelector('#rcErr').textContent = e.message; } };
+    const ca = cargaAvance('', {o, cerrar}).paso(0, 0, 'Subiendo el recorrido…');      // 0.51.13: barra de carga y resumen
+    try{ await apiRec('guardarRecorrido', {recorrido: rec}); REC.lista = REC.lista.filter(r => r.id !== rec.id).concat(rec); guardarRec();
+      ca.fin(`<div class="hint">${esc(nombre)} (${esc(mes)}): <b>${brazos.length}</b> brazos · Primaria ${km('TRONCAL PRIMARIA')} km · Secundaria ${km('TRONCAL SECUNDARIA')} km</div>`, 'ok', () => { if(alCargar) alCargar(rec); else router(); });
+      toast('Recorrido cargado'); }
+    catch(e){ ca.error(); b.disabled = false; b.textContent = 'Cargar recorrido'; o.querySelector('#rcErr').textContent = e.message; } };
 }
 // 0.49.4: mapa del recorrido (también desde Inicio). Al tocar un brazo: "＋ OT en este brazo" y "Marcar concluido"
 const puedeConcluir = () => esPrev() || mando();
@@ -7671,12 +7786,14 @@ async function importarDfo(archivos){
     `<button class="btn verde" id="diOk">Guardar ${libros.reduce((s, l) => s + l.filas.length, 0)} hilos</button>`);
   v.o.querySelector('#diOk').onclick = async () => {
     const b = v.o.querySelector('#diOk'); b.disabled = true; b.textContent = 'Guardando…';
+    const ca = cargaAvance('', v), hilos = libros.reduce((s, l) => s + l.filas.length, 0); let hechos = 0;      // 0.51.13: barra de carga y resumen
     try{
-      for(const l of libros){ if(!demo()) await api('importarDfo', {sitio: l.sitio, filas: l.filas}); l.filas.forEach(f => { f.subido = f.actualizado; }); }
+      for(const l of libros){ ca.paso(hechos, hilos, `Guardando ${l.sitio}…`); if(!demo() && !l.subido) await api('importarDfo', {sitio: l.sitio, filas: l.filas}); l.subido = true; l.filas.forEach(f => { f.subido = f.actualizado; }); hechos += l.filas.length; }
       DFO.filas = [...DFO.filas.filter(f => !reemp.has(f.sitio)), ...libros.flatMap(l => l.filas)]; dfoIndice(); guardarDfoLocal();
       sessionStorage.setItem('fo.dfoS', libros[0].sitio); sessionStorage.removeItem('fo.dfoH');
-      toast('DFO guardado', 'ok'); v.cerrar(); trasCarga(() => pantallaJumpeos(true));
-    }catch(e){ b.disabled = false; b.textContent = 'Reintentar'; v.o.querySelector('#diErr').textContent = e.message || String(e); }
+      ca.fin(libros.map(l => `<div class="hint">${esc(l.sitio)}: <b>${l.filas.length.toLocaleString('es-MX')}</b> hilos · ${l.filas.filter(f => f.estado === 'ACTIVO').length.toLocaleString('es-MX')} activos</div>`).join(''), 'ok', () => trasCarga(() => pantallaJumpeos(true)));
+      toast('DFO guardado', 'ok');
+    }catch(e){ ca.error(); b.disabled = false; b.textContent = 'Reintentar'; v.o.querySelector('#diErr').textContent = (e.message || String(e)) + (hechos ? ` (ya se guardaron ${libros.filter(l => l.subido).map(l => l.sitio).join(', ')}; al reintentar se sigue con lo que falta)` : ''); }
   };
 }
 // KMZ de QR: cada punto con CODIGO QR, OLT, F/S/P, ubicación, capacidad, nombre SP, registro y tipo
@@ -7716,11 +7833,14 @@ async function importarQr(archivo){
     <div class="hint">Sin F/S/P: ${nuevo.filter(r => !r[2]).length}</div><div class="hint err" id="qiErr"></div></div>`, `<button class="btn verde" id="qiOk">Guardar ${nuevo.length} QR</button>`);
   v.o.querySelector('#qiOk').onclick = async () => {
     const b = v.o.querySelector('#qiOk'); b.disabled = true;
+    const ca = cargaAvance('', v);      // 0.51.13: barra de carga y resumen
     try{ let ver = new Date().toISOString();
       if(!demo()){ const T = 2500, partes = Math.ceil(nuevo.length / T);
-        for(let i = 0; i < partes; i++){ b.textContent = `Guardando ${i + 1} de ${partes}…`; const r = await api('importarQr', {filas: nuevo.slice(i * T, (i + 1) * T), parte: i, partes}); if(r.qrVer) ver = r.qrVer; } }
-      DFO.qr = nuevo; DFO.qrVer = ver; dfoIndice(); guardarDfoLocal(); toast('QR guardados', 'ok'); v.cerrar(); trasCarga(() => pantallaJumpeos(true));
-    }catch(e){ b.disabled = false; b.textContent = 'Reintentar'; v.o.querySelector('#qiErr').textContent = e.message || String(e); }
+        for(let i = 0; i < partes; i++){ ca.paso(i * T, nuevo.length, 'Guardando QR…'); const r = await api('importarQr', {filas: nuevo.slice(i * T, (i + 1) * T), parte: i, partes}); if(r.qrVer) ver = r.qrVer; } }
+      DFO.qr = nuevo; DFO.qrVer = ver; dfoIndice(); guardarDfoLocal();
+      ca.fin(`<div class="hint">QR guardados: <b>${nuevo.length.toLocaleString('es-MX')}</b>${qrViejo.length ? ` · ${altas} nuevos · ${bajas} se quitaron · ${mov.length} cambiaron de F/S/P` : ''}</div>`, 'ok', () => trasCarga(() => pantallaJumpeos(true)));
+      toast('QR guardados', 'ok');
+    }catch(e){ ca.error(); b.disabled = false; b.textContent = 'Reintentar'; v.o.querySelector('#qiErr').textContent = e.message || String(e); }
   };
 }
 
@@ -8539,7 +8659,9 @@ function tgSitios(nv){
         const x = m[s] = m[s] || {sitio: s, cms: '', olts: []}; if(ix('CMS') >= 0 && r[ix('CMS')] != null && r[ix('CMS')] !== '') x.cms = String(r[ix('CMS')]).trim(); if(o && !x.olts.includes(o)) x.olts.push(o); });
       const lst = Object.values(m).map(x => { const y = TG.sitios.find(s => MAY(s.sitio) === x.sitio); return y ? {...y, cms: x.cms || y.cms, olts: [...new Set([...(y.olts || []), ...x.olts])]} : {id: uuid(), ...x}; });
       if(!lst.length) throw new Error('No encontré sitios en el Excel.');
-      tgGuardar('sitios', lst); toast(`${lst.length} sitio(s) cargado(s)`, 'ok'); pantallaTengiga(true); }
+      const ca = cargaAvance('Sitios TENGIGA').paso(0, 0, 'Guardando los sitios…'); tgGuardar('sitios', lst);      // 0.51.13: barra de carga y resumen
+      ca.fin(`<div class="hint">Sitios: <b>${lst.length}</b> · ${lst.reduce((n, x) => n + (x.olts || []).length, 0)} OLT</div><div class="hint">Se suben al Sheets en segundo plano.</div>`, 'ok', () => pantallaTengiga(true));
+      toast(`${lst.length} sitio(s) cargado(s)`, 'ok'); }
     catch(er){ toast(er.message || String(er), 'err'); } };
 }
 function editarSitioTG(s){
@@ -8594,7 +8716,10 @@ async function cargarHistorialTG(f){
     const disp = gs.filter(g => !h.cambios.some(c => c.serie === g.serie)).length, cuenta = e => cs.filter(c => c.estado === e).length;
     if(!cs.length && !gs.length) return toast('Ese historial ya está cargado.', 'warn');
     if(!(await preguntar(`Se cargan ${gs.length} GBIC (${disp} disponibles) y ${cs.length} cambios: ${cuenta('PORTAL')} en portal por regresar (última reserva, llegada ${h.ultimo || '—'}) y ${cuenta('REGRESADO')} regresados. ${cs.filter(c => c.incompleto).length} quedan con datos incompletos para completarlos después. ¿Cargar?`, 'Cargar historial'))) return;
-    tgGuardar('gbics', gs); tgGuardar('cambios', cs); toast('Historial cargado', 'ok'); trasCarga(() => pantallaTengiga(true));
+    const ca = cargaAvance('Historial TENGIGA').paso(0, 0, 'Guardando el historial…');      // 0.51.13: barra de carga y resumen
+    tgGuardar('gbics', gs); tgGuardar('cambios', cs);
+    ca.fin(`<div class="hint">GBIC: <b>${gs.length}</b> (${disp} disponibles) · Cambios: <b>${cs.length}</b> (${cuenta('PORTAL')} en portal, ${cuenta('REGRESADO')} regresados)</div><div class="hint">Se suben al Sheets en segundo plano; si no hay señal, se suben solos al reconectar.</div>`, 'ok', () => trasCarga(() => pantallaTengiga(true)));
+    toast('Historial cargado', 'ok');
   }catch(e){ toast(e.message || String(e), 'err'); }
 }
 /* ===== Catálogos (administrador e ingeniero de red) =====
@@ -8760,11 +8885,14 @@ function editarCoberturas(){
   o.querySelector('#cbG').onclick = async () => {
     if(!zonas) return; if(!demo() && !navigator.onLine) return o.querySelector('#cbErr').textContent = 'Necesitas señal para guardar.';
     const lista = zonas.map(({zona, cluster, p}) => ({zona, cluster, p})), b = o.querySelector('#cbG'); b.disabled = true; b.textContent = 'Guardando…';
+    const ca = cargaAvance('', {o, cerrar}).paso(0, 0, 'Guardando las coberturas…');      // 0.51.13: barra de carga y resumen
     try{
       let version = new Date().toISOString().slice(0, 16).replace('T', ' ');
       if(!demo() && !esDemoUser()){ const kmz = archivo.bytes.length < 4e6 ? await blobAb64(new Blob([archivo.bytes])) : ''; const j = await api('guardarCoberturas', {zonas: lista, nombre: archivo.nombre, kmz}); version = j.version; }
-      LS.set('coberturas', {version, zonas: lista}); CLUSTERS_GEO = lista; cerrar(); toast(`Coberturas guardadas: ${lista.length} zonas`); router();
-    }catch(e){ b.disabled = false; b.textContent = 'Guardar coberturas'; o.querySelector('#cbErr').textContent = e.message; }
+      LS.set('coberturas', {version, zonas: lista}); CLUSTERS_GEO = lista;
+      ca.fin(`<div class="hint">Coberturas guardadas: <b>${lista.length}</b> zonas · ${new Set(lista.map(z => z.cluster)).size} clusters</div>`, 'ok', () => router());
+      toast(`Coberturas guardadas: ${lista.length} zonas`);
+    }catch(e){ ca.error(); b.disabled = false; b.textContent = 'Guardar coberturas'; o.querySelector('#cbErr').textContent = e.message; }
   };
 }
 
@@ -9687,9 +9815,14 @@ async function importarControlRfc(file){
       <div class="hint">${['EJECUTADA', 'PROGRAMADA', 'SOLICITADA', 'CANCELADA'].map(k => `${RFC_EST[k][0]}: ${nuevas.filter(x => x.estado === k).length}`).join(' · ')}</div>`;
     let pie = o.querySelector('.mpie'); if(!pie){ pie = document.createElement('div'); pie.className = 'mpie'; o.appendChild(pie); }
     pie.innerHTML = `<button class="btn" id="riOk" ${nuevas.length ? '' : 'disabled'}>Importar ${nuevas.length}</button>`;
-    pie.querySelector('#riOk').onclick = async () => { pie.querySelector('#riOk').disabled = true; let g = 0;
-      try{ for(let i = 0; i < nuevas.length; i += 200){ const j = await apiRfc('importarRfc', {lista: nuevas.slice(i, i + 200)}); g += j.guardadas || 0; } cerrar(); toast(`${g} RFC importadas`, 'ok'); RFCS.t = ''; await bajarRfc(); trasCarga(() => pantallaRfc(true)); }
-      catch(e){ toast(e.message, 'warn'); pie.querySelector('#riOk').disabled = false; } };
+    pie.querySelector('#riOk').onclick = async () => { pie.querySelector('#riOk').disabled = true; let g = 0, h = 0;      // 0.51.13: barra de carga y resumen
+      const ca = cargaAvance('', {o, cerrar}), tot = nuevas.length, n0 = x => x.toLocaleString('es-MX'), ver = () => trasCarga(() => pantallaRfc(true));
+      try{ for(let i = 0; i < tot; i += 200){ ca.paso(h, tot, 'Subiendo RFC…'); const l = nuevas.slice(i, i + 200), j = await apiRfc('importarRfc', {lista: l}); g += j.guardadas || 0; h += l.length; }
+        ca.paso(tot, tot, 'Actualizando la lista…'); RFCS.t = ''; await bajarRfc().catch(() => {});
+        ca.fin(`<div class="hint">Importadas: <b>${n0(g)}</b>${tot - g ? ` · Ya estaban en el servidor: <b>${n0(tot - g)}</b>` : ''}</div>`, 'ok', ver); toast(`${g} RFC importadas`, 'ok'); }
+      catch(e){ if(!h){ ca.error(); toast(e.message, 'warn'); pie.querySelector('#riOk').disabled = false; return; }
+        RFCS.t = ''; bajarRfc().catch(() => {});
+        ca.fin(`<div class="hint">Subidas: <b>${n0(h)}</b> de ${n0(tot)} · Faltan: <b>${n0(tot - h)}</b></div><div class="hint warn">${esc(e.message)} Vuelve a importar el mismo Excel: las que ya están se saltan.</div>`, 'warn', ver); } };
   }catch(e){ o.querySelector('.mbody').innerHTML = `<div class="hint err">${esc(e.message)}</div>`; }
 }
 /* ===== 0.50.1 · "⬇️ Formato" de cada importador: encabezados exactos + 1 renglón de ejemplo inventado + hoja LÉEME (para otros distritos) ===== */
@@ -10080,7 +10213,7 @@ async function excelCompleto(desde, hasta){
   }catch(e){ o.querySelector('.mbody').innerHTML = `<div class="hint err">${esc(e.message)}</div>`; }
 }
 async function cargarIdsBrazos(r, file){
-  if(!r) return;
+  if(!r) return; let ca = null;
   try{
     const filas = await leerXlsx(new Uint8Array(await file.arrayBuffer())), ic = filas.findIndex(f => f.some(v => MAY(v).trim() === 'BRAZO'));
     if(ic < 0) throw new Error('No encontré la columna BRAZO en el Excel.');
@@ -10091,14 +10224,16 @@ async function cargarIdsBrazos(r, file){
     const enRec = new Set(r.brazos.map(b => normBrazo(b.n))), faltan = orden.filter(k => !enRec.has(k)).map(k => ids[k].n), sinId = r.brazos.filter(b => !ids[normBrazo(b.n)]).map(b => b.n);
     const ok = await preguntar(`${orden.length - faltan.length} de ${r.brazos.length} brazos del recorrido tienen ID en el Excel.${faltan.length ? `\n\nEn el Excel pero no en el recorrido: ${faltan.slice(0, 12).join(', ')}${faltan.length > 12 ? '…' : ''}` : ''}${sinId.length ? `\n\nSin ID: ${sinId.slice(0, 12).join(', ')}${sinId.length > 12 ? '…' : ''}` : ''}\n\n¿Guardar los ID?`, 'Guardar');
     if(!ok) return;
-    let x;
+    let x; ca = cargaAvance('ID de brazos').paso(0, 0, 'Guardando los ID de brazos…');      // 0.51.13: barra de carga y resumen
     if(demo() || esDemoUser()){ const tiene = new Set(r.brazos.map(b => normBrazo(b.n)));
       x = {...r, brazos: r.brazos.map(b => { const d = ids[normBrazo(b.n)]; return d ? {...b, gid: d.gid, med: d.med === '' ? b.med : d.med} : b; }), orden, actualizado: new Date().toISOString(),
         extra: Object.keys(ids).filter(k => !tiene.has(k)).map(k => ({n: ids[k].n, gid: ids[k].gid, med: ids[k].med, troncal: ids[k].troncal}))};
       const s = LS.get('demoRec', {}); s[x.id] = x; LS.set('demoRec', s); }
     else x = (await api('idsRecorrido', {id: r.id, ids, orden})).recorrido;
-    REC.lista = REC.lista.map(y => y.id === x.id ? x : y); guardarRec(); toast('ID de brazos guardados'); router();
-  }catch(e){ toast(e.message); }
+    REC.lista = REC.lista.map(y => y.id === x.id ? x : y); guardarRec();
+    ca.fin(`<div class="hint">Brazos con ID: <b>${orden.length - faltan.length}</b> de ${r.brazos.length}${sinId.length ? ` · Sin ID: ${sinId.length}` : ''}${faltan.length ? ` · En el Excel pero no en el recorrido: ${faltan.length}` : ''}</div>`, 'ok', () => router());
+    toast('ID de brazos guardados');
+  }catch(e){ if(ca) ca.fin(`<div class="hint err">${esc(e.message)}</div>`, 'err'); else toast(e.message); }
 }
 const troncalCorta = b => /PRIMARIA/.test(b.t) ? 'PRIMARIA' : 'SECUNDARIA';
 function quienConcluyo(b){                // USUARIO de la plataforma de quien marcó el brazo (o de los técnicos de esa cuadrilla)
@@ -11718,15 +11853,16 @@ function activarTablero(){
      Con pointer events: funciona igual con ratón y con el dedo. */
   const marcas = ['destino', 'd-izq', 'd-der', 'd-arr', 'd-aba'], limpiar = () => d.querySelectorAll('.panel').forEach(x => x.classList.remove(...marcas));
   d.querySelectorAll('.asa').forEach(a => a.addEventListener('pointerdown', e => { if(e.button > 0) return; e.preventDefault();
-    arr = {p: a.closest('.panel'), id: e.pointerId, dest: null, antes: false}; arr.p.classList.add('arrastrando'); try{ a.setPointerCapture(e.pointerId); }catch(x){} }));
+    arr = {p: a.closest('.panel'), id: e.pointerId, dest: null}; arr.p.classList.add('arrastrando'); try{ a.setPointerCapture(e.pointerId); }catch(x){} }));
   const mover = e => { if(!arr || e.pointerId !== arr.id) return; e.preventDefault();
     const bajo = document.elementFromPoint(e.clientX, e.clientY), p = bajo && bajo.closest && bajo.closest('#dash .panel'); limpiar();
-    if(p && p !== arr.p){ const r = p.getBoundingClientRect(), ancho = r.width > d.clientWidth * .8, antes = ancho ? e.clientY < r.top + r.height / 2 : e.clientX < r.left + r.width / 2;
-      arr.dest = p; arr.antes = antes; p.classList.add(ancho ? (antes ? 'd-arr' : 'd-aba') : (antes ? 'd-izq' : 'd-der')); }
+    // 0.51.13: se marca el panel completo; al soltar, los dos paneles se intercambian de lugar
+    if(p && p !== arr.p){ arr.dest = p; p.classList.add('destino'); }
     else arr.dest = null;
     const v = e.clientY < 60 ? -14 : e.clientY > innerHeight - 60 ? 14 : 0; if(v) window.scrollBy(0, v); };
-  const fin = e => { if(!arr || (e && e.pointerId !== arr.id)) return; const {p, dest, antes} = arr; arr = null; p.classList.remove('arrastrando'); limpiar();
-    if(!dest || !e || e.type !== 'pointerup') return; if(antes) dest.before(p); else dest.after(p);
+  const fin = e => { if(!arr || (e && e.pointerId !== arr.id)) return; const {p, dest} = arr; arr = null; p.classList.remove('arrastrando'); limpiar();
+    if(!dest || !e || e.type !== 'pointerup') return;
+    const hueco = document.createElement('span'); p.replaceWith(hueco); dest.replaceWith(p); hueco.replaceWith(dest);      // intercambio
     const {orden} = ordenTablero(), vistos = [...d.querySelectorAll('.panel')].map(x => x.dataset.p);
     guardarOrden(vistos.concat(orden.filter(k => !vistos.includes(k)))); };
   if(activarTablero.quitar) activarTablero.quitar();          // un solo juego de escuchas aunque el tablero se redibuje
