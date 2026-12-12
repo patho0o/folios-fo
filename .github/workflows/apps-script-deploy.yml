@@ -1,0 +1,65 @@
+# Publica el código de apps-script/ en el proyecto de Apps Script de NODO
+# y actualiza la misma implementación web (la URL de la app no cambia).
+# Se lanza solo al subir cambios a main en apps-script/ o .clasp.json,
+# o a mano desde la pestaña Actions ("Run workflow").
+name: Publicar NODO en Apps Script
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps-script/**'
+      - '.clasp.json'
+  workflow_dispatch:
+
+concurrency:
+  group: apps-script-deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  CLASP_VERSION: 3.4.1
+  # ID de la implementación web de NODO (va en la URL de la app; no es secreto).
+  DEPLOYMENT_ID: AKfycbzI9uNq8muKRdLWnrY6StHGs8bfSvacPbXsOTxjHJPNpU4ZHK_CaRrfD4PDAmNcbt-kHQ
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Instalar clasp
+        run: npm install -g "@google/clasp@${CLASP_VERSION}"
+
+      - name: Escribir credenciales de clasp
+        env:
+          CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
+        run: |
+          if [ -z "$CLASPRC_JSON" ]; then
+            echo "::error::Falta el secreto CLASPRC_JSON en Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+          umask 077
+          printf '%s' "$CLASPRC_JSON" > "$HOME/.clasprc.json"
+          if ! jq -e . "$HOME/.clasprc.json" > /dev/null 2>&1; then
+            echo "::error::El secreto CLASPRC_JSON no es un JSON válido. Copia de nuevo el contenido completo de .clasprc.json."
+            exit 1
+          fi
+
+      - name: Subir código (clasp push)
+        run: clasp push --force
+
+      - name: Actualizar la implementación web
+        run: |
+          SHORT_SHA="${GITHUB_SHA::7}"
+          clasp update-deployment "$DEPLOYMENT_ID" --description "GitHub ${SHORT_SHA}"
+
+      - name: Borrar credenciales
+        if: always()
+        run: rm -f "$HOME/.clasprc.json"
