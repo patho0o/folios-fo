@@ -1,5 +1,5 @@
 /**
- * NODO (folios FO) · servidor en Apps Script                            versión 0.51.13
+ * NODO (folios FO) · servidor en Apps Script                            versión 0.51.14
  * Pega este archivo en el Apps Script del Sheets (Extensiones > Apps Script).
  * La app web manda aquí los folios y este código los escribe en "Hoja 1".
  *
@@ -50,6 +50,7 @@ const PERMISOS = [   // [clave, grupo, nombre, opciones (el índice es el nivel)
   ['detAdm', 'Despacho', 'Semáforo e importar (detenciones y RFC)', ['No', 'Sí']],   // 0.50.1
   ['cli', 'Despacho', 'Datos del cliente (nombre y teléfono)', ['No', 'Sí']],         // 0.50.1: solo despacho, ing. de red y administrador
   ['rfc', 'Despacho', 'RFC (ventanas de mantenimiento)', ['No', 'Ver', 'Asignar cuadrilla', 'Capturar']],
+  ['ubi', 'Despacho', 'Ubicar falla y reincidencias', ['No', 'Ver', 'Cargar archivos']],   // 0.51.14
   ['sal1n', 'Documentación', 'Salidas del 1N', ['No', 'Ver', 'Validar']],
   ['infGer', 'Reportes', 'Informe del gerente', ['No', 'Lo publicado (gerencia)', 'Revisar y publicar']],   // 0.51.7: 1 = gerencia, 2 = administrador
   ['cat', 'Campo', 'Catálogos', ['No', 'Sí']],
@@ -65,14 +66,14 @@ const PERM_MAX = PERMISOS.reduce((o, p) => (o[p[0]] = p[3].length - 1, o), {});
 const PLANTILLAS = {   // lo que cada rol hacía en la 0.46.1 (y lo que confirmó Patho el 29 nov 2026); 0.47.1: Mapa solo admin y sup. interno; 0.47.2: sup. interno edita masivas; 0.47.3: coordinador sin documentación ni proyectos; 0.48.0: TENGIGA (coordinador stock y portal, ing. de red OT/OS)
   ADMIN: PERM_MAX,
   SUPINT: { folVer: 1, folCap: 1, folCor: 2, folBor: 0, folXls: 1, mas: 2, mdr: 1, masCond: 1, masPau: 1, docCap: 1, docVer: 2, docEdit: 1, proy: 3, prevVer: 3, prevCap: 2,
-    idrVer: 1, idrCap: 2, inv: 3, semanal: 1, repCoord: 2, lev: 1, jump: 2, cat: 1, tablero: 1, usr: 1, usrPerm: 1, mapa: 1, det: 1, rfc: 1, sal1n: 1 },
+    idrVer: 1, idrCap: 2, inv: 3, semanal: 1, repCoord: 2, lev: 1, jump: 2, cat: 1, tablero: 1, usr: 1, usrPerm: 1, mapa: 1, det: 1, rfc: 1, sal1n: 1, ubi: 2 },
   SUPERVISOR: { folVer: 1, folCap: 1, folCor: 1, folXls: 1, docCap: 1, prevVer: 2, idrVer: 1, inv: 3, semanal: 1, tablero: 1, rfc: 2 },   // 0.50.0: sup. GTB asigna la cuadrilla de las RFC   // 0.48.6: sin jumpeos (se le manda la info)
-  INGRED: { folVer: 1, folXls: 1, mas: 1, mdr: 1, masPau: 1, docCap: 1, docVer: 2, docEdit: 1, proy: 3, prevVer: 3, idrVer: 1, inv: 2, semanal: 1, repCoord: 2, jump: 2, cat: 1, tablero: 1, tg: 2, det: 2, rfc: 3, sal1n: 2, detAdm: 1, cli: 1, usrDesp: 1 },   // 0.51.6: administra los usuarios de despacho
+  INGRED: { folVer: 1, folXls: 1, mas: 1, mdr: 1, masPau: 1, docCap: 1, docVer: 2, docEdit: 1, proy: 3, prevVer: 3, idrVer: 1, inv: 2, semanal: 1, repCoord: 2, jump: 2, cat: 1, tablero: 1, tg: 2, det: 2, rfc: 3, sal1n: 2, detAdm: 1, cli: 1, usrDesp: 1, ubi: 2 },   // 0.51.6: administra los usuarios de despacho
   // 0.50.0: despacho (oficina, todo el distrito, abajo de ing. de red): detenciones, RFC, salidas del 1N y seguimiento de masivas
-  DESPACHO: { folVer: 0, mas: 1, mdr: 1, masPau: 1, docVer: 1, prevVer: 1, idrVer: 1, jump: 1, tg: 2, tablero: 1, det: 2, rfc: 3, sal1n: 2, cli: 1, desc: 0 },   // 0.50.1: sin descargas ni compartir (salvo mensaje al cliente y RFC)
+  DESPACHO: { folVer: 0, mas: 1, mdr: 1, masPau: 1, docVer: 1, prevVer: 1, idrVer: 1, jump: 1, tg: 2, tablero: 1, det: 2, rfc: 3, sal1n: 2, cli: 1, desc: 0, ubi: 1 },   // 0.50.1: sin descargas ni compartir (salvo mensaje al cliente y RFC)
   // 0.51.7: gerencia (escritorio, solo lectura, todo el distrito): masivas para ver, MDR e informe del gerente con lo publicado
-  GERENCIA: { mas: 1, mdr: 1, infGer: 1, tablero: 1, desc: 0 },
-  COORD: { folVer: 1, folXls: 1, mdr: 1, prevVer: 3, idrVer: 1, inv: 2, semanal: 1, repCoord: 2, tablero: 1, tg: 3, det: 1, detAdm: 1, rfc: 1 },   // 0.50.1: detenciones ver + semáforo e importar
+  GERENCIA: { mas: 1, mdr: 1, infGer: 1, tablero: 1, desc: 0, ubi: 1 },
+  COORD: { folVer: 1, folXls: 1, mdr: 1, prevVer: 3, idrVer: 1, inv: 2, semanal: 1, repCoord: 2, tablero: 1, tg: 3, det: 1, detAdm: 1, rfc: 1, ubi: 1 },   // 0.50.1: detenciones ver + semáforo e importar
   TECNICO: { folCap: 1, folCor: 1, docCap: 1, idrCap: 1, inv: 1, rfc: 1 },   // 0.50.0: la cuadrilla ve las RFC que le asignaron
   AUXILIAR: { folCap: 1, folCor: 1, docCap: 1, idrCap: 1, inv: 1, rfc: 1 },
   EXTERNO: { docCap: 1 },
@@ -289,7 +290,7 @@ function doGet() {
 }
 
 // 0.51.7: gerencia es solo de consulta (lista cerrada de acciones); despacho y gerencia no tocan folios
-const ACCIONES_GERENCIA = ['config', 'registrar', 'privacidad', 'prefs', 'guardarPrefs', 'guardarReporte', 'cambiarPin', 'mdr', 'masivas', 'coberturas', 'infGer'];
+const ACCIONES_GERENCIA = ['config', 'registrar', 'privacidad', 'prefs', 'guardarPrefs', 'guardarReporte', 'cambiarPin', 'mdr', 'masivas', 'coberturas', 'infGer', 'reincidencias', 'cuentasQrInfo', 'cuentasQrBuscar'];   // 0.51.14: + ubicar falla y reincidencias (solo consulta)
 const ACCIONES_FOLIOS = ['folios', 'guardarFolio', 'foliosRango', 'borrarFolio', 'solicitarBorrado', 'masivaParaFolio'];
 let TOKEN_NUEVO_ = null;                   // llave renovada que viaja en la respuesta
 function doPost(e) {
@@ -324,6 +325,7 @@ function doPost(e) {
     if (req.accion === 'guardarIncidencia') { exige_(user, 'proy', 3, 'Tu usuario no puede modificar proyectos.'); return json_(guardarIncidencia_(req.incidencia || {}, req.foto, req.fotoCorr)); }
     if (req.accion === 'fotosInc') { exige_(user, 'proy', 1, 'Tu usuario no tiene acceso a proyectos.'); return json_({ ok: true, fotos: (req.ids || []).slice(0, 60).map(id => ({ id: id, b64: esArchivoNodo_(id) ? b64DeArchivo_(id) : '' })) }); }
     if (req.accion === 'adjuntarActa') { exige_(user, 'proy', 3, 'Tu usuario no puede modificar proyectos.'); return json_(adjuntarActa_(req)); }
+    if (req.accion === 'condMarcar') { exige_(user, 'masCond', 1, 'Solo el supervisor interno y el administrador deciden las posibles condonadas.'); return json_(condMarcar_(req, user)); }   // 0.51.14
     if (req.accion === 'condonacionReal') { exige_(user, 'masCond', 1, 'Solo el supervisor interno y el administrador capturan condonados.'); return json_(condonacionReal_(req, user)); }   // 0.51.13
     if (req.accion === 'mdr') { exige_(user, 'mdr', 1, 'Tu usuario no ve el MDR.'); return json_(mdr_(String(req.anio || ''), user)); }
     if (req.accion === 'importarMasivas') { exige_(user, 'masAdm', 1, 'Solo el administrador puede hacer esto.'); return json_(importarMasivas_(req.masivas || [])); }
@@ -350,6 +352,11 @@ function doPost(e) {
     if (req.accion === 'guardarDfo') return json_(guardarDfo_(user, req));
     if (req.accion === 'importarDfo') return json_(importarDfo_(user, req));
     if (req.accion === 'importarQr') return json_(importarQr_(user, req));
+    if (req.accion === 'cuentasQrSubir') { exige_(user, 'ubi', 2, 'Tu usuario no carga el archivo de cuentas.'); return json_(cuentasQrSubir_(user, req)); }   // 0.51.14
+    if (req.accion === 'cuentasQrBuscar') { exige_(user, 'ubi', 1, 'Tu usuario no usa Ubicar falla.'); return json_(cuentasQrBuscar_(req)); }          // 0.51.14
+    if (req.accion === 'cuentasQrInfo') { exige_(user, 'ubi', 1, 'Tu usuario no usa Ubicar falla.'); return json_(cuentasQrInfo_()); }                // 0.51.14
+    if (req.accion === 'soportesSubir') { exige_(user, 'ubi', 2, 'Tu usuario no carga soportes.'); return json_(soportesSubir_(user, req)); }         // 0.51.14
+    if (req.accion === 'reincidencias') { exige_(user, 'ubi', 1, 'Tu usuario no ve reincidencias.'); return json_(reincidencias_(req)); }             // 0.51.14
     if (req.accion === 'colonias') return json_(colonias_(user));
     if (req.accion === 'guardarTengiga') return json_(guardarTengiga_(user, req));
     if (req.accion === 'tgAplicarCliente') return json_(tgAplicarCliente_(user, req));      // 0.51.2
@@ -1473,7 +1480,7 @@ function guardarIdr_(user, i, foto) {
 }
 // Reemplaza una lista de la hoja LISTAS (ej. INC_PREV: incidencias de preventivo) desde la app
 /* ---------- Catálogos: el administrador y el ingeniero de red los editan desde la app ---------- */
-const LISTAS_EDITABLES = ['FALLA', 'CAUSA', 'TIPO_MANT', 'PROVEEDOR', 'SUPERVISOR', 'POTENCIA', 'INC_PREV', 'IDR_TIPOS', 'INC_PROY', 'META_MDR', 'TOPE_MAT'];
+const LISTAS_EDITABLES = ['FALLA', 'CAUSA', 'TIPO_MANT', 'PROVEEDOR', 'SUPERVISOR', 'POTENCIA', 'INC_PREV', 'IDR_TIPOS', 'INC_PROY', 'META_MDR', 'TOPE_MAT', 'COND_CAUSAS', 'COND_PCT', 'UBI_UMBRAL'];   // 0.51.14: causas condonables, % máximo y alarmas para masiva
 const puedeCatalogo_ = u => puede_(u, 'cat', 1);
 function exigeCatalogo_(u) { if (!puedeCatalogo_(u)) throw new Error('Solo el administrador o el ingeniero de red editan catálogos.'); }
 function causasGtb_() {                    // CAUSA_GTB en LISTAS: "CAUSA|NOMBRE EN EL CATÁLOGO DE GTB"
@@ -1827,7 +1834,7 @@ function faltanCierre_(m) {                 // los mismos que la app (faltanCier
   const t = k => String(m[k] == null ? '' : m[k]).trim(), f = [];
   const cli = (Number(m.clientesTP) || 0) + (Number(m.clientesEnlace) || 0) + (Number(m.clientesTFE) || 0);
   if (!(cli > 0)) f.push('Clientes afectados');
-  if (!m.condonada && !m.condRev && !m.condPend) f.push('Condonados (sí o no)');   // 0.51.13: "Pendiente (fin de mes)" también cuenta
+  // 0.51.14: los condonados ya no son requisito para cerrar (se deciden en Meta de masivas → Posibles condonadas)
   if (!t('causa')) f.push('Causa del daño');
   if (!completa_(m.llegada)) f.push('Hora de llegada');
   if (!completa_(m.horaFinal)) f.push('Hora final de reparación');
@@ -1836,6 +1843,17 @@ function faltanCierre_(m) {                 // los mismos que la app (faltanCier
   if (!t('ot') && !t('folio') && !(m.folios || []).some(x => x && String(x.folio || '').trim())) f.push('OT o SD/OS');
   if (!t('coordDanio')) f.push('Coordenadas del daño');
   return f;
+}
+// 0.51.14: seguimiento de la masiva con los pegados del gestor. Solo llaves OLT|F/S/P|ONUID (o P = puerto entero), tipo, hora y conteos:
+// sin cuentas ni nombres. Despacho e ing. de red (Ubicar falla) también lo actualizan aunque solo registren pausas.
+function limpiaUbi_(u) {
+  if (!u || typeof u !== 'object') return undefined;
+  const t = (v, n) => String(v == null ? '' : v).slice(0, n), fila = (r, n) => Array.isArray(r) ? r.slice(0, n).map((v, i) => i === 4 ? (v ? 1 : 0) : t(v, 60)) : null;
+  const base = (Array.isArray(u.base) ? u.base : []).slice(0, 2000).map(r => fila(r, 4)).filter(r => r && /^[\w.\-/]{1,40}\|\d{1,2}\/\d{1,2}\/\d{1,3}\|(P|\d{1,4})$/.test(r[0]));
+  const lev = {}; Object.keys(u.lev || {}).slice(0, 2000).forEach(k => { if (/^[\w.\-/]{1,40}\|[\d/]{5,10}\|(P|\d{1,4})$/.test(k)) lev[k] = t(u.lev[k], 16); });
+  const nuevas = (Array.isArray(u.nuevas) ? u.nuevas : []).slice(0, 500).map(r => fila(r, 5)).filter(r => r && /^[\w.\-/]{1,40}\|[\d/]{5,10}\|(P|\d{1,4})$/.test(r[0]));
+  const pegados = (Array.isArray(u.pegados) ? u.pegados : []).slice(-60).map(p => ({ f: t(p && p.f, 16), act: Number(p && p.act) || 0, lev: Number(p && p.lev) || 0, nue: Number(p && p.nue) || 0 }));
+  return { base: base, lev: lev, nuevas: nuevas, pegados: pegados };
 }
 function guardarMasiva_(m, user, opc) {
   if (!m || !/^[\w-]{6,60}$/.test(String(m.id || ''))) throw new Error('Masiva incompleta');
@@ -1858,6 +1876,7 @@ function guardarMasiva_(m, user, opc) {
         por: detTxt_((p && p.por) || (antP[p && p.id] ? antP[p.id].por || '' : user.nombre), 60) })).filter(p => p.ini);
       if (ps.some(p => !p.motivo)) throw new Error('Cada pausa necesita su motivo.');
       const nuevo = Object.assign({}, ant, { pausas: ps, pausaIni: detTxt_(m.pausaIni, 16), pausaFin: detTxt_(m.pausaFin, 16), motivoPausa: detTxt_(m.motivoPausa, 300), actualizado: String(m.actualizado || new Date().toISOString()) });
+      if (m.ubi && ant.ubi && puede_(user, 'ubi', 1)) nuevo.ubi = limpiaUbi_(m.ubi);   // 0.51.14: seguimiento con pegados del gestor
       m = nuevo;
     } else if (ant) {                       // lo que ya estaba guardado no se borra porque otro teléfono lo mande vacío (ej. coordenadas)
       Object.keys(ant).forEach(k => { if (typeof ant[k] === 'string' && ant[k] && (m[k] === undefined || m[k] === '') && !/^pausa|^motivoPausa$/.test(k)) m[k] = ant[k]; });
@@ -1889,6 +1908,8 @@ function guardarMasiva_(m, user, opc) {
         try { hoja_('LOG_CAMBIOS').appendRow(seguro_([new Date(), m.id, String(m.folio || ''), user.nombre || '', 'MASIVA CERRADA CON FALTANTES', '', f.join(', '), mot])); } catch (e) {}
       } else { delete m.motivoCierre; delete m.cierreForzado; }
     }
+    if (m.ubi) m.ubi = limpiaUbi_(m.ubi);
+    ['alarma', 'generada'].forEach(k => { if (m[k] != null) m[k] = detTxt_(m[k], 16); });
     const fila_ = [m.id, String(m.folio || ''), m.estado || 'ABIERTA', String(m.asignacion || '').replace('T', ' '), m.olt || '', m.cluster || '',
                    (m.tecnicos || []).join(', '), String(m.actualizado || ''), JSON.stringify(m), m.clusterExacto || ''];
     // 0.50.0: ASIGNACION como texto (si Sheets la vuelve fecha, el MDR del año no la encontraba)
@@ -2230,7 +2251,7 @@ function json_(o) {
  *  · Bitácora en la hoja SEGURIDAD, avisos por Telegram y resumen diario.
  *  · Todo lo que se escribe en las hojas pasa por celda_() para que nadie pueda meter fórmulas.
  * ===================================================================================== */
-const VERSION_SERVIDOR = '0.51.13';   // 0.51.10: versión de este Code.gs (súbela en cada entrega que cambie Code.gs)
+const VERSION_SERVIDOR = '0.51.14';   // 0.51.10: versión de este Code.gs (súbela en cada entrega que cambie Code.gs)
 const VERSION_MINIMA = '0.51.7';   // 0.51.7: gerencia y despacho sin folios; 0.51.5: los teléfonos con versiones anteriores tienen que actualizar antes de enviar                // la app más vieja que se acepta
 const ROLES_2PASOS = ['ADMIN', 'INGRED', 'COORD', 'DESPACHO', 'SUPINT', 'GERENCIA'];   // 0.51.5: también el supervisor interno (PIN de 6 y autenticador)
 const ROLES_OFICINA_SES = ['ADMIN', 'INGRED', 'COORD', 'DESPACHO', 'GERENCIA'];          // sesión corta (7 días) y aviso de entrada nocturna
@@ -2967,6 +2988,28 @@ function condonacionReal_(req, user) {
     return { ok: true, masiva: masivaPara_(user, m) };
   } finally { lock.releaseLock(); }
 }
+// 0.51.14 · Posibles condonadas: NODO propone por causa; aquí se marca "posible" (queda pendiente para capturar lo real a fin de mes) o "descartar"
+function condMarcar_(req, user) {
+  const id = String(req.id || ''); if (!/^[\w-]{6,60}$/.test(id)) throw new Error('Masiva inválida.');
+  const que = String(req.que || ''); if (['POSIBLE', 'DESCARTAR', 'QUITAR'].indexOf(que) < 0) throw new Error('Opción inválida.');
+  const lock = candado_();
+  try {
+    const h = hojaMasivas_(), n = h.getLastRow(); let fila = -1;
+    if (n > 1) { const hit = h.getRange(2, 1, n - 1, 1).createTextFinder(id).matchEntireCell(true).findNext(); if (hit) fila = hit.getRow(); }
+    if (fila < 0) throw new Error('Esa masiva aún no está en el Sheets.');
+    let m; try { m = JSON.parse(String(h.getRange(fila, 9).getValue() || '{}')); } catch (e) { throw new Error('No se pudo leer la masiva.'); }
+    if (m.condonada) throw new Error('Esa masiva ya está condonada.');
+    const est = req.condEst == null || req.condEst === '' ? null : Math.max(0, Math.round(Number(req.condEst)) || 0);
+    if (que === 'POSIBLE') Object.assign(m, { condonada: false, condClientes: '', condRev: false, condPend: true, condEst: est });
+    else if (que === 'DESCARTAR') Object.assign(m, { condonada: false, condClientes: '', condRev: true, condPend: false, condEst: null });
+    else Object.assign(m, { condonada: false, condClientes: '', condRev: false, condPend: false, condEst: null });
+    m.actualizado = new Date().toISOString();
+    h.getRange(fila, 8, 1, 2).setValues(seguro_([[m.actualizado, JSON.stringify(m)]]));
+    try { hoja_('LOG_CAMBIOS').appendRow(seguro_([new Date(), m.id, String(m.folio || ''), user.nombre || '', 'MASIVA POSIBLE CONDONADA',
+      String(m.causa || ''), '', que === 'POSIBLE' ? 'Posible (fin de mes)' + (est != null ? ', estimado ' + est : '') : que === 'DESCARTAR' ? 'Descartada' : 'Sin decidir'])); } catch (e) {}
+    return { ok: true, masiva: masivaPara_(user, m) };
+  } finally { lock.releaseLock(); }
+}
 function mdr_(anio, user) {
   const h = hojaMasivas_(), n = h.getLastRow(); if (n < 2) return { ok: true, masivas: [] };
   const out = [];
@@ -3097,6 +3140,105 @@ function guardarSemaforoDet_(user, req) {
  * Se guardan CIFRADOS en la columna DATOS (llave en Propiedades del script, nunca en el código), se borran solos 7 días después
  * de cerrar la detención y cada vez que alguien los ve o copia queda en la hoja VER_CLIENTE. La lista nunca los manda: solo "cli: true". */
 const DIAS_CLIENTE = 7;
+/* ===== 0.51.14 · Cuenta ↔ QR (para Ubicar falla y Reincidencias) =====
+ * El archivo de potencias (Excel de ~90 MB) NUNCA sube completo: la app lo lee en el equipo, filtra el distrito y manda solo
+ * cuenta, QR, OLT, F/S/P, cluster y estatus. Aquí la cuenta se cambia por una HUELLA (HMAC con la llave CLAVE_CUENTAS de las propiedades
+ * del script) y solo se guarda la huella: con la hoja sola no se puede saber qué cuenta es. Sin número de serie, potencias ni nombres.
+ * Si una cuenta viene repetida, la app manda la ACTIVA como principal (TIPO A) y las demás como diferencias (TIPO D). */
+const ENC_CQR = ['HUELLA', 'QR', 'OLT', 'F/S/P', 'CLUSTER', 'ESTATUS', 'CORTE', 'TIPO'];
+const hojaCqr_ = () => hojaCon_('CUENTA_QR', ENC_CQR);
+const ENC_SOP = ['HUELLA', 'FECHA', 'SEMANA', 'OS', 'TIPO', 'QR', 'OLT', 'F/S/P', 'CARGADO'];
+const hojaSop_ = () => hojaCon_('SOPORTES_PI', ENC_SOP);
+function claveCuentas_() { const p = props_(); let k = p.getProperty('CLAVE_CUENTAS'); if (!k) { k = Utilities.getUuid() + Utilities.getUuid(); p.setProperty('CLAVE_CUENTAS', k); } return k; }
+const cuentaN_ = v => String(v == null ? '' : v).toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/^0+(?=\d)/, '').slice(0, 30);
+function huella_(cuenta, k) {
+  const c = cuentaN_(cuenta); if (c.length < 4) return '';
+  return Utilities.computeHmacSignature(Utilities.MacAlgorithm.HMAC_SHA_256, c, k || claveCuentas_()).slice(0, 12).map(b => ((b + 256) % 256).toString(16).padStart(2, '0')).join('');
+}
+const qrN_ = v => String(v == null ? '' : v).toUpperCase().replace(/\s+/g, '').slice(0, 20);
+function cuentasQrSubir_(user, req) {
+  const filas = Array.isArray(req.filas) ? req.filas.slice(0, 3000) : [], parte = Number(req.parte) || 0, partes = Number(req.partes) || 1;
+  const corte = /^\d{4}-\d{2}-\d{2}$/.test(String(req.corte || '')) ? String(req.corte) : Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
+  const k = claveCuentas_(), lock = candado_();
+  try {
+    const h = hojaCqr_();
+    if (parte === 0 && h.getLastRow() > 1) h.getRange(2, 1, h.getLastRow() - 1, ENC_CQR.length).clearContent();
+    const v = filas.map(r => [huella_(r[0], k), qrN_(r[1]), oltN_(r[2]), fspOk_(r[3]) ? String(r[3]) : '', String(r[4] || '').toUpperCase().slice(0, 40),
+      String(r[5] || '').toUpperCase().slice(0, 20), corte, r[6] === 'D' ? 'D' : 'A']).filter(r => r[0]);
+    if (v.length) h.getRange(h.getLastRow() + 1, 1, v.length, ENC_CQR.length).setNumberFormat('@').setValues(seguro_(v));
+    const out = { ok: true, guardados: v.length };
+    if (parte >= partes - 1) {
+      const res = req.resumen && typeof req.resumen === 'object' ? req.resumen : {}, limpio = {};
+      ['filas', 'distrito', 'cuentas', 'repetidas', 'sinQr', 'qrRaros', 'qrVariosFsp', 'diferencias'].forEach(x => { if (isFinite(Number(res[x]))) limpio[x] = Number(res[x]); });
+      limpio.corte = corte; limpio.cargado = new Date().toISOString(); limpio.quien = user.nombre || ''; limpio.total = h.getLastRow() - 1;
+      props_().setProperty('CQR_RES', JSON.stringify(limpio));
+      hoja_('LOG_CAMBIOS').appendRow(seguro_([new Date(), 'CUENTA_QR', corte, user.nombre, 'CUENTAS QR CARGADAS', '', '', limpio.total + ' filas'])); out.resumen = limpio;
+    }
+    return out;
+  } finally { lock.releaseLock(); }
+}
+function cuentasQrInfo_() { let r = {}; try { r = JSON.parse(props_().getProperty('CQR_RES') || '{}'); } catch (e) {} return { ok: true, resumen: r }; }
+function mapaCqr_() {                       // huella → {a: fila principal, d: [diferencias]}
+  const h = hojaCqr_(), n = h.getLastRow(), m = {}; if (n < 2) return m;
+  h.getRange(2, 1, n - 1, ENC_CQR.length).getValues().forEach(r => { const k = String(r[0]); if (!k) return;
+    const o = { qr: String(r[1]), olt: String(r[2]), fsp: String(r[3]), cluster: String(r[4]), estatus: String(r[5]) }; const x = m[k] = m[k] || { a: null, d: [] };
+    if (String(r[7]) === 'D') x.d.push(o); else if (!x.a) x.a = o; else x.d.push(o); });
+  return m;
+}
+function cuentasQrBuscar_(req) {            // regresa por posición; la cuenta no se guarda ni se regresa. También ubica QR escritos (coordenadas del KMZ de QR)
+  const l = Array.isArray(req.cuentas) ? req.cuentas.slice(0, 300) : [], qs = Array.isArray(req.qrs) ? req.qrs.slice(0, 300).map(qrN_) : [];
+  const k = claveCuentas_(), m = l.length ? mapaCqr_() : {}, res = l.map(c => { const x = m[huella_(c, k)]; return x ? Object.assign({}, x.a || x.d[0], { otros: x.d.length }) : null; });
+  const quiero = new Set(qs.concat(res.filter(Boolean).map(x => x.qr))), qr = {};
+  // alarmas del gestor por puerto (OLT + F/S/P, sin cuenta): los QR de ese puerto con sus coordenadas
+  const pts = Array.isArray(req.puertos) ? req.puertos.slice(0, 60).map(p => oltN_(p && p[0]) + '|' + String(p && p[1] || '').replace(/\s+/g, '')) : [], quierePto = new Set(pts), porPuerto = {};
+  if (quiero.size || quierePto.size) leerQr_().forEach(r => { const c = r[0].toUpperCase(); if (quiero.has(c)) qr[c] = [r[1], r[2], r[3], r[4], r[5], r[6]];
+    const kp = oltN_(r[1]) + '|' + String(r[2]).replace(/\s+/g, ''); if (quierePto.has(kp)) (porPuerto[kp] = porPuerto[kp] || []).push([c, r[3], r[4], r[5], r[6]]); });
+  return { ok: true, resultados: res, qr: qr, porPuerto: porPuerto, resumen: cuentasQrInfo_().resumen };
+}
+/* Soportes de Planta Interna (PI): la app manda cuenta, fecha, OS y tipo; aquí se guarda la huella, la semana ISO y el QR/OLT/F-S-P
+ * que da CUENTA_QR. No se repite la misma OS (o la misma huella y fecha sin OS). Se guardan 26 semanas. */
+function semanaIso_(f) {
+  const d = new Date(Date.UTC(+f.slice(0, 4), +f.slice(5, 7) - 1, +f.slice(8, 10))), dia = d.getUTCDay() || 7; d.setUTCDate(d.getUTCDate() + 4 - dia);
+  const ini = new Date(Date.UTC(d.getUTCFullYear(), 0, 1)); return d.getUTCFullYear() + '-W' + String(Math.ceil(((d - ini) / 864e5 + 1) / 7)).padStart(2, '0');
+}
+function soportesSubir_(user, req) {
+  const filas = Array.isArray(req.filas) ? req.filas.slice(0, 3000) : [], k = claveCuentas_(), lock = candado_();
+  try {
+    const h = hojaSop_(), n = h.getLastRow(), viejas = n > 1 ? h.getRange(2, 1, n - 1, ENC_SOP.length).getValues() : [];
+    const ya = new Set(viejas.map(r => String(r[3]) ? 'OS' + String(r[3]) : String(r[0]) + '|' + String(r[1]))), m = mapaCqr_(), ahora = new Date().toISOString();
+    const limite = new Date(Date.now() - 26 * 7 * 864e5).toISOString().slice(0, 10);
+    let rep = 0, sinFecha = 0; const nuevas = [];
+    filas.forEach(r => { const hu = huella_(r[0], k), f = String(r[1] || '').slice(0, 16), os = String(r[2] || '').replace(/[^\w-]/g, '').slice(0, 30);
+      if (!hu) return; if (!/^\d{4}-\d{2}-\d{2}/.test(f)) { sinFecha++; return; }
+      const clave = os ? 'OS' + os : hu + '|' + f; if (ya.has(clave)) { rep++; return; } ya.add(clave);
+      const x = m[hu], q = x ? (x.a || x.d[0]) : null;
+      nuevas.push([hu, f, semanaIso_(f), os, String(r[3] || '').toUpperCase().slice(0, 40), q ? q.qr : '', q ? q.olt : '', q ? q.fsp : '', ahora]); });
+    const quedan = viejas.filter(r => String(r[1]).slice(0, 10) >= limite);
+    if (quedan.length !== viejas.length) { h.getRange(2, 1, n - 1, ENC_SOP.length).clearContent(); if (quedan.length) h.getRange(2, 1, quedan.length, ENC_SOP.length).setNumberFormat('@').setValues(seguro_(quedan.map(r => r.map(String)))); }
+    if (nuevas.length) h.getRange(h.getLastRow() + 1, 1, nuevas.length, ENC_SOP.length).setNumberFormat('@').setValues(seguro_(nuevas));
+    if (Number(req.parte || 0) >= Number(req.partes || 1) - 1) hoja_('LOG_CAMBIOS').appendRow(seguro_([new Date(), 'SOPORTES_PI', '', user.nombre, 'SOPORTES PI CARGADOS', '', '', (h.getLastRow() - 1) + ' soportes']));
+    return { ok: true, nuevos: nuevas.length, repetidos: rep, sinFecha: sinFecha, conQr: nuevas.filter(r => r[5]).length };
+  } finally { lock.releaseLock(); }
+}
+/* Reincidencia = el mismo cliente (huella) con 2 o más soportes PI en la misma semana calendario (lunes a domingo). Se cuenta por cliente
+ * y por F/S/P, con tendencia semanal. Las detenciones NO cuentan como soporte: solo se marca la reincidencia cuya OS (o cuenta) terminó
+ * en una detención de Planta Externa. Al cliente se le muestra un código corto de su huella, nunca la cuenta. */
+function reincidencias_(req) {
+  const h = hojaSop_(), n = h.getLastRow(), sop = n > 1 ? h.getRange(2, 1, n - 1, ENC_SOP.length).getValues().filter(r => r[0]) : [];
+  const k = claveCuentas_(), detOs = {}, detHu = {};
+  leerJson_(hojaDet_(), ENC_DET.length - 1).forEach(d => { if (d.os) detOs[String(d.os).replace(/[^\w-]/g, '')] = 1; const hu = d.cuenta ? huella_(d.cuenta, k) : ''; if (hu) detHu[hu + '|' + semanaIso_(String(d.cayo || d.actualizado || '').slice(0, 10) || '2000-01-01')] = 1; });
+  const sem = {}; sop.forEach(r => { const w = String(r[2]), hu = String(r[0]); const g = (sem[w] = sem[w] || {})[hu] = (sem[w] || {})[hu] || { hu: hu, n: 0, os: [], qr: String(r[5]), olt: String(r[6]), fsp: String(r[7]), fechas: [] };
+    g.n++; if (String(r[3])) g.os.push(String(r[3])); g.fechas.push(String(r[1]).slice(0, 10)); if (!g.qr && r[5]) { g.qr = String(r[5]); g.olt = String(r[6]); g.fsp = String(r[7]); } });
+  const semanas = Object.keys(sem).sort(), tendencia = [], clientes = [], porFsp = {};
+  semanas.forEach(w => { const gs = Object.values(sem[w]), rein = gs.filter(g => g.n >= 2);
+    tendencia.push({ semana: w, soportes: gs.reduce((t, g) => t + g.n, 0), clientes: gs.length, reincidentes: rein.length, soportesRein: rein.reduce((t, g) => t + g.n, 0) });
+    rein.forEach(g => { const det = g.os.some(o => detOs[o]) || !!detHu[g.hu + '|' + w];
+      clientes.push({ semana: w, codigo: g.hu.slice(0, 6).toUpperCase(), n: g.n, qr: g.qr, olt: g.olt, fsp: g.fsp, fechas: g.fechas.sort(), det: det });
+      const kf = g.olt && g.fsp ? g.olt + ' ' + g.fsp : 'SIN F/S/P'; const f = porFsp[kf] = porFsp[kf] || { fsp: kf, clientes: 0, soportes: 0, semanas: {} }; f.clientes++; f.soportes += g.n; f.semanas[w] = (f.semanas[w] || 0) + 1; }); });
+  // historial: en cuántas semanas distintas reincidió cada cliente
+  const hist = {}; clientes.forEach(c => { hist[c.codigo] = (hist[c.codigo] || 0) + 1; }); clientes.forEach(c => { c.semanasRein = hist[c.codigo]; });
+  return { ok: true, semanas: semanas, tendencia: tendencia, clientes: clientes.slice(-2000), porFsp: Object.values(porFsp).map(f => Object.assign(f, { nSemanas: Object.keys(f.semanas).length })).sort((a, b) => b.clientes - a.clientes).slice(0, 300), total: sop.length };
+}
 function claveCli_() { const p = props_(); let k = p.getProperty('CLAVE_CLIENTES'); if (!k) { k = Utilities.getUuid() + Utilities.getUuid(); p.setProperty('CLAVE_CLIENTES', k); } return k; }
 const hmacCli_ = (v, k) => Utilities.computeHmacSignature(Utilities.MacAlgorithm.HMAC_SHA_256, v, k);
 function xorCli_(datos, iv, k) {   // flujo de llave con HMAC-SHA256(iv:bloque), igual para cifrar y descifrar

@@ -501,7 +501,7 @@ const localStorage = !PRESENTACION ? window.localStorage : (() => {
 })();
 const IDB_DEMO = PRESENTACION ? 'nodo-presentacion' : 'folios-fo-demo';
 const API_URL = 'https://script.google.com/macros/s/AKfycbzI9uNq8muKRdLWnrY6StHGs8bfSvacPbXsOTxjHJPNpU4ZHK_CaRrfD4PDAmNcbt-kHQ/exec';            // URL de la implementación de Apps Script (termina en /exec). Vacío = modo demo.
-const APP_VERSION = '0.51.13';
+const APP_VERSION = '0.51.14';
 const HORAS_EDICION = 48;      // horas que un técnico puede corregir su folio
 const CENTRO_MAPA = [20.66, -105.24];   // donde abre el mapa si aún no hay coordenadas
 const DIAS_HISTORIAL = 30;     // los folios ya enviados se borran del teléfono después de estos días (siguen en Sheets)
@@ -964,6 +964,7 @@ const PERMISOS = [   // [clave, grupo, nombre, opciones (el índice es el nivel)
   ['detAdm', 'Despacho', 'Semáforo e importar (detenciones y RFC)', ['No', 'Sí']],   // 0.50.1
   ['cli', 'Despacho', 'Datos del cliente (nombre y teléfono)', ['No', 'Sí']],         // 0.50.1: solo despacho, ing. de red y administrador
   ['rfc', 'Despacho', 'RFC (ventanas de mantenimiento)', ['No', 'Ver', 'Asignar cuadrilla', 'Capturar']],
+  ['ubi', 'Despacho', 'Ubicar falla y reincidencias', ['No', 'Ver', 'Cargar archivos']],   // 0.51.14
   ['sal1n', 'Documentación', 'Salidas del 1N', ['No', 'Ver', 'Validar']],
   ['infGer', 'Reportes', 'Informe del gerente', ['No', 'Lo publicado (gerencia)', 'Revisar y publicar']],   // 0.51.7: 1 = gerencia, 2 = administrador
   ['cat', 'Campo', 'Catálogos', ['No', 'Sí']],
@@ -979,14 +980,14 @@ const PERM_MAX = PERMISOS.reduce((o, p) => (o[p[0]] = p[3].length - 1, o), {});
 const PLANTILLAS = {   // lo que cada rol hacía en la 0.46.1 (y lo que confirmó Patho el 29 nov 2026); 0.47.1: Mapa solo admin y sup. interno; 0.47.2: sup. interno edita masivas; 0.47.3: coordinador sin documentación ni proyectos; 0.48.0: TENGIGA (coordinador stock y portal, ing. de red OT/OS)
   ADMIN: PERM_MAX,
   SUPINT: { folVer: 1, folCap: 1, folCor: 2, folBor: 0, folXls: 1, mas: 2, mdr: 1, masCond: 1, masPau: 1, docCap: 1, docVer: 2, docEdit: 1, proy: 3, prevVer: 3, prevCap: 2,
-    idrVer: 1, idrCap: 2, inv: 3, semanal: 1, repCoord: 2, lev: 1, jump: 2, cat: 1, tablero: 1, usr: 1, usrPerm: 1, mapa: 1, det: 1, rfc: 1, sal1n: 1 },
+    idrVer: 1, idrCap: 2, inv: 3, semanal: 1, repCoord: 2, lev: 1, jump: 2, cat: 1, tablero: 1, usr: 1, usrPerm: 1, mapa: 1, det: 1, rfc: 1, sal1n: 1, ubi: 2 },
   SUPERVISOR: { folVer: 1, folCap: 1, folCor: 1, folXls: 1, docCap: 1, prevVer: 2, idrVer: 1, inv: 3, semanal: 1, tablero: 1, rfc: 2 },   // 0.50.0: sup. GTB asigna la cuadrilla de las RFC   // 0.48.6: sin jumpeos (se le manda la info)
-  INGRED: { folVer: 1, folXls: 1, mas: 1, mdr: 1, masPau: 1, docCap: 1, docVer: 2, docEdit: 1, proy: 3, prevVer: 3, idrVer: 1, inv: 2, semanal: 1, repCoord: 2, jump: 2, cat: 1, tablero: 1, tg: 2, det: 2, rfc: 3, sal1n: 2, detAdm: 1, cli: 1, usrDesp: 1 },   // 0.51.6: administra los usuarios de despacho
+  INGRED: { folVer: 1, folXls: 1, mas: 1, mdr: 1, masPau: 1, docCap: 1, docVer: 2, docEdit: 1, proy: 3, prevVer: 3, idrVer: 1, inv: 2, semanal: 1, repCoord: 2, jump: 2, cat: 1, tablero: 1, tg: 2, det: 2, rfc: 3, sal1n: 2, detAdm: 1, cli: 1, usrDesp: 1, ubi: 2 },   // 0.51.6: administra los usuarios de despacho
   // 0.50.0: despacho (oficina, todo el distrito, abajo de ing. de red): detenciones, RFC, salidas del 1N y seguimiento de masivas
-  DESPACHO: { folVer: 0, mas: 1, mdr: 1, masPau: 1, docVer: 1, prevVer: 1, idrVer: 1, jump: 1, tg: 2, tablero: 1, det: 2, rfc: 3, sal1n: 2, cli: 1, desc: 0 },   // 0.50.1: sin descargas ni compartir (salvo mensaje al cliente y RFC)
+  DESPACHO: { folVer: 0, mas: 1, mdr: 1, masPau: 1, docVer: 1, prevVer: 1, idrVer: 1, jump: 1, tg: 2, tablero: 1, det: 2, rfc: 3, sal1n: 2, cli: 1, desc: 0, ubi: 1 },   // 0.50.1: sin descargas ni compartir (salvo mensaje al cliente y RFC)
   // 0.51.7: gerencia (escritorio, solo lectura, todo el distrito): masivas para ver, MDR e informe del gerente con lo publicado
-  GERENCIA: { mas: 1, mdr: 1, infGer: 1, tablero: 1, desc: 0 },
-  COORD: { folVer: 1, folXls: 1, mdr: 1, prevVer: 3, idrVer: 1, inv: 2, semanal: 1, repCoord: 2, tablero: 1, tg: 3, det: 1, detAdm: 1, rfc: 1 },   // 0.50.1: detenciones ver + semáforo e importar
+  GERENCIA: { mas: 1, mdr: 1, infGer: 1, tablero: 1, desc: 0, ubi: 1 },
+  COORD: { folVer: 1, folXls: 1, mdr: 1, prevVer: 3, idrVer: 1, inv: 2, semanal: 1, repCoord: 2, tablero: 1, tg: 3, det: 1, detAdm: 1, rfc: 1, ubi: 1 },   // 0.50.1: detenciones ver + semáforo e importar
   TECNICO: { folCap: 1, folCor: 1, docCap: 1, idrCap: 1, inv: 1, rfc: 1 },   // 0.50.0: la cuadrilla ve las RFC que le asignaron
   AUXILIAR: { folCap: 1, folCor: 1, docCap: 1, idrCap: 1, inv: 1, rfc: 1 },
   EXTERNO: { docCap: 1 },
@@ -1231,7 +1232,7 @@ function sesionCerrada(msg){
 }
 /* 0.51.10: aviso "Servidor desactualizado". Si el Code.gs publicado es más viejo que lo que esta app necesita, secciones enteras
    (ej. Detenciones) no aparecen porque el servidor no conoce sus permisos. Al administrador se le dice qué hacer; a los demás, que le avisen. */
-const SERVIDOR_REQUERIDO = '0.51.13';
+const SERVIDOR_REQUERIDO = '0.51.14';
 const verMenorApp = (a, b) => { const x = String(a || '0').split('.').map(Number), y = String(b).split('.').map(Number); for(let i = 0; i < 3; i++){ if((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) < (y[i] || 0); } return false; };
 function revisarServidor(j){
   if(!USER || USER.simulado) return;
@@ -1355,6 +1356,8 @@ function entradasBase(){                 // todas las secciones del perfil, cada
   if(P('folCap') && !esPrev()) a('#nuevo', '＋', 'Nuevo folio', 'Operación');
   if(verFolios() || P('folCap')) a('#folios', '📄', verFolios() ? 'Folios' : 'Mis folios', 'Operación');
   if(verMasivas()) a('#masivas', '🚨', 'Masivas', 'Operación');
+  if(P('ubi')) a('#ubicar', '📍', 'Ubicar falla', 'Operación');   // 0.51.14
+  if(P('ubi')) a('#reinc', '📈', 'Reincidencias PI', 'Reportes');
   if(verDet()) a('#detenciones', 'reloj', 'Detenciones', 'Operación');
   if(verRfc()) a('#rfc', 'calendario', rfcTec() ? 'Mi RFC' : 'RFC', 'Operación');
   if(puedeDoc()) a('#docs', '📍', 'Documentación', 'Red');
@@ -1618,7 +1621,9 @@ function rutaBase(){
   if(h.startsWith('#reporte') && !h.startsWith('#reportes')) return reemplazar('#informes');      // 0.48.5: el reporte semanal de material vive en Reportes
   if(h.startsWith('#masivas')) return pantallaMasivas();
   if(h === '#mdr') return pantallaMdr();
-  if(h.startsWith('#masiva/')){ pantallaMasiva(h.slice(8)); if(!editaMasivas()){ soloLectura('#masivas', 'Masivas'); if(P('masPau')) soloPausas(); } return; }
+  if(h === '#ubicar') return pantallaUbicar();
+  if(h === '#reinc') return pantallaReinc();
+  if(h.startsWith('#masiva/')){ pantallaMasiva(h.slice(8)); if(!editaMasivas()){ soloLectura('#masivas', 'Masivas'); if(P('masPau')) soloPausas(); segUbi(h.slice(8)); } return; }
   return pantallaInicio();
 }
 
@@ -2348,6 +2353,46 @@ function capturarCondReal(m, anio){        // 0.51.13: lo real a fin de mes (que
     Object.assign(m, nueva); (MDR.anio[anio] || []).forEach((y, i, a) => { if(y.id === m.id) a[i] = {...y, ...nueva}; }); LS.set('mdr' + anio, MDR.anio[anio] || []);
     cerrar(); toast(si ? 'Condonada: ' + (cl || 'todos') + ' clientes' : 'No condonada', 'ok'); setTimeout(pantallaMdr, 80); };
 }
+/* ===== 0.51.14 · Posibles condonadas =====
+   Los condonados ya no se piden al cerrar la masiva. NODO propone las masivas del mes cuya causa (o la de un daño) está en la lista de causas
+   condonables (Ajustes de la meta; por omisión INCENDIO y OBRA PÚBLICA). El sup. interno o el administrador marca "Posible" (queda pendiente y a fin
+   de mes captura lo real) o "Descartar". El "% máximo después del mayor corte" solo se guarda y se muestra: aún no es regla. */
+const COND_CAUSAS_BASE = ['INCENDIO', 'OBRA PUBLICA'];
+const causasCond = () => { const l = ((CFG.listas || {}).COND_CAUSAS || []).map(x => sinAcento(MAY(x)).trim()).filter(Boolean); return l.length ? l : COND_CAUSAS_BASE; };
+const condPct = () => { const v = String(((CFG.listas || {}).COND_PCT || [])[0] || '').replace(',', '.'); return isFinite(parseFloat(v)) ? parseFloat(v) : null; };
+function causaCondDe(m){                    // la causa condonable que encontró (de la masiva o de algún daño), o ''
+  const cs = causasCond(), todas = [m.causa, ...(m.danos || []).map(d => d && d.causa)].map(x => sinAcento(MAY(x || '')).trim()).filter(Boolean);
+  for(const c of cs) if(todas.some(t => t.includes(c))) return c;
+  return '';
+}
+function cardPosCond(r){
+  const pro = r.filas.filter(f => !f.m.condonada && !f.m.condRev && !f.m.condPend && causaCondDe(f.m)), des = r.filas.filter(f => !f.m.condonada && f.m.condRev && causaCondDe(f.m)), pc = condPct();
+  const it = (f, bts) => `<div class="item" style="align-items:flex-start"><span class="nom">${esc(f.m.folio || '')} · ${esc(f.m.olt || '')}<small>${esc(fmtLarga(f.m.asignacion))} · ${f.c} clientes · causa ${esc(causaCondDe(f.m))}${f.m.estado !== 'CERRADA' ? ' · en curso' : ''}</small></span>${bts}</div>`;
+  return `<div class="card" id="mdPos"><h2>Posibles condonadas (${pro.length})</h2>
+    <div class="hint" style="margin-top:0">NODO propone las masivas del mes con causa condonable: ${esc(causasCond().join(', '))}. Marca las que aplican y a fin de mes capturas lo real arriba. Las causas se cambian en Ajustes de la meta.</div>
+    ${pc != null ? `<div class="hint">% máximo después del mayor corte: <b>${esc(String(pc))} %</b> (solo de referencia; todavía no se aplica como regla).</div>` : ''}
+    ${pro.map(f => it(f, `<span style="display:flex;gap:6px;flex:0 0 auto"><button class="btn sm" data-pcsi="${esc(f.m.id)}" style="width:auto">Posible</button><button class="btn ghost sm" data-pcno="${esc(f.m.id)}" style="width:auto">Descartar</button></span>`)).join('') || '<div class="hint">No hay masivas por decidir con esas causas este mes.</div>'}
+    ${des.length ? `<details style="margin-top:6px"><summary class="hint" style="cursor:pointer">Descartadas (${des.length})</summary>${des.map(f => it(f, `<button class="btn ghost sm" data-pcq="${esc(f.m.id)}" style="width:auto">Volver a proponer</button>`)).join('')}</details>` : ''}</div>`;
+}
+function marcarPosCond(m, que, anio){
+  if(que !== 'POSIBLE') return guardarPosCond(m, que, anio, null);
+  const {o, cerrar} = ventana('Posible condonada · ' + (m.folio || m.olt || ''), `<div class="mbody"><div class="hint" style="margin-top:0">${cliM(m)} clientes afectados · causa ${esc(causaCondDe(m))}</div>
+    <label>Clientes que esperas que condonen (estimado, opcional)</label><input id="pcE" type="number" inputmode="numeric" placeholder="sin estimado">
+    <div class="hint">Queda como "pendiente (fin de mes)": a fin de mes capturas lo real.</div></div>`, '<button class="btn verde" id="pcOk">Marcar posible</button>');
+  o.querySelector('#pcOk').onclick = () => { const v = String(o.querySelector('#pcE').value).trim(); cerrar();
+    guardarPosCond(m, que, anio, v === '' ? null : Math.max(0, Math.min(cliM(m), Math.round(+v) || 0))); };
+}
+async function guardarPosCond(m, que, anio, est){
+  let nueva = que === 'POSIBLE' ? {condonada: false, condClientes: '', condRev: false, condPend: true, condEst: est} : que === 'DESCARTAR' ? {condonada: false, condClientes: '', condRev: true, condPend: false, condEst: null}
+    : {condonada: false, condClientes: '', condRev: false, condPend: false, condEst: null};
+  nueva.actualizado = new Date().toISOString();
+  if(!demo()){ if(!navigator.onLine) return toast('Necesitas señal para guardar', 'warn');
+    try{ const j = await api('condMarcar', {id: m.id, que, condEst: est}); if(j.masiva) nueva = {...nueva, ...Object.fromEntries(CAMPOS_COND.concat('actualizado').map(k => [k, j.masiva[k]]))}; }
+    catch(e){ return toast(e.message, 'warn'); } }
+  const x = MASIVAS.find(y => y.id === m.id); if(x){ const alDia = x.subida === x.actualizado; Object.assign(x, nueva); if(alDia && !demo()) x.subida = x.actualizado; guardarMasivas(); }
+  Object.assign(m, nueva); (MDR.anio[anio] || []).forEach((y, i, a) => { if(y.id === m.id) a[i] = {...y, ...nueva}; }); LS.set('mdr' + anio, MDR.anio[anio] || []);
+  toast(que === 'POSIBLE' ? 'Marcada como posible condonada' : que === 'DESCARTAR' ? 'Descartada' : 'Otra vez por decidir', 'ok'); pantallaMdr();
+}
 function pantallaMdr(){
   if(!verMasivas() || !P('masCond')){ reemplazar(verMasivas() ? '#masivas' : '#'); return; }   // 0.51.1: índice y meta solo con condonados
   $('#titulo').textContent = 'Meta de masivas';
@@ -2380,6 +2425,7 @@ function pantallaMdr(){
         .map(([t, a, b, f]) => `<div class="f" style="padding:3px 0;display:flex;justify-content:space-between;gap:10px"><span>${t}</span><span><b>${esc(f(a))}</b> · ${esc(f(b))}</span></div>`).join('')}
       <div class="hint">Estimado de clientes por condonar: <b>${n0(r.est)}</b>${r.filas.some(f => f.m.condPend && !f.m.condonada && (f.m.condEst == null || f.m.condEst === '')) ? ' (hay pendientes sin estimado: cuentan como 0)' : ''}.</div>
       ${r.filas.filter(f => f.m.condPend && !f.m.condonada).map(f => `<div class="item"><span class="nom">${esc(f.m.folio || '')} · ${esc(f.m.olt || '')}<small>${f.c} clientes · estimado ${f.m.condEst == null || f.m.condEst === '' ? '—' : esc(f.m.condEst)}</small></span><button class="btn sm" data-creal="${esc(f.m.id)}" style="width:auto">Capturar real</button></div>`).join('')}</div>` : ''}
+    ${cardPosCond(r)}
     <div class="card"><h2>🔮 Simular</h2><div class="hint" style="margin-top:0">Agrega afectaciones posibles o marca masivas que esperas que condonen. No se guarda nada.</div>
       <div class="row"><div><label>Clientes</label><input id="sCli" type="number" inputmode="numeric" placeholder="100"></div><div><label>Horas efectivas</label><input id="sHr" inputmode="decimal" placeholder="2.5"></div></div>
       <button class="btn ghost" id="sAdd">＋ Agregar afectación supuesta</button>
@@ -2393,7 +2439,12 @@ function pantallaMdr(){
     <div class="card"><h2>Ajustes de la meta</h2><div class="hint" style="margin-top:0">Vigente desde ${esc(r.cfg.desde ? nm(r.cfg.desde) : 'siempre')}. Si cambian, guarda los nuevos desde el mes que aplican; los meses anteriores conservan los suyos.</div>
       <div class="row"><div><label>Base de usuarios</label><input id="cBase" type="number" inputmode="numeric" value="${r.cfg.base}"></div><div><label>Meta índice (%)</label><input id="cInd" inputmode="decimal" value="${r.cfg.indice}"></div></div>
       <div class="row"><div><label>Meta horas</label><input id="cHr" inputmode="decimal" value="${r.cfg.horas}"></div><div><label>Logrado desde (% cumpl.)</label><input id="cUm" inputmode="decimal" value="${r.cfg.umbralI}"></div></div>
-      <label>Desde el mes</label><input id="cDesde" type="month" value="${esc(mes)}"><button class="btn sec" id="cGuarda">Guardar ajustes</button></div>
+      <label>Desde el mes</label><input id="cDesde" type="month" value="${esc(mes)}"><button class="btn sec" id="cGuarda">Guardar ajustes</button>
+      <h3 style="margin:14px 0 0">Posibles condonadas</h3>
+      <label>Causas condonables (una por renglón)</label><textarea id="cCausas" rows="3">${esc(causasCond().join('\n'))}</textarea>
+      <label>% máximo después del mayor corte</label><input id="cPct" inputmode="decimal" value="${esc(condPct() == null ? '' : String(condPct()))}" placeholder="sin definir">
+      <div class="hint">El % solo se guarda y se muestra; todavía no cambia qué masivas propone NODO.</div>
+      <button class="btn sec" id="cGuardaC">Guardar causas y %</button></div>
     <div class="card"><h2>Excel e historial</h2><button class="btn ghost" id="mdXls">⬇️ Excel del año (formato MDR)</button>
       ${P('masAdm') && puedeCatalogos() ? '<div class="hint">Para importar el MDR: Catálogos → Formatos y carga de datos.</div>' : ''}</div>`;
   $('#mdMes').onchange = e => { sessionStorage.setItem('fo.mdrMes', e.target.value); MDR.sim = {extra: [], cond: new Set()}; pantallaMdr(); };
@@ -2415,6 +2466,13 @@ function pantallaMdr(){
     const l = ((CFG.listas || {}).META_MDR || []).filter(x => !String(x).startsWith(d + '|')).concat(v.join('|'));
     try{ await guardarCat('guardarListas', {cambios: {META_MDR: l}}, c => { c.listas.META_MDR = l; }); toast('Ajustes guardados'); pantallaMdr(); }catch(e){ toast(e.message); } };
   $('#mdXls').onclick = () => exportarMdr(anio, todas);
+  document.querySelectorAll('[data-pcsi],[data-pcno],[data-pcq]').forEach(b => b.onclick = () => { const id = b.dataset.pcsi || b.dataset.pcno || b.dataset.pcq, m = todas.find(x => x.id === id);
+    if(m) marcarPosCond(m, b.dataset.pcsi ? 'POSIBLE' : b.dataset.pcno ? 'DESCARTAR' : 'QUITAR', anio); });
+  $('#cGuardaC').onclick = async () => {
+    const cs = [...new Set($('#cCausas').value.split(/\n/).map(x => MAY(x).replace(/\s+/g, ' ').trim()).filter(Boolean))], pv = String($('#cPct').value).trim().replace(',', '.');
+    if(!cs.length) return toast('Pon al menos una causa'); if(pv && !(parseFloat(pv) >= 0 && parseFloat(pv) <= 100)) return toast('El % va de 0 a 100');
+    const pl = [pv ? String(parseFloat(pv)) : 'SIN DEFINIR'];
+    try{ await guardarCat('guardarListas', {cambios: {COND_CAUSAS: cs, COND_PCT: pl}}, c => { c.listas.COND_CAUSAS = cs; c.listas.COND_PCT = pl; }); toast('Causas guardadas'); pantallaMdr(); }catch(e){ toast(e.message); } };
   if(!P('masAdm')){ $('#cGuarda').closest('.card').remove(); }   // el supervisor interno ve y simula; los ajustes son del administrador
 }
 // Pantalla solo para ver (supervisor interno en una masiva): nada se puede cambiar ni enviar
@@ -2645,7 +2703,7 @@ const FALTAN_M = {1: [['punto', 'Punto de medición'], ['llegada', 'Hora de lleg
 function faltanCierre(m){
   const t = k => String(m[k] == null ? '' : m[k]).trim(), f = [];
   if(!(cliM(m) > 0)) f.push('Clientes afectados');
-  if(!m.condonada && !m.condRev && !m.condPend) f.push('Condonados (sí o no)');      // 0.51.13: "Pendiente (fin de mes)" también cuenta
+  // 0.51.14: los condonados ya no son requisito para cerrar (se deciden en Meta de masivas → Posibles condonadas)
   if(!t('causa')) f.push('Causa del daño');
   if(!completa(m.llegada)) f.push('Hora de llegada');
   if(!completa(m.horaFinal)) f.push('Hora final de reparación');
@@ -2712,6 +2770,9 @@ function nuevaMasiva(){
     const cl = ps[0].cluster, cerca = cl && MASIVAS.filter(x => x.estado !== 'CERRADA' && x.cluster === cl && !ps.some(r => masivaDeFolio(r.folio) === x) &&
       Math.abs(new Date(x.asignacion || 0) - new Date(ps[0].asignacion || 0)) < 6 * 36e5).sort((a, b) => String(b.asignacion).localeCompare(String(a.asignacion)))[0];
     let m = ya || null;
+    const sf = !m && sinFolioUbi(ps[0].olt);       // 0.51.14: masiva generada desde Ubicar falla que espera su folio
+    if(sf && await preguntar(`¿Es la masiva generada desde Ubicar falla (${sf.olt}, generada ${verFH(sf.generada)})? Se le pone este folio.`, 'Sí, ponerle el folio', 'Es otra')){
+      asignarFolioUbi(sf, ps, txt); cerrar(); setTimeout(() => ir('#masiva/' + sf.id), 50); return; }
     if(!m && cerca && await preguntar(`¿Es la misma afectación que la masiva ${cerca.folio} (${cerca.olt})? Se juntan en un solo seguimiento y script.`, 'Unir', 'Es otra')) m = cerca;
     if(m){ const r = agregarFolios(m, ps); m.actualizado = new Date().toISOString(); m.mensajeOriginal = [m.mensajeOriginal, txt].filter(Boolean).join('\n\n'); guardarMasivas(); subirMasiva(m);
       toast(r.nuevos.length ? `Folio(s) ${r.nuevos.join(', ')} unidos` : 'Ya estaban en la masiva'); }
@@ -2785,7 +2846,7 @@ function pantallaMasiva(id){
      ${fh('horaFinal','Hora final de reparación')}<label>Material utilizado</label><div class="hint" id="mMat3H">${m.mat3 ? '' : 'Tomado de los materiales del mensaje 2. Cámbialo solo si se usó otra cosa.'}</div>${editorMat(3, m)}
      <div class="hint" id="mAtn"></div><div class="hint">Las pausas se llenan solas en este mensaje desde la tarjeta "Pausas".</div>`)}
    ${P('masCond') ? `<div class="card" id="mMetaC"><h2>Meta y condonados</h2><div class="hint" id="mMeta" style="margin-top:0"></div>
-     <label>¿Condonada? (no cuenta para la meta)</label><div class="chips" id="mCondR"><button type="button" class="chip ${m.condonada ? 'on' : ''}" data-cond="SI">Sí</button><button type="button" class="chip ${!m.condonada && m.condRev ? 'on' : ''}" data-cond="NO">No</button><button type="button" class="chip ${m.condPend ? 'on' : ''}" data-cond="PEND">Pendiente (fin de mes)</button></div>
+     <label>¿Condonada? (opcional: no es requisito para cerrar)</label><div class="hint" style="margin-top:0">NODO propone las posibles condonadas por su causa en Meta de masivas → Posibles condonadas.</div><div class="chips" id="mCondR"><button type="button" class="chip ${m.condonada ? 'on' : ''}" data-cond="SI">Sí</button><button type="button" class="chip ${!m.condonada && m.condRev ? 'on' : ''}" data-cond="NO">No</button><button type="button" class="chip ${m.condPend ? 'on' : ''}" data-cond="PEND">Pendiente (fin de mes)</button></div>
      <div id="mCondBox" class="${m.condonada ? '' : 'hidden'}"><label>Clientes condonados</label><input id="mCondN" type="number" inputmode="numeric" value="${esc(m.condClientes || '')}" placeholder="todos"></div>
      <div id="mCondPBox" class="${m.condPend ? '' : 'hidden'}"><label>Clientes que esperas que condonen (estimado, opcional)</label><input id="mCondE" type="number" inputmode="numeric" value="${esc(m.condEst == null ? '' : m.condEst)}" placeholder="sin estimado">
        <div class="hint">La bonificación se conoce a fin de mes: ahí capturas lo real en Meta de masivas. Mientras, el índice se ve real y estimado.</div></div>
@@ -2833,7 +2894,7 @@ function pantallaMasiva(id){
   if(P('jump')) cargarDfoLocal().then(() => { if(location.hash === '#masiva/' + m.id || document.getElementById('mAfect')) pintarAfectMasiva(m); });
   const pintaMeta = () => { if(!$('#mMeta')) return; const c = cliM(m), t = minEfM(m); $('#mMeta').innerHTML = `${c} cliente(s) · ${t ? esc(durTexto(Math.round(t))) + ' efectivos' : 'sin hora final'} · <b>${(c * t).toLocaleString('es-MX')}</b> minutos afectados${m.estado !== 'CERRADA' && !completa(m.horaFinal) ? ' (hasta ahora)' : ''}`; };
   pintaMeta(); fo.addEventListener('input', () => setTimeout(pintaMeta, 0)); fo.addEventListener('change', () => setTimeout(pintaMeta, 0));
-  if($('#mCondR')) document.querySelectorAll('#mCondR [data-cond]').forEach(b => b.onclick = () => {   // 0.51.1: sí o no (obligatorio para cerrar)
+  if($('#mCondR')) document.querySelectorAll('#mCondR [data-cond]').forEach(b => b.onclick = () => {   // 0.51.1: sí o no (0.51.14: opcional)
     const pend = b.dataset.cond === 'PEND';      // 0.51.13: pendiente hasta fin de mes (cuenta como respondido para cerrar)
     m.condonada = b.dataset.cond === 'SI'; m.condPend = pend; m.condRev = !pend; if(!m.condonada) m.condClientes = ''; if(!pend) m.condEst = null;
     document.querySelectorAll('#mCondR [data-cond]').forEach(x => x.classList.toggle('on', x === b)); $('#mCondBox').classList.toggle('hidden', !m.condonada); $('#mCondPBox').classList.toggle('hidden', !pend); cambio(); });
@@ -2913,7 +2974,7 @@ function pantallaMasiva(id){
         if((f.length || sin) && !(await preguntar(`${sin ? 'Aún no mandas el mensaje de cierre. ' : ''}${f.length ? 'Faltan: ' + f.join(', ') + '. ' : ''}¿Marcarla cerrada así?`, 'Cerrar así', 'Completar'))) return; } }
     m.estado = m.estado === 'CERRADA' ? 'ABIERTA' : 'CERRADA'; cambio(); subirMasiva(m); volver('#masivas'); };
   function irAFaltante(t){        // lleva al campo que falta
-    const sel = {'Clientes afectados': '[data-m="clientesTP"], [data-ff]', 'Condonados (sí o no)': '#mCondR', 'Causa del daño': '#mCausa', 'Hora de llegada': '[data-mfh="llegada"] input', 'Hora final de reparación': '[data-mfh="horaFinal"] input',
+    const sel = {'Clientes afectados': '[data-m="clientesTP"], [data-ff]', 'Causa del daño': '#mCausa', 'Hora de llegada': '[data-mfh="llegada"] input', 'Hora final de reparación': '[data-mfh="horaFinal"] input',
       'Potencia final': '[data-m="potFin"]', 'Cluster': '#mClSel, #mClH', 'OT o SD/OS': '[data-m="ot"]', 'Coordenadas del daño': '[data-m="coordDanio"]'}[t];
     const i = sel && document.querySelector('#fm ' + sel.split(', ').join(', #fm ')); if(!i) return; const dd = i.closest('details'); if(dd) dd.open = true;
     i.scrollIntoView({behavior: 'smooth', block: 'center'}); i.classList.add('resalta'); setTimeout(() => i.classList.remove('resalta'), 2500); }
@@ -2952,6 +3013,7 @@ function pantallaMasiva(id){
     if(!(m.tecnicos||[]).length && d['TECNICO QUE ATIENDE']) m.tecnicos = String(d['TECNICO QUE ATIENDE']).split(',').map(x => x.trim()).filter(Boolean);
     cambio(); pantallaMasiva(m.id); toast('Datos tomados del folio del técnico (solo los campos vacíos)');
   };
+  segUbi(m.id);      // 0.51.14: horas de alarma / generada / folio y seguimiento del gestor
 }
 
 /* ===== Reporte semanal de material (ADMIN y SUPERVISOR) =====
@@ -9030,6 +9092,524 @@ async function leerXlsxHojas(buf){         // 0.48.6: todas las hojas, en orden,
   for(const h of await x.hojas()) if(x.ents[h.ruta]) out.push({nombre: h.nombre, filas: await x.filas(h.ruta, true)});
   return out;
 }
+/* ===== 0.51.14 · Ubicar falla, cuenta ↔ QR y reincidencias de soportes PI =====
+   - Cuentas: el archivo de potencias (~90 MB) se lee AQUÍ en el equipo por partes (no se carga entero), se filtra el distrito y solo suben
+     cuenta, QR, OLT, F/S/P, cluster y estatus; el servidor guarda una huella de la cuenta (no la cuenta). Sin SN, potencias ni nombres.
+   - Red: el KMZ "Mis lugares" se lee en el equipo y se guarda aquí un índice mínimo (2N, 1N, distribución, troncales); no sube al servidor
+     ni al repositorio. Cadena: cuenta → QR → 2N (el más cercano del mismo F/S/P) → 1N → secundaria (distribución) → primaria.
+   - Regla de masiva: 4 o más cuentas en alarma del mismo puerto (OLT + F/S/P) dentro de 10 minutos.
+   - Reincidencias: mismo cliente 2 o más soportes PI en la misma semana (lunes a domingo); las detenciones solo se marcan, no cuentan. */
+const xmlDec = s => String(s == null ? '' : s).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'")
+  .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(+d)).replace(/&amp;/g, '&');
+const xmlTexto = t => xmlDec(String(t).replace(/<rPh\b[\s\S]*?<\/rPh>/g, '').match(/<t\b[^>]*>[\s\S]*?<\/t>/g)?.map(x => x.replace(/^<t\b[^>]*>|<\/t>$/g, '')).join('') || '');
+const colLetras = l => [...l].reduce((s, ch) => s * 26 + ch.charCodeAt(0) - 64, 0) - 1;
+// Excel grande por partes: lee el índice del zip del final del archivo y cada pieza en flujo (DecompressionStream), fila por fila
+async function xlsxPorPartes(file, alFila, avance){
+  if(!('DecompressionStream' in window) || !('TextDecoderStream' in window)) throw new Error('Este navegador no puede leer el Excel; actualiza Chrome.');
+  const tam = file.size, cola = new Uint8Array(await file.slice(Math.max(0, tam - 65558)).arrayBuffer()), dv = new DataView(cola.buffer);
+  let e = cola.length - 22; while(e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+  if(e < 0) throw new Error('El archivo no es un Excel (.xlsx) válido.');
+  const n = dv.getUint16(e + 10, true), cdTam = dv.getUint32(e + 12, true), cdOff = dv.getUint32(e + 16, true);
+  const cd = new Uint8Array(await file.slice(cdOff, cdOff + cdTam).arrayBuffer()), cv = new DataView(cd.buffer), ents = {};
+  for(let i = 0, p = 0; i < n && p + 46 <= cd.length; i++){ const nl = cv.getUint16(p + 28, true), xl = cv.getUint16(p + 30, true), cl = cv.getUint16(p + 32, true);
+    ents[new TextDecoder().decode(cd.subarray(p + 46, p + 46 + nl))] = {met: cv.getUint16(p + 10, true), csz: cv.getUint32(p + 20, true), usz: cv.getUint32(p + 24, true), off: cv.getUint32(p + 42, true)}; p += 46 + nl + xl + cl; }
+  const flujo = async k => { const x = ents[k]; if(!x) return null;
+    const h = new DataView(await file.slice(x.off, x.off + 30).arrayBuffer()), ini = x.off + 30 + h.getUint16(26, true) + h.getUint16(28, true);
+    let st = file.slice(ini, ini + x.csz).stream(); if(x.met === 8) st = st.pipeThrough(new DecompressionStream('deflate-raw')); else if(x.met !== 0) throw new Error('El Excel usa una compresión que no se puede leer.');
+    return st.pipeThrough(new TextDecoderStream()); };
+  const texto = async k => { const s = await flujo(k); return s ? new Response(s.pipeThrough(new TextEncoderStream())).text() : ''; };
+  const recorrer = async (k, tag, alTrozo, av) => { const s = await flujo(k); if(!s) return; const rd = s.getReader(), re = new RegExp(`<${tag}(?=[\\s>/])[^>]*?(?:/>|>[\\s\\S]*?</${tag}>)`, 'g');
+    let buf = '', leido = 0, vuelta = 0;
+    for(;;){ const {value, done} = await rd.read(); if(value){ buf += value; leido += value.length; }
+      re.lastIndex = 0; let m, ult = 0; while((m = re.exec(buf))){ alTrozo(m[0]); ult = re.lastIndex; }
+      if(ult) buf = buf.slice(ult); else { const j = buf.lastIndexOf('<' + tag); buf = j >= 0 ? buf.slice(j) : buf.slice(-64); }
+      if(av && ++vuelta % 20 === 0) await av(leido, ents[k].usz);
+      if(done) break; } };
+  const ss = []; await recorrer('xl/sharedStrings.xml', 'si', t => ss.push(xmlTexto(t)));
+  const wb = await texto('xl/workbook.xml'), rel = await texto('xl/_rels/workbook.xml.rels');
+  const rid = ((/<sheet\b[^>]*?\br:id="([^"]+)"/.exec(wb) || [])[1]), tgt = rid && (new RegExp(`<Relationship\\b[^>]*?Id="${rid}"[^>]*>`).exec(rel) || [''])[0].match(/Target="([^"]+)"/);
+  let ruta = tgt ? (tgt[1].startsWith('/') ? tgt[1].slice(1) : 'xl/' + tgt[1].replace(/^xl\//, '')) : '';
+  if(!ents[ruta]) ruta = Object.keys(ents).filter(k => /^xl\/worksheets\/sheet\d+\.xml$/.test(k)).sort((a, b) => parseInt(a.match(/\d+/)) - parseInt(b.match(/\d+/)))[0];
+  if(!ruta) throw new Error('El Excel no trae hojas.');
+  let nf = 0;
+  await recorrer(ruta, 'row', t => { const f = [], rc = /<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g; let m;
+    while((m = rc.exec(t))){ const at = m[1], ref = (/\br="([A-Z]+)/.exec(at) || [])[1], ty = (/\bt="(\w+)"/.exec(at) || [])[1], cu = m[2] || '', v = (/<v>([\s\S]*?)<\/v>/.exec(cu) || [])[1];
+      f[ref ? colLetras(ref) : f.length] = ty === 's' ? ss[+v] : ty === 'inlineStr' ? xmlTexto(cu) : v == null ? '' : ty === 'str' || ty === 'e' || ty === 'b' ? xmlDec(v) : (v !== '' && isFinite(+v) ? +v : xmlDec(v)); }
+    for(let i = 0; i < f.length; i++) if(f[i] === undefined) f[i] = '';
+    alFila(f, nf++); }, avance);
+}
+async function csvPorPartes(file, alFila, avance){             // CSV o texto separado por comas, punto y coma o tabulador
+  const rd = file.stream().pipeThrough(new TextDecoderStream()).getReader(); let buf = '', sep = null, nf = 0, leido = 0;
+  const partir = l => { const out = []; let c = '', q = false; for(let i = 0; i < l.length; i++){ const ch = l[i];
+    if(q){ if(ch === '"'){ if(l[i + 1] === '"'){ c += '"'; i++; } else q = false; } else c += ch; } else if(ch === '"') q = true; else if(ch === sep){ out.push(c); c = ''; } else c += ch; }
+    out.push(c); return out.map(x => x.trim()); };
+  for(;;){ const {value, done} = await rd.read(); if(value){ buf += value; leido += value.length; }
+    const ls = buf.split(/\r?\n/); buf = done ? '' : ls.pop();
+    for(const l of ls){ if(!l.trim()) continue; if(sep === null) sep = [';', '\t', ','].sort((a, b) => l.split(b).length - l.split(a).length)[0]; alFila(partir(l), nf++); }
+    if(avance) await avance(leido, file.size); if(done) break; }
+}
+const leerTablaGrande = (file, alFila, avance) => /\.(csv|txt)$/i.test(file.name || '') ? csvPorPartes(file, alFila, avance) : xlsxPorPartes(file, alFila, avance);
+const encN = v => sinAcento(MAY(v)).replace(/[^A-Z0-9/]+/g, ' ').trim();
+function buscarCol(enc, ...pruebas){ for(const pr of pruebas){ const i = enc.findIndex(h => typeof pr === 'function' ? pr(h) : h === pr); if(i >= 0) return i; } return -1; }
+const cuentaN = v => String(v == null ? '' : typeof v === 'number' ? Math.round(v) : v).toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/^0+(?=\d)/, '').slice(0, 30);
+const qrNorm = v => String(v == null ? '' : v).toUpperCase().replace(/\s+/g, '').slice(0, 20);
+const QR_FORMATO = /^TP\d{6,7}$/;
+// Fecha de Excel (número de serie o texto dd/mm/aaaa, aaaa-mm-dd, con hora) → 'aaaa-mm-ddThh:mm'
+function fechaXls(v){
+  const p = x => String(x).padStart(2, '0');
+  if(typeof v === 'number' && v > 20000 && v < 80000){ const d = new Date(Math.round((v - 25569) * 864e5)); return `${d.getUTCFullYear()}-${p(d.getUTCMonth() + 1)}-${p(d.getUTCDate())}T${p(d.getUTCHours())}:${p(d.getUTCMinutes())}`; }
+  const s = String(v || '').trim(); let m;
+  const hh = (/(\d{1,2}):(\d{2})/.exec(s.replace(/^\S+/, '')) || []), h = hh[1] ? `T${p(hh[1])}:${hh[2]}` : 'T00:00';
+  if((m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s))) return `${m[1]}-${p(m[2])}-${p(m[3])}${h}`;
+  if((m = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2,4})/.exec(s))){ const y = m[3].length === 2 ? '20' + m[3] : m[3]; return `${y}-${p(m[2])}-${p(m[1])}${h}`; }
+  const MS = ['ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC'];
+  if((m = /^(\d{1,2})[\s/.-]*([A-Za-z]{3})[a-z]*[\s/.-]*(\d{2,4})/.exec(s))){ const i = MS.indexOf(sinAcento(MAY(m[2]))); if(i >= 0) return `${m[3].length === 2 ? '20' + m[3] : m[3]}-${p(i + 1)}-${p(m[1])}${h}`; }
+  return '';
+}
+function semanaIso(f){
+  const d = new Date(Date.UTC(+f.slice(0, 4), +f.slice(5, 7) - 1, +f.slice(8, 10))), dia = d.getUTCDay() || 7; d.setUTCDate(d.getUTCDate() + 4 - dia);
+  const ini = new Date(Date.UTC(d.getUTCFullYear(), 0, 1)); return d.getUTCFullYear() + '-W' + String(Math.ceil(((d - ini) / 864e5 + 1) / 7)).padStart(2, '0');
+}
+// --- servidor (o demostración: todo se queda en este equipo con datos inventados) ---
+const huellaDemo = c => { let h = 2166136261; for(const ch of cuentaN(c)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0; return ('0000000' + h.toString(16)).slice(-8) + 'demo'; };
+function ubiDemo(accion, d){
+  const s = LS.get('ubiDemo', {cqr: {}, res: {}, sop: []}), fin = r => { LS.set('ubiDemo', s); return {ok: true, ...r}; };
+  if(accion === 'cuentasQrInfo') return fin({resumen: s.res});
+  if(accion === 'cuentasQrSubir'){ if(!+d.parte) s.cqr = {}; (d.filas || []).forEach(r => { const k = huellaDemo(r[0]), x = s.cqr[k] = s.cqr[k] || {a: null, d: []}, o = {qr: qrNorm(r[1]), olt: oltN(r[2]), fsp: fspOk(r[3]) ? r[3] : '', cluster: MAY(r[4]), estatus: MAY(r[5])};
+      if(r[6] === 'D' || x.a) x.d.push(o); else x.a = o; });
+    if(+d.parte >= +d.partes - 1) s.res = {...(d.resumen || {}), corte: d.corte, cargado: new Date().toISOString(), quien: USER.nombre, total: Object.values(s.cqr).reduce((t, x) => t + (x.a ? 1 : 0) + x.d.length, 0)};
+    return fin({guardados: (d.filas || []).length, resumen: s.res}); }
+  if(accion === 'cuentasQrBuscar'){ const res = (d.cuentas || []).map(c => { const x = s.cqr[huellaDemo(c)]; return x ? {...(x.a || x.d[0]), otros: x.d.length} : null; });
+    const quiero = new Set([...(d.qrs || []).map(qrNorm), ...res.filter(Boolean).map(x => x.qr)]), qr = {};
+    const qp = new Set((d.puertos || []).map(p => llaveP(p[0], p[1]))), porPuerto = {};
+    DFO.qr.forEach(r => { const c = MAY(r[0]); if(quiero.has(c)) qr[c] = [r[1], r[2], r[3], r[4], r[5], r[6]]; const kp = llaveP(r[1], r[2]); if(qp.has(kp)) (porPuerto[kp] = porPuerto[kp] || []).push([c, r[3], r[4], r[5], r[6]]); });
+    return fin({resultados: res, qr, porPuerto, resumen: s.res}); }
+  if(accion === 'soportesSubir'){ const ya = new Set(s.sop.map(r => r[3] ? 'OS' + r[3] : r[0] + '|' + r[1])); let nuevos = 0, rep = 0, sinFecha = 0;
+    (d.filas || []).forEach(r => { const hu = huellaDemo(r[0]), f = String(r[1] || '').slice(0, 16), os = String(r[2] || '').replace(/[^\w-]/g, ''); if(!/^\d{4}-\d{2}-\d{2}/.test(f)){ sinFecha++; return; }
+      const k = os ? 'OS' + os : hu + '|' + f; if(ya.has(k)){ rep++; return; } ya.add(k); const x = s.cqr[hu], q = x ? x.a || x.d[0] : null;
+      s.sop.push([hu, f, semanaIso(f), os, MAY(r[3] || ''), q ? q.qr : '', q ? q.olt : '', q ? q.fsp : '']); nuevos++; });
+    return fin({nuevos, repetidos: rep, sinFecha, conQr: s.sop.filter(r => r[5]).length}); }
+  if(accion === 'reincidencias') return fin(calcReinc(s.sop, new Set((DET.lista || []).map(x => String(x.os || '')).filter(Boolean))));
+  return fin({});
+}
+const apiUbi = (accion, datos) => demo() || esDemoUser() ? Promise.resolve(ubiDemo(accion, datos || {})) : api(accion, datos, null, 120000);
+// la misma cuenta que hace el servidor (reincidencias_), para la demostración
+function calcReinc(sop, detOs){
+  const sem = {}; sop.forEach(r => { const w = r[2], hu = r[0], m = sem[w] = sem[w] || {}, g = m[hu] = m[hu] || {hu, n: 0, os: [], qr: r[5], olt: r[6], fsp: r[7], fechas: []};
+    g.n++; if(r[3]) g.os.push(r[3]); g.fechas.push(String(r[1]).slice(0, 10)); });
+  const semanas = Object.keys(sem).sort(), tendencia = [], clientes = [], porFsp = {};
+  semanas.forEach(w => { const gs = Object.values(sem[w]), rein = gs.filter(g => g.n >= 2);
+    tendencia.push({semana: w, soportes: gs.reduce((t, g) => t + g.n, 0), clientes: gs.length, reincidentes: rein.length, soportesRein: rein.reduce((t, g) => t + g.n, 0)});
+    rein.forEach(g => { clientes.push({semana: w, codigo: g.hu.slice(0, 6).toUpperCase(), n: g.n, qr: g.qr, olt: g.olt, fsp: g.fsp, fechas: g.fechas.sort(), det: g.os.some(o => detOs.has(o))});
+      const kf = g.olt && g.fsp ? g.olt + ' ' + g.fsp : 'SIN F/S/P', f = porFsp[kf] = porFsp[kf] || {fsp: kf, clientes: 0, soportes: 0, semanas: {}}; f.clientes++; f.soportes += g.n; f.semanas[w] = (f.semanas[w] || 0) + 1; }); });
+  const hist = {}; clientes.forEach(c => { hist[c.codigo] = (hist[c.codigo] || 0) + 1; }); clientes.forEach(c => { c.semanasRein = hist[c.codigo]; });
+  return {semanas, tendencia, clientes, porFsp: Object.values(porFsp).map(f => ({...f, nSemanas: Object.keys(f.semanas).length})).sort((a, b) => b.clientes - a.clientes), total: sop.length};
+}
+// --- carga de cuentas ↔ QR (solo con "Cargar archivos") ---
+function importarCuentasQr(file){
+  const {o, cerrar} = ventana('Cuentas ↔ QR · ' + (file.name || ''), `<div class="mbody">
+      <div class="hint" style="margin-top:0">Se lee en este equipo (puede tardar unos minutos con el archivo completo). Solo suben cuenta, QR, OLT, F/S/P, cluster y estatus del distrito; el servidor guarda una huella de la cuenta, no la cuenta. No suben SN, potencias ni nombres.</div>
+      <div class="row"><div><label>Fecha de corte</label><input type="date" id="cqF" value="${hoyISO()}"></div><div><label>Distrito</label><input id="cqD" value="VALLARTA" autocapitalize="characters"></div></div>
+      <div class="hint err" id="cqE"></div></div>`, '<button class="btn" id="cqOk">Leer y cargar</button>');
+  const v = {o, cerrar};
+  o.querySelector('#cqOk').onclick = async () => {
+    const corte = o.querySelector('#cqF').value, dist = encN(o.querySelector('#cqD').value);
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(corte)) return o.querySelector('#cqE').textContent = 'Pon la fecha de corte.';
+    const ca = cargaAvance('Cuentas ↔ QR', v).paso(0, 0, 'Leyendo el archivo en este equipo…');
+    try{
+      let enc = null, ix = {}, filas = 0, enDist = 0, sinQr = 0, raros = 0; const grupos = new Map();
+      await leerTablaGrande(file, f => {
+        if(!enc){ const h = f.map(encN); if(h.some(x => x.includes('CUENTA')) && h.some(x => x === 'QR' || x.includes('QR'))){ enc = h;
+            ix = {cu: buscarCol(h, 'CUENTA', x => x.includes('CUENTA')), qr: buscarCol(h, 'QR', 'CODIGO QR', x => x.includes('QR')), olt: buscarCol(h, 'OLT', x => x.startsWith('OLT')),
+              fr: buscarCol(h, 'FRAME OP', x => x.includes('FRAME')), sl: buscarCol(h, 'SLOT OP', x => x.includes('SLOT')), pt: buscarCol(h, 'PORT OP', x => x.includes('PORT') || x.includes('PUERTO')),
+              fsp: buscarCol(h, 'F/S/P', 'FSP'), di: buscarCol(h, 'DISTRITO', x => x.includes('DISTRITO')), es: buscarCol(h, 'ESTATUS', x => x.includes('ESTATUS') || x.includes('STATUS') || x === 'ESTADO'),
+              cl: buscarCol(h, 'CLUSTER', x => x.includes('CLUSTER'))}; }
+          return; }
+        const c = cuentaN(f[ix.cu]); if(!c) return; filas++;
+        if(ix.di >= 0 && dist && !encN(f[ix.di]).includes(dist)) return; enDist++;
+        const q = qrNorm(f[ix.qr]); if(!q) sinQr++; else if(!QR_FORMATO.test(q)) raros++;
+        const fsp = ix.fr >= 0 && ix.sl >= 0 && ix.pt >= 0 && String(f[ix.sl]) !== '' ? `${+f[ix.fr] || 0}/${+f[ix.sl] || 0}/${+f[ix.pt] || 0}` : ix.fsp >= 0 ? String(f[ix.fsp] || '').replace(/\s+/g, '') : '';
+        const r = [c, q, ix.olt >= 0 ? oltN(f[ix.olt]) : '', fspOk(fsp) ? fsp : '', ix.cl >= 0 ? MAY(f[ix.cl]).trim() : '', ix.es >= 0 ? MAY(f[ix.es]).trim() : ''];
+        const g = grupos.get(c); if(g) g.push(r); else grupos.set(c, [r]);
+      }, (l, t) => { ca.paso(Math.round(l / 1e6), t ? Math.round(t / 1e6) : 0, 'Leyendo el archivo en este equipo (MB)…'); return new Promise(r => setTimeout(r, 0)); });
+      if(!enc) throw new Error('No encontré los encabezados CUENTA y QR en la primera hoja.');
+      const subir = [], qrFsp = new Map(); let rep = 0, dif = 0;
+      grupos.forEach(l => { if(l.length > 1) rep++; const i = Math.max(0, l.findIndex(r => r[5].includes('ACTIV'))); l.forEach((r, j) => { subir.push([...r, j === i ? 'A' : 'D']); if(j !== i) dif++; });
+        const a = l[i]; if(a[1] && a[3]){ const s = qrFsp.get(a[1]) || qrFsp.set(a[1], new Set()).get(a[1]); s.add(a[2] + '|' + a[3]); } });
+      const resumen = {filas, distrito: enDist, cuentas: grupos.size, repetidas: rep, diferencias: dif, sinQr, qrRaros: raros, qrVariosFsp: [...qrFsp.values()].filter(s => s.size > 1).length};
+      if(!subir.length) throw new Error(dist ? `Ninguna fila del distrito ${dist}. Revisa el nombre del distrito.` : 'El archivo no trae cuentas.');
+      if(!demo() && !navigator.onLine) throw new Error('Necesitas señal para subir.');
+      const T = 2000, partes = Math.ceil(subir.length / T);
+      for(let p = 0; p < partes; p++){ ca.paso(p * T, subir.length, 'Subiendo cuentas (solo la huella se guarda)…'); await apiUbi('cuentasQrSubir', {filas: subir.slice(p * T, (p + 1) * T), parte: p, partes, corte, resumen}); }
+      const n0 = x => (+x || 0).toLocaleString('es-MX');
+      ca.fin(`<div class="hint">Filas leídas: <b>${n0(filas)}</b> · del distrito: <b>${n0(enDist)}</b><br>Cuentas: <b>${n0(grupos.size)}</b> · repetidas: <b>${n0(rep)}</b> (se usa la ACTIVA; ${n0(dif)} van a diferencias)<br>
+        Sin QR: <b>${n0(sinQr)}</b> · QR con formato raro: <b>${n0(raros)}</b> · QR en varios F/S/P: <b>${n0(resumen.qrVariosFsp)}</b> (manda el F/S/P del gestor; el QR solo ubica la NAP)</div>`, 'ok', () => { if(location.hash === '#ubicar') pantallaUbicar(); });
+    }catch(e){ ca.error(); o.querySelector('#cqE').textContent = e.message; }
+  };
+}
+// --- carga de soportes PI ---
+function importarSoportes(file){
+  const {o, cerrar} = ventana('Soportes PI · ' + (file.name || ''), `<div class="mbody"><div class="hint" style="margin-top:0">Sube el exporte de soportes de Planta Interna. Se busca la columna de cuenta, fecha, OS y tipo por su nombre. La cuenta se guarda como huella; con el QR de "Cuentas ↔ QR" se sabe su F/S/P. Las detenciones no cuentan como soporte.</div><div class="hint err" id="spE"></div></div>`,
+    '<button class="btn" id="spOk">Leer y cargar</button>');
+  const v = {o, cerrar};
+  o.querySelector('#spOk').onclick = async () => {
+    const ca = cargaAvance('Soportes PI', v).paso(0, 0, 'Leyendo el archivo…');
+    try{
+      let enc = null, ix = {}; const filas = [];
+      await leerTablaGrande(file, f => {
+        if(!enc){ const h = f.map(encN); if(h.some(x => x.includes('CUENTA')) && h.some(x => x.includes('FECHA'))){ enc = h;
+            ix = {cu: buscarCol(h, 'CUENTA', x => x.includes('CUENTA')), fe: buscarCol(h, x => /FECHA.*(CREA|APERT|ALTA|REGIS|INICIO)/.test(x), x => x.includes('FECHA')),
+              os: buscarCol(h, 'OS', 'NO OS', 'ORDEN DE SERVICIO', x => /^(NO |NUM |NUMERO )?OS$/.test(x), x => x.includes('ORDEN'), x => x.includes('FOLIO')),
+              ti: buscarCol(h, 'TIPO', x => x.includes('TIPO') || x.includes('MOTIVO') || x.includes('FALLA'))}; }
+          return; }
+        const c = cuentaN(f[ix.cu]), fe = fechaXls(f[ix.fe]); if(!c) return;
+        filas.push([c, fe, ix.os >= 0 ? String(f[ix.os] || '').trim() : '', ix.ti >= 0 ? MAY(f[ix.ti]).trim().slice(0, 40) : '']);
+      }, (l, t) => { ca.paso(Math.round(l / 1e6), t ? Math.round(t / 1e6) : 0, 'Leyendo el archivo (MB)…'); return new Promise(r => setTimeout(r, 0)); });
+      if(!enc) throw new Error('No encontré las columnas de CUENTA y FECHA.');
+      if(!filas.length) throw new Error('El archivo no trae soportes con cuenta.');
+      const T = 2000, partes = Math.ceil(filas.length / T), tot = {nuevos: 0, repetidos: 0, sinFecha: 0, conQr: 0};
+      for(let p = 0; p < partes; p++){ ca.paso(p * T, filas.length, 'Subiendo soportes…'); const r = await apiUbi('soportesSubir', {filas: filas.slice(p * T, (p + 1) * T), parte: p, partes});
+        ['nuevos', 'repetidos', 'sinFecha'].forEach(k => tot[k] += +r[k] || 0); tot.conQr = r.conQr; }
+      ca.fin(`<div class="hint">Soportes nuevos: <b>${tot.nuevos}</b> · ya estaban: <b>${tot.repetidos}</b> · sin fecha válida: <b>${tot.sinFecha}</b></div>`, tot.sinFecha ? 'warn' : 'ok', () => { if(location.hash === '#reinc') pantallaReinc(); });
+    }catch(e){ ca.error(); o.querySelector('#spE').textContent = e.message; }
+  };
+}
+// --- red de Mis lugares (índice mínimo guardado solo en este equipo) ---
+const RED = {idx: null, info: null, cargada: false};
+const nomRed = s => sinAcento(MAY(xmlDec(s))).trim().replace(/\s+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
+const CAT_RED = [['SPLITTER 1N', 'n1'], ['SPLITTER 2N', 'n2'], ['DISTRIBUCION', 'dist'], ['TRONCAL SECUNDARIA', 'sec'], ['TRONCAL PRIMARIA', 'pri']];
+function parseRedKml(kml){
+  const re = /<(\/?)(Folder|Document|Placemark)\b[^>]*>/g, pila = [], out = {n1: [], n2: [], dist: [], sec: [], pri: []}, vistos = new Set();
+  let m, dup = 0;
+  while((m = re.exec(kml))){
+    if(m[2] === 'Placemark'){ if(m[1]) continue; const fin = kml.indexOf('</Placemark>', re.lastIndex); if(fin < 0) break;
+      const t = kml.slice(re.lastIndex, fin); re.lastIndex = fin + 12;
+      if(!pila.some(x => /^RED[_ ]TPE/.test(x)) || pila.some(x => /PROYECTO|CONSTRUCCION|FACTIBILIDAD/.test(x))) continue;
+      let cat = ''; for(let i = pila.length - 1; i >= 0 && !cat; i--){ const h = CAT_RED.find(c => pila[i] === c[0]); if(h) cat = h[1]; } if(!cat) continue;
+      const nom = nomRed((/<name>([\s\S]*?)<\/name>/.exec(t) || [])[1] || ''), cs = ((/<coordinates>([\s\S]*?)<\/coordinates>/.exec(t) || [])[1] || '').trim().split(/\s+/).map(x => x.split(',').map(Number)).filter(x => isFinite(x[0]) && isFinite(x[1]) && x[0]);
+      if(!nom || !cs.length) continue;
+      const pts = cs.map(c => [+c[1].toFixed(6), +c[0].toFixed(6)]), linea = /<LineString/.test(t);
+      if((cat === 'n1' || cat === 'n2') && linea) continue;
+      const k = cat + '|' + nom + '|' + pts[0].map(x => x.toFixed(5)) + '|' + pts.at(-1).map(x => x.toFixed(5)); if(vistos.has(k)){ dup++; continue; } vistos.add(k);
+      if(cat === 'n2'){ const fm = /FRAME:\s*(\d+)\s*\/\s*SLOT:\s*(\d+)\s*\/\s*PORT:\s*(\d+)/.exec(pila.join(' '));
+        const d = xmlDec((/<description>([\s\S]*?)<\/description>/.exec(t) || [])[1] || '').replace(/<!\[CDATA\[|\]\]>/g, '').replace(/<[^>]+>/g, '\n').split(/\n/).map(x => x.trim()).find(Boolean) || '';
+        out.n2.push([nom, pts[0][0], pts[0][1], fm ? `${fm[1]}/${fm[2]}/${fm[3]}` : '', parseIng(nomRed(d)) ? nomRed(d) : '']); }
+      else if(cat === 'n1') out.n1.push([nom, pts[0][0], pts[0][1]]);
+      else { const paso = Math.max(1, Math.ceil(pts.length / 40)); out[cat].push([nom, pts.filter((p, i) => i % paso === 0 || i === pts.length - 1)]); }
+      continue; }
+    if(m[2] !== 'Folder') continue;
+    if(m[1]){ pila.pop(); continue; }
+    const sig = kml.slice(re.lastIndex, re.lastIndex + 3000), mn = /<name>([\s\S]*?)<\/name>/.exec(sig), corte = sig.search(/<(Folder|Placemark|Document)\b/);
+    pila.push(mn && (corte < 0 || mn.index < corte) ? sinAcento(MAY(xmlDec(mn[1]))).replace(/\s+/g, ' ').trim() : '');
+  }
+  return {idx: out, dup};
+}
+async function cargarRedLocal(){
+  if(RED.cargada) return; RED.cargada = true;
+  try{ const b = await IDB.traer('red.idx'); if(b){ const d = JSON.parse(await (b.text ? b.text() : new Response(b).text())); RED.idx = d.idx; RED.info = d.info; redIndice(); } }catch(e){ console.log('red local', e); }
+}
+function redIndice(){ const R = RED.idx; if(!R) return; const map = l => new Map(l.map(x => [x[0], x])); RED.m1 = map(R.n1); RED.md = map(R.dist); RED.ms = map(R.sec); RED.mp = map(R.pri); }
+async function importarRed(file){
+  const ca = cargaAvance('Red de Mis lugares').paso(0, 0, 'Leyendo el KMZ en este equipo…');
+  try{
+    const b = new Uint8Array(await file.arrayBuffer()), kml = esZip(b) ? (await leerZip(b)).kml : new TextDecoder().decode(b);
+    await new Promise(r => setTimeout(r, 30));
+    const {idx, dup} = parseRedKml(kml);
+    if(!idx.n2.length && !idx.n1.length) throw new Error('El KMZ no trae carpetas RED_TPE con SPLITTER 1N / 2N.');
+    const info = {archivo: file.name || '', fecha: new Date().toISOString(), n1: idx.n1.length, n2: idx.n2.length, dist: idx.dist.length, sec: idx.sec.length, pri: idx.pri.length, dup};
+    RED.idx = idx; RED.info = info; RED.cargada = true; redIndice();
+    await IDB.poner('red.idx', new Blob([JSON.stringify({idx, info})], {type: 'application/json'}));
+    ca.fin(`<div class="hint">Guardado solo en este equipo: <b>${info.n2}</b> 2N · <b>${info.n1}</b> 1N · <b>${info.dist}</b> cables de distribución · <b>${info.sec}</b> secundarias · <b>${info.pri}</b> primarias. Repetidos quitados: <b>${dup}</b>.</div>`, 'ok', () => { if(location.hash === '#ubicar') pantallaUbicar(); });
+  }catch(e){ ca.fin(`<div class="hint err">${esc(e.message)}</div>`, 'err'); }
+}
+const distM = (a, b, c, d) => Math.hypot((a - c) * 111320, (b - d) * 111320 * Math.cos(a * Math.PI / 180));
+// QR (con OLT, F/S/P y coordenadas) → 2N → 1N → secundaria → primaria
+function cadenaRed(q){
+  if(!RED.idx || !q || !isFinite(q.lat) || !q.lat) return null;
+  const sig = siglasOlt(q.olt) || siglasBase(q.olt), cerca = RED.idx.n2.filter(n => (!sig || n[0].startsWith(sig + '-')) && Math.abs(n[1] - q.lat) < .004 && Math.abs(n[2] - q.lng) < .004)
+    .map(n => [distM(q.lat, q.lng, n[1], n[2]), n]).sort((a, b) => a[0] - b[0]);
+  const mismo = cerca.find(x => q.fsp && x[1][3] === q.fsp && x[0] <= 400), h = mismo || cerca.find(x => x[0] <= 150);
+  const out = {n2: h ? {nom: h[1][0], d: Math.round(h[0]), lat: h[1][1], lng: h[1][2], fsp: h[1][3], porFsp: !!mismo} : null};
+  if(!h) return out;
+  let i = h[1][4] ? parseIng(h[1][4]) : null;
+  if(!i){ const mm = /^([A-Z]{2,6})-([0-9A-Z]{1,3})-(\d+)$/.exec(h[1][0]); if(mm) i = {cl: mm[1], core: mm[2], pos: Math.ceil(+mm[3] / 8)}; }
+  if(!i) return out;
+  const n1 = `${i.cl}-${i.core}-${i.pos}N`, ds = `${i.cl}-${i.core}-S-${secDe(i.pos)}-${hiloSec(i.pos)}`, sc = `${i.cl}-${i.core}-S-${secDe(i.pos)}`, pr = `${i.cl}-${i.core}`;
+  const x1 = RED.m1.get(n1);
+  Object.assign(out, {ing: h[1][4] || '', n1: {nom: n1, lat: x1 && x1[1], lng: x1 && x1[2], hay: !!x1}, dist: {nom: ds, hay: RED.md.has(ds), c: (RED.md.get(ds) || [])[1]},
+    sec: {nom: sc, hay: RED.ms.has(sc), c: (RED.ms.get(sc) || [])[1]}, pri: {nom: pr, hay: RED.mp.has(pr)}});
+  return out;
+}
+// renglones del gestor (Current Alarms copiado y pegado) o lista simple de cuentas / QR. Del texto pegado solo se toma OLT, F/S/P, ONUID,
+// la cuenta (los dígitos de User Label), el tipo de alarma y la hora; el nombre del cliente se descarta aquí y no se guarda en ningún lado.
+// Puerto entero en alarma (sin ONUID) = daño en la secundaria que alimenta ese puerto (regla de campo).
+// Si el texto trae filas del gestor, cualquier otro renglón que no sea encabezado ni alarma se ignora.
+function leerEntradaFalla(txt){
+  const out = [], lineas = String(txt || '').split(/\r?\n/), gestor = lineas.some(l => /FRAME\s*[=:]\s*\d+[\s\S]*?PORT\s*[=:]\s*\d+/i.test(l));
+  let enc = null;                                                                             // columnas por NOMBRE del encabezado (cambian de orden)
+  const col = (c, ...nom) => { if(!enc) return undefined; const i = enc.findIndex(h => nom.some(x => h.startsWith(x))); return i >= 0 ? (c[i] || '').trim() : undefined; };
+  const fechaG = v => { const m = /(\d{4})-(\d{2})-(\d{2})[ T]([01]?\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?/.exec(v || ''); return m ? {t: Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0)) / 6e4, ver: `${m[3]}/${m[2]} ${m[4].padStart(2, '0')}:${m[5]}`} : null; };
+  lineas.forEach((l, n) => { if(!l.trim()) return;
+    if(/ALARM SOURCE|LOCATION INFO|FIRST OCCURRED/i.test(l)){ enc = l.split('\t').map(x => sinAcento(MAY(x)).trim()); return; }   // encabezado (puede venir varias veces)
+    const fh = /\b(\d{4})-(\d{2})-(\d{2})[ T]([01]?\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?/.exec(l), hora = fh ? null : (/\b([01]?\d|2[0-3]):([0-5]\d)(?::[0-5]\d)?\b/.exec(l) || []);
+    const t = fh ? Date.UTC(+fh[1], +fh[2] - 1, +fh[3], +fh[4], +fh[5], +(fh[6] || 0)) / 6e4 : hora[1] ? (+hora[1]) * 60 + +hora[2] : null;
+    const verHora = fh ? `${fh[3]}/${fh[2]} ${fh[4].padStart(2, '0')}:${fh[5]}` : hora[1] ? `${hora[1].padStart(2, '0')}:${hora[2]}` : '';
+    const loc = /FRAME\s*[=:]\s*(\d+)\s*,?\s*SLOT\s*[=:]\s*(\d+)[\s\S]*?PORT\s*[=:]\s*(\d+)/i.exec(l);
+    if(loc){
+      const fsp = `${+loc[1]}/${+loc[2]}/${+loc[3]}`, campos = l.split(/\t| {2,}/).map(x => x.trim()).filter(Boolean), c = l.split('\t');
+      const fuente = col(c, 'ALARM SOURCE'), ul = col(c, 'USER LABEL'), nomA = col(c, 'NAME'), f1 = fechaG(col(c, 'FIRST OCCURRED')), lib = fechaG(col(c, 'CLEARED ON'));
+      const olt = fuente && /[A-Z]{3}/i.test(fuente) && !/FRAME/i.test(fuente) ? fuente.toUpperCase() : (campos.find(x => /^[A-Z][A-Z0-9]*(?:[_-][A-Z0-9]+)+$/i.test(x) && /[A-Z]{3}/i.test(x) && !/^(MAJOR|MINOR|CRITICAL|WARNING)$/i.test(x)) || '').toUpperCase();
+      const ont = (/\bON[TU]\s*(?:ID)?\s*[=:]\s*(\d+)/i.exec(l) || [])[1];
+      const tx = nomA != null ? nomA : l, tipo = /\bLOS[IB]?\b|\bLOB[I]?\b|FIBER IS BROKEN|LOSS OF SIGNAL/i.test(tx) ? 'LOS' : /\bLOF[I]?\b|LOSS OF FRAME/i.test(tx) ? 'LOF' : ont != null ? 'OTRA' : 'PUERTO';
+      const lu = ul != null ? ul : l, cu = (/(?:^|[^0-9])(\d{8,12})_(?:TP|EC)_/i.exec(lu) || /^\s*(\d{8,12})\s*$/.exec(lu) || (ul == null ? /(?:^|\t)\s*(\d{8,12})\s*(?:\t|$)/.exec(l) : null) || [])[1];
+      const qr = (/\bTP\s?\d{5,8}\b/i.exec(lu.replace(/\d{8,12}_(?:TP|EC)_/gi, ' ')) || [])[0];
+      const base = {n, olt, fsp, hora: f1 ? f1.t : t, verHora: f1 ? f1.ver : verHora, ont, tipo, lib: lib ? lib.ver : '', dur: lib && f1 ? Math.round(lib.t - f1.t) : null};
+      if(cu) out.push({...base, cuenta: cu});
+      else if(qr) out.push({...base, qr: qrNorm(qr)});
+      else out.push({...base, puerto: ont == null});
+      return; }
+    if(gestor) return;
+    const fsp = (/\b\d{1,2}\/\d{1,2}\/\d{1,3}\b/.exec(l) || [])[0] || '';
+    const qrs = [...l.matchAll(/\bTP\s?\d{5,8}\b/gi)].map(m => qrNorm(m[0]));
+    const limpio = l.replace(/\bTP\s?\d{5,8}\b/gi, ' ').replace(/\b\d{1,4}[/.-]\d{1,2}[/.-]\d{1,4}\b/g, ' ').replace(/\b\d{1,2}:\d{2}(?::\d{2})?\b/g, ' ');
+    const cuentas = [...limpio.matchAll(/(?:^|[^0-9A-Z])(\d{6,14})(?![0-9])/gi)].map(m => m[1]);
+    qrs.forEach(q => out.push({n, qr: q, hora: t, verHora, fsp}));
+    if(!qrs.length) cuentas.forEach(c => out.push({n, cuenta: c, hora: t, verHora, fsp}));
+  });
+  // la misma alarma pegada dos veces cuenta una vez (se queda la más antigua)
+  const llave = x => x.cuenta ? 'C' + cuentaN(x.cuenta) : x.qr && !x.olt ? 'Q' + x.qr : oltN(x.olt) + '|' + x.fsp + '|' + (x.ont == null ? 'P' : x.ont), visto = new Map();
+  out.forEach(x => { const k = llave(x), y = visto.get(k); if(!y || (x.hora != null && y.hora != null && x.hora < y.hora)) visto.set(k, x); });
+  return [...visto.values()];
+}
+function reglaMasiva(todos){                 // 4 o más (Ajustes) alarmas individuales del mismo puerto en 10 minutos (LOF = equipo apagado o señal mala: no cuenta)
+  const items = todos.filter(x => x.tipo !== 'LOF'), u = umbralMasiva(), conH = items.filter(x => x.hora != null).map(x => x.hora).sort((a, b) => a - b);
+  if(conH.length >= u){ for(let i = 0; i + u - 1 < conH.length; i++) if(conH[i + u - 1] - conH[i] <= 10) return 'si'; return items.length >= u ? 'tiempo' : 'no'; }
+  return items.length >= u ? 'sinHora' : 'no';
+}
+function puntoComun(items){
+  const c = items.map(x => x.cad).filter(Boolean), todos = k => c.length === items.length && c.length && c.every(x => x[k] && x[k].nom === c[0][k].nom) ? c[0][k].nom : '';
+  if(items.length < 2) return '';
+  const n2 = todos('n2'); if(n2) return `todas salen del mismo 2N (${n2}): revisa ese 2N y su acometida`;
+  const n1 = todos('n1'); if(n1) return `todas cuelgan del mismo 1N (${n1}): revisa el 1N y sus salidas`;
+  const d = todos('dist'); if(d) return `mismo cable de distribución (${d})`;
+  const s = todos('sec'); if(s) return `misma secundaria (${s}): el daño puede estar en la troncal secundaria`;
+  const p = todos('pri'); if(p) return `misma primaria (${p}): revisa la troncal primaria`;
+  return '';
+}
+const UBI = {res: null, txt: ''};
+async function pantallaUbicar(){
+  if(!P('ubi')) return reemplazar('#');
+  $('#titulo').textContent = 'Ubicar falla';
+  await cargarRedLocal(); if(P('jump')) cargarDfoLocal();
+  const ri = RED.info, carga = P('ubi') >= 2, n0 = x => (+x || 0).toLocaleString('es-MX');
+  $('#app').innerHTML = `<div class="card"><h2>Datos para ubicar</h2>
+      <div class="item"><span class="nom">Cuentas ↔ QR<small id="ufCq">Consultando…</small></span>${carga ? `<label class="btn sm" style="width:auto;margin:0">⬆️ Cargar<input type="file" id="ufCqF" accept=".xlsx,.csv,.txt" hidden></label>` : ''}</div>
+      <div class="item"><span class="nom">Red de Mis lugares (en este equipo)<small id="ufRed">${ri ? `${n0(ri.n2)} 2N · ${n0(ri.n1)} 1N · ${n0(ri.dist)} cables · cargada ${esc(fmtLarga(local(ri.fecha).slice(0, 16)))}` : 'Sin cargar: sube el KMZ de Mis lugares para llegar al 1N, la secundaria y la primaria.'}</small></span>
+        <label class="btn sm ghost" style="width:auto;margin:0">⬆️ ${ri ? 'Cambiar' : 'Cargar'}<input type="file" id="ufRedF" accept=".kmz,.kml" hidden></label></div>
+      <div class="hint">El archivo de cuentas se lee en el equipo: solo suben cuenta (como huella), QR, OLT, F/S/P, cluster y estatus. El KMZ de la red no sale de este equipo.</div></div>
+    <div class="card"><h2>¿Dónde está la falla?</h2>
+      <label style="margin-top:0">Alarmas del gestor (Current Alarms), cuentas o QR</label><textarea id="ufTxt" rows="6" placeholder="Copia y pega las alarmas de Current Alarms del gestor, o cuentas / QR uno por renglón. Puerto entero en alarma = daño en la secundaria que lo alimenta. Con cuentas y hora se revisa la regla de masiva (4 o más del mismo puerto en 10 minutos).">${esc(UBI.txt)}</textarea>
+      <button class="btn" id="ufOk">🎯 Ubicar</button>
+      ${P('masAdm') ? `<details style="margin-top:8px"><summary>Ajustes</summary><label>Alarmas individuales del mismo puerto (en 10 min) para masiva</label>
+        <div class="row"><input type="number" id="ufUmb" min="2" max="50" value="${umbralMasiva()}" inputmode="numeric"><button class="btn sm sec" id="ufUmbOk" style="width:auto">Guardar</button></div></details>` : `<div class="hint">Masiva: ${umbralMasiva()} o más alarmas individuales del mismo puerto en 10 minutos, o un puerto entero.</div>`}</div>
+    <div id="ufRes"></div>`;
+  apiUbi('cuentasQrInfo').then(r => { const s = r.resumen || {}, e = $('#ufCq'); if(!e) return;
+    e.textContent = s.total ? `${n0(s.total)} filas · corte ${s.corte || '—'}${s.repetidas ? ` · ${n0(s.repetidas)} cuentas repetidas` : ''}` : 'Sin cargar: sube el archivo de potencias para buscar por cuenta (por QR sí se puede).'; })
+    .catch(e => { if($('#ufCq')) $('#ufCq').textContent = e.message; });
+  if($('#ufCqF')) $('#ufCqF').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if(f) importarCuentasQr(f); };
+  $('#ufRedF').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if(f) importarRed(f); };
+  $('#ufTxt').oninput = e => { UBI.txt = e.target.value; };
+  $('#ufOk').onclick = () => ubicarFalla($('#ufTxt').value);
+  if($('#ufUmbOk')) $('#ufUmbOk').onclick = async () => { const v = Math.round(+$('#ufUmb').value); if(!(v >= 2 && v <= 50)) return toast('Pon un número de 2 a 50', 'warn');
+    try{ await guardarCat('guardarListas', {cambios: {UBI_UMBRAL: [String(v)]}}, c => { c.listas.UBI_UMBRAL = [String(v)]; }); toast('Masiva desde ' + v + ' alarmas individuales', 'ok'); if(UBI.res) pintarUbicar(UBI.res); }catch(e){ toast(e.message, 'warn'); } };
+  if(UBI.res) pintarUbicar(UBI.res);
+}
+const masComun = l => { const c = {}; l.filter(Boolean).forEach(v => { c[v] = (c[v] || 0) + 1; }); return Object.entries(c).sort((a, b) => b[1] - a[1]); };
+async function ubicarFalla(txt){
+  UBI.txt = txt; const items = leerEntradaFalla(txt);
+  if(!items.length) return toast('Pega al menos una cuenta, un QR (TP…) o las alarmas del gestor', 'warn');
+  if(!demo() && !esDemoUser() && !navigator.onLine) return toast('Necesitas señal para buscar', 'warn');
+  const b = $('#ufOk'); if(b){ b.disabled = true; b.textContent = 'Buscando…'; }
+  try{
+    const cuentas = items.filter(x => x.cuenta).map(x => x.cuenta), puertos = [...new Map(items.filter(x => x.puerto && x.olt && fspOk(x.fsp)).map(x => [llaveP(x.olt, x.fsp), [x.olt, x.fsp]])).values()];
+    const r = await apiUbi('cuentasQrBuscar', {cuentas, qrs: items.filter(x => x.qr).map(x => x.qr), puertos});
+    let i = 0; items.forEach(x => { if(x.cuenta){ const y = (r.resultados || [])[i++]; if(y){ Object.assign(x, {qr: y.qr, olt: x.olt || y.olt, fsp: x.fsp || y.fsp, estatus: y.estatus, otros: y.otros}); } else x.sin = true; } });
+    items.forEach(x => {
+      if(x.puerto){                                   // puerto entero: sus QR → 2N → 1N → secundaria que lo alimenta
+        const qs = ((r.porPuerto || {})[llaveP(x.olt, x.fsp)] || []).map(q => ({qr: q[0], lat: +q[1], lng: +q[2], olt: x.olt, fsp: x.fsp}));
+        qs.forEach(q => { q.cad = cadenaRed(q); }); x.qrs = qs;
+        const cs = qs.map(q => q.cad).filter(c => c && c.sec);
+        x.secs = masComun(cs.map(c => c.sec.nom)); x.n1s = masComun(cs.map(c => c.n1.nom)); x.dists = masComun(cs.map(c => c.dist.nom)); x.pris = masComun(cs.map(c => c.pri.nom));
+        const top = x.secs[0] && cs.find(c => c.sec.nom === x.secs[0][0]); x.cad = top || null;
+        const con = qs.filter(q => q.lat); if(con.length){ x.lat = con.reduce((t, q) => t + q.lat, 0) / con.length; x.lng = con.reduce((t, q) => t + q.lng, 0) / con.length; }
+        return; }
+      const q = x.qr && (r.qr || {})[x.qr]; if(q){ x.olt = x.olt || q[0]; x.fsp = x.fsp || q[1]; x.lat = +q[2]; x.lng = +q[3]; x.cap = q[4]; x.tipoQr = q[5]; } else if(x.qr) x.qrSin = true;
+      x.cad = cadenaRed(x); });
+    UBI.res = items; pintarUbicar(items);
+  }catch(e){ toast(e.message, 'warn'); }
+  finally{ if(b){ b.disabled = false; b.textContent = '🎯 Ubicar'; } }
+}
+// alarmas de puerto de la misma OLT dentro de 10 minutos
+function puertosJuntos(items){
+  const out = [], porOlt = {}; items.filter(x => x.puerto && x.hora != null).forEach(x => (porOlt[oltN(x.olt)] = porOlt[oltN(x.olt)] || []).push(x));
+  Object.entries(porOlt).forEach(([olt, l]) => { l.sort((a, b) => a.hora - b.hora); let g = [l[0]];
+    for(let i = 1; i <= l.length; i++){ if(i < l.length && l[i].hora - g[0].hora <= 10){ g.push(l[i]); continue; }
+      const fs = new Set(g.map(x => x.fsp)); if(fs.size > 1) out.push({olt, l: g, min: Math.round(g.at(-1).hora - g[0].hora)}); if(i < l.length) g = [l[i]]; } });
+  return out;
+}
+function pintarUbicar(items){
+  const box = $('#ufRes'); if(!box) return;
+  const grupos = {}; items.forEach(x => { const k = x.olt && x.fsp ? oltN(x.olt) + ' ' + x.fsp : 'SIN PUERTO'; (grupos[k] = grupos[k] || []).push(x); });
+  const lista = (l, max) => l.slice(0, max || 3).map(([v, n]) => `<b>${esc(v)}</b>${l.length > 1 ? ` (${n})` : ''}`).join(', ');
+  const fila = x => { const c = x.cad || {};
+    if(x.puerto) return `<div class="item" style="align-items:flex-start"><span class="nom">Puerto entero en alarma${x.verHora ? ' · ' + esc(x.verHora) : ''}${x.lib ? ' · liberada ' + esc(x.lib) : ''}
+      <small>${x.qrs && x.qrs.length ? `${x.qrs.length} QR en este puerto (KMZ de QR)` : 'Sin QR de este puerto en el KMZ de QR'}
+      ${x.secs && x.secs.length ? `<br>Secundaria que lo alimenta: ${lista(x.secs)}<br>1N: ${lista(x.n1s)} · distribución: ${lista(x.dists)}` : x.qrs && x.qrs.length && RED.idx ? '<br>Los QR no ligan con un 2N de la red cargada' : ''}</small></span></div>`;
+    return `<div class="item" style="align-items:flex-start"><span class="nom">${x.cuenta ? 'Cuenta …' + esc(String(x.cuenta).slice(-4)) + ' → ' : ''}${esc(x.qr || (x.ont != null ? 'ONU ' + x.ont : '—'))}${x.tipo === 'LOS' ? ' · <b>LOS</b> (sin señal)' : x.tipo === 'LOF' ? ' · LOF (equipo apagado o señal mala)' : ''}${x.verHora ? ' · ' + esc(x.verHora) : ''}${x.lib ? ` · liberada ${esc(x.lib)}${x.dur != null ? ` (${x.dur} min)` : ''}` : ''}
+      <small>${x.qr && x.ont != null ? 'ONU ' + esc(x.ont) + ' · ' : ''}${x.sin ? 'Cuenta no encontrada en Cuentas ↔ QR' : x.qrSin ? 'QR no está en el KMZ de QR' : ''}${x.otros ? ` · la cuenta trae ${x.otros} fila(s) más (diferencias)` : ''}${x.estatus && !/ACTIV/.test(x.estatus) ? ' · estatus ' + esc(x.estatus) : ''}
+      ${c.n2 ? `<br>2N <b>${esc(c.n2.nom)}</b> a ${c.n2.d} m${c.n2.porFsp ? '' : ' (no coincide el F/S/P: revísalo)'}` : x.lat && RED.idx ? '<br>Sin 2N cerca en la red' : ''}
+      ${c.n1 ? `<br>1N <b>${esc(c.n1.nom)}</b>${c.n1.hay ? '' : ' (no está en el KMZ)'} · distribución <b>${esc(c.dist.nom)}</b>${c.dist.hay ? '' : ' (sin trazo)'} · secundaria <b>${esc(c.sec.nom)}</b> · primaria <b>${esc(c.pri.nom)}</b>` : ''}</small></span></div>`; };
+  const res = Object.entries(grupos).sort((a, b) => b[1].length - a[1].length).map(([k, l]) => { const pto = l.some(x => x.puerto), cli = l.filter(x => !x.puerto);
+    const rg = k === 'SIN PUERTO' || pto ? 'no' : reglaMasiva(cli), pc = pto ? '' : puntoComun(cli), sec = pto ? (l.find(x => x.secs && x.secs.length) || {}).secs : null;
+    return `<div class="card"><h2>${esc(k)}${pto ? ' · puerto entero' : ` · ${cli.length} ${cli.length === 1 ? 'cuenta' : 'cuentas'}`}</h2>
+      ${pto ? `<div class="hint err" style="margin-top:0"><b>⚠️ Puerto entero caído:</b> el daño está en la secundaria que alimenta el puerto${sec ? ` (${esc(sec[0][0])})` : ''}.</div>` : ''}
+      ${rg === 'si' ? `<div class="hint err" style="margin-top:0"><b>Masiva:</b> ${umbralMasiva()} o más alarmas individuales del mismo puerto en 10 minutos.</div>` : rg === 'sinHora' ? `<div class="hint warn" style="margin-top:0"><b>Posible masiva:</b> ${umbralMasiva()} o más cuentas del mismo puerto (sin hora para revisar los 10 minutos).</div>` : rg === 'tiempo' ? `<div class="hint" style="margin-top:0">${umbralMasiva()} o más cuentas, pero no caen dentro de 10 minutos.</div>` : ''}
+      ${!pto && cli.length === 1 && k !== 'SIN PUERTO' ? '<div class="hint" style="margin-top:0">Una sola cuenta en este puerto: falla individual, no masiva.</div>' : ''}
+      ${cli.some(x => x.tipo === 'LOF') ? `<div class="hint" style="margin-top:0">${cli.filter(x => x.tipo === 'LOF').length} con LOF (equipo apagado o señal mala): no cuentan para la regla de masiva.</div>` : ''}
+      ${pc ? `<div class="sug">Punto común: ${esc(pc)}.</div>` : ''}${l.map(fila).join('')}
+      ${editaMasivas() && (pto || rg === 'si' || rg === 'sinHora') ? `<button class="btn sm" data-genmas="${esc(k)}" style="margin-top:8px">🚨 Generar masiva</button>` : ''}</div>`; }).join('');
+  const juntos = puertosJuntos(items).map(g => { const pr = masComun(g.l.flatMap(x => (x.pris || []).map(p => p[0]))), sc = new Set(g.l.map(x => x.secs && x.secs[0] && x.secs[0][0]).filter(Boolean));
+    const comp = pr.length === 1 && g.l.every(x => x.pris && x.pris.length) ? ` y sus secundarias salen de la misma primaria <b>${esc(pr[0][0])}</b>: revisa también esa troncal primaria` : sc.size ? `; cada puerto tiene su secundaria (${[...sc].map(esc).join(', ')})` : '';
+    return `${g.l.length} puertos de <b>${esc(g.olt)}</b> cayeron en ${g.min} min${comp}.${editaMasivas() ? ` <button class="btn ghost sm" data-genjunt="${esc(g.olt)}" style="width:auto;margin-top:4px">🚨 Generar una masiva con los ${g.l.length} puertos</button>` : ''}`; });
+  const prim = {}; items.filter(x => !x.puerto).forEach(x => { if(x.cad && x.cad.pri) (prim[x.cad.pri.nom] = prim[x.cad.pri.nom] || new Set()).add(x.olt + ' ' + x.fsp); });
+  const varias = Object.entries(prim).filter(([, s]) => s.size > 1).map(([p, s]) => `La primaria <b>${esc(p)}</b> lleva ${s.size} puertos con fallas: el daño puede estar en la troncal.`);
+  const avisos = [...juntos, ...varias];
+  box.innerHTML = `${avisos.length ? `<div class="card"><div class="hint warn" style="margin:0">${avisos.join('<br>')}</div></div>` : ''}${res}
+    ${items.some(x => x.lat) ? '<div class="card"><button class="btn ghost" id="ufMapa">🗺️ Ver en el mapa</button></div>' : ''}
+    ${!RED.idx ? '<div class="card"><div class="hint" style="margin:0">Carga el KMZ de Mis lugares para llegar del QR al 2N, 1N, secundaria y primaria.</div></div>' : ''}`;
+  box.querySelectorAll('[data-genmas]').forEach(b => b.onclick = () => generarMasiva(grupos[b.dataset.genmas] || []));
+  box.querySelectorAll('[data-genjunt]').forEach(b => b.onclick = () => { const g = puertosJuntos(items).find(x => x.olt === b.dataset.genjunt); if(g) generarMasiva(g.l); });
+  if($('#ufMapa')) $('#ufMapa').onclick = () => { const pts = [], lin = [], vis = new Set();
+    const dibCad = c => { if(!c) return;
+      if(c.n2 && !vis.has('2' + c.n2.nom)){ vis.add('2' + c.n2.nom); pts.push({lat: c.n2.lat, lng: c.n2.lng, color: '#ff9500', r: 7, op: .9, info: `<b>2N ${esc(c.n2.nom)}</b>`}); }
+      if(c.n1 && c.n1.hay && !vis.has('1' + c.n1.nom)){ vis.add('1' + c.n1.nom); pts.push({lat: c.n1.lat, lng: c.n1.lng, color: '#ff3b30', r: 10, op: .9, info: `<b>1N ${esc(c.n1.nom)}</b>`}); }
+      if(c.dist && c.dist.c && !vis.has('d' + c.dist.nom)){ vis.add('d' + c.dist.nom); lin.push({c: c.dist.c, color: '#e8710a', ancho: 4, info: `<b>Distribución ${esc(c.dist.nom)}</b>`}); }
+      if(c.sec && c.sec.c && !vis.has('s' + c.sec.nom)){ vis.add('s' + c.sec.nom); lin.push({c: c.sec.c, color: '#8f1fff', ancho: 3, info: `<b>Secundaria ${esc(c.sec.nom)}</b>`}); } };
+    items.forEach(x => {
+      if(x.puerto){ (x.qrs || []).forEach(q => { if(q.lat) pts.push({lat: q.lat, lng: q.lng, color: '#2f6fdb', r: 5, op: .6, info: `<b>${esc(q.qr)}</b> · ${esc(x.olt)} ${esc(x.fsp)}`}); dibCad(q.cad); }); return; }
+      if(!x.lat) return; pts.push({lat: x.lat, lng: x.lng, color: '#2f6fdb', r: 7, op: .8, info: `<b>${esc(x.qr)}</b> · ${esc(x.olt || '')} ${esc(x.fsp || '')}`}); dibCad(x.cad); });
+    abrirMapa('', null, {soloVer: true, titulo: 'Ubicar falla', puntos: pts, lineas: lin, hint: 'Azul: QR · naranja: 2N · rojo: 1N · líneas: distribución y secundaria.'}); };
+}
+// --- Reincidencias de soportes PI ---
+async function pantallaReinc(){
+  if(!P('ubi')) return reemplazar('#');
+  $('#titulo').textContent = 'Reincidencias PI';
+  const carga = P('ubi') >= 2;
+  $('#app').innerHTML = `<div class="card"><h2>Reincidencias de soportes PI</h2><div class="hint" style="margin-top:0">Reincide el cliente con 2 o más soportes de Planta Interna en la misma semana (lunes a domingo). Las detenciones no cuentan; solo se marca el soporte que terminó en detención de PE. El cliente se ve con un código, nunca la cuenta.</div>
+      ${carga ? '<label class="btn sec" style="text-align:center;display:block">⬆️ Cargar soportes PI (.xlsx o .csv)<input type="file" id="reF" accept=".xlsx,.csv,.txt" hidden></label>' : ''}</div><div id="reBox"><div class="card"><div class="hint">Cargando…</div></div></div>`;
+  if($('#reF')) $('#reF').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if(f) importarSoportes(f); };
+  let r; try{ if(!demo() && !esDemoUser() && !navigator.onLine) throw new Error('Necesitas señal para ver las reincidencias.'); r = await apiUbi('reincidencias'); }
+  catch(e){ if($('#reBox')) $('#reBox').innerHTML = `<div class="card"><div class="hint err">${esc(e.message)}</div></div>`; return; }
+  if(location.hash !== '#reinc' || !$('#reBox')) return;
+  if(!r.total){ $('#reBox').innerHTML = '<div class="card"><div class="hint">Aún no hay soportes cargados.</div></div>'; return; }
+  const sem = sessionStorage.getItem('fo.reSem'), semanas = r.semanas || [], w = semanas.includes(sem) ? sem : semanas.at(-1);
+  const mx = Math.max(1, ...r.tendencia.map(t => t.reincidentes)), cl = r.clientes.filter(c => c.semana === w);
+  $('#reBox').innerHTML = `<div class="card"><h2>Tendencia por semana</h2>${r.tendencia.slice(-12).map(t => `<div class="f" style="padding:3px 0;display:flex;gap:8px;align-items:center"><span style="flex:0 0 74px">${esc(t.semana)}</span>
+        <span style="flex:1;background:var(--borde,#ddd);border-radius:4px;height:10px"><i style="display:block;height:10px;border-radius:4px;background:var(--warn,#e0a400);width:${Math.round(t.reincidentes / mx * 100)}%"></i></span>
+        <span style="flex:0 0 auto"><b>${t.reincidentes}</b> de ${t.clientes} clientes · ${t.soportes} soportes</span></div>`).join('')}</div>
+    <div class="card"><h2>Clientes que reincidieron</h2><label style="margin-top:0">Semana</label><select id="reSem">${semanas.slice().reverse().map(s => `<option ${s === w ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select>
+      ${cl.map(c => `<div class="item" style="align-items:flex-start"><span class="nom">Cliente ${esc(c.codigo)} · <b>${c.n}</b> soportes${c.det ? ' · <b style="color:var(--err)">terminó en detención PE</b>' : ''}
+        <small>${esc(c.qr || 'sin QR')}${c.olt ? ' · ' + esc(c.olt) + ' ' + esc(c.fsp) : ''} · ${c.fechas.map(esc).join(', ')}${c.semanasRein > 1 ? ` · reincidió en ${c.semanasRein} semanas` : ''}</small></span></div>`).join('') || '<div class="hint">Sin reincidencias esa semana.</div>'}</div>
+    <div class="card"><h2>Por F/S/P</h2>${r.porFsp.slice(0, 30).map(f => `<div class="f" style="padding:3px 0;display:flex;justify-content:space-between;gap:10px"><span>${esc(f.fsp)}</span><span><b>${f.clientes}</b> clientes · ${f.soportes} soportes · ${f.nSemanas} sem.</span></div>`).join('')}</div>`;
+  $('#reSem').onchange = e => { sessionStorage.setItem('fo.reSem', e.target.value); pantallaReinc(); };
+}
+
+/* ===== 0.51.14 · De Ubicar falla a masiva: "Generar masiva", folio de MDR después y seguimiento con pegados del gestor =====
+   Tres horas: alarma (la primera "First Occurred" del gestor), masiva generada (el clic, editable) y asignación del folio (cuando MDR lo
+   manda; desde ahí cuentan los tiempos del folio). El seguimiento compara cada pegado del gestor con las alarmas base de la masiva por
+   OLT + F/S/P + ONUID (o puerto entero): lo que ya no aparece o trae "Cleared On" queda levantado con la hora de ese pegado. Lo que no
+   estaba en la base va a "Nuevas" y no se suma solo. Se guardan solo esas llaves (sin cuentas ni nombres) y conteos por pegado. */
+const umbralMasiva = () => { const v = Math.round(+(((CFG.listas || {}).UBI_UMBRAL || [])[0])); return v >= 2 && v <= 50 ? v : 4; };
+const llaveAl = x => oltN(x.olt) + '|' + x.fsp + '|' + (x.ont == null ? 'P' : x.ont);
+const fechaAl = t => t == null ? '' : t < 1440 ? hoyISO() + 'T' + String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(Math.round(t % 60)).padStart(2, '0') : new Date(t * 6e4).toISOString().slice(0, 16);
+const verFH = v => v ? `${v.slice(8, 10)}/${v.slice(5, 7)} ${v.slice(11, 16)}` : '—';
+function clusterDeOlt(olt){ const k = tgOltL(oltN(olt)); return (Object.entries(CFG.clusters || {}).find(([, c]) => (c.olts || []).some(o => tgOltL(oltN(o)) === k)) || [''])[0]; }
+function generarMasiva(items){
+  const al = items.filter(x => x.olt && fspOk(x.fsp) && !x.lib && x.tipo !== 'LOF');      // LOF = equipo apagado o señal mala: no entra a la masiva
+  if(!al.length) return toast('No hay alarmas activas con OLT y F/S/P', 'warn');
+  const olts = [...new Set(al.map(x => oltN(x.olt)))], fsps = [...new Set(al.map(x => x.fsp))], horas = al.map(x => x.hora).filter(h => h != null);
+  const alarma = horas.length ? fechaAl(Math.min(...horas)) : '', nCu = al.filter(x => !x.puerto).length, nPt = al.filter(x => x.puerto).length;
+  const {o, cerrar} = ventana('Generar masiva', `<div class="mbody">
+      <div class="sug" style="margin-top:0"><b>${esc(olts.join(' / '))}</b> · ${fsps.length === 1 ? 'F/S/P ' + esc(fsps[0]) : fsps.length + ' puertos: ' + esc(fsps.join(', '))}<br>
+        ${nPt ? `<b>${nPt}</b> puerto(s) entero(s)` : ''}${nPt && nCu ? ' · ' : ''}${nCu ? `<b>${nCu}</b> alarma(s) individuales` : ''}</div>
+      <label>Hora de la alarma (gestor)</label><input type="datetime-local" id="gmA" value="${esc(alarma)}">
+      <label>Hora en que se genera la masiva</label><input type="datetime-local" id="gmG" value="${ahoraLocal()}">
+      <div class="hint">El folio de MDR llega después (unos 30 a 40 min): lo pegas en la masiva cuando llegue. Ustedes trabajan desde que se genera la masiva; los tiempos del folio cuentan desde su asignación.</div>
+      <div class="hint err" id="gmE"></div></div>`, '<button class="btn" id="gmOk">🚨 Generar masiva</button>');
+  o.querySelector('#gmOk').onclick = () => {
+    const a = o.querySelector('#gmA').value, g = o.querySelector('#gmG').value;
+    if(!completa(g)) return o.querySelector('#gmE').textContent = 'Pon la hora en que se genera.';
+    const base = al.map(x => [llaveAl(x), x.fsp, x.puerto ? 'PUERTO' : x.tipo || '', x.verHora || '']).slice(0, 2000);
+    const m = {id: uuid(), enviados: {}, tecnicos: [], calibre: '', tipo: 'CORRECTIVO', proveedor: 'GTB', potIni: 'Low', potFin: 'Activos', folio: '', estado: 'ABIERTA',
+      olt: olts.join('/'), puerto: fsps.join(', '), cluster: clusterDeOlt(olts[0]), clientesTP: nCu ? String(nCu) : '', asignacion: '', alarma: a, generada: g, origen: 'UBICAR FALLA',
+      ubi: {base, lev: {}, nuevas: [], pegados: [{f: g, act: base.length, lev: 0, nue: 0}]}, actualizado: new Date().toISOString()};
+    MASIVAS.push(m); guardarMasivas(); subirMasiva(m); cerrar(); toast('Masiva generada; falta el folio de MDR', 'ok'); setTimeout(() => ir('#masiva/' + m.id), 60);
+  };
+}
+function asignarFolioUbi(m, ps, txt){
+  const r0 = ps[0], queda = {alarma: m.alarma, generada: m.generada, ubi: m.ubi, origen: m.origen};
+  Object.keys(r0).forEach(k => { if(m[k] == null || m[k] === '') m[k] = r0[k]; });
+  m.edo = m.edo || r0.estado || ''; m.folio = r0.folio; m.asignacion = r0.asignacion || ahoraLocal(); m.folios = [folioDe({...r0, asignacion: m.asignacion})];
+  agregarFolios(m, ps.slice(1)); Object.assign(m, queda); m.mensajeOriginal = [m.mensajeOriginal, txt].filter(Boolean).join('\n\n');
+  m.estado = 'ABIERTA'; m.actualizado = new Date().toISOString(); guardarMasivas(); subirMasiva(m);
+}
+const sinFolioUbi = olt => MASIVAS.find(x => x.estado !== 'CERRADA' && !x.folio && x.origen === 'UBICAR FALLA' && (!olt || String(x.olt).split('/').some(o => oltN(o) === oltN(olt))));
+// seguimiento: compara un pegado del gestor contra la base
+function compararSeguimiento(m, txt){
+  const u = m.ubi, items = leerEntradaFalla(txt).filter(x => x.olt && fspOk(x.fsp));
+  if(!items.length) return {error: 'Pega las alarmas tal como salen en Current Alarms del gestor (con OLT y Location Info).'};
+  const f = ahoraLocal(), activas = new Map(items.filter(x => !x.lib).map(x => [llaveAl(x), x])), enBase = new Set(u.base.map(b => b[0])), fspsM = new Set(u.base.map(b => b[1]));
+  let lev = 0, vuelven = 0;
+  u.base.forEach(([k]) => { if(activas.has(k)){ if(u.lev[k]){ delete u.lev[k]; vuelven++; } } else if(!u.lev[k]){ u.lev[k] = f; lev++; } });
+  const nuevas = [...activas.values()].filter(x => !enBase.has(llaveAl(x))).map(x => [llaveAl(x), x.fsp, x.puerto ? 'PUERTO' : x.tipo || '', x.verHora || '', fspsM.has(x.fsp) ? 1 : 0]);
+  u.nuevas = nuevas.slice(0, 500);
+  u.pegados = [...(u.pegados || []), {f, act: [...activas.keys()].filter(k => enBase.has(k)).length, lev: Object.keys(u.lev).length, nue: nuevas.length}].slice(-60);
+  m.actualizado = new Date().toISOString(); guardarMasivas(); subirMasiva(m);
+  return {lev, vuelven, nuevas: nuevas.length};
+}
+function segUbi(id){
+  const m = MASIVAS.find(x => x.id === id), app = $('#app'); if(!m || !app || location.hash !== '#masiva/' + id) return;
+  const viejo = $('#mUbi'); if(viejo) viejo.remove();
+  if(!m.ubi && !m.alarma && !m.generada) return;
+  const edita = editaMasivas(), pega = edita || (P('ubi') && P('masPau'));
+  const u = m.ubi || {base: [], lev: {}, nuevas: [], pegados: []}, tot = u.base.length, nLev = u.base.filter(b => u.lev[b[0]]).length, pct = tot ? Math.round(nLev / tot * 100) : 0;
+  const porFsp = {}; u.base.forEach(b => { const p = porFsp[b[1]] = porFsp[b[1]] || {pto: false, tot: 0, lev: 0, faltan: []}; if(b[2] === 'PUERTO') p.pto = true; p.tot++; if(u.lev[b[0]]) p.lev++; else p.faltan.push(b[0].split('|')[2]); });
+  const fsps = Object.entries(porFsp).sort((a, b) => (b[1].tot - b[1].lev) - (a[1].tot - a[1].lev));
+  const nu = u.nuevas || [], mismo = nu.filter(x => x[4]), otro = nu.filter(x => !x[4]);
+  const card = `<div class="card" id="mUbi"><h2>Alarmas del gestor</h2>
+    <div class="f" style="padding:2px 0"><span>Alarma (gestor)</span><b>${esc(verFH(m.alarma))}</b></div>
+    <div class="f" style="padding:2px 0"><span>Masiva generada</span><b>${esc(verFH(m.generada))}</b></div>
+    <div class="f" style="padding:2px 0"><span>Folio MDR asignado</span><b>${m.folio ? esc(verFH(m.asignacion)) : 'pendiente'}</b></div>
+    ${!m.folio && edita ? `<label>Pega el mensaje con el que MDR asigna el folio</label><textarea id="muFol" rows="3"></textarea><button class="btn sec" id="muFolOk">Poner folio</button>` : ''}
+    ${tot ? `<div class="hint" style="margin-top:10px">Levantadas <b>${nLev} de ${tot}</b> (${pct} %)${u.pegados && u.pegados.length > 1 ? ` · último pegado ${esc(verFH(u.pegados.at(-1).f))}` : ''}</div>
+      <div style="background:var(--borde,#ddd);border-radius:4px;height:8px;margin:4px 0 8px"><i style="display:block;height:8px;border-radius:4px;background:var(--ok,#2e9e4f);width:${pct}%"></i></div>
+      ${fsps.map(([f, p]) => `<div class="f" style="padding:2px 0"><span>${esc(f)}${p.pto ? ' · <b style="color:var(--err)">puerto entero</b>' : ''}</span><span>${p.lev === p.tot ? '✅ levantado' : `faltan <b>${p.tot - p.lev}</b> de ${p.tot}${!p.pto && p.faltan.length <= 12 ? ' · ONU ' + p.faltan.map(esc).join(', ') : ''}`}</span></div>`).join('')}` : ''}
+    ${mismo.length ? `<div class="hint warn"><b>${mismo.length} alarma(s) nuevas en los mismos puertos</b> (posible ampliación): ${mismo.slice(0, 12).map(x => esc(x[1] + (x[2] === 'PUERTO' ? ' puerto entero' : ' ONU ' + x[0].split('|')[2]))).join(', ')}
+      ${pega ? '<button class="btn ghost sm" id="muAmp" style="margin-top:6px">Agregar a la masiva</button>' : ''}</div>` : ''}
+    ${otro.length ? `<div class="hint">${otro.length} alarma(s) nuevas en otros puertos (individuales, no se suman): ${[...new Set(otro.map(x => x[1]))].slice(0, 10).map(esc).join(', ')}</div>` : ''}
+    ${pega && tot ? `<label>Pega otra vez lo que ves en el gestor</label><textarea id="muTxt" rows="4" placeholder="Current Alarms del gestor; puedes pegar las veces que quieras"></textarea><button class="btn" id="muOk">Comparar con el gestor</button>` : ''}
+    ${(u.pegados || []).length > 1 ? `<details><summary>Pegados (${u.pegados.length})</summary>${u.pegados.slice().reverse().map(p => `<div class="f" style="padding:2px 0"><span>${esc(verFH(p.f))}</span><span>${p.lev} levantadas · ${p.act} activas · ${p.nue} nuevas</span></div>`).join('')}</details>` : ''}</div>`;
+  const ancla = app.querySelector('.card'); if(ancla) ancla.insertAdjacentHTML('afterend', card); else app.insertAdjacentHTML('afterbegin', card);
+  if($('#muOk')) $('#muOk').onclick = () => { const r = compararSeguimiento(m, $('#muTxt').value); if(r.error) return toast(r.error, 'warn');
+    toast(`${r.lev} levantada(s) en este pegado${r.vuelven ? `, ${r.vuelven} volvieron a alarmar` : ''}${r.nuevas ? `, ${r.nuevas} nueva(s)` : ''}`, 'ok'); segUbi(id); };
+  if($('#muAmp')) $('#muAmp').onclick = () => { const add = (m.ubi.nuevas || []).filter(x => x[4]); m.ubi.base.push(...add.map(x => x.slice(0, 4))); m.ubi.nuevas = m.ubi.nuevas.filter(x => !x[4]);
+    m.actualizado = new Date().toISOString(); guardarMasivas(); subirMasiva(m); toast(`${add.length} alarma(s) agregadas a la masiva`, 'ok'); segUbi(id); };
+  if($('#muFolOk')) $('#muFolOk').onclick = () => { const txt = $('#muFol').value, ps = leerAsignaciones(txt).filter(r => r.folio);
+    if(!ps.length) return toast('No encontré el número de folio en el mensaje', 'warn');
+    const ya = masivaDeFolio(ps[0].folio, true); if(ya && ya !== m) return toast(`El folio ${ps[0].folio} ya está en otra masiva`, 'warn');
+    asignarFolioUbi(m, ps, txt); toast('Folio ' + m.folio + ' puesto', 'ok'); pantallaMasiva(m.id); };
+}
+
 /* ===== Despacho: detenciones (0.50.0; formulario y ficha nuevos en 0.50.1) =====
    Detención = OS que Planta Interna no resolvió y pasa a Planta Externa. 0.50.1: el nombre y el teléfono del titular se guardan CIFRADOS en el servidor
    (solo despacho, ing. de red y administrador; se borran 7 días después de cerrar) y NUNCA en este equipo: aquí solo viven en memoria mientras se usan.
