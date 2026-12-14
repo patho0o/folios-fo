@@ -501,14 +501,21 @@ const localStorage = !PRESENTACION ? window.localStorage : (() => {
 })();
 const IDB_DEMO = PRESENTACION ? 'nodo-presentacion' : 'folios-fo-demo';
 const API_URL = '';            // URL de la implementación de Apps Script (termina en /exec). Vacío = modo demo.
-const APP_VERSION = '0.51.14';
+const APP_VERSION = '0.51.15';
 const HORAS_EDICION = 48;      // horas que un técnico puede corregir su folio
-const CENTRO_MAPA = [20.66, -105.24];   // donde abre el mapa si aún no hay coordenadas
+/* 0.51.15: Datos del distrito. Lo propio de cada distrito (nombre, encabezado, centro del mapa, localidades de los Plus Code,
+   siglas de la ingeniería por OLT, filtro del archivo de cuentas) lo guarda el administrador en Catálogos > Datos del distrito
+   y llega con la configuración del servidor. Nada de eso vive en el código. */
+function DIST(){ return (CFG && CFG.distrito) || {}; }
+const nomDistrito = () => DIST().nombre || '';
+const encDistrito = () => { const d = DIST(), p = LS.get('distritoPub', null) || {}; return d.encabezado || d.nombre || p.encabezado || p.nombre || ''; };
+const CENTRO_GENERICO = [23.63, -102.55];          // centro de México: solo mientras el distrito no tiene su centro
+const centroMapa = () => { const c = DIST().centro; return Array.isArray(c) && c.length === 2 && isFinite(c[0]) && isFinite(c[1]) && (c[0] || c[1]) ? [+c[0], +c[1]] : CENTRO_GENERICO; };   // donde abre el mapa si aún no hay coordenadas
 const DIAS_HISTORIAL = 30;     // los folios ya enviados se borran del teléfono después de estos días (siguen en Sheets)
 const MAX_INTENTOS = 5;         // PIN incorrecto sin señal: después de estos intentos se bloquea 5 minutos
 const ESPERA_SERVIDOR = 30000; // ms máximos de espera por respuesta; con señal débil evita que el envío se quede colgado
 let CLUSTERS_GEO = [{"zona": "ZONA NORTE", "cluster": "ZONA NORTE", "p": [[-105.26, 20.66], [-105.22, 20.66], [-105.22, 20.7], [-105.26, 20.7], [-105.26, 20.66]]}, {"zona": "ZONA CENTRO", "cluster": "ZONA CENTRO", "p": [[-105.25, 20.6], [-105.21, 20.6], [-105.21, 20.66], [-105.25, 20.66], [-105.25, 20.6]]}, {"zona": "ZONA SUR", "cluster": "ZONA SUR", "p": [[-105.26, 20.55], [-105.22, 20.55], [-105.22, 20.6], [-105.26, 20.6], [-105.26, 20.55]]}, {"zona": "ZONA MARINA", "cluster": "ZONA MARINA", "p": [[-105.3, 20.66], [-105.26, 20.66], [-105.26, 20.7], [-105.3, 20.7], [-105.3, 20.66]]}];                 // coberturas: las de la app, o las que se cargan en Catálogos
-const CONFIG_DEMO = {"listas":{"AREA":["DISTRITO","CORE"],"FALLA":["AFECTACIÓN MASIVA","SATURACIÓN","ATENUACIÓN","SPLITTER SIN POTENCIA","PUERTOS DAÑADOS","RFC"],"CAUSA":["MALA MANIPULACIÓN","ACCIDENTE VEHICULAR","VANDALISMO","TRABAJOS DE CFE","INDUCCIÓN ELECTRICA","PODA DE ARBOLES","SPLITTER DAÑADO","FACTOR CLIMATICO","OBRA PÚBLICA","INCENDIO","VEHICULO CON EXCESO DE DIMENSIONES","MORDEDURA DE ROEDOR","FALTA DE ENERGÍA","INTERMITENCIA","FOLIO DUPLICADO","DAÑO INTERNO EN FO","BOTE EN MAL ESTADO","ACOMETIDA ROTA","FOLIO MAL ASIGNADO","FO SUELTA U HOLGADA","EMPALME DEGRADADO","FALLA EN JUMPER","NO DETERMINADA POR PERSONAL","FALLA HARDWARE","POR VM EXTENDIDA","AFECTACIÓN POR TRABAJOS DE OS","MANIPULACIÓN DE EMPRESARIAL","FENOMENO NATURAL HURACAN","FENOMENO NATURAL SISMO","TRABAJOS DE CARRIER TELMEX","TRABAJOS DE CARRIER ATT","TRABAJOS DE CARRIER BESTEL","TRABAJOS DE CARRIER MEGACABLE","TRABAJOS DE CARRIER SKY","TRABAJOS DE CARRIER OTROS","TRABAJOS DE CARRIER AXTEL","TRABAJOS DE CARRIER IZZI","VM MANDATORIA","FALLA POR RED DE DISTRITO","FALLA POR RED DE TX","CRECIMIENTO DE RED OP","SATURACIÓN","RFC"],"TIPO_MANT":["CORRECTIVO","PREVENTIVO"],"PROVEEDOR":["PROVEEDOR DEMO"],"SUPERVISOR":["SUPERVISOR DEMO"],"POTENCIA":["Low","Sin potencia","Activos","Atenuado"]},"clusters":{"ZONA NORTE":{"ciudad":"PUERTO VALLARTA","estado":"JALISCO","olts":["OLT NORTE 1","OLT NORTE 2"]},"ZONA CENTRO":{"ciudad":"PUERTO VALLARTA","estado":"JALISCO","olts":["OLT CENTRO 1"]},"ZONA SUR":{"ciudad":"PUERTO VALLARTA","estado":"JALISCO","olts":["OLT SUR 1"]},"ZONA MARINA":{"ciudad":"PUERTO VALLARTA","estado":"JALISCO","olts":["OLT MARINA 1","OLT MARINA 2"]}},"usuarios":[{"id":"T01","nombre":"LUIS HERNÁNDEZ","rol":"TECNICO","cuadrilla":"","telefono":"","noEmpleado":""},{"id":"T02","nombre":"MIGUEL TORRES","rol":"TECNICO","cuadrilla":"CUADRILLA 2","telefono":"","noEmpleado":""},{"id":"T03","nombre":"RAÚL MENDOZA","rol":"TECNICO","cuadrilla":"","telefono":"","noEmpleado":""},{"id":"T04","nombre":"OMAR SÁNCHEZ","rol":"TECNICO","cuadrilla":"CUADRILLA 1","telefono":"","noEmpleado":""},{"id":"T05","nombre":"IVÁN ROMERO","rol":"TECNICO","cuadrilla":"","telefono":"","noEmpleado":""},{"id":"T06","nombre":"PABLO REYES","rol":"TECNICO","cuadrilla":"","telefono":"","noEmpleado":""},{"id":"AX01","nombre":"HUGO DÍAZ","rol":"AUXILIAR","cuadrilla":"CUADRILLA 1","telefono":"","noEmpleado":""},{"id":"T08","nombre":"ÁNGEL ORTIZ","rol":"TECNICO","cuadrilla":"","telefono":"","noEmpleado":""},{"id":"S01","nombre":"SUPERVISOR GTB DEMO","rol":"SUPERVISOR","cuadrilla":"","telefono":"","noEmpleado":""},{"id":"A01","nombre":"ADMINISTRADOR","rol":"ADMIN","cuadrilla":"","telefono":"","noEmpleado":""},{"id":"E01","nombre":"PÓLIZA DEMO","rol":"EXTERNO","cuadrilla":"PÓLIZA","telefono":"","activo":true,"noEmpleado":""},{"id":"D01","nombre":"DEMOSTRACIÓN","rol":"DEMO","cuadrilla":"","telefono":"","activo":true,"noEmpleado":""},{"id":"T09","nombre":"RODRIGO VEGA","rol":"TECNICO","cuadrilla":"PREVENTIVO 1","telefono":"","area":"PREVENTIVO","noEmpleado":""},{"id":"AX02","nombre":"MARIO LUNA","rol":"AUXILIAR","cuadrilla":"PREVENTIVO 1","telefono":"","area":"PREVENTIVO","noEmpleado":""},{"id":"IR01","nombre":"ING. DE RED DEMO","rol":"INGRED","cuadrilla":"","telefono":"","noEmpleado":""},{"id":"C01","nombre":"COORDINACIÓN DEMO","rol":"COORD","cuadrilla":"","telefono":"","noEmpleado":""},{"id":"SI01","nombre":"SUPERVISOR INTERNO DEMO","rol":"SUPINT","cuadrilla":"","telefono":"","noEmpleado":""}]};
+const CONFIG_DEMO = {"listas":{"AREA":["DISTRITO","CORE"],"FALLA":["AFECTACIÓN MASIVA","SATURACIÓN","ATENUACIÓN","SPLITTER SIN POTENCIA","PUERTOS DAÑADOS","RFC"],"CAUSA":["MALA MANIPULACIÓN","ACCIDENTE VEHICULAR","VANDALISMO","TRABAJOS DE CFE","INDUCCIÓN ELECTRICA","PODA DE ARBOLES","SPLITTER DAÑADO","FACTOR CLIMATICO","OBRA PÚBLICA","INCENDIO","VEHICULO CON EXCESO DE DIMENSIONES","MORDEDURA DE ROEDOR","FALTA DE ENERGÍA","INTERMITENCIA","FOLIO DUPLICADO","DAÑO INTERNO EN FO","BOTE EN MAL ESTADO","ACOMETIDA ROTA","FOLIO MAL ASIGNADO","FO SUELTA U HOLGADA","EMPALME DEGRADADO","FALLA EN JUMPER","NO DETERMINADA POR PERSONAL","FALLA HARDWARE","POR VM EXTENDIDA","AFECTACIÓN POR TRABAJOS DE OS","MANIPULACIÓN DE EMPRESARIAL","FENOMENO NATURAL HURACAN","FENOMENO NATURAL SISMO","TRABAJOS DE CARRIER TELMEX","TRABAJOS DE CARRIER ATT","TRABAJOS DE CARRIER BESTEL","TRABAJOS DE CARRIER MEGACABLE","TRABAJOS DE CARRIER SKY","TRABAJOS DE CARRIER OTROS","TRABAJOS DE CARRIER AXTEL","TRABAJOS DE CARRIER IZZI","VM MANDATORIA","FALLA POR RED DE DISTRITO","FALLA POR RED DE TX","CRECIMIENTO DE RED OP","SATURACIÓN","RFC"],"TIPO_MANT":["CORRECTIVO","PREVENTIVO"],"PROVEEDOR":["PROVEEDOR DEMO"],"SUPERVISOR":["SUPERVISOR DEMO"],"POTENCIA":["Low","Sin potencia","Activos","Atenuado"]},"clusters":{"ZONA NORTE":{"ciudad":"PUERTO VALLARTA","estado":"JALISCO","olts":["OLT NORTE 1","OLT NORTE 2"]},"ZONA CENTRO":{"ciudad":"PUERTO VALLARTA","estado":"JALISCO","olts":["OLT CENTRO 1"]},"ZONA SUR":{"ciudad":"PUERTO VALLARTA","estado":"JALISCO","olts":["OLT SUR 1"]},"ZONA MARINA":{"ciudad":"PUERTO VALLARTA","estado":"JALISCO","olts":["OLT MARINA 1","OLT MARINA 2"]}},"usuarios":[{"id":"T01","nombre":"LUIS HERNÁNDEZ","rol":"TECNICO","cuadrilla":"","telefono":"","noEmpleado":""},{"id":"T02","nombre":"MIGUEL TORRES","rol":"TECNICO","cuadrilla":"CUADRILLA 2","telefono":"","noEmpleado":""},{"id":"T03","nombre":"RAÚL MENDOZA","rol":"TECNICO","cuadrilla":"","telefono":"","noEmpleado":""},{"id":"T04","nombre":"OMAR SÁNCHEZ","rol":"TECNICO","cuadrilla":"CUADRILLA 1","telefono":"","noEmpleado":""},{"id":"T05","nombre":"IVÁN ROMERO","rol":"TECNICO","cuadrilla":"","telefono":"","noEmpleado":""},{"id":"T06","nombre":"PABLO REYES","rol":"TECNICO","cuadrilla":"","telefono":"","noEmpleado":""},{"id":"AX01","nombre":"HUGO DÍAZ","rol":"AUXILIAR","cuadrilla":"CUADRILLA 1","telefono":"","noEmpleado":""},{"id":"T08","nombre":"ÁNGEL ORTIZ","rol":"TECNICO","cuadrilla":"","telefono":"","noEmpleado":""},{"id":"S01","nombre":"SUPERVISOR GTB DEMO","rol":"SUPERVISOR","cuadrilla":"","telefono":"","noEmpleado":""},{"id":"A01","nombre":"ADMINISTRADOR","rol":"ADMIN","cuadrilla":"","telefono":"","noEmpleado":""},{"id":"E01","nombre":"PÓLIZA DEMO","rol":"EXTERNO","cuadrilla":"PÓLIZA","telefono":"","activo":true,"noEmpleado":""},{"id":"D01","nombre":"DEMOSTRACIÓN","rol":"DEMO","cuadrilla":"","telefono":"","activo":true,"noEmpleado":""},{"id":"T09","nombre":"RODRIGO VEGA","rol":"TECNICO","cuadrilla":"PREVENTIVO 1","telefono":"","area":"PREVENTIVO","noEmpleado":""},{"id":"AX02","nombre":"MARIO LUNA","rol":"AUXILIAR","cuadrilla":"PREVENTIVO 1","telefono":"","area":"PREVENTIVO","noEmpleado":""},{"id":"IR01","nombre":"ING. DE RED DEMO","rol":"INGRED","cuadrilla":"","telefono":"","noEmpleado":""},{"id":"C01","nombre":"COORDINACIÓN DEMO","rol":"COORD","cuadrilla":"","telefono":"","noEmpleado":""},{"id":"SI01","nombre":"SUPERVISOR INTERNO DEMO","rol":"SUPINT","cuadrilla":"","telefono":"","noEmpleado":""}],"distrito":{"nombre":"DISTRITO DEMO","corto":"Distrito Demo","encabezado":"Distrito de ejemplo","filtroCuentas":"DEMO","centro":[20.66,-105.24],"lugares":[[20.66,-105.24,"Ciudad Ejemplo"]],"siglas":[]}};
 const SUGERENCIAS_BASE = {"porCausa": {"DAÑO INTERNO EN FO": [["ACO010  (EMPALMES)", 3.0], ["CAB-024 (MANTENIMINETO A CIERRE AEREO)", 3.0], ["CAB-019 (TOMA DE POTENCIA)", 3.0], ["CAB-017 (MEDICIONES CON OTDR)", 2.0], ["CINCHOS", 40.0]], "SATURACIÓN": [["CAB-019 (TOMA DE POTENCIA)", 2.0], ["CAB-024 (MANTENIMINETO A CIERRE AEREO)", 2.0], ["ACO010  (EMPALMES)", 2.0], ["SP  2N 1:16", 1.0], ["CINCHOS", 30.0], ["CIERRE 2N", 1.0], ["CAB-013 (INSTALACIÓN DE CIERRE AEREO)", 1.0], ["FO 24H", 200.0], ["LASH-003 (INSTALACIÓN DE FO AEREA HASTA 144H)", 200.0], ["MTFO065 (COLOCACIÓN DE PREFORMADOS)", 6.0], ["PREFORMADO 300mm", 6.0]], "MALA MANIPULACIÓN": [["CAB-019 (TOMA DE POTENCIA)", 2.0], ["CAB-024 (MANTENIMINETO A CIERRE AEREO)", 1.0], ["ACO010  (EMPALMES)", 2.0]], "FO SUELTA U HOLGADA": [["CINCHOS", 40.0], ["ACO010  (EMPALMES)", 48.0], ["CAB-024 (MANTENIMINETO A CIERRE AEREO)", 1.0], ["CAB-013 (INSTALACIÓN DE CIERRE AEREO)", 1.0], ["CIERRE TIPO MEXFO", 1.0], ["PREFORMADO 300mm", 4.0], ["LASH-003 (INSTALACIÓN DE FO AEREA HASTA 144H)", 150.0], ["MTFO065 (COLOCACIÓN DE PREFORMADOS)", 4.0], ["FO 24H", 150.0], ["CAB-019 (TOMA DE POTENCIA)", 1.5], ["CAB-017 (MEDICIONES CON OTDR)", 1.0]], "EMPALME  DEGRADADO": [["CAB-024 (MANTENIMINETO A CIERRE AEREO)", 2.0], ["ACO010  (EMPALMES)", 2.0], ["CAB-019 (TOMA DE POTENCIA)", 2.5], ["CAB-017 (MEDICIONES CON OTDR)", 2.0], ["CINCHOS", 41.5]], "PODA DE ARBOLES": [["ACO010  (EMPALMES)", 24.0], ["CAB-024 (MANTENIMINETO A CIERRE AEREO)", 1.5], ["CINCHOS", 40.0], ["CAB-019 (TOMA DE POTENCIA)", 3.0], ["CAB-017 (MEDICIONES CON OTDR)", 2.0], ["CIERRE TIPO MEXFO", 1.0], ["CAB-013 (INSTALACIÓN DE CIERRE AEREO)", 1.0], ["MTFO065 (COLOCACIÓN DE PREFORMADOS)", 4.0], ["PREFORMADO 300mm", 4.0], ["CAB-022 (RECORRIDO DE FIBRA)", 50.0]], "VEHÍCULO CON EXCESO DE DIMENSIONES": [["MTFO065 (COLOCACIÓN DE PREFORMADOS)", 4.0], ["ACO010  (EMPALMES)", 24.0], ["CINCHOS", 30.0], ["CAB-013 (INSTALACIÓN DE CIERRE AEREO)", 1.0], ["CAB-024 (MANTENIMINETO A CIERRE AEREO)", 2.0], ["FO 24H", 200.0], ["PREFORMADO 300mm", 4.0], ["CIERRE TIPO MEXFO", 1.0], ["LASH-003 (INSTALACIÓN DE FO AEREA HASTA 144H)", 200.0], ["CAB-019 (TOMA DE POTENCIA)", 2.5]], "SPLITTER DAÑADO": [["CAB-019 (TOMA DE POTENCIA)", 2.0], ["ACO010  (EMPALMES)", 1.0], ["CAB-024 (MANTENIMINETO A CIERRE AEREO)", 1.0], ["SP  2N 1:16", 1.0]], "RFC": [["ACO010  (EMPALMES)", 48.0], ["CINCHOS", 40.0], ["CAB-024 (MANTENIMINETO A CIERRE AEREO)", 1.0], ["CAB-013 (INSTALACIÓN DE CIERRE AEREO)", 2.0], ["CIERRE TIPO MEXFO", 2.0], ["LASH-003 (INSTALACIÓN DE FO AEREA HASTA 144H)", 350.0], ["MTFO065 (COLOCACIÓN DE PREFORMADOS)", 10.0], ["FO 24H", 200.0], ["ETIQUETAS ", 10.0], ["PREFORMADO 300mm", 7.0]], "INDUCCIÓN ELÉCTRICA": [["ACO010  (EMPALMES)", 24.0], ["CINCHOS", 40.0], ["CAB-019 (TOMA DE POTENCIA)", 2.5], ["CAB-024 (MANTENIMINETO A CIERRE AEREO)", 2.0], ["CAB-013 (INSTALACIÓN DE CIERRE AEREO)", 2.0], ["FO 24H", 125.0], ["CIERRE TIPO MEXFO", 2.0], ["PREFORMADO 300mm", 4.0], ["CAB-017 (MEDICIONES CON OTDR)", 1.0], ["MTFO065 (COLOCACIÓN DE PREFORMADOS)", 4.0], ["LASH-003 (INSTALACIÓN DE FO AEREA HASTA 144H)", 200.0]], "BOTE EN MALA ESTADO": [["CAB-024 (MANTENIMINETO A CIERRE AEREO)", 2.0], ["ACO010  (EMPALMES)", 2.0], ["CAB-019 (TOMA DE POTENCIA)", 2.0], ["CAB-017 (MEDICIONES CON OTDR)", 1.0]], "INCENDIO": [["FO 24H", 200.0], ["CIERRE TIPO MEXFO", 2.0], ["CINCHOS", 45.0], ["PREFORMADO 300mm", 7.0], ["HEBILLAS", 5.0], ["HERRAJES TIPO \"D\"", 10.0], ["LASH-003 (INSTALACIÓN DE FO AEREA HASTA 144H)", 200.0], ["MTFO065 (COLOCACIÓN DE PREFORMADOS)", 5.0], ["ACO010  (EMPALMES)", 48.0], ["FLEJE (METROS)", 5.0], ["CAB-013 (INSTALACIÓN DE CIERRE AEREO)", 2.0], ["ETIQUETAS ", 10.0]], "MORDEDURA DE ROEDOR": [["CINCHOS", 25.0], ["CAB-024 (MANTENIMINETO A CIERRE AEREO)", 1.5], ["CAB-017 (MEDICIONES CON OTDR)", 1.5], ["ACO010  (EMPALMES)", 10.0], ["CAB-019 (TOMA DE POTENCIA)", 3.0], ["CIERRE TIPO MEXFO", 1.0], ["CAB-016 (CORTE LONGITUDINAL)", 1.0], ["CAB-013 (INSTALACIÓN DE CIERRE AEREO)", 1.0], ["MTFO065 (COLOCACIÓN DE PREFORMADOS)", 4.0]], "VANDALISMO": [["ACO010  (EMPALMES)", 15.5], ["CAB-024 (MANTENIMINETO A CIERRE AEREO)", 1.0], ["CINCHOS", 25.0], ["CAB-019 (TOMA DE POTENCIA)", 2.0], ["MTFO065 (COLOCACIÓN DE PREFORMADOS)", 4.0], ["PREFORMADO 300mm", 5.0], ["CAB-017 (MEDICIONES CON OTDR)", 1.0], ["CAB-013 (INSTALACIÓN DE CIERRE AEREO)", 1.0]], "ACOMETIDA ROTA": [["CAB-019 (TOMA DE POTENCIA)", 2.0], ["CAB-024 (MANTENIMINETO A CIERRE AEREO)", 1.0]], "_GENERAL": [["ACO010  (EMPALMES)", 3.0], ["CAB-024 (MANTENIMINETO A CIERRE AEREO)", 2.0], ["CAB-019 (TOMA DE POTENCIA)", 2.0], ["CINCHOS", 30.0], ["CAB-017 (MEDICIONES CON OTDR)", 2.0]]}, "frecuentes": ["ACO010  (EMPALMES)", "CAB-024 (MANTENIMINETO A CIERRE AEREO)", "CAB-019 (TOMA DE POTENCIA)", "CINCHOS", "CAB-017 (MEDICIONES CON OTDR)", "CAB-013 (INSTALACIÓN DE CIERRE AEREO)", "MTFO065 (COLOCACIÓN DE PREFORMADOS)", "FO 24H", "SP  2N 1:16", "PREFORMADO 300mm", "LASH-003 (INSTALACIÓN DE FO AEREA HASTA 144H)", "CIERRE 2N", "CIERRE TIPO MEXFO", "FLEJE (METROS)", "HEBILLAS", "MTFO066 (COLOCACIÓN DE HERRAJES)", "HERRAJES TIPO \"D\"", "ETIQUETAS ", "CAB-022 (RECORRIDO DE FIBRA)", "CAB-016 (CORTE LONGITUDINAL)", "ACOPLADORES", "SP  2N 1:8", "PREFORMADO 900mm", "CIERRE TIPO MINI MEXFO", "FO 96", "SP 1N 1:8", "RAQUETAS ", "PREFORMADO 600mm", "HERRAJES TIPO \"TANJENTE\""], "causasPorFalla": {"AFECTACIÓN MASIVA": ["EMPALME  DEGRADADO", "BOTE EN MALA ESTADO", "VANDALISMO", "FO SUELTA U HOLGADA", "MALA MANIPULACIÓN", "INCENDIO", "VEHÍCULO CON EXCESO DE DIMENSIONES", "DAÑO INTERNO EN FO", "PODA DE ARBOLES", "INDUCCIÓN ELÉCTRICA", "ACOMETIDA ROTA", "MORDEDURA DE ROEDOR", "TRABAJOS DE  OTRO CARRIER", "NO DETERMINADO POR EL PERSONAL"], "SATURACIÓN": ["SATURACIÓN"], "RFC": ["RFC"], "ATENUACIÓN": ["EMPALME  DEGRADADO", "BOTE EN MALA ESTADO", "SPLITTER DAÑADO", "SATURACIÓN", "FALLA EN JUMPER", "DAÑO INTERNO EN FO"], "SPLITTER SIN POTENCIA": ["SPLITTER DAÑADO", "BOTE EN MALA ESTADO", "EMPALME  DEGRADADO", "VEHÍCULO CON EXCESO DE DIMENSIONES", "VANDALISMO", "MALA MANIPULACIÓN", "SPLITTER SIN POTENCIA", "DAÑO INTERNO EN FO", "PODA DE ARBOLES"], "PUERTOS DAÑADOS": ["SPLITTER DAÑADO", "BOTE EN MALA ESTADO", "MALA MANIPULACIÓN", "SATURACIÓN"]}};
 const CONCEPTOS = [
  ['CAB-024 (MANTENIMINETO A CIERRE AEREO)','Mantenimiento a cierre aéreo','CAB-024'],
@@ -544,7 +551,6 @@ function maxMat(k){
 // Materiales que van en folios y masivas (los marcados con 5º dato no tienen columna en Hoja 1)
 const MAT_FOLIO = MATERIALES.filter(m => !m[4]);
 const QR_VARIOS = 'NA MAS DE UN CIERRE AFECTADO';   // va en lugar del QR cuando hay más de un cierre afectado
-const DISTRITO = 'PUERTO VALLARTA';                 // distrito de la empresa (va en el mensaje de llegada)
 const CALIBRES = ['1H', '24H', '96H'];               // capacidad de fibra
 const PUNTOS = ['1N', '2N', 'DERIVACIÓN', 'OLT'];
 // Nombres viejos de causas (en folios anteriores) → nombre vigente; así las sugerencias del historial siguen sirviendo
@@ -1087,7 +1093,7 @@ function clusterDe(lat, lon){
   for(const z of CLUSTERS_GEO) for(const [x,y] of z.p){ const k=distKm(lat,lon,y,x); if(!best||k<best.km) best={cluster:z.cluster, zona:z.zona, km:k}; }
   return best && best.km <= 3 ? best : null;
 }
-/* Plus Codes de Google ("MQRJ+V4F" o "75FCMQRJ+V4F"). Los cortos se completan con la zona de trabajo (Puerto Vallarta). */
+/* Plus Codes de Google ("MQRJ+V4F" o "75FCMQRJ+V4F"). Los cortos se completan con el centro del distrito. */
 const OLC = '23456789CFGHJMPQRVWX', OLC_RES = [20, 1, 0.05, 0.0025, 0.000125];
 function olcLargo(la, lo){                     // código de 11 dígitos, "75GPMPRG+GH5"
   la = Math.min(Math.max(la, -90), 90); lo = ((lo + 180) % 360 + 360) % 360 - 180;
@@ -1099,17 +1105,10 @@ function olcLargo(la, lo){                     // código de 11 dígitos, "75GPM
   return c.slice(0, 8) + '+' + c.slice(8) + g;
 }
 const olcCodificar = (la, lo) => olcLargo(la, lo).slice(0, 11);
-// Estilo Google: "MQ39+Q5C Puerto Vallarta, Jalisco". La localidad es la más cercana de esta lista (puntos confirmados con Google Maps).
-const OLC_LUGARES = [
-  [20.6544, -105.2321, 'Puerto Vallarta, Jalisco'], [20.6950, -105.2300, 'Puerto Vallarta, Jalisco'], [20.6070, -105.2340, 'Puerto Vallarta, Jalisco'],
-  [20.6370, -105.2300, 'Puerto Vallarta, Jalisco'], [20.6680, -105.2500, 'Puerto Vallarta, Jalisco'], [20.5600, -105.2500, 'Puerto Vallarta, Jalisco'],
-  [20.7000, -105.2500, 'Las Juntas, Jalisco'], [20.7020, -105.2100, 'Ixtapa, Jalisco'], [20.7150, -105.2250, 'Ixtapa, Jalisco'], [20.7300, -105.2050, 'Getsemaní, Jalisco'],
-  [20.6913, -105.2735, 'Las Jarretaderas, Nayarit'], [20.7100, -105.2600, 'Las Jarretaderas, Nayarit'], [20.6850, -105.2850, 'Nuevo Nayarit, Nayarit'],
-  [20.7000, -105.3000, 'Nuevo Nayarit, Nayarit'], [20.8050, -105.2480, 'Valle de Banderas, Nayarit'], [20.7570, -105.3340, 'Bucerías, Nayarit'],
-  [20.7490, -105.3780, 'La Cruz de Huanacaxtle, Nayarit'], [20.7680, -105.5190, 'Punta de Mita, Nayarit'], [20.8690, -105.4410, 'Sayulita, Nayarit']];
+// Estilo Google: "MQ39+Q5C Localidad, Estado". La localidad es la más cercana de las que el distrito tiene en Datos del distrito.
 function olcGoogle(la, lo){
   const largo = olcLargo(la, lo);
-  let mejor = null; OLC_LUGARES.forEach(([y, x, n]) => { const d = Math.max(Math.abs(y - la), Math.abs(x - lo)); if(!mejor || d < mejor.d) mejor = {d, n}; });
+  let mejor = null; (DIST().lugares || []).forEach(([y, x, n]) => { const d = Math.max(Math.abs(y - la), Math.abs(x - lo)); if(!mejor || d < mejor.d) mejor = {d, n}; });
   return mejor && mejor.d < 0.25 ? largo.slice(4) + ' ' + mejor.n : largo;
 }
 function olcDecodificar(code){                  // código completo → centro de su cuadro
@@ -1125,7 +1124,7 @@ function plusCode(s){
   const code = m[1], pos = code.indexOf('+');
   if(pos === 8) return olcDecodificar(code);
   if(pos % 2 || pos < 2) return null;
-  const [rLa, rLo] = CENTRO_MAPA, falta = 8 - pos, res = Math.pow(20, 2 - falta / 2), med = res / 2;
+  const [rLa, rLo] = centroMapa(), falta = 8 - pos, res = Math.pow(20, 2 - falta / 2), med = res / 2;
   let [la, lo] = olcDecodificar(olcCodificar(rLa, rLo).replace('+', '').slice(0, falta) + code);
   if(rLa + med < la && la - res >= -90) la -= res; else if(rLa - med > la && la + res <= 90) la += res;
   if(rLo + med < lo) lo -= res; else if(rLo - med > lo) lo += res;
@@ -1232,7 +1231,7 @@ function sesionCerrada(msg){
 }
 /* 0.51.10: aviso "Servidor desactualizado". Si el Code.gs publicado es más viejo que lo que esta app necesita, secciones enteras
    (ej. Detenciones) no aparecen porque el servidor no conoce sus permisos. Al administrador se le dice qué hacer; a los demás, que le avisen. */
-const SERVIDOR_REQUERIDO = '0.51.14';
+const SERVIDOR_REQUERIDO = '0.51.15';
 const verMenorApp = (a, b) => { const x = String(a || '0').split('.').map(Number), y = String(b).split('.').map(Number); for(let i = 0; i < 3; i++){ if((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) < (y[i] || 0); } return false; };
 function revisarServidor(j){
   if(!USER || USER.simulado) return;
@@ -1254,6 +1253,7 @@ async function bajarConfig(){
   if(demo() || !navigator.onLine) return;
   try{
     const j = await api('config', {}, USER && USER.token ? undefined : {});
+    if(j.config.distrito) LS.set('distritoPub', {nombre: j.config.distrito.nombre || '', encabezado: j.config.distrito.encabezado || ''});   // 0.51.15: encabezado antes de entrar
     if(j.config.publica) return;                 // sin sesión ya no hay lista de usuarios
     LS.set('config', j.config); CFG = normalizarConfig(j.config); revisarServidor(j);
     if(j.config.coberturas && j.config.coberturas !== (LS.get('coberturas', {}) || {}).version) bajarCoberturas();
@@ -1953,7 +1953,7 @@ function pantallaInicio(){
     if(P('inv')) t.push(inventario);
     if(verFolios()) t.push(folios);
     if(verMasivas()) t.push(mi('#masivas', '🚨', 'Seguimiento de masivas', abiertas.length + ' abierta(s)', num(abiertas.length)));
-    if(puedeCatalogos()) t.push(mi('#catalogos', '🗂️', 'Catálogos', 'Clusters, OLT, coberturas y listas'));
+    if(puedeCatalogos()) t.push(mi('#catalogos', '🗂️', 'Catálogos', esAdmin() && !nomDistrito() ? '<span style="color:var(--warn)">⚠️ Faltan los datos del distrito</span>' : 'Clusters, OLT, coberturas y listas'));
     if(P('jump')) t.push(mi('#jumpeos', '🔌', 'Jumpeos en OLT', 'F/S/P, troncal y posición en DFO'));
     if(P('tg')) t.push(tgT());
     cuerpo = t.length ? `<div class="tablero">${t.join('')}</div>` : '<div class="card"><div class="hint">Tu usuario aún no tiene secciones asignadas. Pide al administrador que revise tus permisos.</div></div>';
@@ -2240,7 +2240,7 @@ function dialogoMasiva(alListo){
     <label style="margin-top:0">Número de folio de la masiva</label><div class="row"><input id="lmF" inputmode="numeric" placeholder="Ej. 4865130"><button type="button" class="btn sm" id="lmB" style="flex:0 0 auto;width:auto">Buscar</button></div>
     <div class="hint">Con señal: baja la masiva que registró el supervisor (últimos 30 días).</div>
     <div class="seccion">O pega el script de cierre</div>
-    <textarea id="lmT" style="min-height:130px" placeholder="FOLIO: 4865130&#10;|CIUDAD: PUERTO VALLARTA&#10;…"></textarea>
+    <textarea id="lmT" style="min-height:130px" placeholder="FOLIO: 4865130&#10;|CIUDAD: …&#10;…"></textarea>
     <button type="button" class="btn sec" id="lmP">📋 Pegar del portapapeles</button>
     <div id="lmR"></div></div>`, '<button class="btn" id="lmOk">Llenar folio</button>');
   const q = k => o.querySelector(k); let m = null;
@@ -2600,9 +2600,9 @@ function sincPausas(m){                    // columnas viejas (servidor y folio)
 }
 function scriptPausa(m, p){
   const fol = ((m.folios || []).length > 1 ? m.folios.map(f => f.folio) : [m.folio]).filter(Boolean).join(' / ');
-  return ['SCRIPT DE PAUSA.', `DISTRITO / TX: DISTRITO, ${DISTRITO}`, `SD: ${fol}`, 'SERVICIOS Y/O CLIENTES AFECTADOS:',
+  return ['SCRIPT DE PAUSA.', `DISTRITO / TX: DISTRITO, ${nomDistrito()}`, `SD: ${fol}`, 'SERVICIOS Y/O CLIENTES AFECTADOS:',
     `${m.clientesTP || 0} clientes Totalplay, ${m.clientesEnlace || 0} clientes enlace, ${m.clientesTFE || 0} clientes TFE`,
-    `MOTIVO DE PAUSA: ${MAY(p.motivo || '')}`, `ALCALDÍA/MUNICIPIO: ${MAY(m.ciudad || DISTRITO)}`, `ETA PARA RETOMAR LABORES: ${MAY(p.eta || '')}`,
+    `MOTIVO DE PAUSA: ${MAY(p.motivo || '')}`, `ALCALDÍA/MUNICIPIO: ${MAY(m.ciudad || nomDistrito())}`, `ETA PARA RETOMAR LABORES: ${MAY(p.eta || '')}`,
     `TIEMPO QUE LLEVA EL FOLIO: ${completa(m.asignacion) && completa(p.ini) ? durTexto(durMin(m.asignacion, p.ini)) : ''}`,
     `CUAL ES LA ALTERNATIVA DE LA REPARACIÓN: ${MAY(p.alternativa || 'SIN ALTERNATIVA')}`, `CUAL ES EL CONTEXTO DE LA PAUSA: ${MAY(p.contexto || '')}`,
     `HAY REDUNDANCIA? ESPECIFICAR ENLACE: ${MAY(p.redundancia || 'NO')}`, `SUBIR DETENCION EN EL PORTAL, QUE COMENTA DDV?: ${MAY(p.portal || 'N/A')}`].join('\n');
@@ -2674,7 +2674,7 @@ function leerCierre(txt){
 function pegarCierre(){
   const {o, cerrar} = ventana('Pegar cierre', `<div class="mbody">
     <label style="margin-top:0">Pega el script de cierre que mandaron al grupo</label>
-    <textarea id="cTxt" style="min-height:180px" placeholder="FOLIO: 4865130&#10;|CIUDAD: PUERTO VALLARTA&#10;…"></textarea>
+    <textarea id="cTxt" style="min-height:180px" placeholder="FOLIO: 4865130&#10;|CIUDAD: …&#10;…"></textarea>
     <button class="btn sec" id="cPegar">📋 Pegar del portapapeles</button><div id="cPrev"></div></div>`, '<button class="btn" id="cOk">Registrar masiva</button>');
   const q = k => o.querySelector(k);
   const prev = () => { const r = leerCierre(q('#cTxt').value), ya = r && MASIVAS.find(x => x.folio === r.folio || (x.folios || []).some(f => f.folio === r.folio));
@@ -3017,7 +3017,7 @@ function pantallaMasiva(id){
 }
 
 /* ===== Reporte semanal de material (ADMIN y SUPERVISOR) =====
-   El servidor arma el Excel con el formato de GTB ("Sem NN - Pto Vallarta AAAA") con los folios
+   El servidor arma el Excel con el formato de GTB ("Sem NN - <distrito> AAAA") con los folios
    cerrados de lunes a domingo; aquí se elige la semana y se descarga. */
 function semanaISO(d){ d = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const dia = d.getUTCDay() || 7;
   d.setUTCDate(d.getUTCDate() + 4 - dia); const ini = new Date(Date.UTC(d.getUTCFullYear(), 0, 1)); return {anio: d.getUTCFullYear(), semana: Math.ceil(((d - ini) / 864e5 + 1) / 7)}; }
@@ -3325,7 +3325,7 @@ function sembrarPresentacion(){
   const hace = h => new Date(Date.now() - h * 36e5).toISOString().slice(0, 16), cm = cl[0] || 'ZONA CENTRO', ol = ((CFG.clusters[cm] || {}).olts || ['OLT 1'])[0];
   const mas = (id, folio, h, est, x) => Object.assign({id, folio, olt: ol, puerto: x.puerto, puertos: [x.puerto], cluster: cm, clientesTP: x.cl, clientesEnlace: '0', clientesTFE: '0', ingeniero: 'NOC DEMO', link: '', asignacion: hace(h),
     estado: est, edo: '', tipo: 'CORRECTIVO', proveedor: 'GTB', potIni: 'Low', potFin: 'Activos', calibre: '48H', tecnicos: x.tec, enviados: x.env, folios: [{folio, olt: ol, puertos: [x.puerto], clientesTP: x.cl, clientesEnlace: '0', clientesTFE: '0'}],
-    causa: x.causa || '', actualizado: ahora, subida: ahora, pausas: [], coordDanio: x.co ? (CENTRO_MAPA[0] + x.co[0]).toFixed(5) + ', ' + (CENTRO_MAPA[1] + x.co[1]).toFixed(5) : ''}, x.mas || {});   // 0.48.4: con coordenadas para el mapa de calor
+    causa: x.causa || '', actualizado: ahora, subida: ahora, pausas: [], coordDanio: x.co ? (centroMapa()[0] + x.co[0]).toFixed(5) + ', ' + (centroMapa()[1] + x.co[1]).toFixed(5) : ''}, x.mas || {});   // 0.48.4: con coordenadas para el mapa de calor
   const tn = tecs.slice(0, 2).map(t => t.nombre);
   MASIVAS = [mas('pres-m1', '990412', 3, 'ABIERTA', {puerto: '0/3/7', cl: '64', tec: tn, env: {1: ahora}, causa: 'FIBRA DAÑADA', co: [.012, -.018]}),
     mas('pres-m2', '990377', 30, 'CERRADA', {puerto: '0/2/1', cl: '41', tec: tn.slice(0, 1), env: {1: ahora, 2: ahora, 3: ahora}, causa: 'VANDALISMO', co: [-.015, .01], mas: {llegada: hace(29), horaFinal: hace(26)}})]
@@ -3362,10 +3362,10 @@ function sembrarPresentacion(){
   const tx = Array.from({length: 24}, (_, i) => fl('COMPARTIDA TX', i + 1, i < 3 ? `0/3/${i}` : ''));
   DFO.filas = [...t1, ...tx];
   DFO.qr = [];
-  [...t1, ...tx].filter(f => f.fsp).forEach((f, i) => [0, 1].forEach(k => DFO.qr.push([`TPDEMO${String(1000 + i * 2 + k)}`, oltN(o1), f.fsp, +(CENTRO_MAPA[0] + .002 * (i % 6) + .0004 * k).toFixed(6), +(CENTRO_MAPA[1] + .002 * Math.floor(i / 6)).toFixed(6), k ? '1:8' : '1:16', 'Poste', '', ''])));
-  DFO.qr.push(['TPDEMO2001', oltN(o1), '0/2/9', CENTRO_MAPA[0] + .011, CENTRO_MAPA[1] + .003, '1:16', 'Poste', '', '']);    // QR sin hilo en el DFO
+  [...t1, ...tx].filter(f => f.fsp).forEach((f, i) => [0, 1].forEach(k => DFO.qr.push([`TPDEMO${String(1000 + i * 2 + k)}`, oltN(o1), f.fsp, +(centroMapa()[0] + .002 * (i % 6) + .0004 * k).toFixed(6), +(centroMapa()[1] + .002 * Math.floor(i / 6)).toFixed(6), k ? '1:8' : '1:16', 'Poste', '', ''])));
+  DFO.qr.push(['TPDEMO2001', oltN(o1), '0/2/9', centroMapa()[0] + .011, centroMapa()[1] + .003, '1:16', 'Poste', '', '']);    // QR sin hilo en el DFO
   // 0.49.0: un puerto con 9 QR (pide validar 1N) y otro con 7 (cargado)
-  [[0, 7], [1, 5]].forEach(([p, n]) => { for(let k = 0; k < n; k++) DFO.qr.push([`TPDEMO3${p}${k}0`, oltN(o1), `0/1/${p}`, +(CENTRO_MAPA[0] - .004 - .0005 * k).toFixed(6), +(CENTRO_MAPA[1] - .003 * (p + 1)).toFixed(6), '1:8', 'Poste', '', '']); });
+  [[0, 7], [1, 5]].forEach(([p, n]) => { for(let k = 0; k < n; k++) DFO.qr.push([`TPDEMO3${p}${k}0`, oltN(o1), `0/1/${p}`, +(centroMapa()[0] - .004 - .0005 * k).toFixed(6), +(centroMapa()[1] - .003 * (p + 1)).toFixed(6), '1:8', 'Poste', '', '']); });
   MASIVAS.forEach(m => { const fp = {'pres-m1': '0/1/4', 'pres-m2': '0/1/4'}[m.id]; if(fp){ m.olt = oltN(o1); m.puerto = fp; m.puertos = [fp]; (m.folios || []).forEach(f => { f.olt = oltN(o1); f.puertos = [fp]; }); } }); LS.set('masivas', MASIVAS);
   DFO.puertos = [{id: 'p-pres-1', olt: oltN(o1), fsp: '0/3/5', corte: true, nota: 'Dedicado desconectado (demo)', actualizado: ahora, subido: ahora, hist: [{f: dia(3) + 'T09:00', q: 'ING. DEMOSTRACIÓN', t: 'En corte'}]}];
   const colD = ['Col. Demo Centro', 'Col. Demo Norte', 'Col. Demo Playa', 'Col. Demo Sur'].map(x => x.replace('Col. ', ''));
@@ -3753,9 +3753,8 @@ function parseIng(s){
 const ingKmz = x => { const t = MAY((x && x.nombreKmz) || '').trim(); return x && x.tipo !== 'DERIVACION' && parseIng(t) ? t : ''; };
 const ingX = x => (x && x.ingenieria) || ingKmz(x);
 const fibraIng = i => !i ? '' : String(i.byp && i.byp.length ? i.byp[i.byp.length - 1] : i.fib != null ? i.fib : i.der);
-// 0.48.3: siglas de la ingeniería por OLT. Se guardan en Catálogos → Clusters y OLT (cambian por distrito); si no hay, las de Puerto Vallarta
-const SIGLAS_BASE = [[/^IXTAPA/, 'MRI'], [/^VALLARTA/, 'MAL'], [/^MEZCALES/, 'NVA'], [/^BUCERIAS/, 'BUC'], [/^PUNTAMITA/, 'PMI']];
-const siglasBase = olt => { const k = MAY(olt || '').replace(/[^A-Z0-9]/g, ''), h = SIGLAS_BASE.find(([re]) => re.test(k)); return h ? h[1] : ''; };
+// 0.48.3: siglas de la ingeniería por OLT. Se guardan en Catálogos → Clusters y OLT; si no hay, las de Datos del distrito (0.51.15: inicio del nombre de la OLT → siglas)
+const siglasBase = olt => { const k = MAY(olt || '').replace(/[^A-Z0-9]/g, ''), h = (DIST().siglas || []).find(([p]) => p && k.startsWith(MAY(p).replace(/[^A-Z0-9]/g, ''))); return h ? h[1] : ''; };
 const siglasOlt = olt => { const k = tgOltL(olt); if(!k) return '';
   for(const c of Object.values(CFG.clusters || {})){ const e = Object.entries(c.siglas || {}).find(([o, v]) => v && tgOltL(o) === k); if(e) return MAY(e[1]).trim(); }
   return siglasBase(k); };
@@ -3984,7 +3983,7 @@ async function editorRutas(capa){
   const wy = (lat, z) => { const s = Math.sin(lat * Math.PI / 180); return (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * S(z); };
   const ilon = (x, z) => x / S(z) * 360 - 180, ilat = (y, z) => { const n = Math.PI - 2 * Math.PI * y / S(z); return 180 / Math.PI * Math.atan(Math.sinh(n)); };
   const todos = rutas.flatMap(r => r.c || []);
-  let z = 17, c0 = CENTRO_MAPA;
+  let z = 17, c0 = centroMapa();
   if(todos.length){ const la = todos.map(p => p[0]), lo = todos.map(p => p[1]), a = Math.min(...la), b = Math.max(...la), c = Math.min(...lo), d = Math.max(...lo);
     c0 = [(a + b) / 2, (c + d) / 2]; while(z > 10 && (wx(d, z) - wx(c, z) > 340 || wy(a, z) - wy(b, z) > 420)) z--; }
   let cx = wx(c0[1], z), cy = wy(c0[0], z);
@@ -6077,7 +6076,7 @@ function verOtPrev(id){
 function textoOtPrev(o){
   const m = o.mat || {}, n = k => parseFloat(m[k]) || 0;
   const mats = [parseFloat(o.cinchos) > 0 && `${parseFloat(o.cinchos)} cinchos`, n('RAQUETAS') && `${n('RAQUETAS')} raquetas`, n('ETIQUETAS') && `${n('ETIQUETAS')} etiquetas`, n('ACERO') && `${n('ACERO')} m de acero`].filter(Boolean);
-  return [`FOLIO OT/PRJ: `, `OT ${o.ot}`, '', `Distrito: ${DISTRITO}`, '', `Cluster ${o.clusterExacto || o.cluster || ''}`, '',
+  return [`FOLIO OT/PRJ: `, `OT ${o.ot}`, '', `Distrito: ${nomDistrito()}`, '', `Cluster ${o.clusterExacto || o.cluster || ''}`, '',
     `FECHA DE ASIGNACIÓN: ${fechaCorta(o.asignacion)}`, '', `FECHA Y HORA DE INICIO: ${fechaCorta(o.inicio)}`, '',
     `INCIDENCIA LOCALIZADA: `, o.incidencia, '', `TÉCNICO: ${o.tecnico || ''}`, `AUXILIAR: ${o.auxiliar || ''}`, '',
     `UBICACIÓN: `, o.ubicacion || '', '', `COORDENADAS: `, o.coords || '', '',
@@ -6493,7 +6492,7 @@ async function mapaLev(L){
   const wy = (lat, z) => { const s = Math.sin(lat * Math.PI / 180); return (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * S(z); };
   const ilon = (x, z) => x / S(z) * 360 - 180, ilat = (y, z) => { const n = Math.PI - 2 * Math.PI * y / S(z); return 180 / Math.PI * Math.atan(Math.sinh(n)); };
   const pts = () => L.puntos.filter(p => p.lat);
-  let z = 18, c0 = CENTRO_MAPA;
+  let z = 18, c0 = centroMapa();
   if(pts().length){ const la = pts().map(p => +p.lat), lo = pts().map(p => +p.lng), a = Math.min(...la), b = Math.max(...la), c = Math.min(...lo), d = Math.max(...lo);
     c0 = [(a + b) / 2, (c + d) / 2]; while(z > 11 && (wx(d, z) - wx(c, z) > 320 || wy(a, z) - wy(b, z) > 400)) z--; }
   else if(lineasF.length){ c0 = lineasF[0].c[0]; z = 16; }
@@ -6761,7 +6760,7 @@ function pantallaIdrNuevo(){
      <label>Prioridad</label><div class="chips" id="irPrio">${Object.entries(PRIO_IDR).map(([k, [t, h]]) => `<button type="button" class="chip" data-p="${k}">${t} · ${h >= 48 ? h / 24 + ' días' : h + ' h'}</button>`).join('')}</div>
      <label>Detalle</label><textarea id="irNota" rows="2" placeholder="Opcional: poste, calle, qué pasa"></textarea></div>
    <div class="card"><h2>Ubicación <span class="req">*</span></h2><div class="row"><input id="irCoord" inputmode="decimal" placeholder="De la foto o del GPS"><button type="button" class="btn sm sec" id="irGps" style="flex:0 0 auto">📍</button><button type="button" class="btn sm sec" id="irMapa" style="flex:0 0 auto">🗺️</button></div><div class="hint" id="irCoH"></div>
-     <label>Brazo (si lo conoces)</label><input id="irBrazo" placeholder="Ej. NVA-1-S-2" autocapitalize="characters">
+     <label>Brazo</label><input id="irBrazo" placeholder="Se propone con la red al poner la ubicación" autocapitalize="characters"><div class="chips" id="irBrS"></div><div class="hint" id="irBrH"></div>
      <label>Reportado por</label><input id="irQuien" value="${esc(USER.nombre)}" autocapitalize="characters"><div class="hint">Cámbialo si te lo avisó alguien sin la app.</div></div>
    <div id="irErr" class="hint err"></div></div>`;
   $('#bar').classList.remove('hidden');
@@ -6771,7 +6770,20 @@ function pantallaIdrNuevo(){
   document.querySelectorAll('#irTipo .chip').forEach(b => b.onclick = () => { document.querySelectorAll('#irTipo .chip').forEach(x => x.classList.toggle('on', x === b)); $('#irOtra').classList.toggle('hidden', b.dataset.t !== ''); prio(b.dataset.p); });
   document.querySelectorAll('#irPrio .chip').forEach(b => b.onclick = () => prio(b.dataset.p));
   ['irOtra', 'irBrazo', 'irQuien'].forEach(k => $('#' + k).addEventListener('input', e => { const c = e.target.selectionStart; e.target.value = MAY(e.target.value); e.target.setSelectionRange(c, c); }));
-  const poner = (la, lo, de) => { $('#irCoord').value = coordsTexto([la, lo]); const cl = clusterDe(la, lo); $('#irCoH').textContent = [cl ? cl.cluster : '', de].filter(Boolean).join(' · '); };
+  let red = null, brazoMano = false;      // 0.51.15: la red propone el brazo más cercano; si lo escriben a mano se respeta
+  cargarRedLocal().then(() => { const c = parseCoords($('#irCoord') && $('#irCoord').value); if(c) proponerBrazo(c[0], c[1]); else if($('#irBrH')) $('#irBrH').textContent = RED.idx ? '' : 'Sin la red del distrito: escribe el brazo si lo conoces.'; });
+  const proponerBrazo = (la, lo) => { const r = brazoRed(la, lo), h = $('#irBrH'), ch = $('#irBrS'); if(!h) return;
+    red = r && r.brazo ? r : null; ch.innerHTML = '';
+    if(!RED.idx){ h.textContent = 'Sin la red del distrito: escribe el brazo si lo conoces.'; return; }
+    if(!red){ h.textContent = 'No hay red a menos de 150 m: escribe el brazo si lo conoces.'; return; }
+    if(!brazoMano || !$('#irBrazo').value.trim()) $('#irBrazo').value = red.brazo;
+    h.textContent = 'Más cercano: ' + textoRedIdr(red);
+    ch.innerHTML = red.opciones.length > 1 ? red.opciones.map(o => `<button type="button" class="chip${o.brazo === MAY($('#irBrazo').value).trim() ? ' on' : ''}" data-b="${esc(o.brazo)}">${esc(o.brazo)} · ${o.d} m</button>`).join('') : '';
+    ch.querySelectorAll('.chip').forEach(b => b.onclick = () => { const o = red.opciones.find(x => x.brazo === b.dataset.b); $('#irBrazo').value = o.brazo; brazoMano = false; red = {...o, opciones: red.opciones};
+      h.textContent = 'Elegido: ' + textoRedIdr(red); ch.querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === b)); }); };
+  $('#irBrazo').addEventListener('input', () => { brazoMano = true; });
+  $('#irCoord').addEventListener('change', () => { const c = parseCoords($('#irCoord').value); if(c) proponerBrazo(c[0], c[1]); });
+  const poner = (la, lo, de) => { $('#irCoord').value = coordsTexto([la, lo]); const cl = clusterDe(la, lo); $('#irCoH').textContent = [cl ? cl.cluster : '', de].filter(Boolean).join(' · '); proponerBrazo(la, lo); };
   $('#irGps').onclick = () => { $('#irCoH').textContent = 'Buscando GPS…'; navigator.geolocation && navigator.geolocation.getCurrentPosition(p => poner(p.coords.latitude, p.coords.longitude, `GPS ±${Math.round(p.coords.accuracy)} m`), () => { $('#irCoH').textContent = 'No se obtuvo el GPS; usa el mapa.'; }, {enableHighAccuracy: true, timeout: 15000}); };
   $('#irMapa').onclick = () => abrirMapa($('#irCoord').value, (la, lo) => poner(la, lo, 'marcado en el mapa'), {titulo: 'Toca dónde está la anomalía'});
   $('#irFoto').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if(!f) return;
@@ -6782,12 +6794,14 @@ function pantallaIdrNuevo(){
     const faltan = [!foto && 'foto', !tipo && 'tipo', !p && 'prioridad', !c && 'ubicación'].filter(Boolean);
     if(faltan.length){ $('#irErr').textContent = 'Falta: ' + faltan.join(', '); toast($('#irErr').textContent); return; }
     const id = uuid(), ahora = new Date(), cl = clusterDe(c[0], c[1]); await IDB.poner('idr-' + id, foto.blob);
-    IDR.lista.push({id, tipo, prioridad: p.dataset.p, estado: 'PENDIENTE', lat: c[0], lng: c[1], cluster: cl ? cl.cluster : '', brazo: MAY($('#irBrazo').value).trim(), nota: $('#irNota').value.trim(),
+    IDR.lista.push({id, tipo, prioridad: p.dataset.p, estado: 'PENDIENTE', lat: c[0], lng: c[1], cluster: cl ? cl.cluster : '', brazo: MAY($('#irBrazo').value).trim(), red: redIdr(red, $('#irBrazo').value), nota: $('#irNota').value.trim(),
       reporto: MAY($('#irQuien').value).trim() || USER.nombre, capturo: USER.id, atiende: '', ot: '', fecha: ahora.toISOString(), limite: new Date(ahora.getTime() + PRIO_IDR[p.dataset.p][1] * 36e5).toISOString(),
       mini: foto.mini, _fotoPend: 'idr-' + id, actualizado: ahora.toISOString()});
     guardarIdr(); subirIdr(); toast('Anomalía reportada'); volver('#idr');
   };
 }
+// lo que se guarda de la red con la anomalía (solo si el brazo es el que propuso la red)
+const redIdr = (r, brazo) => r && r.brazo === MAY(brazo || '').trim() ? {brazo: r.brazo, d: r.d, de: r.de, n1: r.n1 || '', n2: r.n2 || '', qr: r.qr || '', fsp: r.fsp || '', cable: r.cable || ''} : null;
 function verIdr(id){
   const i = IDR.lista.find(x => x.id === id); if(!i || !idrVisible()) return reemplazar('#idr');
   $('#titulo').textContent = 'IDR';
@@ -6796,7 +6810,7 @@ function verIdr(id){
    <div class="card"><div class="row" style="align-items:center"><div style="flex:1"><b style="font-size:18px">${esc(i.tipo)}</b><div class="hint" style="margin:2px 0 0;color:${idrVencido(i) ? 'var(--err)' : ''}">${PRIO_IDR[i.prioridad][0]} · ${esc(plazoIdr(i))}</div></div>
      <span class="estado ${i.estado === 'ATENDIDO' ? 'enviado' : idrVencido(i) ? 'error' : 'pendiente'}">${EST_IDR[i.estado]}</span></div>
      ${i.nota ? `<div style="margin-top:8px">${esc(i.nota)}</div>` : ''}
-     <div class="hint">${esc([i.cluster, i.brazo, coordsTexto([+i.lat, +i.lng])].filter(Boolean).join(' · '))}<br>Reportó ${esc(i.reporto)} · ${esc(fmtFecha(local(i.fecha)).slice(0, 16))}${i.atiende ? '<br>Atiende: ' + esc(i.atiende) : ''}${i.ot ? ' · OT ' + esc(i.ot) : ''}</div>
+     <div class="hint">${esc([i.cluster, i.brazo ? 'Brazo ' + i.brazo : '', coordsTexto([+i.lat, +i.lng])].filter(Boolean).join(' · '))}${i.red ? '<br>Red: ' + esc(textoRedIdr(i.red)) : ''}<span id="ivRed"></span><br>Reportó ${esc(i.reporto)} · ${esc(fmtFecha(local(i.fecha)).slice(0, 16))}${i.atiende ? '<br>Atiende: ' + esc(i.atiende) : ''}${i.ot ? ' · OT ' + esc(i.ot) : ''}</div>
      <div class="row" style="margin-top:8px"><a class="btn ghost sm" style="flex:1;text-align:center;text-decoration:none" href="${mapsUrl(i.lat, i.lng)}" target="_blank" rel="noopener">🧭 Cómo llegar</a>
        ${i.foto && i.foto.url !== '#' && P('idrVer') >= 1 ? `<a class="btn ghost sm" style="flex:1;text-align:center;text-decoration:none" href="${esc(i.foto.url)}" target="_blank" rel="noopener">📷 Foto</a>` : ''}</div></div>`;
   $('#bar').classList.remove('hidden');
@@ -6809,6 +6823,11 @@ function verIdr(id){
   on('ivSoltar', () => { i.estado = 'PENDIENTE'; i.atiende = ''; cambio(); });
   on('ivRe', () => { i.estado = 'PENDIENTE'; i.atiende = ''; i.ot = ''; cambio(); });
   on('ivOt', () => { sessionStorage.setItem('fo.idrOt', i.id); ir('#prev/nueva'); });
+  // 0.51.15: anomalías sin brazo (o reportadas antes de la red): la red propone el más cercano para ligarlo
+  if(!i.brazo && i.estado !== 'ATENDIDO' && (puedeAtender || i.capturo === USER.id)) cargarRedLocal().then(() => { const r = brazoRed(+i.lat, +i.lng), e = $('#ivRed');
+    if(!e || !r || !r.brazo || location.hash.indexOf('#idr') !== 0) return;
+    e.innerHTML = `<br>Brazo más cercano: <b>${esc(r.brazo)}</b> (${esc(textoRedIdr(r))}) <button type="button" class="btn sm sec" id="ivLigar" style="width:auto;margin:4px 0 0">🔗 Ligar a ${esc(r.brazo)}</button>`;
+    $('#ivLigar').onclick = () => { i.brazo = r.brazo; i.red = redIdr(r, r.brazo); cambio(); toast('Ligada al brazo ' + r.brazo, 'ok'); }; });
 }
 
 /* ===== Reportes de problemas =====
@@ -6943,7 +6962,7 @@ function abrirMapa(coordsTxt, alElegir, opts = {}){   // opts: titulo, hint, lin
   const wy = (lat,z) => { const s = Math.sin(lat*Math.PI/180); return (0.5 - Math.log((1+s)/(1-s)) / (4*Math.PI)) * S(z); };
   const ilon = (x,z) => x / S(z) * 360 - 180;
   const ilat = (y,z) => { const n = Math.PI - 2*Math.PI*y/S(z); return 180/Math.PI*Math.atan(Math.sinh(n)); };
-  let c0 = inicial || CENTRO_MAPA, ajustado = false;
+  let c0 = inicial || centroMapa(), ajustado = false;
   const capas = opts.capas || [], ptsBase = opts.puntos || [];
   let pts = ptsBase, capaPts = [], capaLin = [];          // 0.51.8: capas de consulta (se prenden y apagan)
   const LIN = () => [...(opts.lineas || []), ...capaLin];
@@ -7238,7 +7257,7 @@ async function subirJumpeos(){
   if(alguno) bajarDfo();          // el servidor también movió el hilo en el DFO
 }
 async function bajarJumpeos(){
-  if(demo() || !navigator.onLine) return;
+  if(demo() || !navigator.onLine || (!P('jump') && !verSal())) return;      // 0.51.15: también quien solo ve Salidas del 1N
   try{ await subirJumpeos(); const r = await api('jumpeos', {});
     const ids = new Set((r.jumpeos || []).map(x => x.id));
     JUMP.lista = JUMP.lista.filter(x => ids.has(x.id) || x.subido !== x.actualizado);      // 0.48.6: los programados que se quitaron
@@ -7399,7 +7418,7 @@ async function subirDfo(){
   finally{ subirDfo.ocupado = false; if(subirDfo.otra){ subirDfo.otra = false; setTimeout(subirDfo, 50); } }
 }
 async function bajarDfo(){
-  if(demo() || !navigator.onLine || !P('jump')) return;
+  if(demo() || !navigator.onLine || (!P('jump') && !verSal())) return;      // 0.51.15: Salidas del 1N también lo necesita
   await cargarDfoLocal();
   try{ await subirDfo(); const r = await api('dfo', {qrVer: DFO.qrVer || ''});
     const mezcla = (k, srv) => { const ids = new Set(srv.map(x => x.id)), loc = new Map(DFO[k].map(x => [x.id, x]));
@@ -7469,7 +7488,7 @@ function camposHilo(x){
   const [f, sl, pu] = String(x.fsp || '0//').split('/'), olts = [...new Set([...dfoOlts(), ...(x.olt ? [oltN(x.olt)] : [])])];
   const sitios = dfoSitios(), sit = x.sitio || sitioDeOlt(x.olt) || '';
   return `<label style="margin-top:0">OLT</label>${olts.length ? `<select id="jOlt"><option value="">— Elige la OLT —</option>${olts.map(v => `<option ${v === oltN(x.olt) ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>`
-      : `<input id="jOlt" value="${esc(x.olt || '')}" autocapitalize="characters" placeholder="Ej. VALLARTA_JAL (da de alta las OLT en Catálogos)">`}
+      : `<input id="jOlt" value="${esc(x.olt || '')}" autocapitalize="characters" placeholder="Nombre de la OLT (da de alta las OLT en Catálogos)">`}
     <label>F/S/P (frame / slot / puerto)</label><div class="row"><input id="jF" inputmode="numeric" value="${esc(f || '0')}" aria-label="Frame"><input id="jS" inputmode="numeric" value="${esc(sl || '')}" aria-label="Slot" placeholder="slot"><input id="jP" inputmode="numeric" value="${esc(pu || '')}" aria-label="Puerto" placeholder="puerto"></div>
     <div class="hint" id="jPs"></div>
     ${sitios.length ? `<label>Sitio (DFO)</label><select id="jSit"><option value="">— Sin DFO —</option>${sitios.map(s => `<option ${s === sit ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select>` : ''}
@@ -8291,6 +8310,20 @@ const scriptTengiga = c => { const st = tgSitioDe(c.olt) || {}, mig = c.tipo ===
     `* Actividad: ${mig ? 'Migración para tengiga' : 'Cambio de GBIC para tengiga'}`,
     ...(mig ? [`* F/S/P y OLT origen: ${c.fsp || ''} ${c.olt || ''}`, `* F/S/P y OLT destino: ${c.fspDest || ''} ${od}${c.intercambio ? ' (intercambio de puertos)' : ''}`] : [`* F/S/P : ${c.fsp || ''} ${c.olt || ''}`]),
     `* Nombre del ing. ejecutor: ${ing.n}`, `* Teléfono del ing. ejecutor: ${telFmt(ing.t)}`].join('\n'); };
+// 0.51.15: script FINAL de cierre (aparte del de solicitud): sale al dar el cambio como hecho, para el chat de administración de planta externa.
+// Solo lo que pidió Patho y en este orden: título, fecha del cambio, tipo, OS, OLT y F/S/P finales (en migración, los de destino) y la serie del GBIC colocado.
+const fechaDMA = v => { const t = String(v || ''); return /^\d{4}-\d{2}-\d{2}/.test(t) ? `${t.slice(8, 10)}/${t.slice(5, 7)}/${t.slice(0, 4)}` : t; };
+const scriptCierreTg = c => { const mig = c.tipo === 'MIGRACION';
+  return ['*CAMBIO TENGIGA*', `Fecha: ${fechaDMA(c.fecha)}`, `Tipo: ${mig ? 'Migración' : 'Cambio de GBIC'}`, `OS: ${c.os || ''}`,
+    `OLT: ${mig ? tgOltL(c.oltDest || c.olt) : (c.olt || '')}`, `F/S/P: ${mig ? (c.fspDest || '') : (c.fsp || '')}`, `Serie del GBIC: ${c.serie || ''}`].join('\n'); };
+function ventanaCierreTg(c, alCerrar){
+  const txt = scriptCierreTg(c), v = ventana('Script de cierre', `<div class="mbody"><pre class="wa" id="tgCierreTxt">${esc(txt)}</pre>
+    <div class="hint">Mándalo al chat de administración de planta externa: con esto la coordinadora encuentra la evidencia para el portal.</div></div>`,
+    '<button class="btn ghost" id="tgcC" style="flex:.6">Copiar</button><button class="btn verde" id="tgcS">Compartir</button>');
+  if(alCerrar) v.o.addEventListener('cerrar', () => alCerrar(), {once: true});
+  v.o.querySelector('#tgcC').onclick = () => copiar(txt); v.o.querySelector('#tgcS').onclick = () => compartir(txt);
+  return v;
+}
 const tgBadge = e => `<span class="estado" style="background:transparent;border:1px solid ${(TG_EST[e] || ['', 'var(--gris)'])[1]};color:${(TG_EST[e] || ['', 'var(--gris)'])[1]}">${esc((TG_EST[e] || [e])[0])}</span>`;
 // 0.48.6: migración de puerto hecha: el DFO, los QR, los puertos en corte y los cierres pasan al F/S/P destino (en el teléfono; el servidor hace lo mismo)
 function tgMigrarLocal(c){                  // 0.49.2: también entre OLTs del mismo sitio (OLT destino)
@@ -8471,10 +8504,11 @@ function verCambioTG(c){
     ${fila('Solicitud', fmtLarga(c.fechaSol) || c.fechaSol)}${fila('Cambio', fmtLarga(c.fecha) || c.fecha)}${fila('Portal', c.portalFecha && (String(c.portalFecha).slice(0, 10) + ' · ' + (c.portalPor || '')))}
     ${fila('Regresado', c.regresadoFecha && (String(c.regresadoFecha).slice(0, 10) + ' · ' + (c.regresadoPor || '')))}${fila('Nota', c.nota)}
     ${c.rfc ? `<label>Script</label><pre class="wa">${esc(txt)}</pre><div class="row"><button class="btn ghost sm" id="tgCop">Copiar</button><button class="btn ghost sm" id="tgSh">Compartir</button></div>` : ''}
+    ${c.estado !== 'SOLICITADO' && c.serie ? `<label>Script de cierre</label><pre class="wa" id="tgCierre">${esc(scriptCierreTg(c))}</pre><div class="row"><button class="btn ghost sm" id="tgCopC">Copiar</button><button class="btn ghost sm" id="tgShC">Compartir</button></div>` : ''}
     ${(c.historial || []).length ? `<label>Historial</label>${c.historial.slice(-10).reverse().map(h => `<div class="hint">${esc(fmtLarga(local(h.f)) || '')} · ${esc(h.q || '')}: ${esc(h.t || '')}</div>`).join('')}` : ''}
     ${sec.length ? `<div class="row" style="margin-top:10px">${sec.join('')}</div>` : ''}</div>`, acc.join('') || null);
   const q = k => o.querySelector(k), on = (k, f) => { const b = q(k); if(b) b.onclick = f; };
-  on('#tgCop', () => copiar(txt)); on('#tgSh', () => compartir(txt));
+  on('#tgCop', () => copiar(txt)); on('#tgSh', () => compartir(txt)); on('#tgCopC', () => copiar(scriptCierreTg(c))); on('#tgShC', () => compartir(scriptCierreTg(c)));
   on('#tgHecho', () => { cerrar(); setTimeout(() => editarCambioTG(c, true), 80); });
   on('#tgRen', () => renglonesTg(c)); on('#tgCli', () => tgAplicarCliente(c, cerrar));
   on('#tgEd', () => { cerrar(); setTimeout(() => editarCambioTG(c, false, nv < 4 && c.estado !== 'SOLICITADO'), 80); });
@@ -8632,7 +8666,7 @@ function editarCambioTG(c, hecho, soloOtOs){
       tgGuardar('sitios', s ? {...s, cms: s.cms || x.cms, olts: [...new Set([...(s.olts || []), olt])]} : {id: uuid(), sitio: x.sitio, cms: x.cms, olts: [olt]}); }
     tgGuardar('cambios', x); cerrar(); pantallaTengiga(true);
     if(atender) toast(mig ? 'Atendido · DFO, OLT, QR y cierres actualizados' : 'Atendido', 'ok');
-    if(atender && mig && renglonesTgN(x) && P('tg') >= 3) setTimeout(() => renglonesTg(x), 150);      // 0.51.2: los renglones que hay que pasar al Sheets del DFO
+    if(atender) setTimeout(() => ventanaCierreTg(x, () => { if(mig && renglonesTgN(x) && P('tg') >= 3) setTimeout(() => renglonesTg(x), 150); }), 120);   // 0.51.15: script de cierre; luego los renglones del DFO (0.51.2)
     if(nuevo) setTimeout(() => { const txt = scriptTengiga(x);
       const v = ventana('Script', `<div class="mbody"><pre class="wa">${esc(txt)}</pre><div class="hint">Ponle el título que necesites y mándalo. La solicitud queda <b>Por atender</b>. ${P('tg') >= 4 ? 'Cuando se haga el cambio, ábrela y toca "Atender".' : 'El administrador la atiende cuando se haga el cambio.'}${tgIng(x).n ? '' : '<br><b>Falta el ing. ejecutor: se captura en TENGIGA → Sitios.</b>'}</div></div>`,
         '<button class="btn ghost" id="tgmC" style="flex:.6">Copiar</button><button class="btn verde" id="tgmS">Compartir</button>');
@@ -8824,14 +8858,60 @@ function pantallaCatalogos(){
   if(!puedeCat()){ $('#app').innerHTML = secCargas; ligarCargas(); return; }
   const L = CFG.listas || {}, cls = Object.keys(CFG.clusters || {}), nOlt = Object.values(CFG.clusters || {}).reduce((s, c) => s + (c.olts || []).length, 0), cb = LS.get('coberturas', null);
   const fila = (k, ic, t, sub) => `<a class="mi" data-cat="${k}"><span class="ic">${ic}</span><span class="tx"><b>${t}</b><small>${sub}</small></span><span class="ch">›</span></a>`;
-  $('#app').innerHTML = `<div class="hint" style="margin:0 0 10px">Lo que cambies aquí llega a todos los teléfonos al conectarse. Quitar algo solo lo desactiva: lo ya capturado no cambia.</div>
-    <div class="menu">${fila('clusters', '📡', 'Clusters y OLT', `${cls.length} clusters · ${nOlt} OLT`)}
-      ${fila('coberturas', '🗺️', 'Coberturas (KMZ)', `${CLUSTERS_GEO.length} zonas · ${cb && cb.version ? 'cargadas el ' + esc(cb.version) : 'las que trae la app'}`)}
+  const dd = DIST(), faltaDist = esAdmin() && !nomDistrito();
+  $('#app').innerHTML = `${faltaDist ? `<div class="card" style="border:2px solid var(--warn)"><b style="color:var(--warn)">⚠️ Faltan los datos del distrito</b><div class="hint" style="margin-top:4px">Captura el nombre del distrito, el encabezado y el centro del mapa: van en los scripts, en el reporte semanal y en los Plus Code.</div><button class="btn sm" id="catDistF" style="width:auto;margin-top:6px">📍 Capturar ahora</button></div>` : ''}
+    <div class="hint" style="margin:0 0 10px">Lo que cambies aquí llega a todos los teléfonos al conectarse. Quitar algo solo lo desactiva: lo ya capturado no cambia.</div>
+    <div class="menu">${esAdmin() ? fila('distrito', '📍', 'Datos del distrito', dd.nombre ? `${esc(dd.nombre)} · ${(dd.lugares || []).length} localidades · ${(dd.siglas || []).length} siglas de OLT` : '<span style="color:var(--warn)">Sin capturar</span>') : ''}
+      ${fila('clusters', '📡', 'Clusters y OLT', `${cls.length} clusters · ${nOlt} OLT`)}
+      ${fila('coberturas', '🗺️', 'Coberturas (KMZ)', `${CLUSTERS_GEO.length} zonas · ${cb && cb.version ? 'cargadas el ' + esc(cb.version) : 'sin cargar'}`)}
       ${fila('topes', '📏', 'Topes de material', 'Máximo por folio, masiva u OT')}${P('jump') ? fila('tarjetas', '🧩', 'Tarjetas por OLT', '16 puertos por tarjeta (pestaña OLT de Jumpeos)') : ''}</div>
     <div class="seccion">Listas</div>
     <div class="menu">${LISTAS_CAT.map(([k, t]) => fila(k, '📋', t, `${listaCat(k).length} activas${(L[k + '_INACTIVO'] || []).length ? ' · ' + L[k + '_INACTIVO'].length + ' desactivadas' : ''}`)).join('')}</div>${secCargas}`;
   ligarCargas();
-  document.querySelectorAll('[data-cat]').forEach(a => a.onclick = () => { const k = a.dataset.cat; k === 'clusters' ? editarClusters() : k === 'coberturas' ? editarCoberturas() : k === 'topes' ? editarTopes() : k === 'tarjetas' ? editarTarjetas() : editarListaCat(k); });
+  const bdf = $('#catDistF'); if(bdf) bdf.onclick = () => editarDistrito();
+  document.querySelectorAll('[data-cat]').forEach(a => a.onclick = () => { const k = a.dataset.cat; k === 'distrito' ? editarDistrito() : k === 'clusters' ? editarClusters() : k === 'coberturas' ? editarCoberturas() : k === 'topes' ? editarTopes() : k === 'tarjetas' ? editarTarjetas() : editarListaCat(k); });
+}
+/* 0.51.15 · Datos del distrito (solo administrador). Sustituyen lo que antes estaba fijo en el código. */
+const textoLugares = l => (l || []).map(([y, x, n]) => `${y}, ${x}, ${n}`).join('\n');
+const textoSiglas = l => (l || []).map(([p, g]) => `${p} = ${g}`).join('\n');
+function leerLugares(t){ const out = [], malas = [];
+  String(t || '').split(/\n/).map(x => x.trim()).filter(Boolean).forEach((x, i) => { const m = x.match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*,\s*(.+)$/);
+    if(m && Math.abs(+m[1]) <= 90 && Math.abs(+m[2]) <= 180) out.push([+m[1], +m[2], m[3].trim()]); else malas.push(i + 1); });
+  return {out, malas}; }
+function leerSiglas(t){ const out = [], malas = [];
+  String(t || '').split(/\n/).map(x => x.trim()).filter(Boolean).forEach((x, i) => { const m = x.match(/^([^=:]+)[=:]\s*([A-Za-z0-9]{1,8})$/);
+    const p = m ? MAY(m[1]).replace(/[^A-Z0-9]/g, '') : ''; if(p) out.push([p, MAY(m[2])]); else malas.push(i + 1); });
+  return {out, malas}; }
+function editarDistrito(){
+  if(!esAdmin()) return;
+  const d = DIST(), c = Array.isArray(d.centro) ? d.centro.join(', ') : '';
+  const {o, cerrar} = ventana('Datos del distrito', `<div class="mbody"><div class="hint" style="margin-top:0">Lo propio de este distrito. Llega a todos los equipos al conectarse.</div>
+    <label>Nombre del distrito</label><input id="dsN" value="${esc(d.nombre || '')}" autocapitalize="characters" placeholder="Como lo piden los scripts (en mayúsculas)">
+    <div class="hint">Va en los scripts (llegada, pausa, OTs de preventivo) y en el reporte semanal de material.</div>
+    <div class="row"><div><label>Nombre corto</label><input id="dsC" value="${esc(d.corto || '')}" placeholder="Ej. Cd. del distrito"><div class="hint">Nombre del archivo del reporte semanal.</div></div>
+      <div><label>Encabezado de la app</label><input id="dsE" value="${esc(d.encabezado || '')}" placeholder="Ciudad o región"><div class="hint">"Fibra óptica · …" en el inicio.</div></div></div>
+    <div class="row"><div><label>Centro del mapa</label><input id="dsM" value="${esc(c)}" inputmode="decimal" placeholder="Latitud, longitud"><div class="hint">Donde abren los mapas; también completa los Plus Code cortos.</div></div>
+      <div><label>Distrito en el archivo de cuentas</label><input id="dsF" value="${esc(d.filtroCuentas || '')}" autocapitalize="characters" placeholder="Como viene en la columna DISTRITO"></div></div>
+    <label>Localidades para los Plus Code</label><textarea id="dsL" style="min-height:110px" placeholder="Una por renglón: latitud, longitud, Localidad, Estado">${esc(textoLugares(d.lugares))}</textarea>
+    <div class="hint">El Plus Code se escribe como Google ("MQ39+Q5C Localidad, Estado") con la localidad más cercana de esta lista.</div>
+    <label>Siglas de la ingeniería por OLT</label><textarea id="dsS" style="min-height:90px" placeholder="Una por renglón: INICIO DEL NOMBRE DE LA OLT = SIGLAS">${esc(textoSiglas(d.siglas))}</textarea>
+    <div class="hint">Solo se usan para las OLT que no tienen siglas en "Clusters y OLT".</div><div id="dsErr" class="hint err"></div></div>`,
+    '<button class="btn verde" id="dsG">Guardar</button>');
+  o.querySelector('#dsG').onclick = async () => {
+    const v = k => o.querySelector(k).value.trim(), err = t => { o.querySelector('#dsErr').textContent = t; };
+    const nombre = MAY(v('#dsN')); if(!nombre) return err('Escribe el nombre del distrito.');
+    const cm = v('#dsM').match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/);
+    if(v('#dsM') && !(cm && Math.abs(+cm[1]) <= 90 && Math.abs(+cm[2]) <= 180)) return err('El centro del mapa va como latitud, longitud (ej. 20.66, -105.24).');
+    const L = leerLugares(v('#dsL')), S = leerSiglas(v('#dsS'));
+    if(L.malas.length) return err('Revisa las localidades, renglón ' + L.malas.join(', ') + ': latitud, longitud, nombre.');
+    if(S.malas.length) return err('Revisa las siglas, renglón ' + S.malas.join(', ') + ': INICIO DE LA OLT = SIGLAS.');
+    const dist = {nombre, corto: v('#dsC'), encabezado: v('#dsE'), filtroCuentas: MAY(v('#dsF')), centro: cm ? [+cm[1], +cm[2]] : null, lugares: L.out, siglas: S.out};
+    if(!demo() && !esDemoUser() && !navigator.onLine) return err('Necesitas señal para guardar.');
+    const b = o.querySelector('#dsG'); b.disabled = true; b.textContent = 'Guardando…';
+    try{ await guardarCat('guardarDistrito', {distrito: dist}, c2 => { c2.distrito = dist; });
+      LS.set('distritoPub', {nombre: dist.nombre, encabezado: dist.encabezado}); cerrar(); toast('Datos del distrito guardados', 'ok'); router(); }
+    catch(e){ b.disabled = false; b.textContent = 'Guardar'; err(e.message); }
+  };
 }
 function editarTopes(){
   const mats = MATERIALES.filter(([h]) => MAX_MAT[invClave_(h)]);
@@ -9209,7 +9289,7 @@ function calcReinc(sop, detOs){
 function importarCuentasQr(file){
   const {o, cerrar} = ventana('Cuentas ↔ QR · ' + (file.name || ''), `<div class="mbody">
       <div class="hint" style="margin-top:0">Se lee en este equipo (puede tardar unos minutos con el archivo completo). Solo suben cuenta, QR, OLT, F/S/P, cluster y estatus del distrito; el servidor guarda una huella de la cuenta, no la cuenta. No suben SN, potencias ni nombres.</div>
-      <div class="row"><div><label>Fecha de corte</label><input type="date" id="cqF" value="${hoyISO()}"></div><div><label>Distrito</label><input id="cqD" value="VALLARTA" autocapitalize="characters"></div></div>
+      <div class="row"><div><label>Fecha de corte</label><input type="date" id="cqF" value="${hoyISO()}"></div><div><label>Distrito</label><input id="cqD" value="${esc(DIST().filtroCuentas || '')}" autocapitalize="characters" placeholder="Como viene en la columna DISTRITO"></div></div>
       <div class="hint err" id="cqE"></div></div>`, '<button class="btn" id="cqOk">Leer y cargar</button>');
   const v = {o, cerrar};
   o.querySelector('#cqOk').onclick = async () => {
@@ -9274,8 +9354,9 @@ function importarSoportes(file){
     }catch(e){ ca.error(); o.querySelector('#spE').textContent = e.message; }
   };
 }
-// --- red de Mis lugares (índice mínimo guardado solo en este equipo) ---
-const RED = {idx: null, info: null, cargada: false};
+// --- red del distrito: índice mínimo (2N, 1N, cables y coordenadas). 0.51.15: el administrador lo carga y se guarda en el servidor
+// del distrito; cada equipo guarda una copia y solo la vuelve a bajar cuando cambia la versión. Sin cuentas ni datos de clientes. ---
+const RED = {idx: null, info: null, cargada: false, srv: undefined};
 const nomRed = s => sinAcento(MAY(xmlDec(s))).trim().replace(/\s+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
 const CAT_RED = [['SPLITTER 1N', 'n1'], ['SPLITTER 2N', 'n2'], ['DISTRIBUCION', 'dist'], ['TRONCAL SECUNDARIA', 'sec'], ['TRONCAL PRIMARIA', 'pri']];
 function parseRedKml(kml){
@@ -9292,8 +9373,9 @@ function parseRedKml(kml){
       if((cat === 'n1' || cat === 'n2') && linea) continue;
       const k = cat + '|' + nom + '|' + pts[0].map(x => x.toFixed(5)) + '|' + pts.at(-1).map(x => x.toFixed(5)); if(vistos.has(k)){ dup++; continue; } vistos.add(k);
       if(cat === 'n2'){ const fm = /FRAME:\s*(\d+)\s*\/\s*SLOT:\s*(\d+)\s*\/\s*PORT:\s*(\d+)/.exec(pila.join(' '));
-        const d = xmlDec((/<description>([\s\S]*?)<\/description>/.exec(t) || [])[1] || '').replace(/<!\[CDATA\[|\]\]>/g, '').replace(/<[^>]+>/g, '\n').split(/\n/).map(x => x.trim()).find(Boolean) || '';
-        out.n2.push([nom, pts[0][0], pts[0][1], fm ? `${fm[1]}/${fm[2]}/${fm[3]}` : '', parseIng(nomRed(d)) ? nomRed(d) : '']); }
+        const dt = xmlDec((/<description>([\s\S]*?)<\/description>/.exec(t) || [])[1] || '').replace(/<!\[CDATA\[|\]\]>/g, '').replace(/<[^>]+>/g, '\n');
+        const d = dt.split(/\n/).map(x => x.trim()).find(Boolean) || '', qm = /\bQR:\s*(TP\s?\d{5,8})\b/i.exec(dt);   // 0.51.15: solo el QR de la ficha (las cuentas de los puertos no se guardan)
+        out.n2.push([nom, pts[0][0], pts[0][1], fm ? `${fm[1]}/${fm[2]}/${fm[3]}` : '', parseIng(nomRed(d)) ? nomRed(d) : '', qm ? MAY(qm[1]).replace(/\s/g, '') : '']); }
       else if(cat === 'n1') out.n1.push([nom, pts[0][0], pts[0][1]]);
       else { const paso = Math.max(1, Math.ceil(pts.length / 40)); out[cat].push([nom, pts.filter((p, i) => i % paso === 0 || i === pts.length - 1)]); }
       continue; }
@@ -9305,8 +9387,33 @@ function parseRedKml(kml){
   return {idx: out, dup};
 }
 async function cargarRedLocal(){
-  if(RED.cargada) return; RED.cargada = true;
-  try{ const b = await IDB.traer('red.idx'); if(b){ const d = JSON.parse(await (b.text ? b.text() : new Response(b).text())); RED.idx = d.idx; RED.info = d.info; redIndice(); } }catch(e){ console.log('red local', e); }
+  if(!RED.cargada){ RED.cargada = true;
+    try{ const b = await IDB.traer('red.idx'); if(b){ const d = JSON.parse(await (b.text ? b.text() : new Response(b).text())); RED.idx = d.idx; RED.info = d.info; redIndice(); } }catch(e){ console.log('red local', e); } }
+  if(RED.idx) bajarRedServidor(); else await bajarRedServidor();       // sin copia en el equipo se espera a la del servidor
+}
+const redRemota = () => !demo() && !esDemoUser() && !(USER && USER.simulado);
+// Baja el índice del servidor si cambió (a lo más cada 10 minutos, salvo que se pida)
+async function bajarRedServidor(forzar){
+  if(!redRemota() || !USER || !USER.token || !navigator.onLine) return false;
+  const t = +sessionStorage.getItem('fo.redT') || 0; if(!forzar && Date.now() - t < 6e5) return false;
+  sessionStorage.setItem('fo.redT', String(Date.now()));
+  try{ const j = await api('redIndice', {ver: (RED.info && RED.info.ver) || ''}, null, 120000);
+    RED.srv = j.info || null; if(!j.info || j.igual || !j.datos) return false;
+    const idx = JSON.parse(j.datos); if(!idx || !Array.isArray(idx.n2)) return false;
+    RED.idx = idx; RED.info = {...j.info}; redIndice();
+    await IDB.poner('red.idx', new Blob([JSON.stringify({idx, info: RED.info})], {type: 'application/json'}));
+    return true;
+  }catch(e){ console.log('red servidor', e); return false; }
+}
+// Sube el índice al servidor en pedazos (una celda de Sheets aguanta 50 000 caracteres)
+async function subirRedServidor(idx, info, ca){
+  const txt = JSON.stringify(idx), T = 45000, piezas = [];
+  for(let i = 0; i < txt.length; i += T) piezas.push(txt.slice(i, i + T));
+  const ver = new Date().toISOString().replace(/\D/g, '').slice(0, 14), POR = 6, partes = Math.ceil(piezas.length / POR);
+  let r = null;
+  for(let p = 0; p < partes; p++){ if(ca) ca.paso(p, partes, 'Guardando en el servidor del distrito…');
+    r = await api('redSubir', {ver, parte: p, partes, desde: p * POR, total: piezas.length, piezas: piezas.slice(p * POR, (p + 1) * POR), info}, null, 180000); }
+  return (r && r.info) || {...info, ver};
 }
 function redIndice(){ const R = RED.idx; if(!R) return; const map = l => new Map(l.map(x => [x[0], x])); RED.m1 = map(R.n1); RED.md = map(R.dist); RED.ms = map(R.sec); RED.mp = map(R.pri); }
 async function importarRed(file){
@@ -9316,13 +9423,45 @@ async function importarRed(file){
     await new Promise(r => setTimeout(r, 30));
     const {idx, dup} = parseRedKml(kml);
     if(!idx.n2.length && !idx.n1.length) throw new Error('El KMZ no trae carpetas RED_TPE con SPLITTER 1N / 2N.');
-    const info = {archivo: file.name || '', fecha: new Date().toISOString(), n1: idx.n1.length, n2: idx.n2.length, dist: idx.dist.length, sec: idx.sec.length, pri: idx.pri.length, dup};
+    let info = {archivo: file.name || '', fecha: new Date().toISOString(), n1: idx.n1.length, n2: idx.n2.length, dist: idx.dist.length, sec: idx.sec.length, pri: idx.pri.length, dup, conQr: idx.n2.filter(x => x[5]).length};
+    const alServidor = esAdmin() && redRemota();
+    if(alServidor){ if(!navigator.onLine) throw new Error('Necesitas señal para guardarla en el servidor.'); info = await subirRedServidor(idx, info, ca); RED.srv = info; }
     RED.idx = idx; RED.info = info; RED.cargada = true; redIndice();
     await IDB.poner('red.idx', new Blob([JSON.stringify({idx, info})], {type: 'application/json'}));
-    ca.fin(`<div class="hint">Guardado solo en este equipo: <b>${info.n2}</b> 2N · <b>${info.n1}</b> 1N · <b>${info.dist}</b> cables de distribución · <b>${info.sec}</b> secundarias · <b>${info.pri}</b> primarias. Repetidos quitados: <b>${dup}</b>.</div>`, 'ok', () => { if(location.hash === '#ubicar') pantallaUbicar(); });
+    ca.fin(`<div class="hint">${alServidor ? 'Guardado en el servidor del distrito (todos los equipos lo bajan al abrir Ubicar falla o IDR)' : 'Guardado solo en este equipo'}: <b>${info.n2}</b> 2N · <b>${info.n1}</b> 1N · <b>${info.dist}</b> cables de distribución · <b>${info.sec}</b> secundarias · <b>${info.pri}</b> primarias. Repetidos quitados: <b>${dup}</b>.</div>`, 'ok', () => { if(location.hash === '#ubicar') pantallaUbicar(); });
   }catch(e){ ca.fin(`<div class="hint err">${esc(e.message)}</div>`, 'err'); }
 }
 const distM = (a, b, c, d) => Math.hypot((a - c) * 111320, (b - d) * 111320 * Math.cos(a * Math.PI / 180));
+/* 0.51.15: brazo de la red más cercano a un punto (para ligar las anomalías de IDR). Brazo = secundaria (CL-CORE-S-N).
+   Se busca el 2N o 1N más cercano (hasta 150 m) y el cable de distribución o secundaria más cercano (hasta 60 m). */
+function distLinea(la, lo, pts){
+  let m = Infinity; const k = Math.cos(la * Math.PI / 180) * 111320, X = p => [(p[1] - lo) * k, (p[0] - la) * 111320];
+  for(let i = 0; i < pts.length; i++){ const a = X(pts[i]); if(i === pts.length - 1){ m = Math.min(m, Math.hypot(a[0], a[1])); break; }
+    const b = X(pts[i + 1]), dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy, t = l2 ? Math.max(0, Math.min(1, -(a[0] * dx + a[1] * dy) / l2)) : 0;
+    m = Math.min(m, Math.hypot(a[0] + t * dx, a[1] + t * dy)); }
+  return m;
+}
+function brazoRed(la, lo){
+  const R = RED.idx; if(!R || !isFinite(la) || !isFinite(lo) || !la) return null;
+  const cerca = (l, r) => l.filter(n => Math.abs(n[1] - la) < r && Math.abs(n[2] - lo) < r);
+  const cands = [], pon = (brazo, d, de, extra) => { if(brazo) cands.push({brazo, d: Math.round(d), de, ...extra}); };
+  const desdeIng = (ing, nom) => { let i = ing ? parseIng(ing) : null;
+    if(!i){ const mm = /^([A-Z]{2,6})-([0-9A-Z]{1,3})-(\d+)$/.exec(nom || ''); if(mm) i = {cl: mm[1], core: mm[2], pos: Math.ceil(+mm[3] / 8)}; }
+    return i ? {brazo: `${i.cl}-${i.core}-S-${secDe(i.pos)}`, n1: `${i.cl}-${i.core}-${i.pos}N`} : null; };
+  cerca(R.n2, .002).forEach(n => { const d = distM(la, lo, n[1], n[2]); if(d > 150) return; const x = desdeIng(n[4], n[0]);
+    if(x) pon(x.brazo, d, '2N', {n1: x.n1, n2: n[0], qr: n[5] || '', fsp: n[3] || ''}); });
+  cerca(R.n1, .002).forEach(n => { const d = distM(la, lo, n[1], n[2]); if(d > 150) return; const mm = /^([A-Z]{2,6})-([0-9A-Z]{1,3})-(\d+)N$/.exec(n[0]);
+    if(mm) pon(`${mm[1]}-${mm[2]}-S-${secDe(+mm[3])}`, d, '1N', {n1: n[0]}); });
+  const lineas = (l, f) => l.forEach(([nom, pts]) => { if(!pts || !pts.some(p => Math.abs(p[0] - la) < .01 && Math.abs(p[1] - lo) < .01)) return;
+    const d = distLinea(la, lo, pts); if(d <= 60) f(nom, d); });
+  lineas(R.dist, (nom, d) => { const mm = /^(.+-S-\d+)-\d+$/.exec(nom); if(mm) pon(mm[1], d, 'cable', {cable: nom}); });
+  lineas(R.sec, (nom, d) => pon(nom, d, 'secundaria', {}));
+  if(!cands.length) return {brazo: '', opciones: []};
+  cands.sort((a, b) => a.d - b.d);
+  const opciones = []; cands.forEach(c => { if(!opciones.some(o => o.brazo === c.brazo)) opciones.push(c); });
+  return {...opciones[0], opciones: opciones.slice(0, 4)};
+}
+const textoRedIdr = r => r ? [r.n2 ? '2N ' + r.n2 + (r.qr ? ' (' + r.qr + ')' : '') : '', r.n1 ? '1N ' + r.n1 : '', r.cable ? 'cable ' + r.cable : '', r.d != null ? 'a ' + r.d + ' m' : ''].filter(Boolean).join(' · ') : '';
 // QR (con OLT, F/S/P y coordenadas) → 2N → 1N → secundaria → primaria
 function cadenaRed(q){
   if(!RED.idx || !q || !isFinite(q.lat) || !q.lat) return null;
@@ -9404,9 +9543,9 @@ async function pantallaUbicar(){
   const ri = RED.info, carga = P('ubi') >= 2, n0 = x => (+x || 0).toLocaleString('es-MX');
   $('#app').innerHTML = `<div class="card"><h2>Datos para ubicar</h2>
       <div class="item"><span class="nom">Cuentas ↔ QR<small id="ufCq">Consultando…</small></span>${carga ? `<label class="btn sm" style="width:auto;margin:0">⬆️ Cargar<input type="file" id="ufCqF" accept=".xlsx,.csv,.txt" hidden></label>` : ''}</div>
-      <div class="item"><span class="nom">Red de Mis lugares (en este equipo)<small id="ufRed">${ri ? `${n0(ri.n2)} 2N · ${n0(ri.n1)} 1N · ${n0(ri.dist)} cables · cargada ${esc(fmtLarga(local(ri.fecha).slice(0, 16)))}` : 'Sin cargar: sube el KMZ de Mis lugares para llegar al 1N, la secundaria y la primaria.'}</small></span>
-        <label class="btn sm ghost" style="width:auto;margin:0">⬆️ ${ri ? 'Cambiar' : 'Cargar'}<input type="file" id="ufRedF" accept=".kmz,.kml" hidden></label></div>
-      <div class="hint">El archivo de cuentas se lee en el equipo: solo suben cuenta (como huella), QR, OLT, F/S/P, cluster y estatus. El KMZ de la red no sale de este equipo.</div></div>
+      <div class="item"><span class="nom">Red del distrito<small id="ufRed">${ri ? `${n0(ri.n2)} 2N · ${n0(ri.n1)} 1N · ${n0(ri.dist)} cables · ${ri.ver ? 'del servidor' : 'solo en este equipo'} · cargada ${esc(fmtLarga(local(ri.fecha).slice(0, 16)))}${ri.por ? ' por ' + esc(ri.por) : ''}` : esAdmin() ? 'Sin cargar: sube el KMZ de la red; queda en el servidor y todos lo ven.' : 'Sin cargar: pídele al administrador que cargue el KMZ de la red.'}</small></span>
+        ${esAdmin() || !redRemota() || (!ri && RED.srv === null) ? `<label class="btn sm ghost" style="width:auto;margin:0">⬆️ ${ri ? 'Cambiar' : 'Cargar'}<input type="file" id="ufRedF" accept=".kmz,.kml" hidden></label>` : ''}${redRemota() ? '<button type="button" class="btn sm ghost" id="ufRedA" style="width:auto;margin:0 0 0 6px" title="Revisar si hay una red más nueva">🔄</button>' : ''}</div>
+      <div class="hint">El archivo de cuentas se lee en el equipo: solo suben cuenta (como huella), QR, OLT, F/S/P, cluster y estatus. Del KMZ de la red solo sube el índice (nombres, coordenadas, F/S/P, ingeniería y QR de cada 2N); las cuentas de los puertos no.</div></div>
     <div class="card"><h2>¿Dónde está la falla?</h2>
       <label style="margin-top:0">Alarmas del gestor (Current Alarms), cuentas o QR</label><textarea id="ufTxt" rows="6" placeholder="Copia y pega las alarmas de Current Alarms del gestor, o cuentas / QR uno por renglón. Puerto entero en alarma = daño en la secundaria que lo alimenta. Con cuentas y hora se revisa la regla de masiva (4 o más del mismo puerto en 10 minutos).">${esc(UBI.txt)}</textarea>
       <button class="btn" id="ufOk">🎯 Ubicar</button>
@@ -9417,7 +9556,9 @@ async function pantallaUbicar(){
     e.textContent = s.total ? `${n0(s.total)} filas · corte ${s.corte || '—'}${s.repetidas ? ` · ${n0(s.repetidas)} cuentas repetidas` : ''}` : 'Sin cargar: sube el archivo de potencias para buscar por cuenta (por QR sí se puede).'; })
     .catch(e => { if($('#ufCq')) $('#ufCq').textContent = e.message; });
   if($('#ufCqF')) $('#ufCqF').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if(f) importarCuentasQr(f); };
-  $('#ufRedF').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if(f) importarRed(f); };
+  if($('#ufRedF')) $('#ufRedF').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if(f) importarRed(f); };
+  if($('#ufRedA')) $('#ufRedA').onclick = async () => { const b = $('#ufRedA'); b.disabled = true; const nueva = await bajarRedServidor(true);
+    toast(nueva ? 'Red actualizada' : RED.srv ? 'Ya tienes la red más nueva' : 'El servidor aún no tiene la red', nueva ? 'ok' : ''); if(location.hash === '#ubicar') pantallaUbicar(); };
   $('#ufTxt').oninput = e => { UBI.txt = e.target.value; };
   $('#ufOk').onclick = () => ubicarFalla($('#ufTxt').value);
   if($('#ufUmbOk')) $('#ufUmbOk').onclick = async () => { const v = Math.round(+$('#ufUmb').value); if(!(v >= 2 && v <= 50)) return toast('Pon un número de 2 a 50', 'warn');
@@ -10306,7 +10447,7 @@ function fichaRfc(r0, pre){
     <label style="margin-top:0">Qué se va a hacer <span class="req">*</span></label><input data-k="nombre" value="${esc(r.nombre)}" ${dis}>
     <div class="row"><div><label>Tipo</label><select data-k="tipo" ${dis}>${opcSel([...new Set([...RFC_TIPOS, r.tipo].filter(Boolean))], r.tipo)}</select></div><div><label>Número de RFC</label><input data-k="numero" inputmode="numeric" value="${esc(r.numero || '')}" ${dis}></div></div>
     <div class="row"><div><label>Cluster</label><select data-k="cluster" ${dis}>${opcSel([...new Set([...Object.keys(CFG.clusters || {}), r.cluster].filter(Boolean))], r.cluster)}</select></div><div><label>OLT</label><select data-k="olt" ${dis}>${opcSel([...new Set([...tgOltsCat(), r.olt].filter(Boolean))], r.olt)}</select></div></div>
-    <label>Ubicación (Plus Code, coordenadas o mapa)</label><div class="row" style="gap:6px"><input data-k="ubicacion" id="rcUb" value="${esc(r.ubicacion || '')}" placeholder="7HQ2+XX Puerto Vallarta" ${dis}>${cap ? '<button type="button" class="btn sm sec" id="rcUg" style="flex:0 0 auto;width:auto">📍</button><button type="button" class="btn sm sec" id="rcUm" style="flex:0 0 auto;width:auto">🗺️</button>' : ''}</div>
+    <label>Ubicación (Plus Code, coordenadas o mapa)</label><div class="row" style="gap:6px"><input data-k="ubicacion" id="rcUb" value="${esc(r.ubicacion || '')}" placeholder="Ej. 7HQ2+XX" ${dis}>${cap ? '<button type="button" class="btn sm sec" id="rcUg" style="flex:0 0 auto;width:auto">📍</button><button type="button" class="btn sm sec" id="rcUm" style="flex:0 0 auto;width:auto">🗺️</button>' : ''}</div>
     <div id="rcPts" class="${RFC_PUNTOS.includes(r.tipo) ? '' : 'hidden'}"><div class="row arriba"><div><label>Inicio</label><div class="row" style="gap:4px"><input id="rcIni" value="${esc(ptTxt(r.inicio))}" ${dis}>${cap ? '<button type="button" class="btn sm sec" data-pm="ini" style="flex:0 0 auto;width:auto">🗺️</button>' : ''}</div></div>
       <div><label>Fin</label><div class="row" style="gap:4px"><input id="rcFin" value="${esc(ptTxt(r.fin))}" ${dis}>${cap ? '<button type="button" class="btn sm sec" data-pm="fin" style="flex:0 0 auto;width:auto">🗺️</button>' : ''}</div></div></div>
       <div id="rcRutaB" class="${r.tipo === 'CAMBIO DE RUTA' || (r.ruta || []).length ? '' : 'hidden'}"><label>Ruta</label><div class="hint" id="rcRutaH" style="margin-top:0"></div>
@@ -10546,6 +10687,9 @@ function pantallaSal1n(sinBajar){
   campoFsp($('#slQ')).addEventListener('input', pintaL); pintaL();
   const x0 = n1.find(x => x.id === sel); if(x0) tabla1n(x0);
   if(!sinBajar && (!SAL.t || Date.now() - new Date(SAL.t) > 60000)) bajarSal().then(() => { if(location.hash === '#sal1n' && !MODALES.length) pantallaSal1n(true); });
+  // 0.51.15: antes solo leía la copia del equipo y salía vacía hasta abrir Jumpeos; ahora baja el DFO y los jumpeos del servidor
+  if(!sinBajar && !demo() && navigator.onLine && (!pantallaSal1n.t || Date.now() - pantallaSal1n.t > 60000)){ pantallaSal1n.t = Date.now();
+    Promise.all([bajarJumpeos(), bajarDfo()]).then(() => { if(location.hash === '#sal1n' && !MODALES.length) pantallaSal1n(true); }); }
 }
 function tabla1n(x){
   const cont = $('#slT'); if(!cont || !x) return;
@@ -10649,7 +10793,7 @@ async function apiGer(accion, datos){
 async function bajarInfGer(){ try{ const j = await apiGer('infGer', {}); GER = {lista: j.lista || [], publicadas: j.publicadas || [], pubPor: j.pubPor || '', pubF: j.pubF || '', semaforo: j.semaforo || null, t: Date.now()}; if(!demo()) LS.set('infGer', GER); return true; }catch(e){ console.log('infGer', e); return false; } }
 function pdfInforme(t, d, sec){
   const html = `<!doctype html><html><head><meta charset="utf-8"><title>Informe ${esc(t)}</title><style>body{font:12px Arial,sans-serif;color:#111;margin:24px}h1{font-size:18px;margin:0 0 4px}h2{font-size:15px;margin:18px 0 4px;border-bottom:2px solid #333}h3{font-size:13px;margin:10px 0 4px}
-    table{border-collapse:collapse;width:100%;margin-bottom:6px}th,td{border:1px solid #bbb;padding:3px 6px}th{background:#eee;text-align:left}.hint{color:#777}</style></head><body><h1>Informe de detenciones y masivas</h1><div>${esc(t)} · Puerto Vallarta · generado ${esc(fmtLarga(ahoraLocal()))}</div>
+    table{border-collapse:collapse;width:100%;margin-bottom:6px}th,td{border:1px solid #bbb;padding:3px 6px}th{background:#eee;text-align:left}.hint{color:#777}</style></head><body><h1>Informe de detenciones y masivas</h1><div>${esc(t)}${encDistrito() ? ' · ' + esc(encDistrito()) : ''} · generado ${esc(fmtLarga(ahoraLocal()))}</div>
     ${sec.map(([k, n]) => `<h2>${esc(n)}</h2>${d[k].map(tablaInf).join('')}`).join('')}</body></html>`;
   const fr = document.createElement('iframe'); fr.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; fr.id = 'igFrame'; document.body.appendChild(fr);
   fr.contentDocument.open(); fr.contentDocument.write(html); fr.contentDocument.close();
@@ -10707,7 +10851,7 @@ function tarjetaInformeGer(cont){
     const {o} = ventana('Informe del gerente', '<div class="mbody"></div>'); entregarArchivo(xlsxLibro(hojas), `Informe gerente ${t}.xlsx`, o, {t: 'Excel listo', h: `${sec.length} sección(es)`}); };
   q('#igPdf').onclick = () => { const {t, d, sec} = armar(); if(!sec.length) return toast('Elige al menos una sección', 'warn');
     const html = `<!doctype html><html><head><meta charset="utf-8"><title>Informe ${esc(t)}</title><style>body{font:12px Arial,sans-serif;color:#111;margin:24px}h1{font-size:18px;margin:0 0 4px}h2{font-size:15px;margin:18px 0 4px;border-bottom:2px solid #333}h3{font-size:13px;margin:10px 0 4px}
-      table{border-collapse:collapse;width:100%;margin-bottom:6px}th,td{border:1px solid #bbb;padding:3px 6px}th{background:#eee;text-align:left}.hint{color:#777}</style></head><body><h1>Informe de detenciones y masivas</h1><div>${esc(t)} · Puerto Vallarta · generado ${esc(fmtLarga(ahoraLocal()))}</div>
+      table{border-collapse:collapse;width:100%;margin-bottom:6px}th,td{border:1px solid #bbb;padding:3px 6px}th{background:#eee;text-align:left}.hint{color:#777}</style></head><body><h1>Informe de detenciones y masivas</h1><div>${esc(t)}${encDistrito() ? ' · ' + esc(encDistrito()) : ''} · generado ${esc(fmtLarga(ahoraLocal()))}</div>
       ${sec.map(([k, n]) => `<h2>${esc(n)}</h2>${d[k].map(tablaInf).join('')}`).join('')}</body></html>`;
     const fr = document.createElement('iframe'); fr.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; fr.id = 'igFrame'; document.body.appendChild(fr);
     fr.contentDocument.open(); fr.contentDocument.write(html); fr.contentDocument.close();
@@ -11557,7 +11701,7 @@ function scriptMasiva(n, d){
   const v = k => d[k] ?? '', c = parseCoords(v('COORDENADAS')), cp = v('COORD PUNTO DE MEDICION') || v('COORDENADAS');
   const qr = v('MAS DE UN CIERRE') === 'SI' ? QR_VARIOS : v('QR SEGUNDO NIVEL');
   if(n === 1) return [`SD:${v('FOLIO/OS')}`, `Sɪᴛɪᴏ / punto de medición: ${v('PUNTO DE MEDICION')}`, `Coordenadas: ${cp}`,
-    `Proveedor: ${v('PROVEEDOR')}`, `Distrito: ${DISTRITO}`, `Nombre: ${nombresCortos(d)}`].join('\n');
+    `Proveedor: ${v('PROVEEDOR')}`, `Distrito: ${nomDistrito()}`, `Nombre: ${nombresCortos(d)}`].join('\n');
   if(n === 2) return [`SD: ${v('FOLIO/OS')}`, `Causa del daño: ${v('CAUSA DE DAÑO')}`, `Acción correctiva: ${v('ACCION CORRECTIVA')}`, `ETR: ${v('ETR')}`,
     `Capacidad de FO: ${v('CALIBRE FO')}`, `Coordenadas:   ${c ? c[0].toFixed(6)+'° '+c[1].toFixed(6)+'°' : ''}`,
     `Materiales a utilizar: ${v('MATERIALES A UTILIZAR')}`, `Numero QR: ${qr}`].join('\n');
@@ -12069,7 +12213,7 @@ function franjaInicio(){
   return `<div class="franja${f ? '' : ' sin'}"${f ? ` style="background-image:url('${f}');background-position:${pos}"` : ''}>
     ${MARCA.urls.logo ? `<img class="lg" src="${MARCA.urls.logo}" alt="">` : ''}
     ${f ? '' : `<img class="cc" src="coco/saludo.webp" alt="" onerror="this.remove()">`}
-    <div class="tx"><b>${esc2 ? 'Centro de operaciones' : 'NODO'}</b><span>Fibra óptica · Puerto Vallarta</span></div></div>`;
+    <div class="tx"><b>${esc2 ? 'Centro de operaciones' : 'NODO'}</b><span>Fibra óptica${encDistrito() ? ' · ' + esc(encDistrito()) : ''}</span></div></div>`;
 }
 
 // Preferencias por usuario (orden del tablero): se guardan en el teléfono y en el servidor
@@ -12242,7 +12386,7 @@ function pintarMapaCalor(){
     <div class="mtip"></div><div style="position:absolute;right:6px;bottom:4px;font-size:10px;color:#ccc;z-index:2">© OpenStreetMap</div>`;
   const tl = el.querySelector('.mtl'), sv = el.querySelector('svg'), tip = el.querySelector('.mtip'), tiles = new Map();
   let z, cx, cy;                                     // centro en coordenadas de mundo del zoom z
-  const encuadrar = () => { const W = el.clientWidth || 600, H = el.clientHeight || 330; let c0 = CENTRO_MAPA; z = 11;
+  const encuadrar = () => { const W = el.clientWidth || 600, H = el.clientHeight || 330; let c0 = centroMapa(); z = 11;
     if(pts.length){ const la = pts.map(p => p.lat), lo = pts.map(p => p.lng), a = Math.min(...la), b = Math.max(...la), c = Math.min(...lo), d = Math.max(...lo);
       c0 = [(a + b) / 2, (c + d) / 2]; z = 15; while(z > 8 && (wx(d, z) - wx(c, z) > W - 80 || wy(a, z) - wy(b, z) > H - 80)) z--; }
     cx = wx(c0[1], z); cy = wy(c0[0], z); };
