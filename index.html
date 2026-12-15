@@ -501,7 +501,7 @@ const localStorage = !PRESENTACION ? window.localStorage : (() => {
 })();
 const IDB_DEMO = PRESENTACION ? 'nodo-presentacion' : 'folios-fo-demo';
 const API_URL = 'https://script.google.com/macros/s/AKfycbzI9uNq8muKRdLWnrY6StHGs8bfSvacPbXsOTxjHJPNpU4ZHK_CaRrfD4PDAmNcbt-kHQ/exec';            // URL de la implementación de Apps Script (termina en /exec). Vacío = modo demo.
-const APP_VERSION = '0.51.15';
+const APP_VERSION = '0.51.16';
 const HORAS_EDICION = 48;      // horas que un técnico puede corregir su folio
 /* 0.51.15: Datos del distrito. Lo propio de cada distrito (nombre, encabezado, centro del mapa, localidades de los Plus Code,
    siglas de la ingeniería por OLT, filtro del archivo de cuentas) lo guarda el administrador en Catálogos > Datos del distrito
@@ -1231,7 +1231,7 @@ function sesionCerrada(msg){
 }
 /* 0.51.10: aviso "Servidor desactualizado". Si el Code.gs publicado es más viejo que lo que esta app necesita, secciones enteras
    (ej. Detenciones) no aparecen porque el servidor no conoce sus permisos. Al administrador se le dice qué hacer; a los demás, que le avisen. */
-const SERVIDOR_REQUERIDO = '0.51.15';
+const SERVIDOR_REQUERIDO = '0.51.16';
 const verMenorApp = (a, b) => { const x = String(a || '0').split('.').map(Number), y = String(b).split('.').map(Number); for(let i = 0; i < 3; i++){ if((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) < (y[i] || 0); } return false; };
 function revisarServidor(j){
   if(!USER || USER.simulado) return;
@@ -1301,6 +1301,7 @@ async function sincronizar(manual, conErrores = true){
   if(prevPorSubir()) subirPrev();
   if(idrPorSubir()) subirIdr();
   if(levPorSubir()) subirLev();
+  if(rgpsPorSubir()) subirRgps();
   if(REC.marcas.length) sincRec();
   if(DET.lista.some(d => d.subida !== d.actualizado)) subirDet();     // 0.50.0
   const pend = FOLIOS.filter(f => f.estado === 'pendiente' || (conErrores && f.estado === 'error'));
@@ -1329,7 +1330,7 @@ async function sincronizar(manual, conErrores = true){
 }
 function pintarPendientes(){
   let n = USER ? FOLIOS.filter(f => f.estado !== 'enviado' && esMio(f)).length : 0;
-  try{ n += USER ? docsPorEnviar() : 0; if(USER && editaProy()) n += proyPorSubir(); if(USER) n += invPorSubir() + repPorSubir() + prevPorSubir() + idrPorSubir() + levPorSubir() + REC.marcas.length; }catch(e){}
+  try{ n += USER ? docsPorEnviar() : 0; if(USER && editaProy()) n += proyPorSubir(); if(USER) n += invPorSubir() + repPorSubir() + prevPorSubir() + idrPorSubir() + levPorSubir() + rgpsPorSubir() + REC.marcas.length; }catch(e){}
   $('#pend').textContent = n;
   $('#btnSync').style.background = n ? 'rgba(255,190,60,.45)' : '';
   $('#bOff').classList.toggle('hidden', navigator.onLine);
@@ -1340,7 +1341,7 @@ setInterval(()=>sincronizar(false, false), 60000);
 
 // Botón ‹ del encabezado: regresa a la pantalla anterior (o a la que le corresponde si se abrió directo)
 function padreDe(h){
-  return h.startsWith('#idr/') ? '#idr' : h.startsWith('#lev/') ? '#lev' : h.startsWith('#pdoc/') ? '#proyecto/' + h.slice(6) : h.startsWith('#prev/') ? '#prev' : h.startsWith('#inv/') ? '#inventario' : h.startsWith('#inc/') || h.startsWith('#proyecto/') ? '#proyectos' : h.startsWith('#doc2n') || h === '#docfol' ? '#docs'
+  return h.startsWith('#idr/') ? '#idr' : h.startsWith('#lev/') ? '#lev' : h.startsWith('#pdoc/') ? '#proyecto/' + h.slice(6) : h.startsWith('#prev/') ? '#prev' : h.startsWith('#inv/') ? '#inventario' : h.startsWith('#inc/') || h.startsWith('#proyecto/') ? '#proyectos' : h.startsWith('#doc2n') || h === '#docfol' || h === '#rutasgps' ? '#docs'
     : h.startsWith('#masiva/') || h === '#mdr' ? '#masivas' : h.startsWith('#ver/') || h.startsWith('#editar/') ? '#folios' : USER && USER.rol === 'EXTERNO' ? '#docs' : '#';
 }
 $('#btnAtras').onclick = () => volver(padreDe(location.hash));
@@ -1542,7 +1543,7 @@ function elegirNav(){
 let ultimaRuta = null;
 matchMedia('(min-width:1000px)').addEventListener('change', () => { if(USER && !MODALES.length) router(); });
 const esqueleto = (txt = 'Descargando datos…') => `<div class="card esq" aria-busy="true"><div class="esq-l"></div><div class="esq-l c"></div><div class="esq-l"></div><div class="hint">${esc(txt)}</div></div>`;
-function router(){ rutaBase(); try{ esqueletoSiFalta(); }catch(e){} }
+function router(){ rutaBase(); try{ esqueletoSiFalta(); }catch(e){} try{ rgpsPintar(); }catch(e){} }
 function esqueletoSiFalta(){              // la primera vez que se abre una sección, mientras llegan sus datos
   if(demo() || !USER || !navigator.onLine || MODALES.length) return;
   const h = location.hash, t = h === '#docs' ? DOCS.t : h === '#prev' ? PREV.t : h === '#inventario' ? INV.t : h === '#proyectos' ? PROY.t : h === '#idr' ? IDR.t : h.startsWith('#folios') ? LS.get('remotosT', 0) : 'x';
@@ -1596,6 +1597,7 @@ function rutaBase(){
   if(h === '#sal1n') return pantallaSal1n();
   if(h === '#tengiga' || h.startsWith('#tengiga/')) return pantallaTengiga();
   if(h === '#informes') return pantallaInformes();
+  if(h === '#rutasgps') return pantallaRutasGps();      // 0.51.16
   if(h === '#lev') return pantallaLevs();
   if(h.startsWith('#lev/')) return pantallaLev(h.slice(5));
   if(h === '#idr') return pantallaIdr();
@@ -3812,6 +3814,7 @@ function pantallaDocs(sinBajar){
      <div class="card"><div class="big" style="color:${pend.length ? 'var(--err)' : 'var(--ok)'}">${pend.length}</div><div class="hint">Pendientes del KMZ</div></div></div>
    ${esOficina() && !admin ? '' : `<button class="btn" style="padding:18px;font-size:17px" onclick="ir('#doc2n')">📷 Documentar cierre</button>`}
    ${P('mapa') ? '<button class="btn sec" id="dMapa">🗺️ Ver mapa</button>' : ''}
+   <button class="btn sec" onclick="ir('#rutasgps')">🛰️ Rutas GPS${rgpsGrabando() ? ' · ⏺ ' + kmTxt(rgpsGrabando().metros || 0) : ''}</button>
    ${admin ? `<button class="btn sec" onclick="ir('#docfol')">📋 Por documentar desde folios</button>` : ''}
    ${baja ? `<div class="card"><h2>KMZ del proyecto</h2>
       ${DOCS.capas.length ? DOCS.capas.map(c => { const p = v.filter(x => x.capa === c.id), h = p.filter(x => x.estado === 'DOCUMENTADO').length;
@@ -6364,6 +6367,108 @@ function seguirUbic(alLeer, alFallar){      // alLeer({lat, lng, prec, rumbo|nul
     }
   };
   return api;
+}
+// 0.51.16: ruta GPS de la cuadrilla al documentar. Se graba en el teléfono (un punto cada 5 m o más, con precisión de 30 m o mejor),
+// sigue aunque cambies de pantalla dentro de NODO y se sube al terminar. La ven quien la grabó, su cuadrilla y quien corrige la documentación.
+let RGPS = LS.get('rutasGps', {lista: [], grab: null});
+if(!Array.isArray(RGPS.lista)) RGPS = {lista: [], grab: null};
+const guardarRgps = () => { try{ LS.set('rutasGps', RGPS); }catch(e){ RGPS.lista = RGPS.lista.filter(r => r.id === RGPS.grab || r.subida !== r.actualizado).slice(-20); LS.set('rutasGps', RGPS); } };
+const rgpsPorSubir = () => demo() ? 0 : RGPS.lista.filter(r => r.fin && r.subida !== r.actualizado).length;
+const rgpsGrabando = () => RGPS.grab && RGPS.lista.find(r => r.id === RGPS.grab);
+const RGPS_MIN_M = 5, RGPS_MAX_PREC = 30, RGPS_MAX_PTS = 1800;
+const metrosPts = pts => { let m = 0; for(let i = 1; i < pts.length; i++) m += docMetros_(pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1]); return Math.round(m); };
+const kmTxt = m => m >= 1000 ? (m / 1000).toFixed(1) + ' km' : m + ' m';
+let grabadorGps = null;
+function rgpsPintar(){                       // aviso flotante mientras hay una ruta abierta
+  let el = document.getElementById('rgPill'); const r = rgpsGrabando();
+  if(!r || !USER){ if(el) el.remove(); return; }
+  if(!el){ el = document.createElement('button'); el.id = 'rgPill'; el.type = 'button';
+    el.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(74px + env(safe-area-inset-bottom));z-index:900;border:0;border-radius:20px;padding:8px 14px;font-size:14px;font-weight:600;color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.3);white-space:nowrap';
+    el.onclick = () => rgpsMenu(); document.body.appendChild(el); }
+  const act = grabadorGps && grabadorGps.activo;
+  el.style.background = act ? '#c62828' : '#6b7280';
+  el.textContent = (act ? '⏺ Grabando ruta · ' : '⏸ Ruta en pausa · ') + kmTxt(r.metros || 0);
+}
+function rgpsIniciar(nombre){
+  if(!navigator.geolocation) return toast('Este teléfono no da ubicación', 'err');
+  let r = rgpsGrabando();
+  if(!r){ const ahora = new Date().toISOString();
+    r = {id: uuid(), nombre: MAY(nombre || '').trim(), inicio: ahora, fin: '', puntos: [], metros: 0, nota: '', actualizado: ahora, cuadrilla: USER.cuadrilla || '', por: USER.nombre || '', porId: USER.id};
+    RGPS.lista.push(r); RGPS.grab = r.id; guardarRgps(); }
+  const t0 = new Date(r.inicio).getTime();
+  if(!grabadorGps) grabadorGps = seguirUbic(g => {
+    const x = rgpsGrabando(); if(!x || g.prec > RGPS_MAX_PREC) return;
+    const u = x.puntos[x.puntos.length - 1], d = u ? docMetros_(u[0], u[1], g.lat, g.lng) : 0;
+    if(u && d < Math.max(RGPS_MIN_M, g.prec / 2)) return;
+    x.puntos.push([+g.lat.toFixed(6), +g.lng.toFixed(6), Math.round((Date.now() - t0) / 1000)]); x.metros = Math.round((x.metros || 0) + d);
+    while(x.puntos.length > RGPS_MAX_PTS) x.puntos = x.puntos.filter((p, i) => i % 2 === 0 || i === x.puntos.length - 1);
+    x.actualizado = new Date().toISOString(); guardarRgps(); rgpsPintar();
+  }, () => { toast('Sin permiso de ubicación: la ruta quedó en pausa', 'err'); rgpsPintar(); });
+  if(!grabadorGps.iniciar()) return toast('No se pudo prender el GPS', 'err');
+  rgpsPintar(); toast('Grabando la ruta. ' + (grabadorGps.wake ? 'La pantalla no se apagará.' : 'Deja NODO abierto para que no se corte.'), 'ok');
+}
+function rgpsPausar(){ if(grabadorGps) grabadorGps.parar(); rgpsPintar(); }
+function rgpsTerminar(){
+  const r = rgpsGrabando(); if(grabadorGps) grabadorGps.parar(); grabadorGps = null; RGPS.grab = null;
+  if(r){ if(r.puntos.length < 2){ RGPS.lista = RGPS.lista.filter(x => x !== r); toast('La ruta no tenía recorrido; no se guardó'); }
+    else { r.fin = new Date().toISOString(); r.metros = metrosPts(r.puntos); r.actualizado = r.fin; toast(`Ruta guardada · ${kmTxt(r.metros)}`, 'ok'); } }
+  guardarRgps(); rgpsPintar(); pintarPendientes(); subirRgps();
+  if(/^#(docs|rutasgps)$/.test(location.hash) && !MODALES.length) router();
+}
+function rgpsMenu(){
+  const r = rgpsGrabando(); if(!r) return rgpsNueva();
+  const act = grabadorGps && grabadorGps.activo;
+  const {o, cerrar} = ventana('Ruta GPS', `<div class="mbody"><div class="hint" style="margin-top:0">${esc(r.nombre || 'Ruta sin nombre')} · desde ${esc(fmtFecha(local(r.inicio)).slice(0, 16))}<br>${kmTxt(r.metros || 0)} · ${r.puntos.length} puntos${act ? '' : ' · en pausa'}</div>
+    <label>Nota</label><input id="rgN" value="${esc(r.nota || '')}" placeholder="Opcional"></div>`,
+    `<button class="btn ghost" id="rgP" style="flex:.7">${act ? '⏸ Pausar' : '▶ Seguir'}</button><button class="btn verde" id="rgT">⏹ Terminar</button>`, true);
+  const nota = () => { r.nota = o.querySelector('#rgN').value.trim().slice(0, 300); guardarRgps(); };
+  o.querySelector('#rgP').onclick = () => { nota(); cerrar(); act ? rgpsPausar() : rgpsIniciar(); };
+  o.querySelector('#rgT').onclick = () => { nota(); cerrar(); rgpsTerminar(); };
+}
+function rgpsNueva(){
+  const {o, cerrar} = ventana('Grabar ruta GPS', `<div class="mbody"><div class="hint" style="margin-top:0">Se graba tu recorrido mientras documentas: un punto cada ${RGPS_MIN_M} m o más. Sigue aunque cambies de pantalla en NODO; si cierras la app queda en pausa.</div>
+    <label>Nombre o brazo (opcional)</label><input id="rgNom" autocapitalize="characters" placeholder="Ej. brazo o calle"></div>`,
+    '<button class="btn verde" id="rgOk">⏺ Empezar</button>', true);
+  o.querySelector('#rgOk').onclick = () => { const n = o.querySelector('#rgNom').value; cerrar(); rgpsIniciar(n); setTimeout(() => { if(location.hash === '#docs' && !MODALES.length) router(); }, 80); };
+}
+let subiendoRgps = false;
+async function subirRgps(){
+  if(subiendoRgps || demo() || !navigator.onLine || !rgpsPorSubir()) return;
+  subiendoRgps = true;
+  try{ for(const r of RGPS.lista.filter(x => x.fin && x.subida !== x.actualizado)){
+      try{ const v = r.actualizado;
+        await api('guardarRutaGps', {ruta: {id: r.id, nombre: r.nombre, inicio: r.inicio, fin: r.fin, nota: r.nota, actualizado: v, puntos: r.puntos.map(p => p.join(',')).join(';')}});
+        r.subida = v; guardarRgps(); }catch(e){ console.log('rutaGps', e); } } }
+  finally { subiendoRgps = false; pintarPendientes(); }
+}
+const ptsRuta = r => Array.isArray(r.puntos) ? r.puntos : String(r.puntos || '').split(';').map(t => t.split(',').map(Number)).filter(p => p.length >= 2 && isFinite(p[0]) && isFinite(p[1]));
+function kmlRutas(ls, titulo){
+  const kml = `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${esc(titulo)}</name><Style id="rg"><LineStyle><color>ff2828c6</color><width>4</width></LineStyle></Style>
+${ls.map(r => `<Placemark><name>${esc(r.nombre || 'RUTA')} ${esc(String(r.inicio || '').slice(0, 10))}</name><description>${esc([r.cuadrilla && 'CUADRILLA: ' + r.cuadrilla, r.por && 'GRABÓ: ' + r.por, 'INICIO: ' + fmtFecha(local(r.inicio)).slice(0, 16), r.fin && 'FIN: ' + fmtFecha(local(r.fin)).slice(0, 16), 'DISTANCIA: ' + kmTxt(r.metros || metrosPts(ptsRuta(r))), r.nota && 'NOTA: ' + r.nota].filter(Boolean).join('\n'))}</description><styleUrl>#rg</styleUrl><LineString><tessellate>1</tessellate><coordinates>${ptsRuta(r).map(p => p[1] + ',' + p[0] + ',0').join(' ')}</coordinates></LineString></Placemark>`).join('\n')}
+</Document></kml>`;
+  const k = new TextEncoder().encode(kml); return armarZip([{nombre: 'doc.kml', met: 0, crc: crc32(k), csz: k.length, usz: k.length, datos: k}]);
+}
+async function pantallaRutasGps(){
+  if(!puedeDoc()) return reemplazar('#');
+  $('#titulo').textContent = 'Rutas GPS';
+  $('#app').innerHTML = '<div class="vacio carga">Buscando rutas…</div>';
+  let srv = [], aviso = '';
+  if(!demo()){ try{ srv = (await api('rutasGps', {dias: 60})).lista || []; }catch(e){ aviso = navigator.onLine ? e.message : 'Sin señal: solo ves las de este teléfono.'; } }
+  if(location.hash !== '#rutasgps') return;
+  const loc = RGPS.lista.filter(r => r.fin), ids = new Set(loc.map(r => r.id));
+  const ls = [...loc.map(r => ({...r, _local: r.subida !== r.actualizado})), ...srv.filter(r => !ids.has(r.id))].sort((a, b) => String(b.inicio).localeCompare(String(a.inicio)));
+  const grab = rgpsGrabando();
+  $('#app').innerHTML = `${P('docCap') >= 1 ? `<button class="btn" id="rgB" style="padding:16px">${grab ? '⏺ Ruta abierta · ' + kmTxt(grab.metros || 0) : '🛰️ Grabar ruta'}</button>` : ''}
+    ${aviso ? `<div class="hint">${esc(aviso)}</div>` : ''}
+    <div class="card"><h2>Rutas grabadas · ${ls.length}</h2><div class="hint" style="margin-top:0">${admDocs() ? 'Las de todas las cuadrillas, últimos 60 días.' : 'Las tuyas y las de tu cuadrilla, últimos 60 días.'}</div>
+    ${ls.length ? ls.map((r, i) => `<div class="item"><span class="nom"><b>${esc(r.nombre || 'Ruta')}</b> · ${kmTxt(r.metros || 0)}<small>${esc(fmtFecha(local(r.inicio)).slice(0, 16))}${r.cuadrilla ? ' · ' + esc(r.cuadrilla) : ''}${r.por ? ' · ' + esc(r.por) : ''}${r._local ? ' · por subir' : ''}${r.nota ? '<br>' + esc(r.nota) : ''}</small></span>
+      <button class="btn ghost sm" data-rgv="${i}" style="flex:0 0 auto;width:auto">🗺️</button></div>`).join('') : '<div class="vacio">Aún no hay rutas grabadas.</div>'}
+    ${ls.length ? '<button class="btn sec" id="rgK" style="margin-top:10px">⬇️ KMZ de estas rutas</button>' : ''}</div>`;
+  if($('#rgB')) $('#rgB').onclick = () => rgpsMenu();
+  document.querySelectorAll('[data-rgv]').forEach(b => b.onclick = () => { const r = ls[+b.dataset.rgv], c = ptsRuta(r); if(c.length < 2) return toast('Esa ruta no tiene puntos');
+    abrirMapa(coordsTexto(c[Math.floor(c.length / 2)]), null, {soloVer: true, titulo: (r.nombre || 'Ruta') + ' · ' + kmTxt(r.metros || metrosPts(c)), lineas: [{c: c.map(p => [p[0], p[1]]), color: '#c62828', ancho: 4}]}); });
+  if($('#rgK')) $('#rgK').onclick = () => { const {o} = ventana('KMZ de rutas GPS', '<div class="mbody"><div class="vacio carga">Armando…</div></div>', '', true);
+    entregarArchivo(kmlRutas(ls, 'Rutas GPS ' + hoyISO()), `Rutas GPS ${hoyISO()}.kmz`, o); };
 }
 const msgSeguir = s => s.wake ? 'Siguiendo tu ubicación · la pantalla no se apagará' : 'Siguiendo tu ubicación. Este navegador no evita que se apague la pantalla.';
 // GPS: la mejor lectura en unos segundos
@@ -8929,6 +9034,42 @@ function editarTopes(){
     catch(e){ b.disabled = false; b.textContent = 'Guardar'; o.querySelector('#tpErr').textContent = e.message; }
   };
 }
+// 0.51.16: corregir el nombre de un elemento de una lista y de los registros que ya lo tienen (folios, masivas, preventivo, incidencias)
+const RENOMBRABLES = ['CAUSA', 'FALLA', 'TIPO_MANT', 'PROVEEDOR', 'SUPERVISOR', 'POTENCIA', 'INC_PREV', 'INC_PROY'];
+function renombrarElemento(k, antes, alListo){
+  const may = v => (k === 'POTENCIA' ? String(v) : MAY(v)).replace(/\s+/g, ' ').trim();
+  const {o, cerrar} = ventana('Corregir nombre', `<div class="mbody"><div class="hint" style="margin-top:0">Cambia <b>${esc(antes)}</b> en la lista y en los registros que ya lo tienen (folios, masivas, preventivo o incidencias, según la lista).</div>
+    <label>Nombre correcto</label><input id="rnN" value="${esc(antes)}" ${k === 'POTENCIA' ? '' : 'autocapitalize="characters"'}><div id="rnI" class="hint"></div><div id="rnE" class="hint err"></div></div>`,
+    '<button class="btn verde" id="rnOk">Revisar</button>', true);
+  const q = x => o.querySelector(x), bt = q('#rnOk'); let revisado = '';
+  const txtCuenta = c => { const p = [[c.folios, 'folio(s)'], [c.masivas, 'masiva(s)'], [c.preventivo, 'OT(s) de preventivo'], [c.incidencias, 'incidencia(s)'], [c.proyectos, 'proyecto(s)']].filter(([n]) => n).map(([n, t]) => n + ' ' + t);
+    return p.length ? 'Se cambia en ' + p.join(', ') + '.' : 'Ningún registro lo tiene; solo cambia en la lista.'; };
+  q('#rnN').oninput = () => { if(revisado){ revisado = ''; bt.textContent = 'Revisar'; q('#rnI').textContent = ''; } };
+  bt.onclick = async () => {
+    const nuevo = may(q('#rnN').value); q('#rnE').textContent = '';
+    if(!nuevo) return q('#rnE').textContent = 'Escribe el nombre correcto.';
+    if(nuevo === may(antes)) return q('#rnE').textContent = 'Es el mismo nombre.';
+    const enLista = [...listaCat(k), ...((CFG.listas || {})[k + '_INACTIVO'] || [])].some(y => may(y) === nuevo);
+    if(demo() || esDemoUser()){
+      await guardarCat('guardarListas', {}, c => { c.listas = c.listas || {}; [k, k + '_INACTIVO'].forEach(kk => { const l = c.listas[kk] || (kk === k ? [...listaCat(k)] : []);
+        c.listas[kk] = [...new Set(l.map(y => may(y) === may(antes) ? nuevo : y))]; }); });
+      cerrar(); toast('Corregido (demostración: no se guarda)', 'ok'); return alListo(nuevo);
+    }
+    if(!navigator.onLine) return q('#rnE').textContent = 'Necesitas señal para corregir.';
+    bt.disabled = true;
+    try{
+      if(revisado !== nuevo){ bt.textContent = 'Revisando…';
+        const r = await api('renombrarLista', {clave: k, antes, despues: nuevo, probar: true});
+        q('#rnI').innerHTML = (enLista ? `<b>${esc(nuevo)}</b> ya está en la lista: se juntan en uno. ` : '') + esc(txtCuenta(r.cuenta));
+        revisado = nuevo; bt.textContent = 'Cambiar'; bt.disabled = false; return; }
+      bt.textContent = 'Cambiando…';
+      const r = await api('renombrarLista', {clave: k, antes, despues: nuevo});
+      if(!r.cuenta.lista && listaCat(k).some(y => may(y) === may(antes)))      // la lista venía de la base del código: se guarda ya corregida
+        await api('guardarListas', {cambios: {[k]: [...new Set(listaCat(k).map(y => may(y) === may(antes) ? nuevo : y))]}});
+      await bajarConfig(); cerrar(); toast(`${antes} → ${nuevo} · ${r.registros} registro(s)`, 'ok'); alListo(nuevo);
+    }catch(e){ bt.disabled = false; bt.textContent = revisado ? 'Cambiar' : 'Revisar'; q('#rnE').textContent = e.message; }
+  };
+}
 function editarListaCat(k){
   const titulo = (LISTAS_CAT.find(x => x[0] === k) || [, k])[1], esCausa = k === 'CAUSA' || k === 'INC_PREV', kGtb = k === 'CAUSA' ? 'CAUSA_GTB' : 'INC_PREV_GTB';
   let act = [...listaCat(k)], ina = [...((CFG.listas || {})[k + '_INACTIVO'] || [])].filter(x => !act.includes(x));
@@ -8939,11 +9080,17 @@ function editarListaCat(k){
     <div id="lcL"></div><div id="lcErr" class="hint err"></div></div>`, '<button class="btn verde" id="lcG">Guardar</button>');
   const pintar = () => {
     o.querySelector('#lcL').innerHTML = `<div class="card" style="margin:10px 0 0;padding:4px 12px">${act.map((x, i) => `<div class="item"><span class="nom">${esc(x)}${esCausa ? `<input data-gtb="${i}" value="${esc(gtb[MAY(x)] || '')}"  placeholder="${k === 'CAUSA' ? 'Nombre GTB (opcional)' : 'Código de falla GTB'}" style="margin-top:4px;font-size:13px;padding:6px 8px">` : ''}</span>
-        <button type="button" class="btn ghost sm" data-des="${i}" style="flex:0 0 auto;width:auto">Desactivar</button></div>`).join('') || '<div class="hint">Vacía.</div>'}</div>
-      ${ina.length ? `<div class="seccion">Desactivadas</div><div class="card" style="padding:4px 12px">${ina.map((x, i) => `<div class="item" style="opacity:.7"><span class="nom">${esc(x)}</span><button type="button" class="btn ghost sm" data-act="${i}" style="flex:0 0 auto;width:auto">Activar</button></div>`).join('')}</div>` : ''}`;
+        ${RENOMBRABLES.includes(k) ? `<button type="button" class="btn ghost sm" data-ren="a${i}" title="Corregir el nombre" style="flex:0 0 auto;width:auto">✏️</button>` : ''}<button type="button" class="btn ghost sm" data-des="${i}" style="flex:0 0 auto;width:auto">Desactivar</button></div>`).join('') || '<div class="hint">Vacía.</div>'}</div>
+      ${ina.length ? `<div class="seccion">Desactivadas</div><div class="card" style="padding:4px 12px">${ina.map((x, i) => `<div class="item" style="opacity:.7"><span class="nom">${esc(x)}</span>${RENOMBRABLES.includes(k) ? `<button type="button" class="btn ghost sm" data-ren="i${i}" title="Corregir el nombre" style="flex:0 0 auto;width:auto">✏️</button>` : ''}<button type="button" class="btn ghost sm" data-act="${i}" style="flex:0 0 auto;width:auto">Activar</button></div>`).join('')}</div>` : ''}`;
     o.querySelectorAll('[data-gtb]').forEach(i => i.oninput = () => { gtb[MAY(act[+i.dataset.gtb])] = MAY(i.value).trim(); });
     o.querySelectorAll('[data-des]').forEach(b => b.onclick = () => { const [x] = act.splice(+b.dataset.des, 1); ina.unshift(x); pintar(); });
     o.querySelectorAll('[data-act]').forEach(b => b.onclick = () => { const [x] = ina.splice(+b.dataset.act, 1); act.push(x); pintar(); });
+    o.querySelectorAll('[data-ren]').forEach(b => b.onclick = () => { const r = b.dataset.ren, enAct = r[0] === 'a', i = +r.slice(1), x = (enAct ? act : ina)[i];
+      renombrarElemento(k, x, nuevo => {          // 0.51.16: ya quedó en el servidor; aquí solo se acomoda la ventana abierta
+        const cambia = l => { const j = l.indexOf(x); if(j >= 0){ if(l.includes(nuevo)) l.splice(j, 1); else l[j] = nuevo; } };
+        cambia(act); cambia(ina); ina = ina.filter(y => !act.includes(y));
+        if(gtb[MAY(x)] !== undefined){ if(!gtb[MAY(nuevo)]) gtb[MAY(nuevo)] = gtb[MAY(x)]; delete gtb[MAY(x)]; }
+        pintar(); }); });
   };
   pintar();
   o.querySelector('#lcA').onclick = () => { const i = o.querySelector('#lcN'), v = (k === 'POTENCIA' ? i.value : MAY(i.value)).replace(/\s+/g, ' ').trim(); if(!v) return;
@@ -9921,6 +10068,21 @@ function pantallaDet(sinBajar){
 }
 // Chips de trabajo (por realizar / lo que se hizo); "Se trabaja con OS padre" pide la detención padre
 function chipsTrabajo(sel, tg){ return (tg ? DET_HECHO_TG : DET_HECHO).map(t => `<button type="button" class="chip ${sel.has(t) ? 'on' : ''}" data-t="${esc(t)}">${esc(t)}</button>`).join(''); }
+// 0.51.16: en el alta, el trabajo por realizar es una lista desplegable (solo uno)
+function opcionesTrabajo(sel, tg){ const v = [...sel][0] || ''; return `<option value="">Elige el trabajo…</option>` + (tg ? DET_HECHO_TG : DET_HECHO).map(t => `<option value="${esc(t)}" ${t === v ? 'selected' : ''}>${esc(t)}</option>`).join(''); }
+// 0.51.16: 1N de la red del distrito para un domicilio: los candidatos de brazoRed que traen 1N, sin repetir, del más cercano al más lejano
+function det1N(la, lo){
+  const R = RED.idx; if(!R || !isFinite(la) || !isFinite(lo) || !la) return [];
+  const todos = [], cerca = l => l.filter(n => Math.abs(n[1] - la) < .002 && Math.abs(n[2] - lo) < .002);
+  cerca(R.n2).forEach(n => { const dd = distM(la, lo, n[1], n[2]); if(dd > 150) return; let i = n[4] ? parseIng(n[4]) : null;
+    if(!i){ const mm = /^([A-Z]{2,6})-([0-9A-Z]{1,3})-(\d+)$/.exec(n[0] || ''); if(mm) i = {cl: mm[1], core: mm[2], pos: Math.ceil(+mm[3] / 8)}; }
+    if(i) todos.push({n1: `${i.cl}-${i.core}-${i.pos}N`, n2: n[0], brazo: `${i.cl}-${i.core}-S-${secDe(i.pos)}`, d: Math.round(dd)}); });
+  cerca(R.n1).forEach(n => { const dd = distM(la, lo, n[1], n[2]); if(dd > 150) return; const mm = /^([A-Z]{2,6})-([0-9A-Z]{1,3})-(\d+)N$/.exec(n[0]);
+    if(mm) todos.push({n1: n[0], n2: '', brazo: `${mm[1]}-${mm[2]}-S-${secDe(+mm[3])}`, d: Math.round(dd)}); });
+  const out = []; todos.sort((a, b) => a.d - b.d).forEach(o => { if(!out.some(x => x.n1 === o.n1)) out.push(o); });
+  return out.slice(0, 4);
+}
+const texto1N = r => r ? [r.n1, r.n2 ? '2N ' + r.n2 : '', r.d != null && r.d !== '' ? 'a ' + r.d + ' m' : ''].filter(Boolean).join(' · ') : '';
 // Formulario de alta: solo lo necesario (OS, OT opcional, coordenadas del domicilio, tipo, trabajo por realizar, comentarios, hora en que cayó, TENGIGA y datos del cliente)
 function nuevaDet(d0){
   const ed = !!d0, d = d0 ? JSON.parse(JSON.stringify(d0)) : {id: 'det-' + uuid(), os: '', ot: '', tipo: 'SOPORTE', tg: false, coords: '', comentarios: '', cayo: ahoraLocal(), estado: 'PENDIENTE', planeado: [], trabajo: [], notas: [], origen: 'NODO', padre: ''};
@@ -9929,27 +10091,39 @@ function nuevaDet(d0){
   const {o, cerrar} = ventana(ed ? 'Corregir ' + (d.os || 'detención') : 'Nueva detención', `<div class="mbody">
     <div class="row"><div><label>OS <span class="req">*</span></label><input data-k="os" value="${esc(d.os)}" placeholder="OS-00000000"></div><div><label>OT</label><input data-k="ot" inputmode="numeric" value="${esc(d.ot)}" placeholder="Si aún no hay: Falta OT"></div></div>
     <label>Coordenadas del domicilio <span class="req">*</span></label><div class="row" style="gap:6px"><input data-k="coords" id="dCoord" value="${esc(d.coords || '')}" placeholder="20.68, -105.22 o Plus Code">
-      <button type="button" class="btn sm sec" id="dnG" style="flex:0 0 auto;width:auto" aria-label="Mi ubicación">📍</button><button type="button" class="btn sm sec" id="dnM" style="flex:0 0 auto;width:auto" aria-label="Mapa">🗺️</button></div>
-    <div class="hint" id="dnCl">${d.coords && parseCoords(d.coords) ? esc((clusterDe(...parseCoords(d.coords)) || {}).cluster || 'fuera de los clusters') : 'El cluster sale de las coordenadas.'}</div>
+      <button type="button" class="btn sm sec" id="dnM" style="flex:0 0 auto;width:auto" aria-label="Mapa">🗺️</button></div>
+    <div class="hint" id="dnCl">${d.coords && parseCoords(d.coords) ? esc((clusterDe(...parseCoords(d.coords)) || {}).cluster || 'fuera de los clusters') : 'El cluster y el 1N salen de las coordenadas.'}</div>
+    <label>1N</label><div class="hint" id="dn1H" style="margin-top:0">${d.n1 ? esc('Ligada a ' + d.n1) : ''}</div><div class="chips" id="dn1S"></div>
     <div class="row"><div><label>Tipo</label><select data-k="tipo">${opciones(DET_TIPOS, d.tipo)}</select></div><div><label>Hora en que cayó</label><input type="datetime-local" data-k="cayo" value="${esc(d.cayo || '')}"></div></div>
     <label class="chk" style="margin-top:8px"><input type="checkbox" data-k="tg" ${d.tg ? 'checked' : ''}> Es TENGIGA</label>
     <div id="dtTg" class="${d.tg ? '' : 'hidden'}"><div class="row"><div><label>OLT</label><select data-k="olt">${opciones([...new Set([...tgOltsCat(), d.olt].filter(Boolean))], d.olt)}</select></div><div><label>F/S/P</label><input data-k="fsp" value="${esc(d.fsp || '')}" placeholder="0/3/7"></div></div>
-      <div class="row"><div><label>Cuenta</label><input data-k="cuenta" value="${esc(d.cuenta || '')}"></div><div><label>QR</label><input data-k="qr" value="${esc(d.qr || '')}"></div></div>
+      <div class="row"><div><label>Cuenta</label><input data-k="cuenta" value="${esc(d.cuenta || '')}"></div></div>
       <div class="hint">Sin RFC: se crea sola la solicitud en TENGIGA ("Por atender") y el ing. de red pone ahí la RFC.</div></div>
-    <label>Trabajo por realizar</label><div class="chips" id="dnT">${chipsTrabajo(sel, d.tg)}</div>
+    <label>Trabajo por realizar</label><select id="dnT">${opcionesTrabajo(sel, d.tg)}</select>
     <div id="dnP" class="${sel.has('SE TRABAJA CON OS PADRE') ? '' : 'hidden'}"><label>OS padre</label><select id="dnPa">${opciones(padres.map(x => x.os), (DET.lista.find(x => x.id === d.padre) || {}).os, 'Elige la detención que resuelve las dos')}</select></div>
     <label>Comentarios</label><textarea data-k="comentarios" style="min-height:60px">${esc(d.comentarios || '')}</textarea>
     ${verCli() ? `<div class="card" style="margin:10px 0 0;padding:10px"><b>Datos del cliente</b><div class="hint" style="margin-top:2px">Se guardan cifrados (no en este equipo) y se borran solos 7 días después de cerrar.${d.cli ? ' Ya hay datos guardados; escribe solo para cambiarlos.' : ''}</div>
       <div class="row"><div><label>Nombre del titular</label><input id="dnNom" autocomplete="off" value="${esc(cli.nombre || '')}"></div><div><label>Teléfono (10 dígitos)</label><input id="dnTel" inputmode="tel" autocomplete="off" value="${esc(cli.tel || '')}"></div></div></div>` : ''}
     </div>`, `<button class="btn" id="dnOk">${ed ? 'Guardar' : 'Guardar detención'}</button>`);
   const q = s => o.querySelector(s), val = k => { const e = q(`[data-k="${k}"]`); return e ? (e.type === 'checkbox' ? e.checked : e.value.trim()) : d[k]; };
-  const pintaT = () => { q('#dnT').innerHTML = chipsTrabajo(sel, val('tg')); q('#dnP').classList.toggle('hidden', !sel.has('SE TRABAJA CON OS PADRE')); };
-  q('#dnT').onclick = ev => { const b = ev.target.closest('[data-t]'); if(!b) return; chipUno(sel, b.dataset.t); pintaT(); };
+  const pintaT = () => { q('#dnT').innerHTML = opcionesTrabajo(sel, val('tg')); q('#dnP').classList.toggle('hidden', !sel.has('SE TRABAJA CON OS PADRE')); };
+  q('#dnT').onchange = e => { sel.clear(); if(e.target.value) sel.add(e.target.value); pintaT(); };   // 0.51.16: lista desplegable (solo uno)
   q('[data-k="tg"]').onchange = e => { q('#dtTg').classList.toggle('hidden', !e.target.checked); [...sel].forEach(t => { if(!(e.target.checked ? DET_HECHO_TG : DET_HECHO).includes(t)) sel.delete(t); }); pintaT(); };
   campoFsp(q('[data-k="fsp"]'));
-  const ponCoords = c => { q('#dCoord').value = coordsTexto(c); const r = clusterDe(c[0], c[1]); q('#dnCl').textContent = r ? r.cluster : 'fuera de los clusters'; };
+  // 0.51.16: el 1N sale de la red del distrito con las coordenadas del domicilio (se puede elegir otro cercano)
+  let red1 = d.n1 ? {n1: d.n1, n2: d.n2Red || '', brazo: d.brazo || '', d: d.n1M} : null;
+  const pinta1N = (c, cambio) => { const h = q('#dn1H'), ch = q('#dn1S'); if(!h) return; ch.innerHTML = '';
+    if(!c){ h.textContent = red1 ? 'Ligada a ' + red1.n1 : ''; return; }
+    if(!RED.idx){ h.textContent = red1 ? 'Ligada a ' + red1.n1 + ' (sin la red del distrito para revisarlo)' : 'Sin la red del distrito: se guarda sin 1N.'; return; }
+    const ops = det1N(c[0], c[1]);
+    if(cambio || !red1) red1 = ops[0] || null;
+    if(!ops.length){ h.textContent = 'No hay 1N a menos de 150 m: se guarda sin 1N.'; return; }
+    h.textContent = (cambio || !d.n1 ? 'Más cercano: ' : 'Ligada a: ') + texto1N(red1);
+    if(ops.length > 1) ch.innerHTML = ops.map(o => `<button type="button" class="chip${red1 && o.n1 === red1.n1 ? ' on' : ''}" data-n1="${esc(o.n1)}">${esc(o.n1)} · ${o.d} m</button>`).join('');
+    ch.querySelectorAll('[data-n1]').forEach(b => b.onclick = () => { red1 = ops.find(x => x.n1 === b.dataset.n1); h.textContent = 'Elegido: ' + texto1N(red1); ch.querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === b)); }); };
+  const ponCoords = c => { q('#dCoord').value = coordsTexto(c); const r = clusterDe(c[0], c[1]); q('#dnCl').textContent = r ? r.cluster : 'fuera de los clusters'; pinta1N(c, true); };
   q('#dCoord').addEventListener('change', () => { const c = parseCoords(q('#dCoord').value); if(c) ponCoords(c); });
-  q('#dnG').onclick = () => { if(!navigator.geolocation) return toast('Este equipo no da ubicación'); toast('Buscando GPS…'); navigator.geolocation.getCurrentPosition(p => ponCoords([p.coords.latitude, p.coords.longitude]), () => toast('No se pudo obtener el GPS'), {enableHighAccuracy: true, timeout: 20000}); };
+  cargarRedLocal().then(() => { if(o.isConnected) pinta1N(parseCoords(q('#dCoord').value), false); }).catch(() => {});
   q('#dnM').onclick = () => abrirMapa(q('#dCoord').value, (la, lo) => ponCoords([la, lo]), {titulo: 'Domicilio del cliente', hint: 'Toca el domicilio del cliente.'});
   q('#dnOk').onclick = () => {
     const x = {}; ['os', 'ot', 'tipo', 'coords', 'tg', 'olt', 'fsp', 'cuenta', 'qr', 'comentarios', 'cayo'].forEach(k => { x[k] = val(k); });
@@ -9957,7 +10131,7 @@ function nuevaDet(d0){
     const c = parseCoords(x.coords); x.coords = c ? coordsTexto(c) : '';
     if(!x.tg){ ['olt', 'fsp', 'cuenta', 'qr'].forEach(k => { x[k] = ''; }); }
     if(!x.os) return toast('Falta la OS.', 'warn');
-    if(!x.coords) return toast('Faltan las coordenadas del domicilio (escríbelas, Plus Code, GPS o mapa).', 'warn');
+    if(!x.coords) return toast('Faltan las coordenadas del domicilio (escríbelas, pega el Plus Code o márcalas en el mapa).', 'warn');
     if(!completa(x.cayo)) return toast('Falta la hora en que cayó.', 'warn');
     if(x.tg && x.fsp && !fspOk(x.fsp)) return toast('F/S/P no válido (ej. 0/11/6).', 'warn');
     const dup = DET.lista.find(y => y.os === x.os && !!y.tg === !!x.tg && y.id !== d.id); if(dup) return toast(`La ${x.os} ya está registrada${detAbierta(dup) ? '' : ' (' + DET_EST[dup.estado][0].toLowerCase() + ')'}.`, 'warn');
@@ -9967,6 +10141,8 @@ function nuevaDet(d0){
     if(tel && tel.length !== 10) return toast('El teléfono lleva 10 dígitos.', 'warn');
     const r = clusterDe(...c); x.cluster = r ? r.cluster : '';
     x.planeado = [...sel].filter(t => t !== 'SE TRABAJA CON OS PADRE');
+    if(!x.planeado.length && !sel.has('SE TRABAJA CON OS PADRE')) return toast('Elige el trabajo por realizar.', 'warn');
+    if(red1){ x.n1 = red1.n1; x.n2Red = red1.n2 || ''; x.brazo = red1.brazo || ''; x.n1M = red1.d != null ? red1.d : ''; } else if(!RED.idx && d.n1){ /* sin red: se conserva el que tenía */ } else { x.n1 = ''; x.n2Red = ''; x.brazo = ''; x.n1M = ''; }
     if(padre){ const p = DET.lista.find(y => y.id === padre); x.planeado = p.planeado || []; x.padre = padre; } else x.padre = '';
     if(nom || tel) DET_CLI[d.id] = {nombre: MAY(nom), tel, subir: true};
     const real = DET.lista.find(y => y.id === d.id) || {...d};
@@ -10012,7 +10188,7 @@ function fichaDet(d0){
     ${mk.length ? `<div class="chips" style="margin:0 0 6px">${mk.map(m => `<span class="chip" style="border-color:var(--warn);color:var(--warn);cursor:default">${esc(m)}</span>`).join('')}</div>` : ''}
     <div class="hint" style="margin-top:0">Estado: <b style="color:${DET_EST[d.estado][1]}">${esc(DET_EST[d.estado][0])}</b>${(d.tecnico || d.cuadrilla) && d.estado !== 'PENDIENTE' ? ' · <b>' + esc(detTecTxt(d)) + '</b>' : ''}${d.motivo ? ' · ' + esc(d.motivo) : ''}${d.termino ? ' · ' + esc(fmtLarga(d.termino)) : ''}${d.folio ? ' · cerrada con folio' : ''}
       ${completa(d.cayo) ? ` · detenida ${esc(durTexto(detMin(d.cayo, detAbierta(d) ? '' : d.termino)))}` : ''} · semana ${esc(detSem(d))}</div>
-    ${fila('OT', d.ot || 'Falta OT')}${fila('Técnico', d.tecnico ? detTecTxt(d) : '')}${fila('Tipo', d.tipo)}${fila('Cluster', d.cluster)}${fila('Domicilio', d.coords)}${fila('Dónde se trabajó', d.coordsTrabajo)}
+    ${fila('OT', d.ot || 'Falta OT')}${fila('Técnico', d.tecnico ? detTecTxt(d) : '')}${fila('Tipo', d.tipo)}${fila('Cluster', d.cluster)}${fila('Domicilio', d.coords)}${fila('Domicilio al dar de alta', d.coordsAlta)}${fila('1N', d.n1 ? texto1N({n1: d.n1, n2: d.n2Red, d: d.n1M}) : '')}${fila('Dónde se trabajó', d.coordsTrabajo)}
     ${fila(detAbierta(d) ? 'Trabajo por realizar' : 'Trabajo realizado', ((detAbierta(d) ? d.planeado : d.trabajo) || []).join(', '))}${fila('Tipo de trabajo', d.tipoTrabajo || detTipoTrabajo(d.planeado, d.tg).tipo)}${fila('Corrección anotada', d.correccion)}
     ${fila('OS padre', padre && padre.os)}${hijas.length ? fila('OS que resuelve', hijas.map(x => x.os).join(', ')) : ''}${fila('QR del 2N nuevo', d.qr2n)}
     ${d.tg ? fila('TENGIGA', [d.olt, d.fsp, d.cuenta && 'cuenta ' + d.cuenta, d.qr, d.rfc ? 'RFC ' + d.rfc : 'Falta RFC'].filter(Boolean).join(' · ')) : ''}${fila('Comentarios', d.comentarios)}
@@ -10091,7 +10267,17 @@ function detDeFolio(d){
   if(String(d['DETENCION'] || '') !== 'SI' || !completa(d['HORA FINAL'])) return;
   const os = detOs(d['FOLIO/OS']), ex = d._extra || {}, hecho = ex.hecho || [];
   DET.lista.filter(x => detAbierta(x) && ((ex.detId && x.id === ex.detId) || (os && x.os === os))).forEach(x => { const tr = hecho.length ? hecho : x.planeado || [], tt = detTipoTrabajo(tr, x.tg);
-    cambiarDet(x, {estado: 'TERMINADA', estadoPrevio: x.estado, termino: d['HORA FINAL'].slice(0, 16), folio: 'folio', trabajo: tr, tipoTrabajo: tt.tipo, correccion: tt.correccion, coordsTrabajo: d['COORDENADAS'] || '', qr2n: MAY(ex.qr2n || '')}, 'Terminada por el folio de ' + USER.nombre); });
+    const aj = ajusteCoordsDet(x.coords, d['COORDENADAS']), mas = aj ? {coordsAlta: x.coordsAlta || x.coords, coords: aj.coords} : {};   // 0.51.16: igual que el servidor
+    cambiarDet(x, {estado: 'TERMINADA', estadoPrevio: x.estado, termino: d['HORA FINAL'].slice(0, 16), folio: 'folio', trabajo: tr, tipoTrabajo: tt.tipo, correccion: tt.correccion, coordsTrabajo: d['COORDENADAS'] || '', qr2n: MAY(ex.qr2n || ''), ...mas},
+      'Terminada por el folio de ' + USER.nombre + (aj ? ` · coordenadas ajustadas con las del folio (${aj.m} m)` : '')); });
+}
+// 0.51.16: al cerrar con el folio, si su punto está a DET_AJUSTE_M o más del domicilio, el domicilio toma las coordenadas del folio (el de alta se guarda)
+const DET_AJUSTE_M = 15;
+function ajusteCoordsDet(dom, folio){
+  const b = parseCoords(folio); if(!b || (!b[0] && !b[1])) return null;
+  const a = parseCoords(dom); if(!a) return {coords: coordsTexto(b), m: 0};
+  const m = Math.round(docMetros_(a[0], a[1], b[0], b[1]));
+  return m >= DET_AJUSTE_M ? {coords: coordsTexto(b), m} : null;
 }
 /* --- Folios "Por atender" de la cuadrilla (detención asignada o hallazgo) --- */
 let PA = LS.get('porAtender', {lista: [], t: ''});
@@ -10122,11 +10308,11 @@ function aplicarFolioDe(d, de){
 function filasDet(l){
   return l.map(d => [d.os, d.ot, d.tipo, d.tg ? 'TENGIGA' : 'OPD', fmtLarga(d.cayo), fmtLarga(d.avisado) || (d.avisadoImp ? 'SÍ' : ''), completa(d.avisado) ? detMin(d.cayo, d.avisado) : '', fmtLarga(d.asignado), d.tecnico || '', d.cuadrilla || '', fmtLarga(d.termino),
     DET_EST[d.estado] ? DET_EST[d.estado][0].toUpperCase() : d.estado, d.motivo || '', d.cluster || '', d.tipoTrabajo || detTipoTrabajo(d.planeado, d.tg).tipo, (d.planeado || []).join(', '), (d.trabajo || []).join(', '), d.correccion || '', d.puertosNuevos || '',
-    detHoras(d.cayo, detAbierta(d) ? '' : d.termino), completa(d.asignado) ? detHoras(d.asignado, detAbierta(d) ? '' : d.termino) : '', detSem(d), d.coords || '', d.coordsTrabajo || '', d.olt || '', d.fsp || '', d.rfc || '', d.cuenta || '', d.qr || '', d.qr2n || '',
+    detHoras(d.cayo, detAbierta(d) ? '' : d.termino), completa(d.asignado) ? detHoras(d.asignado, detAbierta(d) ? '' : d.termino) : '', detSem(d), d.coords || '', d.coordsTrabajo || '', d.n1 || '', d.olt || '', d.fsp || '', d.rfc || '', d.cuenta || '', d.qr || '', d.qr2n || '',
     detAbierta(d) ? detMarcas(d).join(', ') : '', d.comentarios || '']);
 }
 const CAB_DET = ['OS', 'OT', 'TIPO', 'OPD/TENGIGA', 'FECHA DE DETENCIÓN', 'AVISO AL CLIENTE', 'MIN. AL AVISO', 'FECHA ASIGNACIÓN', 'TÉCNICO', 'CUADRILLA', 'FECHA DE TÉRMINO', 'STATUS', 'MOTIVO DE REGRESO', 'CLUSTER', 'TIPO DE TRABAJO',
-  'TRABAJO POR REALIZAR', 'TRABAJO REALIZADO', 'CORRECCIÓN ANOTADA', 'PUERTOS NUEVOS HABILITADOS', 'TIEMPO OS DETENIDA (H)', 'TIEMPO OS ASIGNADA (H)', 'SEMANA', 'COORDENADAS DOMICILIO', 'DÓNDE SE TRABAJÓ', 'OLT', 'F/S/P', 'RFC', 'CUENTA', 'QR', 'QR 2N NUEVO', 'FALTA', 'COMENTARIOS'];
+  'TRABAJO POR REALIZAR', 'TRABAJO REALIZADO', 'CORRECCIÓN ANOTADA', 'PUERTOS NUEVOS HABILITADOS', 'TIEMPO OS DETENIDA (H)', 'TIEMPO OS ASIGNADA (H)', 'SEMANA', 'COORDENADAS DOMICILIO', 'DÓNDE SE TRABAJÓ', '1N', 'OLT', 'F/S/P', 'RFC', 'CUENTA', 'QR', 'QR 2N NUEVO', 'FALTA', 'COMENTARIOS'];
 // 0.51.10: "Ver anteriores": cerradas de cualquier fecha, pedidas al servidor por rango (en el equipo solo vive el último año)
 function verAnterioresDet(){
   const hoy = new Date(), iso = d => local(d).slice(0, 10), corte = new Date(Date.now() - 400 * 864e5);
@@ -11976,6 +12162,7 @@ async function cerrarSesion(){
   }
   const n = FOLIOS.filter(f=>f.estado!=='enviado' && esMio(f)).length;
   if(!(await preguntar(n ? `Hay ${n} folio(s) sin enviar. Se quedan en este teléfono y se envían solos cuando haya señal, aunque entre otra persona. ¿Salir?` : '¿Cerrar sesión?','Salir'))) return;
+  try{ if(grabadorGps) grabadorGps.parar(); }catch(e){}       // 0.51.16: la ruta abierta queda en pausa en este teléfono
   if(!n){ const cr = LS.get('creds', {}); delete cr[USER.id]; LS.set('creds', cr); }
   if(!demo()){ const pf = LS.get('perfiles', {}); if(pf[USER.id]) delete pf[USER.id].token; LS.set('perfiles', pf); }
   USER=null; LS.del('usuario'); reemplazar('#');

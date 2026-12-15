@@ -1,5 +1,5 @@
 /**
- * NODO (folios FO) · servidor en Apps Script                            versión 0.51.15
+ * NODO (folios FO) · servidor en Apps Script                            versión 0.51.16
  * Pega este archivo en el Apps Script del Sheets (Extensiones > Apps Script).
  * La app web manda aquí los folios y este código los escribe en "Hoja 1".
  *
@@ -373,6 +373,8 @@ function doPost(e) {
     if (req.accion === 'guardarLev') return json_(guardarLev_(user, req.lev || {}));
     if (req.accion === 'fotoLev') return json_(fotoLev_(user, req.id, req.punto, req.foto));
     if (req.accion === 'borrarLev') return json_(borrarLev_(user, req.id));
+    if (req.accion === 'guardarRutaGps') return json_(guardarRutaGps_(user, req.ruta || {}));   // 0.51.16
+    if (req.accion === 'rutasGps') return json_(rutasGps_(user, req));                         // 0.51.16
     if (req.accion === 'guardarRutas') return json_(guardarRutas_(user, req.capa, req.rutas));
     if (req.accion === 'guardarIng') return json_(guardarIng_(user, req.id, req.ing || {}));
     if (req.accion === 'borrarDoc') return json_(borrarDoc_(user, req.id, req.motivo));
@@ -398,6 +400,7 @@ function doPost(e) {
     if (req.accion === 'guardarIdr') return json_(guardarIdr_(user, req.idr || {}, req.foto));
     if (req.accion === 'guardarLista') { exigeCatalogo_(user); return json_(guardarLista_(req.clave, req.valores)); }
     if (req.accion === 'guardarListas') return json_(guardarListas_(user, req.cambios || {}));
+    if (req.accion === 'renombrarLista') return json_(renombrarLista_(user, req));            // 0.51.16
     if (req.accion === 'guardarClusters') return json_(guardarClusters_(user, req.clusters || {}));
     if (req.accion === 'guardarCoberturas') return json_(guardarCoberturas_(user, req));
     if (req.accion === 'coberturas') return json_(coberturas_());
@@ -747,6 +750,7 @@ function guardarUsuario_(admin, u) {
     if (u.pinNuevo) { plano = u.pinNuevo === 'auto' ? pinAzar_(rol) : String(u.pinNuevo); if (u.pinNuevo !== 'auto') pinNuevoValido_(id, rol, plano); pinCambio = true; }
     if (!pin && !plano) { plano = pinAzar_(rol); pinCambio = true; }
     if (pinCambio) { pin = huellaPin_(id, plano); if (fila > 0) props_().setProperty('SG_' + id, String(generacion_(id) + 1)); }   // PIN nuevo: se cierran sus sesiones
+    if (pinCambio && fila > 0) desbloquearPin_(id, admin);   // 0.51.16: el PIN nuevo quita el bloqueo por intentos fallidos
     const acceso = normAcceso_(u.acceso) || (fila > 0 ? normAcceso_(v[fila][11]) : '') || normAcceso_(noEmp) || id;
     if (!/^[A-Z0-9._-]{3,30}$/.test(acceso)) throw new Error('El usuario de acceso debe tener de 3 a 30 letras, números, punto, guion o guion bajo.');
     for (let i = 1; i < v.length; i++) { if (i === fila || !v[i][0]) continue;
@@ -1115,6 +1119,46 @@ function guardarLev_(user, L) {
     h.getRange(i >= 0 ? i + 2 : n + 1, 1, 1, fila.length).setNumberFormat('@').setValues(seguro_([fila]));
     return { ok: true };
   } finally { lock.releaseLock(); }
+}
+/* 0.51.16: ruta GPS de la cuadrilla al documentar. La graba el teléfono (puntos cada 5 m o más) y la sube aquí.
+   Puntos en texto compacto "lat,lng,seg;…" (seg = segundos desde el inicio), máximo RUTA_MAX_PTS_ puntos
+   (si llegan más, se adelgazan). La ven quien la grabó, su cuadrilla y quien corrige la documentación. */
+const ENC_RUTAS_ = ['ID', 'CUADRILLA', 'POR', 'NOMBRE', 'INICIO', 'FIN', 'METROS', 'PUNTOS', 'ACTUALIZADO', 'DATOS'];
+const RUTA_MAX_PTS_ = 1800;
+function puntosRuta_(txt) {
+  return String(txt || '').split(';').map(t => t.split(',').map(Number)).filter(p => p.length >= 2 && isFinite(p[0]) && isFinite(p[1]) && Math.abs(p[0]) <= 90 && Math.abs(p[1]) <= 180 && (p[0] || p[1]));
+}
+function textoRuta_(pts) {
+  let l = pts; while (l.length > RUTA_MAX_PTS_) l = l.filter((p, i) => i % 2 === 0 || i === l.length - 1);
+  return l.map(p => [Number(p[0]).toFixed(6), Number(p[1]).toFixed(6), Math.max(0, Math.round(Number(p[2]) || 0))].join(',')).join(';');
+}
+function metrosRuta_(pts) { let m = 0; for (let i = 1; i < pts.length; i++) m += docMetros_(pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1]); return Math.round(m); }
+function guardarRutaGps_(user, r) {
+  exige_(user, 'docCap', 1, 'Tu usuario no documenta 2N.');
+  if (!/^[\w-]{6,60}$/.test(String(r.id || ''))) throw new Error('Ruta incompleta');
+  const pts = puntosRuta_(r.puntos); if (pts.length < 2) throw new Error('La ruta necesita al menos 2 puntos');
+  const lock = candado_();
+  try {
+    const h = hojaCon_('RUTAS_GPS', ENC_RUTAS_), n = h.getLastRow();
+    const viejo = n < 2 ? null : h.getRange(2, 1, n - 1, ENC_RUTAS_.length).getValues().map((f, i) => ({ f: f, fila: i + 2 })).find(x => String(x.f[0]) === String(r.id));
+    if (viejo) { const o = JSON.parse(String(viejo.f[9]) || '{}'); if (o.porId && o.porId !== user.id && !docAdmin_(user)) throw new Error('Esa ruta es de otra persona.'); }
+    const txt = textoRuta_(pts), lp = puntosRuta_(txt);
+    const o = { id: String(r.id), cuadrilla: user.cuadrilla || '', porId: user.id, por: user.nombre || '', nombre: String(r.nombre || '').trim().toUpperCase().slice(0, 80),
+      inicio: String(r.inicio || '').slice(0, 30), fin: String(r.fin || '').slice(0, 30), metros: metrosRuta_(lp), n: lp.length,
+      nota: String(r.nota || '').trim().slice(0, 300), actualizado: String(r.actualizado || new Date().toISOString()).slice(0, 30), puntos: txt };
+    if (viejo && String(viejo.f[8]) > o.actualizado) return { ok: true, viejo: true };
+    guardarFilaJson_(h, o, [o.id, o.cuadrilla, o.por, o.nombre, o.inicio, o.fin, o.metros, o.n, o.actualizado, JSON.stringify(o)], 8);
+    if (!viejo) bitacora_(user, 'RUTA_GPS', (o.nombre || 'Ruta') + ' · ' + o.metros + ' m · ' + o.n + ' puntos', '', '');
+    return { ok: true, metros: o.metros, n: o.n };
+  } finally { lock.releaseLock(); }
+}
+function rutasGps_(user, req) {
+  if (!puede_(user, 'docCap', 1) && !puede_(user, 'docVer', 1)) throw new Error('Tu usuario no usa documentación.');
+  const todas = docAdmin_(user), dias = Math.min(365, Math.max(1, Number(req && req.dias) || 60));
+  const desde = new Date(Date.now() - dias * 864e5).toISOString();
+  const l = leerJson_(hojaCon_('RUTAS_GPS', ENC_RUTAS_), 9).filter(o => String(o.fin || o.actualizado) >= desde &&
+    (todas || o.porId === user.id || (user.cuadrilla && o.cuadrilla === user.cuadrilla)));
+  return { ok: true, lista: l.sort((a, b) => String(b.inicio).localeCompare(String(a.inicio))).slice(0, 300) };
 }
 function fotoLev_(user, id, punto, foto) {
   exigeLev_(user);
@@ -1509,6 +1553,69 @@ function guardarListas_(user, cambios) {
     return { ok: true };
   } finally { lock.releaseLock(); }
 }
+/* 0.51.16 · Corregir el nombre de un elemento de una lista (ej. "BOTE EN MALA ESTADO" → "BOTE EN MAL ESTADO").
+   Cambia el nombre en la lista (activas y desactivadas), en sus nombres GTB y condonadas, y en los registros que ya lo tienen:
+   folios (Hoja 1), masivas, OTs de preventivo e incidencias de proyectos, según la lista. Con probar:true solo cuenta. */
+const RENOMBRA_ = {
+  CAUSA: { hoja1: ['CAUSA DE DAÑO'], masivas: ['causa'], gtb: 'CAUSA_GTB', otras: ['COND_CAUSAS'] },
+  FALLA: { hoja1: ['FALLA REPORTADA'] },
+  TIPO_MANT: { hoja1: ['TIPO DE MANTENIMIENTO'] },
+  PROVEEDOR: { hoja1: ['PROVEEDOR'], masivas: ['proveedor'], proy: true },
+  SUPERVISOR: { hoja1: ['SUPERVISOR DISTRITO'] },
+  POTENCIA: {},
+  INC_PREV: { prev: true, gtb: 'INC_PREV_GTB' },
+  INC_PROY: { inc: true }
+};
+function renombrarLista_(user, req) {
+  exigeCatalogo_(user);
+  const clave = String(req.clave || ''), R = RENOMBRA_[clave]; if (!R) throw new Error('Esa lista no se corrige desde la app.');
+  const t = x => String(x == null ? '' : x).replace(/\s+/g, ' ').trim(), may = x => clave === 'POTENCIA' ? t(x) : t(x).toUpperCase();
+  const antes = may(req.antes), despues = may(req.despues), probar = !!req.probar;
+  if (!antes || !despues) throw new Error('Falta el nombre.'); if (antes === despues) throw new Error('El nombre nuevo es igual al anterior.');
+  if (despues.length > 120) throw new Error('El nombre es muy largo.');
+  const igual = v => may(v) === antes, cuenta = { lista: 0, folios: 0, masivas: 0, preventivo: 0, incidencias: 0, proyectos: 0 };
+  const lock = probar ? null : candado_();
+  try {
+    // 1) la lista y lo que cuelga de ella
+    const l = hoja_('LISTAS'), lv = l.getDataRange().getValues(), claves = [clave, clave + '_INACTIVO'].concat(R.otras || []);
+    let vistos = {};
+    const nuevas = lv.slice(1).map(r => { const k = String(r[0]); let v = r[1];
+      if (claves.indexOf(k) >= 0 && igual(v)) { v = despues; cuenta.lista++; }
+      else if (R.gtb && k === R.gtb) { const i = String(v).indexOf('|'); if (i > 0 && igual(String(v).slice(0, i))) { v = despues + String(v).slice(i); cuenta.lista++; } }
+      if (claves.indexOf(k) < 0) return [r[0], v];
+      const id = k + '\u0001' + may(v); if (vistos[id]) return null; vistos[id] = 1; return [r[0], v]; }).filter(Boolean);
+    if (!probar && cuenta.lista) { l.getRange(2, 1, Math.max(lv.length - 1, 1), 2).clearContent(); if (nuevas.length) l.getRange(2, 1, nuevas.length, 2).setValues(seguro_(nuevas)); }
+    // 2) folios (Hoja 1): solo la columna que toca
+    const h1 = SpreadsheetApp.getActive().getSheetByName(HOJA_FOLIOS);
+    if (h1 && (R.hoja1 || []).length && h1.getLastRow() > 1) {
+      const enc = h1.getRange(1, 1, 1, h1.getLastColumn()).getValues()[0].map(String);
+      R.hoja1.forEach(nom => { const c = indice_(enc, nom); if (c < 0) return;
+        const rg = h1.getRange(2, c + 1, h1.getLastRow() - 1, 1), v = rg.getValues(); let n = 0;
+        v.forEach(r => { if (r[0] !== '' && igual(r[0])) { r[0] = despues; n++; } });
+        if (n) { cuenta.folios += n; if (!probar) rg.setValues(seguro_(v)); } });
+    }
+    // 3) registros guardados como JSON (campo en DATOS y, si la hay, su columna)
+    const json = (h, colDatos, campos, col, k) => { const n = h.getLastRow(); if (n < 2) return;
+      const v = h.getRange(2, 1, n - 1, Math.max(colDatos, col) + 1).getValues();
+      v.forEach((r, i) => { let o; try { o = JSON.parse(r[colDatos]); } catch (e) { return; } if (!o) return; let tocado = false;
+        campos.forEach(f => { if (o[f] != null && igual(o[f])) { o[f] = despues; tocado = true; } });
+        if (!tocado && !(col >= 0 && igual(r[col]))) return;
+        cuenta[k]++; if (probar) return;                       // solo las celdas que cambian
+        h.getRange(i + 2, colDatos + 1).setValue(celda_(JSON.stringify(o)));
+        if (col >= 0 && igual(r[col])) h.getRange(i + 2, col + 1).setValue(celda_(despues)); }); };
+    if (R.masivas) json(hojaMasivas_(), 8, R.masivas, -1, 'masivas');
+    if (R.prev) json(hojaPrev_(), ENC_PREV.length - 1, ['incidencia'], 4, 'preventivo');
+    if (R.inc) json(hojaInc_(), 12, ['tipo'], 2, 'incidencias');
+    if (R.proy) json(hojaProy_(), 6, ['proveedor'], 3, 'proyectos');
+    const reg = cuenta.folios + cuenta.masivas + cuenta.preventivo + cuenta.incidencias + cuenta.proyectos;
+    if (!probar) {
+      hoja_('LOG_CAMBIOS').appendRow(seguro_([new Date(), '', '', user.nombre, 'CATALOGO RENOMBRAR', clave, antes, despues]));
+      bitacora_(user, 'CATALOGO_RENOMBRAR', clave + ': ' + antes + ' → ' + despues + ' · ' + reg + ' registro(s)', '', '');
+      try { CacheService.getScriptCache().remove('sugerencias_v3'); } catch (e) {}
+    }
+    return { ok: true, probar: probar, antes: antes, despues: despues, cuenta: cuenta, registros: reg };
+  } finally { if (lock) lock.releaseLock(); }
+}
 function guardarClusters_(user, clusters) {   // reescribe CATALOGOS ENUM: ESTADO, CIUDAD, CLUSTER, OLT, SIGLAS ING (0.48.3)
   exigeCatalogo_(user);
   const t = x => String(x || '').replace(/\s+/g, ' ').trim().toUpperCase(), filas = [];
@@ -1543,7 +1650,6 @@ function guardarCoberturas_(user, d) {        // zonas del KMZ de coberturas: {z
   return { ok: true, version: ver, zonas: zonas.length };
 }
 function coberturas_() {
-  datosDistrito_();                         // 0.51.15: la primera vez corre la migración única (MigracionVallarta.js)
   const id = props_().getProperty('COB_ARCHIVO'); if (!id) return { ok: true, version: '', zonas: [] };
   return { ok: true, version: props_().getProperty('COB_VER') || '', zonas: JSON.parse(DriveApp.getFileById(id).getBlob().getDataAsString()) };
 }
@@ -2255,7 +2361,7 @@ function json_(o) {
  *  · Bitácora en la hoja SEGURIDAD, avisos por Telegram y resumen diario.
  *  · Todo lo que se escribe en las hojas pasa por celda_() para que nadie pueda meter fórmulas.
  * ===================================================================================== */
-const VERSION_SERVIDOR = '0.51.15';   // 0.51.10: versión de este Code.gs (súbela en cada entrega que cambie Code.gs)
+const VERSION_SERVIDOR = '0.51.16';   // 0.51.10: versión de este Code.gs (súbela en cada entrega que cambie Code.gs)
 const VERSION_MINIMA = '0.51.7';   // 0.51.7: gerencia y despacho sin folios; 0.51.5: los teléfonos con versiones anteriores tienen que actualizar antes de enviar                // la app más vieja que se acepta
 const ROLES_2PASOS = ['ADMIN', 'INGRED', 'COORD', 'DESPACHO', 'SUPINT', 'GERENCIA'];   // 0.51.5: también el supervisor interno (PIN de 6 y autenticador)
 const ROLES_OFICINA_SES = ['ADMIN', 'INGRED', 'COORD', 'DESPACHO', 'GERENCIA'];          // sesión corta (7 días) y aviso de entrada nocturna
@@ -2432,6 +2538,14 @@ function falloEntrada_(id, req, evento) {
   bitacora_(u, evento, 'Intento ' + n + (n >= MAX_INTENTOS ? ' · usuario bloqueado 15 min' : ''), req.disp, req.version);
   if (n === MAX_INTENTOS) bitacora_(u, 'BLOQUEO_USUARIO', MAX_INTENTOS + ' intentos fallidos; bloqueado 15 minutos', req.disp, req.version);
   if (g === MAX_FALLOS_GLOBAL) bitacora_({ id: '', nombre: 'TODOS' }, 'BLOQUEO_GLOBAL', g + ' intentos fallidos en 15 min: se pausa la entrada nueva', req.disp, req.version);
+}
+// 0.51.16 · Al asignar un PIN nuevo desde Usuarios se borra el contador de intentos fallidos de ese usuario (entra de inmediato)
+function desbloquearPin_(id, admin) {
+  const c = CacheService.getScriptCache(), clave = 'fallos_' + id, n = Number(c.get(clave) || 0);
+  c.remove(clave);
+  if (n > 0) bitacora_({ id: id, nombre: (usuarios_().find(x => x.id === id) || {}).nombre || '' }, 'DESBLOQUEO_PIN',
+    (n >= MAX_INTENTOS ? 'Estaba bloqueado' : n + ' intento(s) fallido(s)') + ' · PIN nuevo asignado por ' + (admin && admin.nombre || 'el administrador'), '', '');
+  return n;
 }
 function limiteTamano_(req, crudo) {
   if (crudo.length > MAX_CUERPO) throw new Error('El envío es demasiado grande.');
@@ -3096,7 +3210,8 @@ const ESTADOS_DET = ['PENDIENTE', 'AVISADA', 'ASIGNADA', 'PAUSADA', 'TERMINADA',
 // 0.50.1: + cuadrilla asignada, trabajo planeado, OS padre, dónde se trabajó, cómo se avisó, falta OT/coordenadas/RFC, solicitud TENGIGA y folio por atender
 const CAMPOS_DET = ['id', 'os', 'ot', 'tipo', 'tg', 'cluster', 'coords', 'tipoTrabajo', 'comentarios', 'olt', 'fsp', 'rfc', 'cuenta', 'qr', 'cayo', 'avisado', 'avisoPor',
   'asignado', 'estado', 'motivo', 'trabajo', 'puertosNuevos', 'termino', 'folio', 'actualizado', 'registro', 'origen', 'tipificacion', 'actQrs', 'notas', 'regreso',
-  'cuadrilla', 'asignoPor', 'avisoMedio', 'planeado', 'padre', 'coordsTrabajo', 'faltaRfc', 'qr2n', 'correccion', 'estadoPrevio', 'tecnico', 'tecnicoId'];   // 0.51.12: técnico asignado
+  'cuadrilla', 'asignoPor', 'avisoMedio', 'planeado', 'padre', 'coordsTrabajo', 'faltaRfc', 'qr2n', 'correccion', 'estadoPrevio', 'tecnico', 'tecnicoId',   // 0.51.12: técnico asignado
+  'n1', 'n2Red', 'brazo', 'n1M', 'coordsAlta'];   // 0.51.16: 1N ligado (de la red del distrito) y el domicilio de alta si el folio lo ajustó
 const DET_AUMENTO_ = ['BYPASS', 'SUSTITUCIÓN', 'COLOCAR 2N', 'COLOCAR 1N Y 2N', 'DESAGREGACIÓN', 'AB INSUFICIENTE', 'MIGRACIÓN DE PUERTO', 'CAMBIO DE GBIC', 'CAMBIO DE TARJETA Y GBIC'];
 const DET_CORRECCION_ = ['NO ILUMINADO', 'ATENUACIÓN', 'PUERTOS DAÑADOS', 'BUSCAR PUERTO'];
 const hojaDet_ = () => hojaCon_('DETENCIONES', ENC_DET);
@@ -3112,8 +3227,10 @@ function limpiaDet_(d) {           // solo los campos permitidos: el nombre y el
   const o = {};
   CAMPOS_DET.forEach(k => { if (d[k] !== undefined && d[k] !== null) o[k] = d[k]; });
   ['ot', 'tipo', 'cluster', 'coords', 'tipoTrabajo', 'olt', 'fsp', 'rfc', 'cuenta', 'qr', 'cayo', 'avisado', 'avisoPor', 'asignado', 'motivo', 'termino', 'folio', 'registro', 'origen', 'regreso',
-    'cuadrilla', 'asignoPor', 'avisoMedio', 'padre', 'coordsTrabajo', 'qr2n', 'correccion', 'estadoPrevio', 'tecnico', 'tecnicoId']
+    'cuadrilla', 'asignoPor', 'avisoMedio', 'padre', 'coordsTrabajo', 'qr2n', 'correccion', 'estadoPrevio', 'tecnico', 'tecnicoId', 'n1', 'n2Red', 'brazo', 'coordsAlta']
     .forEach(k => { if (o[k] !== undefined) o[k] = detTxt_(o[k], 80); });
+  ['n1', 'n2Red', 'brazo'].forEach(k => { if (o[k] !== undefined) o[k] = o[k].toUpperCase().slice(0, 40); });
+  if (o.n1M !== undefined) o.n1M = o.n1M === '' || !isFinite(Number(o.n1M)) ? '' : Math.max(0, Math.min(9999, Math.round(Number(o.n1M))));
   if (o.tecnico !== undefined) o.tecnico = o.tecnico.toUpperCase();
   if (o.tecnicoId && !/^[\w-]{1,60}$/.test(o.tecnicoId)) o.tecnicoId = '';
   o.os = detOs_(o.os); o.comentarios = detTxt_(o.comentarios, 600);
@@ -3434,6 +3551,13 @@ function guardarDetenciones_(user, req) {
   } finally { lock.releaseLock(); }
 }
 // Al cerrar el folio de una detención: queda Terminada con lo que se hizo (reemplaza lo planeado) y dónde se trabajó; sus hijas (OS padre) se cierran con ella
+const DET_AJUSTE_M_ = 15;     // 0.51.16: metros de diferencia a partir de los que el domicilio se ajusta con el punto del folio
+function ajusteCoordsDet_(dom, folio) {
+  const b = coordsDif_(folio); if (!b || Math.abs(b[0]) > 90 || Math.abs(b[1]) > 180 || (!b[0] && !b[1])) return null;
+  const txt = b[0].toFixed(6) + ', ' + b[1].toFixed(6), a = coordsDif_(dom); if (!a) return { coords: txt, m: 0 };
+  const m = Math.round(docMetros_(a[0], a[1], b[0], b[1]));
+  return m >= DET_AJUSTE_M_ ? { coords: txt, m: m } : null;
+}
 function detPorFolio_(c, idFolio, user, ex) {
   ex = ex || {};
   const os = detOs_(c['FOLIO/OS']); if (!os && !ex.detId) return;
@@ -3441,19 +3565,21 @@ function detPorFolio_(c, idFolio, user, ex) {
   const hf = String(c['HORA FINAL'] || ''), fin = aFecha_(c['HORA FINAL']);
   const termino = /^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(hf) ? hf.slice(0, 16) : fin ? Utilities.formatDate(fin, Session.getScriptTimeZone(), "yyyy-MM-dd'T'HH:mm") : new Date().toISOString().slice(0, 16);
   const hecho = (Array.isArray(ex.hecho) ? ex.hecho : []).map(x => detTxt_(x, 40).toUpperCase()).filter(Boolean).slice(0, 8);
-  const cerrar = (d, nota) => {
+  const cerrar = (d, nota, hija) => {   // hija: se cierra con su OS padre (su domicilio no se toca)
     const ahora = ahoraDe_(d.actualizado);
     d.estadoPrevio = d.estado; d.estado = 'TERMINADA'; d.termino = d.termino || termino; d.folio = idFolio;
     if (hecho.length) d.trabajo = hecho; else if (!(d.trabajo || []).length) d.trabajo = d.planeado || [];
     const t = tipoTrabajo_(d.trabajo, d.tg); if (t.tipo) d.tipoTrabajo = t.tipo; d.correccion = t.correccion;
     if (c['COORDENADAS']) d.coordsTrabajo = detTxt_(c['COORDENADAS'], 80);
+    const aj = hija ? null : ajusteCoordsDet_(d.coords, c['COORDENADAS']);   // 0.51.16: el domicilio se ajusta con las coordenadas del folio si difieren
+    if (aj) { d.coordsAlta = d.coordsAlta || d.coords; d.coords = aj.coords; nota += ' · coordenadas ajustadas con las del folio (' + aj.m + ' m)'; }
     if (ex.qr2n) d.qr2n = detTxt_(ex.qr2n, 40).toUpperCase();
     d.notas = (d.notas || []).concat([{ f: ahora.slice(0, 16), q: 'NODO', t: nota }]).slice(-60); d.actualizado = ahora;
     guardarFilaJson_(h, d, filaDet_(d), ENC_DET.length - 2);
   };
   l.forEach(d => {
     cerrar(d, 'Terminada por el folio de ' + user.nombre + (hecho.length ? ': ' + hecho.join(', ') : ''));
-    todas.filter(x => x.padre === d.id && detAbierta_(x)).forEach(x => { x.tipo = x.tipo || d.tipo; cerrar(x, 'Cerrada con su OS padre ' + d.os); });
+    todas.filter(x => x.padre === d.id && detAbierta_(x)).forEach(x => { x.tipo = x.tipo || d.tipo; cerrar(x, 'Cerrada con su OS padre ' + d.os, true); });
   });
 }
 
@@ -3468,7 +3594,7 @@ function paDeDet_(d, user) {
   const id = ('pa-' + d.id).slice(0, 60), viejo = leerPa_().find(x => x.id === id);
   if (viejo && viejo.estado === 'HECHO') return viejo;
   const p = Object.assign({}, viejo || {}, { id: id, estado: 'POR_ATENDER', origen: 'DETENCION', detId: d.id, cuadrilla: d.cuadrilla, tecnico: d.tecnico || '', os: d.os, ot: d.ot, tipo: d.tipo, coords: d.coords,
-    planeado: d.planeado || [], comentarios: d.comentarios || '', tg: !!d.tg, olt: d.olt || '', fsp: d.fsp || '', qr: d.qr || '', cluster: d.cluster || '', por: (viejo && viejo.por) || user.nombre, creado: (viejo && viejo.creado) || new Date().toISOString() });
+    planeado: d.planeado || [], comentarios: d.comentarios || '', tg: !!d.tg, olt: d.olt || '', fsp: d.fsp || '', qr: d.qr || '', cluster: d.cluster || '', n1: d.n1 || '', por: (viejo && viejo.por) || user.nombre, creado: (viejo && viejo.creado) || new Date().toISOString() });
   guardarPa_(p); return p;
 }
 function paQuitar_(id, user, motivo) {
@@ -3830,7 +3956,7 @@ function notaDifMasiva_(user, req) {
  * Lo propio de cada distrito ya no está en el código: nombre (scripts y reporte semanal), nombre corto (archivo del reporte), encabezado,
  * centro del mapa, localidades para los Plus Code, siglas de la ingeniería por OLT y el filtro del archivo de cuentas.
  * Se guarda en la propiedad DISTRITO_DATOS y lo edita el administrador en Catálogos > Datos del distrito.
- * Si no hay datos, la app pide capturarlos. El distrito original los recibe una sola vez de MigracionVallarta.js (se borra en una versión siguiente). */
+ * Si no hay datos, la app pide capturarlos. Puerto Vallarta ya migró los suyos en la 0.51.15. */
 const LIM_DIST_ = { nombre: 60, corto: 40, encabezado: 80, filtroCuentas: 40 };
 function limpiaDistrito_(d) {
   const t = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
@@ -3850,7 +3976,6 @@ function datosDistrito_() {
   if (DIST_MEMO_) return DIST_MEMO_;
   const crudo = props_().getProperty('DISTRITO_DATOS');
   if (crudo) { try { DIST_MEMO_ = limpiaDistrito_(JSON.parse(crudo)); return DIST_MEMO_; } catch (e) {} }
-  if (typeof migrarVallarta_ === 'function') { try { const m = migrarVallarta_(); if (m) { DIST_MEMO_ = limpiaDistrito_(m); return DIST_MEMO_; } } catch (e) { console.log('migración', e); } }
   return limpiaDistrito_({});
 }
 function distritoReporte_() { return datosDistrito_().nombre || ''; }
