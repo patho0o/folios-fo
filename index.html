@@ -228,6 +228,7 @@ video.qr{width:100%;border-radius:12px;background:#000;max-height:60vh;object-fi
   #lado a:hover{background:var(--fondo)}#lado a.on{background:var(--sugbg);color:var(--azul);font-weight:650}
   #lado .sep.ed{display:flex;align-items:center;cursor:grab;padding-right:4px}#lado .eit{display:flex;align-items:center;gap:2px;padding:4px 6px;border-radius:8px;font-size:13px;background:var(--fondo);margin:1px 0;cursor:grab}#lado .eit .nm{flex:1}#lado a.fija{opacity:.6;cursor:default}
   #lado .sep{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--gris);padding:12px 12px 4px}
+  #lado .verLado{font-size:12px;color:var(--gris);padding:6px 12px 4px}body.conlado .pie{display:none}   /* 0.52.1: en escritorio la versión va en el menú lateral, debajo de Ajustes */
   body.conlado #nav{display:none!important}
   body.conlado .bar{left:236px}
   body.conlado header #btnAtras{display:none}
@@ -285,7 +286,9 @@ table.tdoc tr.dn td:first-child{box-shadow:inset 3px 0 0 #ff9800}table.tdoc tr.d
 .kpi{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 6px;border-radius:14px;background:var(--sup);box-shadow:var(--sombra);cursor:pointer;border:1.5px solid transparent}
 .kpi.on{border-color:var(--azul)}.kpi{color:var(--txt);text-decoration:none}.kpi b{font-size:22px}.kpi span{font-size:12px;color:var(--gris)}
 .item.fr{border-left:4px solid var(--borde);padding-left:10px}.item.fr.f-ok{border-left-color:var(--ok)}.item.fr.f-pend{border-left-color:var(--warn)}.item.fr.f-err{border-left-color:var(--err)}
-.card.lista{border-left:4px solid var(--borde)}.card.lista.jcol{border-left:0;position:relative;padding-left:28px}.jbar{position:absolute;left:0;top:0;bottom:0;width:18px;border-radius:12px 0 0 12px;background:linear-gradient(var(--b) 50%,var(--h) 50%);box-shadow:inset 0 0 0 1px #000;cursor:pointer}[data-tema="oscuro"] .jbar{box-shadow:inset 0 0 0 1px #fff}.jbar.mini{position:static;display:inline-block;width:10px;height:24px;border-radius:3px;vertical-align:middle;margin-right:5px}.card.lista.e-enviado{border-left-color:var(--ok)}.card.lista.e-pendiente{border-left-color:var(--warn)}.card.lista.e-error{border-left-color:var(--err)}
+.card.lista{border-left:4px solid var(--borde)}.card.lista.jcol{border-left:0;position:relative;padding-left:32px}.jbar{position:absolute;left:7px;top:9px;bottom:9px;width:14px;border-radius:0;background:linear-gradient(var(--b) 33.34%,var(--h) 33.34%);box-shadow:inset 0 0 0 1px #000;cursor:pointer}[data-tema="oscuro"] .jbar{box-shadow:inset 0 0 0 1px #fff}.jbar.mini{position:static;display:inline-block;width:10px;height:24px;border-radius:0;vertical-align:middle;margin-right:5px}
+#fibGlobo{position:fixed;z-index:9999;background:var(--txt);color:var(--sup);font-size:13px;font-weight:600;line-height:1.3;padding:6px 10px;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.3);pointer-events:none;white-space:nowrap;max-width:calc(100vw - 24px)}
+#fibGlobo::before{content:"";position:absolute;top:50%;margin-top:-7px;border:7px solid transparent;left:-14px;border-right-color:var(--txt)}#fibGlobo.izq::before{left:auto;right:-14px;border-right-color:transparent;border-left-color:var(--txt)}.card.lista.e-enviado{border-left-color:var(--ok)}.card.lista.e-pendiente{border-left-color:var(--warn)}.card.lista.e-error{border-left-color:var(--err)}
 .matgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .matq{display:flex;flex-direction:column;gap:1px;padding:12px;border-radius:12px;background:var(--campo);border:1.5px solid var(--linea)}
 .matq b{font-size:22px}.matq span{font-size:13px}.matq small{font-size:11.5px;color:var(--gris);min-height:14px}
@@ -501,7 +504,7 @@ const localStorage = !PRESENTACION ? window.localStorage : (() => {
 })();
 const IDB_DEMO = PRESENTACION ? 'nodo-presentacion' : 'folios-fo-demo';
 const API_URL = 'https://script.google.com/macros/s/AKfycbzI9uNq8muKRdLWnrY6StHGs8bfSvacPbXsOTxjHJPNpU4ZHK_CaRrfD4PDAmNcbt-kHQ/exec';            // URL de la implementación de Apps Script (termina en /exec). Vacío = modo demo.
-const APP_VERSION = '0.52.0';
+const APP_VERSION = '0.52.1';
 const HORAS_EDICION = 48;      // horas que un técnico puede corregir su folio
 /* 0.51.15: Datos del distrito. Lo propio de cada distrito (nombre, encabezado, centro del mapa, localidades de los Plus Code,
    siglas de la ingeniería por OLT, filtro del archivo de cuentas) lo guarda el administrador en Catálogos > Datos del distrito
@@ -1460,7 +1463,8 @@ function ladoEdicion(){
       + g.it.map(k => `<div class="eit" data-ed="${esc(k)}">${asaMenu}<span class="nm">${esc((info[k] || [])[2] || k)}</span>${btn(k, `<button type="button" class="mbtn x" data-noc="${esc(k)}">✕</button>`)}</div>`).join('')).join('')
     + (oc.length ? `<div class="sep">Ocultas</div><div style="display:flex;flex-wrap:wrap;gap:6px;padding:0 8px">${oc.map(x => `<button type="button" class="chip" data-nmas="${esc(x[0])}">＋ ${esc(x[2])}</button>`).join('')}</div>` : '')
     + `<div class="sep"></div><a data-l="#ajustes" class="fija"><span>Ajustes</span></a>
-    <div style="display:flex;gap:6px;padding:10px 4px 0"><button type="button" class="btn verde sm" data-nord="0" style="margin:0">Listo</button><button type="button" class="btn ghost sm" data-nord="r" style="margin:0">Como venía</button></div>`;
+    <div style="display:flex;gap:6px;padding:10px 4px 0"><button type="button" class="btn verde sm" data-nord="0" style="margin:0">Listo</button><button type="button" class="btn ghost sm" data-nord="r" style="margin:0">Como venía</button></div>
+    <div class="verLado">Versión ${esc(APP_VERSION)}</div>`;
 }
 // Inicio del teléfono: los cuadros se agrupan con los mismos bloques y el mismo orden; con ✎ Ordenar se mueven y se quitan
 function agruparInicio(cuerpo, mi){
@@ -1511,7 +1515,8 @@ function pintarLado(logged){
   if(MENU_EDIT){ l.innerHTML = `<div class="marca">NODO<small>${esc(USER.nombre)}</small></div>` + ladoEdicion(); l.querySelectorAll('[data-l]').forEach(a => a.onclick = null); return; }
   l.innerHTML = `<div class="marca">NODO<small>${esc(USER.nombre)}</small></div>` + ent.map(([k, ic, t]) => k === '-' ? `<div class="sep">${esc(ic ? nombreBloque(ic) : '')}</div>`
     : k === '#' ? `<div class="fila-inicio"><a data-l="#" class="${'#' === act ? 'on' : ''}">${icono(...(ICO_TABLERO[ic] || [ic, 'currentColor']), 18)}<span>${esc(t)}</span></a><button type="button" class="mbtn ico" data-nord="1" title="Ordenar el menú" aria-label="Ordenar el menú">✎</button></div>`
-    : `<a data-l="${k}" class="${k === act ? 'on' : ''}">${t ? (([k2, c2]) => icono(k2, c2, 18))(ICO_TABLERO[ic] || [ic, 'currentColor']) : ''}<span>${esc(t)}</span></a>`).join('');
+    : `<a data-l="${k}" class="${k === act ? 'on' : ''}">${t ? (([k2, c2]) => icono(k2, c2, 18))(ICO_TABLERO[ic] || [ic, 'currentColor']) : ''}<span>${esc(t)}</span></a>`).join('')
+    + `<div class="verLado">Versión ${esc(APP_VERSION)}</div>`;      // 0.52.1: debajo de Ajustes (escritorio)
   l.querySelectorAll('[data-l]').forEach(a => a.onclick = () => { const k = a.dataset.l; if(k === 'mapa') return mapaDocs(); if(k === act && raiz === k) return; ir(k); });
 }
 // 0.49.3: barra de abajo configurable: Inicio fijo + 3 botones a elegir entre las secciones del perfil (guardado por usuario)
@@ -7514,11 +7519,28 @@ const colTxt = (olt, fsp, n) => { const c = coloniasDe(olt, fsp); return c.lengt
 // 0.48.7: troncal de 96 = 4 secundarias de 24 (secundaria 1 = posiciones 1 a 24, 2 = 25 a 48…)
 const secDe = pos => Math.ceil((+pos || 1) / 24);
 const hiloSec = pos => ((Math.max(1, +pos || 1) - 1) % 24) + 1;
-/* 0.52.0 · Colores del hilo en las tarjetas de Jumpeos: barra al borde (arriba el buffer, abajo el hilo; 12 hilos por buffer). Al tocarla dice los nombres. */
+/* 0.52.0 · Colores del hilo en las tarjetas de Jumpeos: barra al borde (arriba el buffer, abajo el hilo; 12 hilos por buffer). Al tocarla dice los nombres.
+   0.52.1: rectángulo recto, buffer un tercio y hilo dos tercios; el nombre sale en un globito junto a la barra (teléfono: al tocar, se quita a los 3 s
+   o al tocar cualquier otra parte; escritorio: al pasar el cursor encima). */
 function barraFibra(sitio, hoja, pos, mini){ if(!(+pos > 0)) return '';
   const fh = sitio && hoja ? dfoHilo(sitio, hoja, pos) : null, b = colorBuffer(pos), h = colorHilo((fh && fh.sec) || pos);
   return `<span class="jbar${mini ? ' mini' : ''}" style="--b:${b[1]};--h:${h[1]}" data-fib="Buffer ${esc(b[0].toLowerCase())} · hilo ${esc(h[0].toLowerCase())}" role="img" aria-label="Buffer ${esc(b[0].toLowerCase())}, hilo ${esc(h[0].toLowerCase())}"></span>`; }
-document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.jbar'); if(!b) return; e.stopPropagation(); e.preventDefault(); toast(b.dataset.fib); }, true);
+const FIB_GLOBO = {el: null, de: null, t: 0};
+const hayCursor = () => matchMedia('(hover:hover) and (pointer:fine)').matches;
+function fibQuitar(){ clearTimeout(FIB_GLOBO.t); if(FIB_GLOBO.el) FIB_GLOBO.el.remove(); FIB_GLOBO.el = FIB_GLOBO.de = null; }
+function fibGlobo(b, seg){
+  fibQuitar(); const g = document.createElement('div'); g.id = 'fibGlobo'; g.setAttribute('role', 'tooltip'); g.textContent = b.dataset.fib || ''; document.body.appendChild(g);
+  const r = b.getBoundingClientRect(), gw = g.offsetWidth, gh = g.offsetHeight, top = Math.max(8, Math.min(innerHeight - gh - 8, (Math.max(r.top, 0) + Math.min(r.bottom, innerHeight)) / 2 - gh / 2));
+  let x = r.right + 12; if(x + gw > innerWidth - 8){ x = Math.max(8, r.left - 12 - gw); g.classList.add('izq'); }
+  g.style.left = x + 'px'; g.style.top = top + 'px'; FIB_GLOBO.el = g; FIB_GLOBO.de = b;
+  if(seg) FIB_GLOBO.t = setTimeout(fibQuitar, seg * 1000);
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.jbar'); if(!b) return; e.stopPropagation(); e.preventDefault();
+  if(FIB_GLOBO.de === b && hayCursor()) return; fibGlobo(b, 3); }, true);
+document.addEventListener('pointerdown', e => { if(FIB_GLOBO.el && !(e.target.closest && e.target.closest('.jbar') === FIB_GLOBO.de)) fibQuitar(); }, true);   // tocar cualquier otra parte lo quita
+document.addEventListener('mouseover', e => { const b = e.target.closest && e.target.closest('.jbar'); if(b && b !== FIB_GLOBO.de && hayCursor()) fibGlobo(b, 0); });
+document.addEventListener('mouseout', e => { const b = e.target.closest && e.target.closest('.jbar'); if(b && b === FIB_GLOBO.de && !(e.relatedTarget && b.contains(e.relatedTarget)) && hayCursor()) fibQuitar(); });
+addEventListener('scroll', () => { if(FIB_GLOBO.el) fibQuitar(); }, true); addEventListener('hashchange', fibQuitar);
 const celdasSinCol = () => { const c = new Set(); DFO.qr.forEach(r => { if(+r[3]){ const k = celdaCol(r[3], r[4]); if(!((DFO.col || {}).hasOwnProperty(k))) c.add(k); } }); return c.size; };
 async function buscarColonias(aviso){                       // tandas mientras falten (la cuota de Google es diaria)
   if(demo() || !navigator.onLine || P('jump') < 2 || buscarColonias.ocupado || !celdasSinCol()) return;
@@ -8510,6 +8532,8 @@ const guardarTG = () => { LS.set('tg.cambios', TG.cambios); LS.set('tg.gbics', T
 const tgTitulo = c => c.tipo === 'MIGRACION' && c.fspDest ? {olt: c.oltDest || c.olt, fsp: c.fspDest, mig: true} : {olt: c.olt, fsp: c.fsp, mig: false};
 const TG_EST = {SOLICITADO: ['Por atender', 'var(--azul)'], COLOCADO: ['Colocado · falta portal', 'var(--warn)'], PORTAL: ['En portal · falta regresar', '#8b5cf6'], REGRESADO: ['Regresado', 'var(--ok)'], DISPONIBLE: ['Disponible', 'var(--ok)']};
 const tgSerie = v => MAY(v).replace(/[^A-Z0-9]/g, '');
+// 0.52.1: si llega el contenido del cuadrito (DataMatrix) de la etiqueta Huawei ("06S<serie>1P<parte>18V…"), se queda solo la serie
+const tgSerieEtq = v => { const s = tgSerie(v), m = s.match(/^06S([A-Z0-9]{6,30}?)1P\d{6}/); return m ? m[1] : s; };
 // 0.51.10: series del stock más parecidas a lo que se alcanzó a leer (termina igual, contiene, o pocas letras distintas)
 function tgParecidos(txt, lista, n){
   const q = tgSerie(txt); if(q.length < 3) return [];
@@ -8744,29 +8768,35 @@ function verCambioTG(c){
     if(await preguntar(`¿Regresar este cambio a "${TG_EST[e][0]}"?`, 'Sí, regresar')) paso(e, e === 'COLOCADO' ? {portalFecha: '', portalPor: '', regresadoFecha: '', regresadoPor: ''} : {regresadoFecha: '', regresadoPor: ''}); });
 }
 // Lee el código de barras con la cámara (BarcodeDetector). Si el teléfono no puede, se escribe a mano.
+// 0.52.1: solo para GBICs (TENGIGA): lee solo códigos de barras de una línea (no QR ni el cuadrito DataMatrix, que trae serie, parte y más todo junto);
+// abre con zoom 2x y una barra para ajustarlo (zoom de la cámara si el teléfono lo deja; si no, se amplía la imagen).
+const ESC_1D = ['code_128', 'code_39', 'code_93', 'codabar', 'ean_13', 'ean_8', 'itf', 'upc_a', 'upc_e'];   // 0.52.1: GBICs: solo códigos de barras de una línea
 async function escanearCodigo(conocidos){
   if(!('BarcodeDetector' in window) || !navigator.mediaDevices){ toast('Este teléfono no lee códigos de barras desde la app: escribe el número de serie.', 'warn'); return ''; }
-  let det; try{ const f = await BarcodeDetector.getSupportedFormats(); det = new BarcodeDetector({formats: f.filter(x => ['code_128', 'code_39', 'code_93', 'codabar', 'ean_13', 'itf', 'qr_code', 'data_matrix'].includes(x))}); }
+  let det; try{ const f = await BarcodeDetector.getSupportedFormats(); const fs = f.filter(x => ESC_1D.includes(x)); if(!fs.length) throw 0; det = new BarcodeDetector({formats: fs}); }
   catch(e){ toast('No se pudo usar el lector de códigos.', 'warn'); return ''; }
   // 0.51.10: más resolución y enfoque continuo; zoom 2x, linterna y tocar para enfocar (donde el teléfono lo permite)
-  let stream; try{ stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: {ideal: 'environment'}, width: {ideal: 1920}, height: {ideal: 1080}, advanced: [{focusMode: 'continuous'}]}}); }
+  let stream; try{ stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: {ideal: 'environment'}, width: {ideal: 1920}, height: {ideal: 1080}, zoom: true, advanced: [{focusMode: 'continuous'}]}}); }
   catch(e){ try{ stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: {ideal: 'environment'}}}); }catch(e2){ toast('Sin permiso para la cámara.', 'warn'); return ''; } }
   const pista = stream.getVideoTracks()[0], caps = (pista && pista.getCapabilities) ? (() => { try{ return pista.getCapabilities() || {}; }catch(e){ return {}; } })() : {};
   const ajustar = async a => { try{ await pista.applyConstraints({advanced: [a]}); return true; }catch(e){ return false; } };
   return new Promise(res => {
-    let fin = false, zoom = 1, luz = false; const vistos = new Set();
+    let fin = false, luz = false; const vistos = new Set();
+    const zc = caps.zoom && +caps.zoom.max >= 1.5 ? caps.zoom : null, zMin = zc ? Math.max(1, +zc.min || 1) : 1, zMax = zc ? Math.min(+zc.max, 10) : 4, zPaso = zc && +zc.step > 0 ? +zc.step : 0.1;
+    let zoom = Math.min(Math.max(2, zMin), zMax), hw = false;
     const {o, cerrar} = ventana('Escanear número de serie', `<div class="mbody"><div id="scCaja" style="position:relative;overflow:hidden;border-radius:12px;background:#000">
         <video playsinline muted style="width:100%;display:block;transform-origin:center;cursor:crosshair"></video>
-        <div style="position:absolute;left:20%;right:20%;top:35%;bottom:35%;border:2px solid rgba(255,255,255,.7);border-radius:8px;pointer-events:none"></div></div>
-      <div class="row" style="margin-top:8px;gap:6px"><button type="button" class="btn ghost sm" id="scZoom" style="margin:0">🔍 Zoom 2x</button><button type="button" class="btn ghost sm" id="scLuz" style="margin:0" ${caps.torch ? '' : 'hidden'}>🔦 Linterna</button></div>
-      <div class="hint">Apunta al código de barras o al cuadrito (DataMatrix) del número de serie (S/N), dentro del recuadro. Toca la imagen para enfocar. Si la etiqueta trae varios códigos, elige el correcto abajo.</div><div id="scOps"></div>
+        <div style="position:absolute;left:10%;right:10%;top:38%;bottom:38%;border:2px solid rgba(255,255,255,.7);border-radius:8px;pointer-events:none"></div></div>
+      <div class="row" style="margin-top:8px;gap:8px;align-items:center"><span class="hint" style="margin:0;flex:0 0 auto">🔍</span><input type="range" id="scZoom" min="${zMin}" max="${zMax}" step="${zPaso}" value="${zoom}" aria-label="Zoom" style="flex:1;margin:0"><b id="scZv" style="flex:0 0 auto;min-width:3.2em;text-align:right">${zoom.toFixed(1)}x</b><button type="button" class="btn ghost sm" id="scLuz" style="margin:0;flex:0 0 auto;width:auto" ${caps.torch ? '' : 'hidden'}>🔦 Linterna</button></div>
+      <div class="hint">Apunta al código de barras de una línea del número de serie (el que está bajo "HSC" o "S/N"), dentro del recuadro. El cuadrito (QR o DataMatrix) no se lee aquí. Toca la imagen para enfocar. Si la etiqueta trae varios códigos de barras, elige el correcto abajo.</div><div id="scOps"></div>
       ${conocidos && conocidos.size ? `<label>¿No lo lee? Escribe lo que alcances a ver</label><input id="scTx" autocapitalize="characters" autocomplete="off" placeholder="Ej. últimos 5 caracteres"><div id="scPar"></div>` : ''}</div>`, null);
     const v = o.querySelector('video'); v.srcObject = stream; v.play().catch(() => {});
     const terminar = val => { if(fin) return; fin = true; stream.getTracks().forEach(t => t.stop()); res(val || ''); if(o.isConnected) cerrar(); };
     o.addEventListener('cerrar', () => terminar(''));
-    o.querySelector('#scZoom').onclick = async () => { zoom = zoom === 1 ? 2 : 1;
-      const hw = caps.zoom && caps.zoom.max >= 1.5 && await ajustar({zoom: Math.min(zoom, caps.zoom.max)});
-      v.style.transform = hw || zoom === 1 ? '' : 'scale(2)'; o.querySelector('#scZoom').textContent = zoom === 1 ? '🔍 Zoom 2x' : '🔍 Zoom 1x'; };
+    const ponZoom = async z => { zoom = Math.min(Math.max(+z || 1, zMin), zMax); o.querySelector('#scZv').textContent = zoom.toFixed(1) + 'x';
+      hw = !!zc && await ajustar({zoom});                   // zoom de la cámara; si no se puede, se amplía la imagen (y la lectura usa el mismo recorte)
+      v.style.transform = hw || zoom <= 1 ? '' : `scale(${zoom})`; };
+    const zr = o.querySelector('#scZoom'); zr.oninput = () => ponZoom(zr.value); ponZoom(zoom);
     o.querySelector('#scLuz').onclick = async () => { luz = !luz; if(!await ajustar({torch: luz})){ luz = false; toast('Este teléfono no deja prender la linterna desde la app.', 'warn'); } o.querySelector('#scLuz').classList.toggle('on', luz); };
     v.onclick = async ev => { const r = v.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width, y = (ev.clientY - r.top) / r.height, fm = caps.focusMode || [];
       const ok = (fm.includes('single-shot') && await ajustar({focusMode: 'single-shot', pointsOfInterest: [{x, y}]})) || (fm.includes('continuous') && await ajustar({focusMode: 'continuous', pointsOfInterest: [{x, y}]}));
@@ -8777,12 +8807,15 @@ async function escanearCodigo(conocidos){
     const ops = () => { o.querySelector('#scOps').innerHTML = [...vistos].map(s => `<button class="btn ghost sm" style="margin-top:6px" data-sc="${esc(s)}">${esc(s)}</button>`).join('');
       o.querySelectorAll('#scOps [data-sc]').forEach(b => b.onclick = () => terminar(b.dataset.sc)); };
     const cv = document.createElement('canvas');
-    const leer = async () => { let cs = await det.detect(v);
+    const recorte = z => { const w = v.videoWidth / z, h = v.videoHeight / z; cv.width = v.videoWidth; cv.height = v.videoHeight;
+      cv.getContext('2d').drawImage(v, (v.videoWidth - w) / 2, (v.videoHeight - h) / 2, w, h, 0, 0, cv.width, cv.height); return det.detect(cv); };
+    const leer = async () => { let cs = !hw && zoom > 1.05 && v.videoWidth ? await recorte(zoom) : [];   // ampliado en pantalla: primero lo que se ve
+      if(!cs.length) cs = await det.detect(v);
       if(!cs.length && v.videoWidth){ const w = v.videoWidth / 2, h = v.videoHeight / 2; cv.width = w * 2; cv.height = h * 2;   // sin nada: el centro ampliado al doble (letra chica)
         cv.getContext('2d').drawImage(v, w / 2, h / 2, w, h, 0, 0, w * 2, h * 2); cs = await det.detect(cv); }
       return cs; };
     const ciclo = async () => { if(fin) return;
-      try{ const cs = await leer(); const nuevos = cs.map(x => tgSerie(x.rawValue)).filter(s => s.length >= 6);
+      try{ const cs = (await leer()).filter(x => !x.format || ESC_1D.includes(x.format)); const nuevos = cs.map(x => tgSerieEtq(x.rawValue)).filter(s => s.length >= 6);
         const bueno = nuevos.find(s => conocidos && conocidos.has(s)); if(bueno) return terminar(bueno);
         nuevos.forEach(s => vistos.add(s)); if(vistos.size === 1 && nuevos.length === 1 && !(conocidos && conocidos.size)) return terminar(nuevos[0]); if(nuevos.length) ops(); }catch(e){}
       setTimeout(ciclo, 250); };
@@ -8930,7 +8963,7 @@ function llegadaTG(){
     <button type="button" class="btn ghost sm" id="tgScan2">📷 Escanear uno</button>
     <div class="hint" id="tgCuenta"></div><div class="hint err" id="tgErr"></div></div>`, '<button class="btn" id="tgOk">Dar de alta</button>');
   const q = k => o.querySelector(k);
-  const lee = () => { const l = [...new Set(q('#tgSers').value.split(/[\s,;]+/).map(tgSerie).filter(s => s.length >= 6))], ya = l.filter(s => TG.gbics.some(g => g.serie === s));
+  const lee = () => { const l = [...new Set(q('#tgSers').value.split(/[\s,;]+/).map(tgSerieEtq).filter(s => s.length >= 6))], ya = l.filter(s => TG.gbics.some(g => g.serie === s));
     q('#tgCuenta').innerHTML = `${l.length} número(s) de serie${ya.length ? ` · <span style="color:var(--warn)">${ya.length} ya están en el stock y se omiten</span>` : ''}`; return l.filter(s => !ya.includes(s)); };
   q('#tgSers').addEventListener('input', lee); lee();
   q('#tgScan2').onclick = async () => { const v = await escanearCodigo(); if(v){ q('#tgSers').value = (q('#tgSers').value.trim() + '\n' + v).trim() + '\n'; lee(); } };
