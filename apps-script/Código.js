@@ -1,5 +1,5 @@
 /**
- * NODO (folios FO) · servidor en Apps Script                            versión 0.51.16
+ * NODO (folios FO) · servidor en Apps Script                            versión 0.52.0
  * Pega este archivo en el Apps Script del Sheets (Extensiones > Apps Script).
  * La app web manda aquí los folios y este código los escribe en "Hoja 1".
  *
@@ -85,19 +85,19 @@ const PLANTILLA_PREV = { prevCap: 1, idrVer: 1, idrCap: 2, inv: 1 };   // 0.47.3
 const ROLES_AREA = ['TECNICO', 'AUXILIAR', 'SUPERVISOR'];
 const SOLO_ADMIN = { usr: 1, seg: 0, avisos: 0, masAdm: 0, infGer: 0, folBor: 0 };   // 0.50.1: solo el administrador borra folios (los demás solicitan)   // 0.50.0: informe del gerente solo administrador    // máximo para quien no es administrador
 const SIN_FOLIOS = ['folVer', 'folCap', 'folCor', 'folBor', 'folXls'];   // 0.51.7
-const sinFolios_ = u => !!u && (u.rol === 'DESPACHO' || u.rol === 'GERENCIA');
+const sinFolios_ = u => !!u && u.rol === 'DESPACHO';   // 0.52.0: gerencia ya puede entrar a Folios si el administrador se lo ajusta
 function topesRol_(rol) {
   if (rol === 'ADMIN' || rol === 'DEMO') return PERM_MAX;
   if (rol === 'EXTERNO') return { docCap: 1, desc: 2 };         // póliza: solo documenta 2N
   const t = Object.assign({}, PERM_MAX, SOLO_ADMIN);
-  if (['SUPINT', 'INGRED', 'COORD', 'DESPACHO'].indexOf(rol) < 0) { t.usr = 0; t.usrPerm = 0; }   // 0.51.5: el administrador elige quién da de alta gente de campo (sup. interno por omisión; también ing. de red, coordinación o despacho si se le ajusta)
+  if (['SUPINT', 'INGRED', 'COORD', 'DESPACHO', 'GERENCIA'].indexOf(rol) < 0) { t.usr = 0; t.usrPerm = 0; }   // 0.51.5: el administrador elige quién da de alta gente de campo (sup. interno por omisión; también ing. de red, coordinación o despacho si se le ajusta)
   if (rol === 'SUPERVISOR') t.jump = 0;                          // 0.48.6: supervisor GTB sin jumpeos
-  if (rol === 'DESPACHO' || rol === 'GERENCIA') SIN_FOLIOS.forEach(k => { t[k] = 0; });   // 0.51.7: despacho y gerencia no entran a Folios
-  if (rol === 'GERENCIA') { const g = PLANTILLAS.GERENCIA; PERM_CLAVES.forEach(k => { t[k] = Math.min(t[k] || 0, g[k] || 0); }); t.infGer = 1; t.desc = 0; }   // 0.51.7: gerencia solo lectura: nunca más que su plantilla
-  if (['DESPACHO', 'INGRED'].indexOf(rol) < 0) t.cli = 0;       // 0.50.1: datos del cliente solo despacho, ing. de red y administrador
+  if (rol === 'DESPACHO') SIN_FOLIOS.forEach(k => { t[k] = 0; });   // 0.51.7: despacho no entra a Folios
+  if (rol === 'GERENCIA') t.infGer = 1;   // 0.52.0: gerencia sin candado de solo lectura; arranca con su plantilla y el administrador decide qué más (Puebla: el gerente de PE hace de coordinador)
+  if (['DESPACHO', 'INGRED', 'COORD', 'GERENCIA'].indexOf(rol) < 0) t.cli = 0;       // 0.50.1: datos del cliente solo despacho, ing. de red y administrador
   if (rol !== 'INGRED') t.usrDesp = 0;                           // 0.51.6: usuarios de despacho: solo ing. de red y administrador
   if (rol !== 'SUPINT') t.masCond = 0;                           // 0.51.1: condonados solo sup. interno y administrador
-  if (['SUPINT', 'DESPACHO', 'INGRED'].indexOf(rol) < 0) t.masPau = 0;   // 0.51.1: pausas: quien las registra, sup. interno y administrador
+  if (['SUPINT', 'DESPACHO', 'INGRED', 'COORD', 'GERENCIA'].indexOf(rol) < 0) t.masPau = 0;   // 0.51.1: pausas: quien las registra, sup. interno y administrador
   return t;
 }
 function plantillaRol_(rol, area) {
@@ -303,8 +303,8 @@ function doPost(e) {
     if (req.accion === 'login') return json_(login_(req));
     const user = sesion_(req);
     user.permisos = permisos_(user);
-    if (user.rol === 'GERENCIA' && ACCIONES_GERENCIA.indexOf(String(req.accion)) < 0) throw new Error('Gerencia es solo de consulta.');   // 0.51.7
-    if (sinFolios_(user) && ACCIONES_FOLIOS.indexOf(String(req.accion)) >= 0) throw new Error('Tu perfil no entra a Folios.');      // 0.51.7: despacho y gerencia
+    if (user.rol === 'GERENCIA' && !Object.keys(leerAjustes_(user)).length && ACCIONES_GERENCIA.indexOf(String(req.accion)) < 0) throw new Error('Gerencia es solo de consulta.');   // 0.51.7; 0.52.0: solo mientras el administrador no le ajuste permisos
+    if (sinFolios_(user) && ACCIONES_FOLIOS.indexOf(String(req.accion)) >= 0) throw new Error('Tu perfil no entra a Folios.');      // 0.51.7: despacho
     if (user.renovar) TOKEN_NUEVO_ = emitirToken_(user, String(req.disp), false);
     if (req.accion === 'config') return json_({ ok: true, config: leerConfig_(user), servidor: VERSION_SERVIDOR });   // 0.51.10: la app avisa si el Code.gs publicado está atrasado
     if (req.accion === 'registrar') return json_(registrarEvento_(user, req));
@@ -349,6 +349,7 @@ function doPost(e) {
     if (req.accion === 'guardarSalidas1n') return json_(guardarSalidas_(user, req));
     if (req.accion === 'dfo') return json_(listarDfo_(user, String(req.qrVer || '')));
     if (req.accion === 'guardarDfo') return json_(guardarDfo_(user, req));
+    if (req.accion === 'notaDfo') return json_(notaDfo_(user, req));       // 0.52.0
     if (req.accion === 'importarDfo') return json_(importarDfo_(user, req));
     if (req.accion === 'importarQr') return json_(importarQr_(user, req));
     if (req.accion === 'cuentasQrSubir') { exige_(user, 'ubi', 2, 'Tu usuario no carga el archivo de cuentas.'); return json_(cuentasQrSubir_(user, req)); }   // 0.51.14
@@ -702,7 +703,7 @@ function guardarUsuario_(admin, u) {
   const puedeRoles = rolesQueAdministra_(admin);
   if (!esAdm) { if (!puedeRoles.length) throw new Error('Solo el administrador puede hacer esto.');
     if (puedeRoles.indexOf(String(u.rol || '').toUpperCase()) < 0) throw new Error(puedeRoles.indexOf('TECNICO') >= 0
-      ? 'Solo puedes dar de alta técnicos, auxiliares, supervisores GTB y externos' + (puedeRoles.indexOf('DESPACHO') >= 0 ? ' y despacho.' : '.') : 'Solo puedes dar de alta usuarios de despacho.'); }
+      ? 'Solo puedes dar de alta técnicos, auxiliares, supervisores ' + provDiario_() + ' y externos' + (puedeRoles.indexOf('DESPACHO') >= 0 ? ' y despacho.' : '.') : 'Solo puedes dar de alta usuarios de despacho.'); }
   const lock = candado_();
   try {
     const hoja = hoja_('USUARIOS');
@@ -1527,8 +1528,18 @@ function guardarIdr_(user, i, foto) {
 }
 // Reemplaza una lista de la hoja LISTAS (ej. INC_PREV: incidencias de preventivo) desde la app
 /* ---------- Catálogos: el administrador y el ingeniero de red los editan desde la app ---------- */
-const LISTAS_EDITABLES = ['FALLA', 'CAUSA', 'TIPO_MANT', 'PROVEEDOR', 'SUPERVISOR', 'POTENCIA', 'INC_PREV', 'IDR_TIPOS', 'INC_PROY', 'META_MDR', 'TOPE_MAT', 'COND_CAUSAS', 'COND_PCT', 'UBI_UMBRAL'];   // 0.51.14: causas condonables, % máximo y alarmas para masiva
+const LISTAS_EDITABLES = ['FALLA', 'CAUSA', 'TIPO_MANT', 'PROVEEDOR', 'SUPERVISOR', 'POTENCIA', 'INC_PREV', 'IDR_TIPOS', 'INC_PROY', 'META_MDR', 'TOPE_MAT', 'COND_CAUSAS', 'COND_PCT', 'UBI_UMBRAL',   // 0.51.14: causas condonables, % máximo y alarmas para masiva
+  'PRIO_IDR', 'DET_TIPOS', 'DET_HECHO', 'DET_HECHO_TG', 'PROV_DIARIO', 'PROV_CUADRILLA', 'MAS_PLANT'];   // 0.52.0: horas de prioridad IDR, listas de detenciones, proveedores y plantillas de masivas
+const LISTAS_SIN_MAY_ = ['POTENCIA', 'PRIO_IDR', 'MAS_PLANT'];      // 0.52.0: se guardan tal cual (nombres con acentos y JSON)
+const LISTAS_VACIAS_OK_ = ['PROV_CUADRILLA', 'MAS_PLANT'];          // 0.52.0: pueden quedar vacías
 const puedeCatalogo_ = u => puede_(u, 'cat', 1);
+// 0.52.0: proveedor de operación diaria (Catálogos > Proveedores); sin marcar = el primero de la lista, como antes; sin lista = GTB
+function provDiario_() {
+  const h = SpreadsheetApp.getActive().getSheetByName('LISTAS'), l = {}; if (!h) return 'GTB';
+  h.getDataRange().getValues().slice(1).forEach(r => { if (r[0] === 'PROVEEDOR' || r[0] === 'PROV_DIARIO') (l[r[0]] = l[r[0]] || []).push(String(r[1]).trim()); });
+  const act = l.PROVEEDOR || [], d = (l.PROV_DIARIO || [])[0];
+  return d && (!act.length || act.indexOf(d) >= 0) ? d : (act[0] || 'GTB');
+}
 function exigeCatalogo_(u) { if (!puedeCatalogo_(u)) throw new Error('Solo el administrador o el ingeniero de red editan catálogos.'); }
 function causasGtb_() {                    // CAUSA_GTB en LISTAS: "CAUSA|NOMBRE EN EL CATÁLOGO DE GTB"
   const out = {}; const h = SpreadsheetApp.getActive().getSheetByName('LISTAS'); if (!h) return out;
@@ -1539,8 +1550,8 @@ function guardarListas_(user, cambios) {
   exigeCatalogo_(user);
   const claves = Object.keys(cambios);
   claves.forEach(k => { const base = k === 'CAUSA_GTB' ? 'CAUSA' : k === 'INC_PREV_GTB' ? 'INC_PREV' : k.replace(/_INACTIVO$/, ''); if (LISTAS_EDITABLES.indexOf(base) < 0) throw new Error('La lista ' + k + ' no se edita desde la app.'); });
-  const limpia = (k, xs) => [...new Set((xs || []).map(x => String(x).replace(/\s+/g, ' ').trim()).map(x => k.indexOf('POTENCIA') === 0 ? x : x.toUpperCase()).filter(String))].slice(0, 400);
-  claves.forEach(k => { if (LISTAS_EDITABLES.indexOf(k) >= 0 && !limpia(k, cambios[k]).length) throw new Error('La lista ' + k + ' no puede quedar vacía.'); });
+  const limpia = (k, xs) => [...new Set((xs || []).map(x => String(x).replace(/\s+/g, ' ').trim()).map(x => LISTAS_SIN_MAY_.indexOf(k.replace(/_INACTIVO$/, '')) >= 0 ? x : x.toUpperCase()).filter(String))].slice(0, 400);
+  claves.forEach(k => { if (LISTAS_EDITABLES.indexOf(k) >= 0 && LISTAS_VACIAS_OK_.indexOf(k) < 0 && !limpia(k, cambios[k]).length) throw new Error('La lista ' + k + ' no puede quedar vacía.'); });
   const lock = candado_();
   try {
     const l = hoja_('LISTAS'), v = l.getDataRange().getValues();
@@ -1557,10 +1568,10 @@ function guardarListas_(user, cambios) {
    Cambia el nombre en la lista (activas y desactivadas), en sus nombres GTB y condonadas, y en los registros que ya lo tienen:
    folios (Hoja 1), masivas, OTs de preventivo e incidencias de proyectos, según la lista. Con probar:true solo cuenta. */
 const RENOMBRA_ = {
-  CAUSA: { hoja1: ['CAUSA DE DAÑO'], masivas: ['causa'], gtb: 'CAUSA_GTB', otras: ['COND_CAUSAS'] },
+  CAUSA: { hoja1: ['CAUSA DE DAÑO'], masivas: ['causa'], gtb: ['CAUSA_GTB', 'MAS_PLANT'], otras: ['COND_CAUSAS'] },   // 0.52.0: + plantillas de masivas
   FALLA: { hoja1: ['FALLA REPORTADA'] },
   TIPO_MANT: { hoja1: ['TIPO DE MANTENIMIENTO'] },
-  PROVEEDOR: { hoja1: ['PROVEEDOR'], masivas: ['proveedor'], proy: true },
+  PROVEEDOR: { hoja1: ['PROVEEDOR'], masivas: ['proveedor'], proy: true, gtb: 'PROV_CUADRILLA', otras: ['PROV_DIARIO'] },   // 0.52.0: también su cuadrilla y el de operación diaria
   SUPERVISOR: { hoja1: ['SUPERVISOR DISTRITO'] },
   POTENCIA: {},
   INC_PREV: { prev: true, gtb: 'INC_PREV_GTB' },
@@ -1581,7 +1592,7 @@ function renombrarLista_(user, req) {
     let vistos = {};
     const nuevas = lv.slice(1).map(r => { const k = String(r[0]); let v = r[1];
       if (claves.indexOf(k) >= 0 && igual(v)) { v = despues; cuenta.lista++; }
-      else if (R.gtb && k === R.gtb) { const i = String(v).indexOf('|'); if (i > 0 && igual(String(v).slice(0, i))) { v = despues + String(v).slice(i); cuenta.lista++; } }
+      else if (R.gtb && [].concat(R.gtb).indexOf(k) >= 0) { const i = String(v).indexOf('|'); if (i > 0 && igual(String(v).slice(0, i))) { v = despues + String(v).slice(i); cuenta.lista++; } }
       if (claves.indexOf(k) < 0) return [r[0], v];
       const id = k + '\u0001' + may(v); if (vistos[id]) return null; vistos[id] = 1; return [r[0], v]; }).filter(Boolean);
     if (!probar && cuenta.lista) { l.getRange(2, 1, Math.max(lv.length - 1, 1), 2).clearContent(); if (nuevas.length) l.getRange(2, 1, nuevas.length, 2).setValues(seguro_(nuevas)); }
@@ -2090,11 +2101,12 @@ function reporteSemanal_(anio, semana, conArchivo) {
     filas.push([fecha, num(r[iOT]), num(r[iFol]), distritoReporte_(), String(r[iCl] || '').trim(), String(r[iProv] || ''), tipo, gtb[causa] || FALLA_REPORTE[causa] || causa]
       .concat(iMat.map(i => (i < 0 ? '' : num(r[i]) || ''))));
   });
+  const provD = provDiario_();
   leerPrev_().forEach(o => {                                   // OTs de mantenimiento preventivo
     const fecha = o.fin ? new Date(o.fin) : null;
     if (!fecha || isNaN(fecha) || fecha < ini || fecha >= fin) return;
     const m = o.mat || {};
-    filas.push([fecha, Number(o.ot) || String(o.ot || ''), '', distritoReporte_(), String(o.cluster || '').trim(), String(o.proveedor || 'GTB'), 'MANTENIMIENTO PREVENTIVO',
+    filas.push([fecha, Number(o.ot) || String(o.ot || ''), '', distritoReporte_(), String(o.cluster || '').trim(), String(o.proveedor || provD), 'MANTENIMIENTO PREVENTIVO',
       sinAcentos_(o.incidencia)].concat(MATERIAL_REPORTE.map(([, h]) => Number(m[invClave_(h)]) || '')));
   });
   filas.sort((a, b) => a[0] - b[0]);
@@ -2361,7 +2373,7 @@ function json_(o) {
  *  · Bitácora en la hoja SEGURIDAD, avisos por Telegram y resumen diario.
  *  · Todo lo que se escribe en las hojas pasa por celda_() para que nadie pueda meter fórmulas.
  * ===================================================================================== */
-const VERSION_SERVIDOR = '0.51.16';   // 0.51.10: versión de este Code.gs (súbela en cada entrega que cambie Code.gs)
+const VERSION_SERVIDOR = '0.52.0';   // 0.51.10: versión de este Code.gs (súbela en cada entrega que cambie Code.gs)
 const VERSION_MINIMA = '0.51.7';   // 0.51.7: gerencia y despacho sin folios; 0.51.5: los teléfonos con versiones anteriores tienen que actualizar antes de enviar                // la app más vieja que se acepta
 const ROLES_2PASOS = ['ADMIN', 'INGRED', 'COORD', 'DESPACHO', 'SUPINT', 'GERENCIA'];   // 0.51.5: también el supervisor interno (PIN de 6 y autenticador)
 const ROLES_OFICINA_SES = ['ADMIN', 'INGRED', 'COORD', 'DESPACHO', 'GERENCIA'];          // sesión corta (7 días) y aviso de entrada nocturna
@@ -2773,6 +2785,7 @@ function limpiaDfo_(f, ahora) {
     olt: oltN_(f.olt), fsp: String(f.fsp || '').replace(/\s+/g, ''), estado: ['ACTIVO', 'RESERVA'].indexOf(f.estado) >= 0 ? f.estado : 'DISPONIBLE', trazo: t(f.trazo, 30), tx: !!f.tx,
     aviso: ['REVISAR', 'DANADO'].indexOf(f.aviso) >= 0 ? f.aviso : '', motivo: t(f.motivo, 120), nota: t(f.nota, 200), va: t(f.va, 120), cluster: t(f.cluster), cms: t(f.cms, 30), origen: t(f.origen, 80),
     hist: (Array.isArray(f.hist) ? f.hist : []).slice(-30), actualizado: String(f.actualizado || ahora) };
+  if (f.np && typeof f.np === 'object' && String(f.np.t || '').trim()) o.np = { t: t(f.np.t, 300), q: t(f.np.q, 60), f: t(f.np.f, 30) };   // 0.52.0: nota de la posición
   if (!o.sitio || !o.hoja || !o.pos) throw new Error('Hilo sin sitio, troncal o posición.');
   if (o.fsp && !fspOk_(o.fsp)) throw new Error('F/S/P no válido en ' + o.hoja + ' pos ' + o.pos + '.');
   if (o.estado === 'RESERVA' && !o.fsp) o.estado = 'DISPONIBLE';      // 0.49.2: la reserva siempre está jumpeada a un puerto
@@ -2799,6 +2812,7 @@ function guardarDfo_(user, req) {
   try {
     const ahora = new Date().toISOString(), out = { ok: true, filas: [], puertos: [], rechazos: [] }, hd = hojaDfo_(), hp = hojaPto_();
     filas.forEach(f => { try { const o = limpiaDfo_(f, ahora); if (o.id !== f.id) throw new Error('ID de hilo no coincide.');
+      const np = npDfo_(hd, o.id); if (np) o.np = np; else delete o.np;      // 0.52.0: la nota solo la cambia notaDfo (un teléfono atrasado no la borra)
       if (guardarFilaJson_(hd, o, filaDfo_(o), ENC_DFO.indexOf('ACTUALIZADO'))) out.filas.push(o.id); else out.filas.push(o.id); } catch (e) { out.rechazos.push({ id: f && f.id, error: e.message }); } });
     puertos.forEach(p => { try {
       const o = { id: String(p.id || ''), olt: oltN_(p.olt), fsp: String(p.fsp || '').replace(/\s+/g, ''), corte: !!p.corte, nota: String(p.nota || '').slice(0, 200), n1: [8, 16].includes(Number(p.n1)) ? Number(p.n1) : 0, err: !!p.err, sinQr: !!p.sinQr, hist: (Array.isArray(p.hist) ? p.hist : []).slice(-30), actualizado: String(p.actualizado || ahora) };
@@ -2816,6 +2830,29 @@ function guardarDfo_(user, req) {
     return out;
   } finally { lock.releaseLock(); }
 }
+function npDfo_(h, id) {                     // nota guardada de un hilo (o null)
+  const n = h.getLastRow(); if (n < 2) return null;
+  const hit = h.getRange(2, 1, n - 1, 1).createTextFinder(id).matchEntireCell(true).findNext(); if (!hit) return null;
+  try { const o = JSON.parse(h.getRange(hit.getRow(), ENC_DFO.length).getValue()); return o && o.np && o.np.t ? o.np : null; } catch (e) { return null; }
+}
+/* 0.52.0 · Nota de una posición de troncal: la escriben el administrador, el supervisor interno y el ing. de red (con Jumpeos). Guarda quién y cuándo. */
+const ROLES_NOTA_DFO = ['ADMIN', 'SUPINT', 'INGRED'];
+function notaDfo_(user, req) {
+  if (ROLES_NOTA_DFO.indexOf(user.rol) < 0 || !puede_(user, 'jump', 1)) throw new Error('Las notas de las troncales las escriben el administrador, el supervisor interno y el ingeniero de red.');
+  const id = String(req.id || ''), txt = String(req.texto || '').replace(/[ \t]+/g, ' ').trim().slice(0, 300);
+  if (!/^dfo-[\w-]{3,60}$/.test(id)) throw new Error('Hilo no válido.');
+  const lock = candado_();
+  try {
+    const h = hojaDfo_(), n = h.getLastRow(); if (n < 2) throw new Error('No hay DFO cargado.');
+    const hit = h.getRange(2, 1, n - 1, 1).createTextFinder(id).matchEntireCell(true).findNext(); if (!hit) throw new Error('No encontré ese hilo en el DFO.');
+    const f = JSON.parse(h.getRange(hit.getRow(), ENC_DFO.length).getValue()), ahora = new Date().toISOString();
+    if (txt) f.np = { t: txt, q: String(user.nombre || '').slice(0, 60), f: ahora }; else delete f.np;
+    f.hist = (Array.isArray(f.hist) ? f.hist : []).concat([{ f: ahora, q: user.nombre, t: txt ? 'Nota: ' + txt : 'Quitó la nota' }]).slice(-30);
+    f.actualizado = ahora;
+    h.getRange(hit.getRow(), 1, 1, ENC_DFO.length).setNumberFormat('@').setValues(seguro_([filaDfo_(f).map(x => x === undefined || x === null ? '' : String(x))]));
+    return { ok: true, fila: f };
+  } finally { lock.releaseLock(); }
+}
 function escribirDfoTodo_(lista) {            // reescribe la hoja completa (al cargar libros)
   const h = hojaDfo_(), n = h.getLastRow();
   if (n > 1) h.getRange(2, 1, n - 1, ENC_DFO.length).clearContent();
@@ -2829,7 +2866,10 @@ function importarDfo_(user, req) {
   try {
     const ahora = new Date().toISOString(), nuevas = [], vistos = {};
     filas.forEach(f => { const o = limpiaDfo_(Object.assign({}, f, { sitio: sitio }), ahora); if (!vistos[o.id]) { vistos[o.id] = 1; nuevas.push(o); } });
-    const resto = leerJson_(hojaDfo_(), ENC_DFO.length - 1).filter(f => f.sitio !== sitio);
+    const todas = leerJson_(hojaDfo_(), ENC_DFO.length - 1), npV = {};
+    todas.forEach(f => { if (f.sitio === sitio && f.np) npV[f.id] = f.np; });   // 0.52.0: las notas de las posiciones se quedan al volver a cargar el libro
+    nuevas.forEach(o => { if (npV[o.id]) o.np = npV[o.id]; });
+    const resto = todas.filter(f => f.sitio !== sitio);
     escribirDfoTodo_(resto.concat(nuevas));
     hoja_('LOG_CAMBIOS').appendRow(seguro_([new Date(), 'DFO', sitio, user.nombre, 'DFO CARGADO', '', '', nuevas.length + ' hilos']));
     return { ok: true, hilos: nuevas.length };

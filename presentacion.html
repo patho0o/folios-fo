@@ -285,7 +285,7 @@ table.tdoc tr.dn td:first-child{box-shadow:inset 3px 0 0 #ff9800}table.tdoc tr.d
 .kpi{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 6px;border-radius:14px;background:var(--sup);box-shadow:var(--sombra);cursor:pointer;border:1.5px solid transparent}
 .kpi.on{border-color:var(--azul)}.kpi{color:var(--txt);text-decoration:none}.kpi b{font-size:22px}.kpi span{font-size:12px;color:var(--gris)}
 .item.fr{border-left:4px solid var(--borde);padding-left:10px}.item.fr.f-ok{border-left-color:var(--ok)}.item.fr.f-pend{border-left-color:var(--warn)}.item.fr.f-err{border-left-color:var(--err)}
-.card.lista{border-left:4px solid var(--borde)}.card.lista.e-enviado{border-left-color:var(--ok)}.card.lista.e-pendiente{border-left-color:var(--warn)}.card.lista.e-error{border-left-color:var(--err)}
+.card.lista{border-left:4px solid var(--borde)}.card.lista.jcol{border-left:0;position:relative;padding-left:28px}.jbar{position:absolute;left:0;top:0;bottom:0;width:18px;border-radius:12px 0 0 12px;background:linear-gradient(var(--b) 50%,var(--h) 50%);box-shadow:inset 0 0 0 1px #000;cursor:pointer}[data-tema="oscuro"] .jbar{box-shadow:inset 0 0 0 1px #fff}.jbar.mini{position:static;display:inline-block;width:10px;height:24px;border-radius:3px;vertical-align:middle;margin-right:5px}.card.lista.e-enviado{border-left-color:var(--ok)}.card.lista.e-pendiente{border-left-color:var(--warn)}.card.lista.e-error{border-left-color:var(--err)}
 .matgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .matq{display:flex;flex-direction:column;gap:1px;padding:12px;border-radius:12px;background:var(--campo);border:1.5px solid var(--linea)}
 .matq b{font-size:22px}.matq span{font-size:13px}.matq small{font-size:11.5px;color:var(--gris);min-height:14px}
@@ -394,7 +394,7 @@ body.entrada.conlogo .logoEntrada{display:block;position:absolute;left:16px;top:
 .mcalM .mtip{position:absolute;z-index:4;background:var(--sup);color:var(--txt);border:1px solid var(--borde,#3a3b40);border-radius:10px;padding:7px 9px;font-size:12px;pointer-events:none;box-shadow:var(--sombra);max-width:240px;display:none}.panel.alto .mcalM{height:560px}
 /* 0.50.0: 257 px tapa la línea de 1 px entre mosaicos (zoom de Windows 125 %) */.dt2{display:grid;grid-template-columns:minmax(260px,330px) 1fr;gap:12px;align-items:start}@media(max-width:900px){.dt2{grid-template-columns:1fr}}
 .rfcG{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:8px}.rfcH{text-align:center;font-size:11px;color:var(--gris)}.rfcD{min-height:96px;border:1px solid var(--borde,#3335);border-radius:6px;padding:4px;font-size:12.5px;overflow:hidden;min-width:0;cursor:pointer}.rfcD.sel{background:color-mix(in srgb,var(--azul) 14%,transparent)}.rfcG.grande{gap:5px}.rfcD small{font-weight:700}.rfcD.vac{border:0}.rfcD.hoy{outline:2px solid var(--azul)}
-.rueda{display:flex;flex-direction:column;gap:18px;align-items:center;padding:14px 8px}.rfila{display:flex;align-items:center;gap:14px}.rcol{height:132px;width:84px;overflow-y:scroll;scroll-snap-type:y mandatory;scroll-padding-top:44px;scrollbar-width:none;position:relative;-webkit-mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent);background:linear-gradient(transparent 43px,var(--gris) 43px,var(--gris) 45px,transparent 45px,transparent 87px,var(--gris) 87px,var(--gris) 89px,transparent 89px)}.rcol::-webkit-scrollbar{display:none}.rpad{height:44px}.ritem{height:44px;line-height:44px;text-align:center;font-size:20px;color:var(--gris);scroll-snap-align:start;cursor:pointer;user-select:none}.ritem.on{color:inherit;font-size:24px;font-weight:600}.rsep{font-size:22px;color:var(--gris)}.modal.flot.ruedaM{height:auto;max-width:380px}.ruedaM .mbody{flex:none}.ruedaM .rbtns2{display:flex;flex-direction:column;width:100%;gap:6px}.ruedaM .rbtns{display:flex;width:100%;gap:6px}.ruedaM .rbtns .btn{flex:1;margin:0;min-width:0;white-space:nowrap}
+.rueda{display:flex;flex-direction:column;gap:18px;align-items:center;padding:14px 8px}.rfila{display:flex;align-items:center;gap:14px}.rcol{height:132px;width:84px;overflow-y:scroll;scroll-snap-type:y mandatory;scroll-padding-top:44px;scrollbar-width:none;position:relative;-webkit-mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent);background:linear-gradient(transparent 43px,var(--gris) 43px,var(--gris) 45px,transparent 45px,transparent 87px,var(--gris) 87px,var(--gris) 89px,transparent 89px)}.rcol::-webkit-scrollbar{display:none}.rpad{height:44px}.ritem,.rclon{height:44px;line-height:44px;text-align:center;font-size:20px;color:var(--gris);scroll-snap-align:start;cursor:pointer;user-select:none}.ritem.on,.rclon.on{color:inherit;font-size:24px;font-weight:600}.rsep{font-size:22px;color:var(--gris)}.modal.flot.ruedaM{height:auto;max-width:380px}.ruedaM .mbody{flex:none}.ruedaM .rbtns2{display:flex;flex-direction:column;width:100%;gap:6px}.ruedaM .rbtns{display:flex;width:100%;gap:6px}.ruedaM .rbtns .btn{flex:1;margin:0;min-width:0;white-space:nowrap}
 .rfcD a{display:block;margin-top:3px;padding:3px 5px;background:var(--fondo);border-radius:4px;cursor:pointer;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rfcD a span{display:block;color:var(--gris);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media(max-width:700px){.rfcD{min-height:60px;font-size:10.5px}.rfcD a span{display:none}}
 .mcalM img{position:absolute;width:257px;height:257px;filter:grayscale(.35) brightness(.8);pointer-events:none}.mcalM svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .mcalC{max-height:330px;overflow:auto}.panel.alto .mcalC{max-height:560px}
@@ -501,7 +501,7 @@ const localStorage = !PRESENTACION ? window.localStorage : (() => {
 })();
 const IDB_DEMO = PRESENTACION ? 'nodo-presentacion' : 'folios-fo-demo';
 const API_URL = '';            // URL de la implementación de Apps Script (termina en /exec). Vacío = modo demo.
-const APP_VERSION = '0.51.16';
+const APP_VERSION = '0.52.0';
 const HORAS_EDICION = 48;      // horas que un técnico puede corregir su folio
 /* 0.51.15: Datos del distrito. Lo propio de cada distrito (nombre, encabezado, centro del mapa, localidades de los Plus Code,
    siglas de la ingeniería por OLT, filtro del archivo de cuentas) lo guarda el administrador en Catálogos > Datos del distrito
@@ -857,13 +857,31 @@ function cargaAvance(titulo, v){
    Se usa en todos los campos de fecha, hora y fecha-hora al tocarlos. El valor y los eventos input/change son los mismos que con el selector del navegador. */
 const RUEDA_H = 44, MESES_C = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const RUEDA_SEL = 'input[type="date"],input[type="time"],input[type="datetime-local"]';
+/* 0.52.0 · Horas y minutos en círculo (59 → 0, 12 → 1 con cambio de a.m./p.m.): la columna lleva 5 vueltas y se recentra al detenerse.
+   Los originales (.ritem, data-i) van en la primera vuelta; las copias (.rclon) tienen el mismo data-i. */
+const RUEDA_VUELTAS = 5;
+const colRueda = (k, items, circ) => `<div class="rcol${circ ? ' rcirc' : ''}" data-col="${k}" data-n="${items.length}"><div class="rpad"></div>${(circ ? [...Array(RUEDA_VUELTAS).keys()] : [0]).map(v => items.map((x, j) =>
+  `<div class="${v ? 'rclon' : 'ritem'}" data-i="${j}" data-r="${v * items.length + j}">${x}</div>`).join('')).join('')}<div class="rpad"></div></div>`;
+function ruedaCtl(o, alGirar){            // alGirar(col, antes, despues): posiciones "virtuales" de una columna circular al detenerse
+  const c = k => o.querySelector(`[data-col="${k}"]`), N = e => +e.dataset.n, circ = e => e.classList.contains('rcirc'), crudo = e => Math.round(e.scrollTop / RUEDA_H);
+  const idx = k => { const e = c(k); if(!e) return 0; const r = crudo(e), n = N(e); return circ(e) ? ((r % n) + n) % n : Math.max(0, Math.min(n - 1, r)); };
+  const ir_ = (k, i) => { const e = c(k); if(!e) return; const r = circ(e) ? 2 * N(e) + i : i; e.scrollTop = r * RUEDA_H; e._prev = r; };
+  const marca = () => o.querySelectorAll('.rcol').forEach(e => { const i = idx(e.dataset.col); e.querySelectorAll('.ritem,.rclon').forEach(x => x.classList.toggle('on', +x.dataset.i === i)); });
+  o.querySelectorAll('.rcol').forEach(e => { e.addEventListener('scroll', () => { clearTimeout(e._t); e._t = setTimeout(() => {
+      const r = crudo(e), n = N(e);
+      if(circ(e)){ if(e._prev !== undefined && r !== e._prev && alGirar) alGirar(e.dataset.col, e._prev, r); e._prev = r;
+        if(r < n || r >= (RUEDA_VUELTAS - 1) * n){ const m = 2 * n + (((r % n) + n) % n); e.scrollTop = m * RUEDA_H; e._prev = m; } }   // cerca de la orilla: a la vuelta de en medio
+      marca(); }, 60); }, {passive: true});
+    e.addEventListener('click', ev => { const it = ev.target.closest('.ritem,.rclon'); if(it) e.scrollTo({top: +it.dataset.r * RUEDA_H, behavior: 'smooth'}); }); });
+  return {c, idx, ir_, marca};
+}
 function abrirRueda(el){
   const tipo = el.dataset.hora !== undefined ? 'time' : el.type, conF = tipo !== 'time', conH = tipo !== 'date', v = el.value || '', ahora = new Date();
   const m = v.match(/^(\d{4})-(\d\d)-(\d\d)/), t = (tipo === 'time' ? v : v.split('T')[1] || '').match(/^(\d\d):(\d\d)/);
   let Y = m ? +m[1] : ahora.getFullYear(), M = m ? +m[2] - 1 : ahora.getMonth(), D = m ? +m[3] : ahora.getDate(), H = t ? +t[1] : ahora.getHours(), Mi = t ? +t[2] : ahora.getMinutes();
   const anios = []; for(let a = Math.min(Y, ahora.getFullYear()) - 2; a <= Math.max(Y, ahora.getFullYear()) + 2; a++) anios.push(a);
   const dd = n => String(n).padStart(2, '0');
-  const col = (k, items, i) => `<div class="rcol" data-col="${k}"><div class="rpad"></div>${items.map((x, j) => `<div class="ritem" data-i="${j}">${x}</div>`).join('')}<div class="rpad"></div></div>`;
+  const col = (k, items) => colRueda(k, items, k === 'h' || k === 'mi');
   const dias = []; for(let i = 1; i <= 31; i++) dias.push(dd(i));
   const horas = []; for(let i = 1; i <= 12; i++) horas.push(String(i));
   const mins = []; for(let i = 0; i < 60; i++) mins.push(dd(i));
@@ -873,11 +891,11 @@ function abrirRueda(el){
       ${conH ? `<div class="rfila">${col('h', horas)}<div class="rsep">:</div>${col('mi', mins)}${col('ap', ['a.m.', 'p.m.'])}</div>` : ''}</div>`,
     '<div class="rbtns2"><div class="rbtns"><button type="button" class="btn ghost" id="rBor">Borrar</button>' + (conH ? '<button type="button" class="btn ghost" id="rAhora">Ahora</button>' : '') + '</div><div class="rbtns"><button type="button" class="btn ghost" id="rCan">Cancelar</button><button type="button" class="btn" id="rOk">Establecer</button></div></div>', true);
   o.classList.add('ruedaM');
-  const c = k => o.querySelector(`[data-col="${k}"]`), ir_ = (k, i) => { const e = c(k); if(e) e.scrollTop = i * RUEDA_H; }, idx = k => { const e = c(k); return e ? Math.max(0, Math.min(e.querySelectorAll('.ritem').length - 1, Math.round(e.scrollTop / RUEDA_H))) : 0; };
-  const marca = () => o.querySelectorAll('.rcol').forEach(e => { const i = idx(e.dataset.col); e.querySelectorAll('.ritem').forEach(x => x.classList.toggle('on', +x.dataset.i === i)); });
+  // al pasar de 11 a 12 (o de 12 a 11) cambia a.m./p.m., como en Android; un salto de una vuelta o más no cuenta
+  const {idx, ir_, marca} = ruedaCtl(o, (k, a, b) => { if(k !== 'h' || Math.abs(b - a) >= 12) return; let n = 0;
+    for(let x = Math.min(a, b) + 1; x <= Math.max(a, b); x++) if(((x % 12) + 12) % 12 === 11) n++;
+    if(n % 2) ir_('ap', idx('ap') ? 0 : 1); });
   requestAnimationFrame(() => { ir_('d', D - 1); ir_('m', M); ir_('a', anios.indexOf(Y)); ir_('h', (H % 12 || 12) - 1); ir_('mi', Mi); ir_('ap', H >= 12 ? 1 : 0); marca(); });
-  o.querySelectorAll('.rcol').forEach(e => { e.addEventListener('scroll', () => { clearTimeout(e._t); e._t = setTimeout(marca, 60); }, {passive: true});
-    e.addEventListener('click', ev => { const it = ev.target.closest('.ritem'); if(it) e.scrollTo({top: +it.dataset.i * RUEDA_H, behavior: 'smooth'}); }); });
   const poner = val => { el.value = val; el.dispatchEvent(new Event('input', {bubbles: true})); el.dispatchEvent(new Event('change', {bubbles: true})); };
   o.querySelector('#rCan').onclick = cerrar;
   const bA = o.querySelector('#rAhora'); if(bA) bA.onclick = () => { const d = new Date(); ir_('h', (d.getHours() % 12 || 12) - 1); ir_('mi', d.getMinutes()); ir_('ap', d.getHours() >= 12 ? 1 : 0);   // 0.51.10: "Ahora"
@@ -901,17 +919,14 @@ function ponerDur(el, min){ const tope = (+el.dataset.maxh || 12) * 60 + 59; min
   el.dataset.min = String(min); el.value = fmtDur(min); el.dispatchEvent(new Event('input', {bubbles: true})); el.dispatchEvent(new Event('change', {bubbles: true})); }
 function abrirRuedaDur(el){
   const maxh = +el.dataset.maxh || 12, t = Math.min(maxh * 60 + 59, +el.dataset.min || 0), dd = n => String(n).padStart(2, '0');
-  const col = (k, items) => `<div class="rcol" data-col="${k}"><div class="rpad"></div>${items.map((x, j) => `<div class="ritem" data-i="${j}">${x}</div>`).join('')}<div class="rpad"></div></div>`;
+  const col = (k, items) => colRueda(k, items, true);   // 0.52.0: en círculo
   const horas = []; for(let i = 0; i <= maxh; i++) horas.push(i + ' h');
   const mins = []; for(let i = 0; i < 60; i++) mins.push(dd(i) + ' min');
   const {o, cerrar} = ventana(el.getAttribute('aria-label') || 'Duración', `<div class="mbody rueda"><div class="rfila">${col('h', horas)}${col('mi', mins)}</div></div>`,
     '<div class="rbtns2"><div class="rbtns"><button type="button" class="btn ghost" id="rBor">Borrar</button></div><div class="rbtns"><button type="button" class="btn ghost" id="rCan">Cancelar</button><button type="button" class="btn" id="rOk">Establecer</button></div></div>', true);
   o.classList.add('ruedaM', 'ruedaDur');
-  const c = k => o.querySelector(`[data-col="${k}"]`), ir_ = (k, i) => { c(k).scrollTop = i * RUEDA_H; }, idx = k => { const e = c(k); return Math.max(0, Math.min(e.querySelectorAll('.ritem').length - 1, Math.round(e.scrollTop / RUEDA_H))); };
-  const marca = () => o.querySelectorAll('.rcol').forEach(e => { const i = idx(e.dataset.col); e.querySelectorAll('.ritem').forEach(x => x.classList.toggle('on', +x.dataset.i === i)); });
+  const {idx, ir_, marca} = ruedaCtl(o);
   requestAnimationFrame(() => { ir_('h', Math.floor(t / 60)); ir_('mi', t % 60); marca(); });
-  o.querySelectorAll('.rcol').forEach(e => { e.addEventListener('scroll', () => { clearTimeout(e._t); e._t = setTimeout(marca, 60); }, {passive: true});
-    e.addEventListener('click', ev => { const it = ev.target.closest('.ritem'); if(it) e.scrollTo({top: +it.dataset.i * RUEDA_H, behavior: 'smooth'}); }); });
   o.querySelector('#rCan').onclick = cerrar;
   o.querySelector('#rBor').onclick = () => { cerrar(); ponerDur(el, 0); };
   o.querySelector('#rOk').onclick = () => { const v = idx('h') * 60 + idx('mi'); cerrar(); ponerDur(el, v); };
@@ -1005,19 +1020,19 @@ const PLANTILLA_PREV = { prevCap: 1, idrVer: 1, idrCap: 2, inv: 1 };   // 0.47.3
 const ROLES_AREA = ['TECNICO', 'AUXILIAR', 'SUPERVISOR'];
 const SOLO_ADMIN = { usr: 1, seg: 0, avisos: 0, masAdm: 0, infGer: 0, folBor: 0 };   // 0.50.1: solo el administrador borra folios (los demás solicitan)   // 0.50.0: informe del gerente solo administrador    // máximo para quien no es administrador
 const SIN_FOLIOS = ['folVer', 'folCap', 'folCor', 'folBor', 'folXls'];   // 0.51.7
-const sinFolios_ = u => !!u && (u.rol === 'DESPACHO' || u.rol === 'GERENCIA');
+const sinFolios_ = u => !!u && u.rol === 'DESPACHO';   // 0.52.0: gerencia ya puede entrar a Folios si el administrador se lo ajusta
 function topesRol_(rol) {
   if (rol === 'ADMIN' || rol === 'DEMO') return PERM_MAX;
   if (rol === 'EXTERNO') return { docCap: 1, desc: 2 };         // póliza: solo documenta 2N
   const t = Object.assign({}, PERM_MAX, SOLO_ADMIN);
-  if (['SUPINT', 'INGRED', 'COORD', 'DESPACHO'].indexOf(rol) < 0) { t.usr = 0; t.usrPerm = 0; }   // 0.51.5: el administrador elige quién da de alta gente de campo (sup. interno por omisión; también ing. de red, coordinación o despacho si se le ajusta)
+  if (['SUPINT', 'INGRED', 'COORD', 'DESPACHO', 'GERENCIA'].indexOf(rol) < 0) { t.usr = 0; t.usrPerm = 0; }   // 0.51.5: el administrador elige quién da de alta gente de campo (sup. interno por omisión; también ing. de red, coordinación o despacho si se le ajusta)
   if (rol === 'SUPERVISOR') t.jump = 0;                          // 0.48.6: supervisor GTB sin jumpeos
-  if (rol === 'DESPACHO' || rol === 'GERENCIA') SIN_FOLIOS.forEach(k => { t[k] = 0; });   // 0.51.7: despacho y gerencia no entran a Folios
-  if (rol === 'GERENCIA') { const g = PLANTILLAS.GERENCIA; PERM_CLAVES.forEach(k => { t[k] = Math.min(t[k] || 0, g[k] || 0); }); t.infGer = 1; t.desc = 0; }   // 0.51.7: gerencia solo lectura: nunca más que su plantilla
-  if (['DESPACHO', 'INGRED'].indexOf(rol) < 0) t.cli = 0;       // 0.50.1: datos del cliente solo despacho, ing. de red y administrador
+  if (rol === 'DESPACHO') SIN_FOLIOS.forEach(k => { t[k] = 0; });   // 0.51.7: despacho no entra a Folios
+  if (rol === 'GERENCIA') t.infGer = 1;   // 0.52.0: gerencia sin candado de solo lectura; arranca con su plantilla y el administrador decide qué más (Puebla: el gerente de PE hace de coordinador)
+  if (['DESPACHO', 'INGRED', 'COORD', 'GERENCIA'].indexOf(rol) < 0) t.cli = 0;       // 0.50.1: datos del cliente solo despacho, ing. de red y administrador
   if (rol !== 'INGRED') t.usrDesp = 0;                           // 0.51.6: usuarios de despacho: solo ing. de red y administrador
   if (rol !== 'SUPINT') t.masCond = 0;                           // 0.51.1: condonados solo sup. interno y administrador
-  if (['SUPINT', 'DESPACHO', 'INGRED'].indexOf(rol) < 0) t.masPau = 0;   // 0.51.1: pausas: quien las registra, sup. interno y administrador
+  if (['SUPINT', 'DESPACHO', 'INGRED', 'COORD', 'GERENCIA'].indexOf(rol) < 0) t.masPau = 0;   // 0.51.1: pausas: quien las registra, sup. interno y administrador
   return t;
 }
 function plantillaRol_(rol, area) {
@@ -1231,7 +1246,7 @@ function sesionCerrada(msg){
 }
 /* 0.51.10: aviso "Servidor desactualizado". Si el Code.gs publicado es más viejo que lo que esta app necesita, secciones enteras
    (ej. Detenciones) no aparecen porque el servidor no conoce sus permisos. Al administrador se le dice qué hacer; a los demás, que le avisen. */
-const SERVIDOR_REQUERIDO = '0.51.16';
+const SERVIDOR_REQUERIDO = '0.52.0';
 const verMenorApp = (a, b) => { const x = String(a || '0').split('.').map(Number), y = String(b).split('.').map(Number); for(let i = 0; i < 3; i++){ if((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) < (y[i] || 0); } return false; };
 function revisarServidor(j){
   if(!USER || USER.simulado) return;
@@ -1927,7 +1942,7 @@ function pantallaInicio(){
      <div class="row"><button class="btn ghost" id="bDesc">Descartar</button><button class="btn" onclick="ir('#nuevo')">Continuar</button></div></div>` : '';
   const folios = mi('#folios', '📄', verFolios() ? 'Folios de todos' : USER.cuadrilla ? 'Folios de mi cuadrilla' : 'Mis folios', 'Últimos 30 días');
   const docs = mi('#docs', '📍', 'Documentación', '2N, 1N y cierres de derivación', num(nd));
-  const repT = mi('#informes', '📈', 'Reportes', !verInformes() && !P('semanal') && P('infGer') ? 'Informe del gerente' : verInformes() ? (P('semanal') ? 'Material por semana, avance, reporte GTB e IDR' : 'Avance, reporte GTB e IDR') : 'Material por semana (formato GTB)');
+  const repT = mi('#informes', '📈', 'Reportes', !verInformes() && !P('semanal') && P('infGer') ? 'Informe del gerente' : verInformes() ? (P('semanal') ? 'Material por semana, avance, reporte ' + provNom() + ' e IDR' : 'Avance, reporte ' + provNom() + ' e IDR') : 'Material por semana (formato ' + provNom() + ')');
   const tgT = () => (revisarTGInicio(), mi('#tengiga', '⚡', 'TENGIGA', (d => `${d} GBIC disponible(s)` + (n => n ? ` · <span style="color:var(--warn)">${n} sin portal</span>` : '')(TG.cambios.filter(c => c.estado === 'COLOCADO').length))(tgDisponibles().length),
     num(TG.cambios.filter(c => c.estado === 'SOLICITADO').length)));
   const nAl = verInv() ? alertasInv().length : 0, nConf = USER.cuadrilla ? porConfirmar(USER.cuadrilla).length : 0;
@@ -2004,7 +2019,7 @@ function accesosExtra(cuerpo, mi){
    [puedeDoc(), '#docs', '📍', 'Documentación', '2N, 1N y cierres de derivación'], [verFolios(), '#folios', '📄', 'Folios de todos', 'Últimos 30 días'],
    [P('folCap') && !esPrev(), '#nuevo', '＋', 'Nuevo folio', 'Capturar un folio'], [P('inv') && (verInv() || USER.cuadrilla), '#inventario', '📦', 'Inventario', 'Stock de almacén y cuadrillas'],
    [prevVisible(), '#prev', '🛠️', 'Preventivo', 'Recorrido y OTs'],
-   [idrVisible(), '#idr', '📣', 'IDR · Inspector de red', 'Anomalías de la red'], [verReportes(), '#informes', '📈', 'Reportes', 'Material, avance, reporte GTB e IDR'],
+   [idrVisible(), '#idr', '📣', 'IDR · Inspector de red', 'Anomalías de la red'], [verReportes(), '#informes', '📈', 'Reportes', 'Material, avance, reporte ' + provNom() + ' e IDR'],
    [P('lev'), '#lev', '📐', 'Levantamientos', 'Postes, registros y conexiones'], [verUsuarios(), '#usuarios', '👥', 'Usuarios', 'Altas, cambios y permisos'],
    [puedeCatalogos(), '#catalogos', '🗂️', 'Catálogos', 'Clusters, OLT, coberturas y listas'], [P('jump'), '#jumpeos', '🔌', 'Jumpeos en OLT', 'F/S/P, troncal y posición en DFO'],
    [P('tg'), '#tengiga', '⚡', 'TENGIGA', 'Cambio de GBIC clase D'], [P('avisos'), '#reportes', '💬', 'Avisos de la app', 'Problemas que avisan desde la app']].forEach(([si, h, e, n, d]) => { if(si && !ya(h)) t.push(mi(h, e, n, d)); });
@@ -2116,8 +2131,33 @@ const masivaDeFolio = (folio, abiertas) => MASIVAS.find(x => (!abiertas || x.est
 // "45 min", "1 hr 30 min", "1.5 hrs" → [horas, minutos] (minutos de 5 en 5)
 function leerEtr(t){
   t = String(t || ''); const h = t.match(/([\d.]+)\s*h/i), mi = t.match(/(\d+)\s*min/i);
-  let tot = Math.round((h ? parseFloat(h[1]) * 60 : 0) + (mi ? +mi[1] : 0)); if(t && !tot) tot = 1;      // 0.51.13: minutos de 1 en 1 (antes de 5 en 5)
+  let tot = Math.round((h ? parseFloat(h[1]) * 60 : 0) + (mi ? +mi[1] : 0)); if(t && !tot && !/^\s*0\s*min/i.test(t)) tot = 1;      // 0.52.0: "0 min" es 0 (plantillas)      // 0.51.13: minutos de 1 en 1 (antes de 5 en 5)
   return [Math.min(12, Math.floor(tot / 60)), tot % 60];
+}
+// 0.52.0: plantilla de masiva por causa de daño (Catálogos → Plantillas de masivas). MAS_PLANT: "CAUSA|{json}"; {"off":1} quita una de fábrica.
+//   {accion, etr (minutos), calibre, ocultar: ['punto','coordPunto','mat','qr']}; solo llena lo que está vacío y todo se puede cambiar a mano.
+const MAS_PLANT_BASE = {'ACOMETIDA ROTA': {accion: 'SOLAMENTE SE MANDA PI PARA SU REVISIÓN', etr: 0, calibre: '1H', ocultar: ['punto', 'coordPunto', 'mat']}};
+const PLANT_CAMPOS = [['punto', 'Punto de medición'], ['coordPunto', 'Coordenadas del punto de medición'], ['mat', 'Materiales'], ['qr', 'Número QR']];
+function masPlantillas(){
+  const r = {}; Object.entries(MAS_PLANT_BASE).forEach(([k, v]) => { r[canonCausa(k)] = {causa: k, ...v, ocultar: [...v.ocultar]}; });
+  ((CFG.listas || {}).MAS_PLANT || []).forEach(x => { const i = String(x).indexOf('|'); if(i < 1) return; const c = String(x).slice(0, i).trim();
+    try{ const j = JSON.parse(String(x).slice(i + 1)); if(!j || typeof j !== 'object') return;
+      if(j.off){ delete r[canonCausa(c)]; return; }
+      const e = parseInt(j.etr);
+      r[canonCausa(c)] = {causa: c, accion: String(j.accion || '').slice(0, 200), etr: e >= 0 ? Math.min(e, 12 * 60 + 59) : null, calibre: CALIBRES.includes(j.calibre) ? j.calibre : '',
+        ocultar: (Array.isArray(j.ocultar) ? j.ocultar : []).filter(k => PLANT_CAMPOS.some(([p]) => p === k))}; }catch(e){} });
+  return r;
+}
+const plantDe = causa => causa ? masPlantillas()[canonCausa(causa)] || null : null;
+const etrTxt = tot => [Math.floor(tot / 60) ? `${Math.floor(tot / 60)} hr${Math.floor(tot / 60) > 1 ? 's' : ''}` : '', tot % 60 ? `${tot % 60} min` : ''].filter(Boolean).join(' ') || '0 min';
+// lo que la plantilla oculta (si el usuario no pidió ver todo)
+const ocultosM = m => { const p = !m.plantVer && plantDe(m.causa); return p ? p.ocultar : []; };
+function aplicarPlant(m){      // llena lo vacío; devuelve lo que llenó
+  const p = plantDe(m.causa), hecho = []; if(!p) return hecho;
+  if(p.accion && !String(m.accion || '').trim()){ m.accion = p.accion; hecho.push('acción'); }
+  if(p.etr != null && !String(m.etr || '').trim()){ m.etr = etrTxt(p.etr); hecho.push('ETR'); }
+  if(p.calibre && !m.calibre){ m.calibre = p.calibre; hecho.push('capacidad'); }
+  return hecho;
 }
 // 0.49.3: masiva con más de un daño (casos raros). m.danos = [{folio, causa, accion, etr, calibre, coord, qr, mat, mat3, nFotos}]; el daño 1 es el de la masiva.
 const FOTOS_DANO = {};      // evidencias en memoria para compartirlas con el texto (no se suben)
@@ -2209,7 +2249,7 @@ function activarMat(m, cambio){
 // La masiva vista como folio, para reutilizar los textos de los 3 mensajes
 function masivaComoFolio(m){
   const t2 = textoMat(m.mat2) || m.materiales || '', t3 = textoMat(m.mat3 || m.mat2) || m.materialUsado || t2;
-  return {'FOLIO/OS': m.folio, 'PUNTO DE MEDICION': m.punto, 'COORD PUNTO DE MEDICION': m.coordPunto, 'PROVEEDOR': m.proveedor || 'GTB',
+  return {'FOLIO/OS': m.folio, 'PUNTO DE MEDICION': m.punto, 'COORD PUNTO DE MEDICION': m.coordPunto, 'PROVEEDOR': m.proveedor || provDeTecnicos(m.tecnicos),
     'TECNICO QUE ATIENDE': (m.tecnicos||[]).join(' , '), 'CAUSA DE DAÑO': m.causa, 'ACCION CORRECTIVA': m.accion, 'ETR': m.etr, 'CALIBRE FO': m.calibre,
     'COORDENADAS': m.coordDanio || m.coordPunto, 'MATERIALES A UTILIZAR': t2, 'MAS DE UN CIERRE': m.varios ? 'SI' : '', 'QR SEGUNDO NIVEL': m.qr,
     'CIUDAD': m.ciudad, 'ESTADO': m.edo || ((CFG.clusters || {})[m.cluster] || {}).estado || '', 'CLUSTER': m.cluster, 'CLUSTER EXACTO': m.clusterExacto || '', 'OLT': m.olt, 'CLIENTES AFECTADOS': m.clientesTP, 'CLIENTES ENLACE': m.clientesEnlace,
@@ -2671,7 +2711,7 @@ function leerCierre(txt){
     asignacion: asig, llegada, medicion: fechaDeTexto(g(/^HR_DE_LA_1ER_MEDICION/), llegada || asig), causa: g(/^CAUSA_DEL_DANO/), ubicacion: g(/^UBICACION_DEL_DANO/),
     coordDanio: g(/^COORDENADAS$/), descripcion: g(/^DESCRIP/), potIni: g(/^POTENCIA_INICIAL/), potFin: g(/^POTENCIA_FINAL/), accion: g(/^TRABAJOS_REALIZADOS/),
     calibre: g(/^CALIBRE/), horaFinal: fin, qr: g(/^QR_DE_SEGUNDO/), tecnicos: tec ? tec.split(/\s*(?:,|\/|\sY\s)\s*/i).filter(Boolean) : [],
-    proveedor: g(/^PROVEDOR|^PROVEEDOR/) || 'GTB', tipo: g(/^TIPO_DE_MANTENIMIENTO/) || 'CORRECTIVO', materialUsado: g(/^MATERIAL_UTILIZADO/), pausas};
+    proveedor: g(/^PROVEDOR|^PROVEEDOR/) || provDiario(), tipo: g(/^TIPO_DE_MANTENIMIENTO/) || 'CORRECTIVO', materialUsado: g(/^MATERIAL_UTILIZADO/), pausas};
 }
 function pegarCierre(){
   const {o, cerrar} = ventana('Pegar cierre', `<div class="mbody">
@@ -2723,7 +2763,8 @@ function limpiarMasivaLocal(m){
   return m;
 }
 function faltanM(m, n){
-  const f = FALTAN_M[n].filter(([k]) => k === 'tecnicos' ? !(m.tecnicos || []).length : k === 'mat2' ? !(textoMat(m.mat2) || m.materiales) : k === 'qr' ? !m.varios && !String(m.qr || '').trim()
+  const oc = ocultosM(m), pc = {punto: 'punto', coordPunto: 'coordPunto', mat2: 'mat', qr: 'qr'};      // 0.52.0: lo que oculta la plantilla no se pide
+  const f = FALTAN_M[n].filter(([k]) => !oc.includes(pc[k])).filter(([k]) => k === 'tecnicos' ? !(m.tecnicos || []).length : k === 'mat2' ? !(textoMat(m.mat2) || m.materiales) : k === 'qr' ? !m.varios && !String(m.qr || '').trim()
     : k === 'llegada' || k === 'horaFinal' ? !completa(m[k]) : !String(m[k] || '').trim()).map(x => x[1]);
   if(n === 3 && pausaActiva(m)) f.push('retirar la pausa');
   return f;
@@ -2778,11 +2819,40 @@ function nuevaMasiva(){
     if(!m && cerca && await preguntar(`¿Es la misma afectación que la masiva ${cerca.folio} (${cerca.olt})? Se juntan en un solo seguimiento y script.`, 'Unir', 'Es otra')) m = cerca;
     if(m){ const r = agregarFolios(m, ps); m.actualizado = new Date().toISOString(); m.mensajeOriginal = [m.mensajeOriginal, txt].filter(Boolean).join('\n\n'); guardarMasivas(); subirMasiva(m);
       toast(r.nuevos.length ? `Folio(s) ${r.nuevos.join(', ')} unidos` : 'Ya estaban en la masiva'); }
-    else { m = {id: uuid(), enviados: {}, tecnicos: [], calibre: '', tipo: 'CORRECTIVO', proveedor: 'GTB', potIni: 'Low', potFin: 'Activos', ...ps[0], mensajeOriginal: txt};
+    else { m = {id: uuid(), enviados: {}, tecnicos: [], calibre: '', tipo: 'CORRECTIVO', proveedor: provDiario(), potIni: 'Low', potFin: 'Activos', ...ps[0], mensajeOriginal: txt};
       m.edo = ps[0].estado || ''; m.estado = 'ABIERTA';
       m.folios = [folioDe(ps[0])]; const r = agregarFolios(m, ps.slice(1)); if(r.otros.length) toast(`Folio(s) ${r.otros.join(', ')} de otro cluster: créalos aparte`);
       m.actualizado = new Date().toISOString(); MASIVAS.push(m); guardarMasivas(); subirMasiva(m); }
     cerrar(); setTimeout(() => ir('#masiva/' + m.id), 50);
+  };
+}
+// 0.52.0: separar folio(s) de una masiva agrupada cuando resultan ser daños distintos. La nueva copia la llegada (hora, punto y coordenadas)
+// y los técnicos; daño, ETR, materiales, clientes y cierre quedan independientes. La asignación se propone igual a la original.
+function separarFolio(m){
+  const fs = m.folios || []; if(fs.length < 2) return;
+  const [ad, at] = String(m.asignacion || '').split('T');
+  const {o, cerrar} = ventana('Separar folio', `<div class="mbody"><div class="hint" style="margin-top:0">Toca los folios que son otro daño: se van a una masiva aparte. Al menos uno se queda en esta.</div>
+    <div class="chips" id="sfF">${fs.map(f => `<button type="button" class="chip" data-sf="${esc(f.folio)}">${esc(f.folio)}${f.olt ? ' · ' + esc(f.olt) : ''} · ${esc(f.clientesTP || 0)} cl.</button>`).join('')}</div>
+    <label>Asignación de la masiva nueva</label><div class="fh" id="sfA"><input type="date" value="${esc(ad || '')}">${campoHora('', (at || '').slice(0, 5))}</div>
+    <div class="hint">Propuesta: la de la masiva original. Ajústala si el folio llegó a otra hora.</div>
+    <div class="hint">Se copian la llegada, el punto de medición, sus coordenadas y los técnicos. Daño, ETR, materiales, clientes y cierre van aparte.</div>
+    <div id="sfErr" class="hint err"></div></div>`, '<button class="btn verde" id="sfOk">Separar</button>');
+  o.querySelectorAll('[data-sf]').forEach(b => b.onclick = () => b.classList.toggle('on'));
+  o.querySelector('#sfOk').onclick = () => {
+    const sel = [...o.querySelectorAll('[data-sf].on')].map(b => b.dataset.sf), err = t => { o.querySelector('#sfErr').textContent = t; };
+    if(!sel.length) return err('Toca el folio o los folios que se separan.');
+    if(sel.length >= fs.length) return err('Al menos un folio se queda en esta masiva.');
+    const [d, t] = o.querySelectorAll('#sfA input'), asig = d.value && t.value ? d.value + 'T' + t.value : (m.asignacion || '');
+    const va = fs.filter(f => sel.includes(f.folio)).map(f => ({...f}));
+    const n = {id: uuid(), enviados: m.enviados && m.enviados[1] ? {1: m.enviados[1]} : {}, tipo: m.tipo || 'CORRECTIVO', proveedor: m.proveedor || provDiario(), potIni: 'Low', potFin: 'Activos',
+      estado: 'ABIERTA', edo: m.edo || '', cluster: m.cluster || '', ciudad: m.ciudad || '', tecnicos: [...(m.tecnicos || [])], punto: m.punto || '', llegada: m.llegada || '', coordPunto: m.coordPunto || '',
+      calibre: '', asignacion: asig, folios: va, origen: 'separada de ' + (m.folio || ''), mensajeOriginal: m.mensajeOriginal || '', separadaDe: m.id};
+    n.folios.forEach(f => { f.asignacion = asig || f.asignacion; });
+    juntarFolios(n);
+    m.folios = fs.filter(f => !sel.includes(f.folio)); juntarFolios(m);
+    const ahora = new Date().toISOString(); m.actualizado = n.actualizado = ahora;
+    MASIVAS.push(n); guardarMasivas(); subirMasiva(m); subirMasiva(n); cerrar();
+    toast(`Folio${sel.length > 1 ? 's' : ''} ${sel.join(', ')} en una masiva aparte`, 'ok'); pantallaMasiva(m.id);
   };
 }
 function pantallaMasiva(id){
@@ -2813,6 +2883,7 @@ function pantallaMasiva(id){
          <button type="button" class="btn ghost sm" data-quitaf="${esc(f.folio)}" style="flex:0 0 auto;width:auto;color:var(--err)">Quitar</button></div>
        <div class="hint" style="margin:2px 0 4px">${esc(f.ticket ? fmtFecha(f.ticket).slice(0, 19) : '')}${(f.puertos || []).length ? ' · PON ' + esc(f.puertos.join(', ')) : ''}</div>
        <div class="row">${[['clientesTP', 'Totalplay'], ['clientesEnlace', 'Enlace'], ['clientesTFE', 'TFE']].map(([c, t]) => `<div><label>${t}</label><input type="number" inputmode="numeric" data-ff="${esc(f.folio)}|${c}" value="${esc(f[c] || '0')}"></div>`).join('')}</div></div>`).join('')}
+     <button type="button" class="btn ghost" id="mSep">✂️ Separar folio (otro daño)</button>
      <div class="sug" id="mTot">Total: <b>${esc(m.clientesTP || 0)}</b> Totalplay, ${esc(m.clientesEnlace || 0)} enlace, ${esc(m.clientesTFE || 0)} TFE · OLT ${esc(m.olt || '')}</div>` : txt('folio','Folio (SD)')}
      ${(m.folios || []).length > 1 ? `<div class="hint" id="mClH">${m.clusterExacto ? 'Cluster exacto (por las coordenadas del daño): <b>' + esc(m.clusterExacto) + '</b>' : 'El cluster exacto sale de las coordenadas del daño.'}</div>` : `<div class="row"><div><label>Cluster</label><select id="mClSel">${op(Object.keys(CFG.clusters||{}), m.cluster)}</select></div><div><label>OLT</label><select data-m="olt" id="mOlt">${op(oltsDe(m.cluster, m.olt), m.olt)}</select></div></div>
      <div class="hint" id="mClH">${m.clusterExacto ? 'Cluster exacto (por las coordenadas del daño): <b>' + esc(m.clusterExacto) + '</b>' : 'El cluster se elige solo con las coordenadas del daño; el exacto va en el mensaje de cierre.'}</div>
@@ -2829,23 +2900,23 @@ function pantallaMasiva(id){
      <button type="button" class="btn ghost" id="mTraer">⟵ Traer datos del folio del técnico</button><div class="hint" id="mTraerH"></div></div>
    <div class="card" id="mAfect" hidden></div>
    ${P('masPau') ? '<div class="card" id="mPausas"></div>' : ''}
-   ${etapa(1, '1. Llegada', `<label>Punto de medición</label><select data-m="punto">${op(PUNTOS, m.punto)}</select>${fh('llegada','Llegada')}${coord('coordPunto','Coordenadas del punto de medición')}`)}
-   ${etapa(2, '2. Daño encontrado', `<label>Causa del daño</label><button type="button" class="selbtn" id="mCausa"><span>${esc(m.causa || 'Toca para buscar')}</span><span class="ch">⌕</span></button>
+   ${etapa(1, '1. Llegada', `<div data-pc="punto"><label>Punto de medición</label><select data-m="punto">${op(PUNTOS, m.punto)}</select></div>${fh('llegada','Llegada')}<div data-pc="coordPunto">${coord('coordPunto','Coordenadas del punto de medición')}</div>`)}
+   ${etapa(2, '2. Daño encontrado', `<label>Causa del daño</label><button type="button" class="selbtn" id="mCausa"><span>${esc(m.causa || 'Toca para buscar')}</span><span class="ch">⌕</span></button><div class="hint" id="mPlant"></div>
      ${txt('accion','Acción correctiva','SE ACOMODA Y SE REEMPALMA')}
      <label>ETR (tiempo estimado)</label><div class="row" id="mEtr">${(([h, mi]) => campoDur('id="mEtrD" aria-label="ETR (tiempo estimado)"', h * 60 + mi, 12))(leerEtr(m.etr))}</div>
      <div class="hint" id="mEtrT">${m.etr ? 'En el mensaje: ' + esc(m.etr) : 'Elige horas y minutos.'}</div>
      <div class="row" id="mEtrMas" style="margin-top:6px;flex-wrap:wrap">${[15, 30, 40, 60].map(x => `<button type="button" class="btn ghost sm" data-etrm="${x}" style="flex:0 0 auto;width:auto">+${x} min</button>`).join('')}</div>
      <div class="hint" id="mEtrHist">${(m.etrHist || []).slice(-3).map(h => esc(`${fmtLarga(h.f)} · ${h.t}`)).join('<br>')}</div>
      <label>Capacidad de FO</label><select data-m="calibre">${op(CALIBRES, m.calibre)}</select>
-     ${coord('coordDanio','Coordenadas del daño')}<label>Materiales a utilizar</label>${editorMat(2, m)}
-     <label style="display:flex;align-items:center;gap:10px;color:var(--txt);font-size:15px;margin-top:12px"><input type="checkbox" id="mVarios" style="width:22px;height:22px" ${m.varios?'checked':''}> Más de un cierre afectado</label>
-     <div id="mQrBox" class="${m.varios?'hidden':''}"><label>Número QR</label><div class="row"><input data-m="qr" id="mQr" value="${esc(m.qr||'')}" placeholder="TP000000" autocapitalize="characters"><button type="button" class="btn sm sec" id="mQrEsc" style="flex:0 0 auto;white-space:nowrap">📷 Escanear</button></div></div>`)}
+     ${coord('coordDanio','Coordenadas del daño')}<div data-pc="mat"><label>Materiales a utilizar</label>${editorMat(2, m)}</div>
+     <div data-pc="qr"><label style="display:flex;align-items:center;gap:10px;color:var(--txt);font-size:15px;margin-top:12px"><input type="checkbox" id="mVarios" style="width:22px;height:22px" ${m.varios?'checked':''}> Más de un cierre afectado</label>
+     <div id="mQrBox" class="${m.varios?'hidden':''}"><label>Número QR</label><div class="row"><input data-m="qr" id="mQr" value="${esc(m.qr||'')}" placeholder="TP000000" autocapitalize="characters"><button type="button" class="btn sm sec" id="mQrEsc" style="flex:0 0 auto;white-space:nowrap">📷 Escanear</button></div></div></div>`)}
    <div class="card" id="mDanos"></div>
    ${etapa(3, '3. Cierre', `<label>Ubicación del daño (dirección)</label><div class="row"><input data-m="ubicacion" value="${esc(m.ubicacion||'')}" placeholder="se llena sola con las coordenadas del daño"><button type="button" class="btn sm sec" id="mDir" style="flex:0 0 auto" aria-label="Buscar dirección">📍</button></div><div class="hint" id="mDirH"></div>
      <label>Descripción de actividades</label><textarea data-m="descripcion">${esc(m.descripcion||'')}</textarea>
      <div class="row"><div><label>Potencia inicial</label><input data-m="potIni" list="dlPotM" value="${esc(m.potIni||'')}"></div><div><label>Potencia final</label><input data-m="potFin" list="dlPotM" value="${esc(m.potFin||'')}"></div></div>
      <datalist id="dlPotM">${(L.POTENCIA||[]).map(x => `<option value="${esc(x)}">`).join('')}</datalist>
-     ${fh('horaFinal','Hora final de reparación')}<label>Material utilizado</label><div class="hint" id="mMat3H">${m.mat3 ? '' : 'Tomado de los materiales del mensaje 2. Cámbialo solo si se usó otra cosa.'}</div>${editorMat(3, m)}
+     ${fh('horaFinal','Hora final de reparación')}<div data-pc="mat"><label>Material utilizado</label><div class="hint" id="mMat3H">${m.mat3 ? '' : 'Tomado de los materiales del mensaje 2. Cámbialo solo si se usó otra cosa.'}</div>${editorMat(3, m)}</div>
      <div class="hint" id="mAtn"></div><div class="hint">Las pausas se llenan solas en este mensaje desde la tarjeta "Pausas".</div>`)}
    ${P('masCond') ? `<div class="card" id="mMetaC"><h2>Meta y condonados</h2><div class="hint" id="mMeta" style="margin-top:0"></div>
      <label>¿Condonada? (opcional: no es requisito para cerrar)</label><div class="hint" style="margin-top:0">NODO propone las posibles condonadas por su causa en Meta de masivas → Posibles condonadas.</div><div class="chips" id="mCondR"><button type="button" class="chip ${m.condonada ? 'on' : ''}" data-cond="SI">Sí</button><button type="button" class="chip ${!m.condonada && m.condRev ? 'on' : ''}" data-cond="NO">No</button><button type="button" class="chip ${m.condPend ? 'on' : ''}" data-cond="PEND">Pendiente (fin de mes)</button></div>
@@ -2906,9 +2977,20 @@ function pantallaMasiva(id){
   pintaFaltan();
   fo.addEventListener('input', e => { const k = e.target.dataset.m; if(k){ m[k] = e.target.value; cambio(); } });
   activarMat(m, cambio); pintarDanos(m, cambio);
-  $('#mCausa').onclick = () => elegirDeLista('Causa del daño', (L.CAUSA||[]).filter(c => !SOLO_OPERACION.includes(canonCausa(c))), m.causa, v => { m.causa = v; $('#mCausa').firstElementChild.textContent = v || 'Toca para buscar'; cambio(); });
+  const pintaPlant = () => { const p = plantDe(m.causa), oc = ocultosM(m), h = $('#mPlant');
+    document.querySelectorAll('#fm [data-pc]').forEach(d => d.classList.toggle('hidden', oc.includes(d.dataset.pc)));
+    if(h) h.innerHTML = !p ? '' : `Plantilla de ${esc(p.causa)}${oc.length ? ': no aplica ' + esc(PLANT_CAMPOS.filter(([k]) => oc.includes(k)).map(x => x[1].toLowerCase()).join(', ')) + '. <button type="button" class="chip" id="mPlantVer">Mostrar todo</button>' : (m.plantVer ? '. <button type="button" class="chip" id="mPlantVer">Ocultar lo que no aplica</button>' : '')}`;
+    const b = $('#mPlantVer'); if(b) b.onclick = () => { m.plantVer = m.plantVer ? 0 : 1; pintaPlant(); pintaFaltan(); cambio(); }; };
+  pintaPlant();
+  $('#mCausa').onclick = () => elegirDeLista('Causa del daño', (L.CAUSA||[]).filter(c => !SOLO_OPERACION.includes(canonCausa(c))), m.causa, v => { m.causa = v; $('#mCausa').firstElementChild.textContent = v || 'Toca para buscar';
+    m.plantVer = 0; const hecho = aplicarPlant(m);      // 0.52.0: plantilla de la causa
+    if(hecho.length){ const a = document.querySelector('#fm [data-m="accion"]'); if(a) a.value = m.accion || '';
+      const c = document.querySelector('#fm [data-m="calibre"]'); if(c) c.value = m.calibre || '';
+      const [h, mi] = leerEtr(m.etr), ed = $('#mEtrD'); ed.dataset.min = String(h * 60 + mi); ed.value = fmtDur(h * 60 + mi); $('#mEtrT').textContent = m.etr ? 'En el mensaje: ' + m.etr : 'Elige horas y minutos.';
+      toast('Plantilla de ' + v + ': ' + hecho.join(', '), 'ok'); }
+    pintaPlant(); pintaFaltan(); cambio(); });
   const etr = () => { const t = +$('#mEtrD').dataset.min || 0, h = Math.floor(t / 60), mi = t % 60;
-    m.etr = [h ? `${h} hr${h > 1 ? 's' : ''}` : '', mi ? `${mi} min` : ''].filter(Boolean).join(' '); $('#mEtrT').textContent = m.etr ? 'En el mensaje: ' + m.etr : 'Elige horas y minutos.'; cambio(); };
+    m.etr = [h ? `${h} hr${h > 1 ? 's' : ''}` : '', mi ? `${mi} min` : ''].filter(Boolean).join(' ') || ((plantDe(m.causa) || {}).etr === 0 ? '0 min' : ''); $('#mEtrT').textContent = m.etr ? 'En el mensaje: ' + m.etr : 'Elige horas y minutos.'; cambio(); };
   $('#mEtrD').onchange = etr;
   document.querySelectorAll('#mEtrMas [data-etrm]').forEach(b => b.onclick = () => {      // 0.49.3: "actualizar ETR 40 min más"
     const [h, mi] = leerEtr(m.etr), tot = Math.min(12 * 60 + 59, h * 60 + mi + +b.dataset.etrm), antes = m.etr || '0 min';
@@ -2940,7 +3022,7 @@ function pantallaMasiva(id){
   if($('#mClSel')) $('#mClSel').addEventListener('change', e => { ponCluster(e.target.value); if(m.olt && !(CFG.clusters[m.cluster] || {olts: []}).olts.includes(m.olt)){ m.olt = ''; $('#mOlt').value = ''; } cambio(); });
   document.querySelectorAll('[data-ahora]').forEach(b => b.onclick = () => { const k = b.dataset.ahora, a = ahoraLocal(), [d, t] = document.querySelectorAll(`[data-mfh="${k}"] input`);
     d.value = a.slice(0,10); t.value = a.slice(11,16); m[k] = a; cambio(); });
-  document.querySelectorAll('#mTec .chip').forEach(b => b.onclick = () => { b.classList.toggle('on'); m.tecnicos = [...document.querySelectorAll('#mTec .chip.on')].map(x => x.textContent); cambio(); });
+  document.querySelectorAll('#mTec .chip').forEach(b => b.onclick = () => { b.classList.toggle('on'); m.tecnicos = [...document.querySelectorAll('#mTec .chip.on')].map(x => x.textContent); m.proveedor = provDeTecnicos(m.tecnicos); cambio(); });
   $('#mVarios').onchange = e => { m.varios = e.target.checked; $('#mQrBox').classList.toggle('hidden', m.varios); cambio(); };
   document.querySelectorAll('[data-mapa]').forEach(b => b.onclick = () => abrirMapa(m[b.dataset.mapa] || m.coordPunto || '', (la, lo) => {
     m[b.dataset.mapa] = `${la.toFixed(6)}, ${lo.toFixed(6)}`; document.querySelector(`[data-m="${b.dataset.mapa}"]`).value = m[b.dataset.mapa]; cambio();
@@ -2997,6 +3079,7 @@ function pantallaMasiva(id){
   document.querySelectorAll('[data-quitaf]').forEach(b => b.onclick = async () => {
     if(!await preguntar(`¿Quitar el folio ${b.dataset.quitaf} de esta masiva?`, 'Quitar', 'Cancelar')) return;
     m.folios = m.folios.filter(f => f.folio !== b.dataset.quitaf); juntarFolios(m); cambio(); subirMasiva(m); pantallaMasiva(m.id); });
+  if($('#mSep')) $('#mSep').onclick = () => separarFolio(m);
   document.querySelectorAll('[data-ff]').forEach(e => e.addEventListener('input', () => { const [fo, k] = e.dataset.ff.split('|'), f = m.folios.find(x => x.folio === fo);
     if(!f) return; f[k] = e.value; juntarFolios(m); $('#mTot').innerHTML = `Total: <b>${esc(m.clientesTP)}</b> Totalplay, ${esc(m.clientesEnlace)} enlace, ${esc(m.clientesTFE)} TFE · OLT ${esc(m.olt)}`; cambio(); }));
   // --- traer lo que ya capturó el técnico en su folio (mismo número)
@@ -3030,7 +3113,7 @@ function tarjetaMaterial(cont){             // 0.48.5: tarjeta "Material por sem
     const dom = new Date(lun); dom.setDate(lun.getDate() + 6); const w = semanaISO(d);
     ops.push({...w, txt: `Sem ${w.semana} · ${lun.getDate()} ${meses[lun.getMonth()]} al ${dom.getDate()} ${meses[dom.getMonth()]}${k===1?' (semana pasada)':''}`});
   }
-  cont.innerHTML = `<div class="card"><h2>📦 Material por semana (formato GTB)</h2>
+  cont.innerHTML = `<div class="card"><h2>📦 Material por semana (formato ${esc(provNom())})</h2>
     <div class="hint" style="margin-top:0">Folios cerrados de lunes a domingo, en el formato que se entrega cada lunes.</div>
     <label>Semana</label><select id="rSem">${ops.map((o,i) => `<option value="${i}">${esc(o.txt)}</option>`).join('')}</select>
     <button class="btn" id="rGen">Generar reporte</button><div id="rRes"></div></div>`;
@@ -3061,8 +3144,9 @@ function tarjetaMaterial(cont){             // 0.48.5: tarjeta "Material por sem
    El rol solo sugiere: al elegirlo se marcan sus permisos y luego se ajustan uno por uno. El servidor vuelve a revisar todo
    (nadie da un permiso que no tiene, nadie cambia los suyos, y cada acción pide su permiso). */
 let LISTA_US = null, FILTRO_US = 'todos';
-const ROLES = [['TECNICO','Técnico'],['AUXILIAR','Auxiliar'],['SUPERVISOR','Supervisor GTB (proveedor)'],['EXTERNO','Externo / póliza: solo documenta 2N'],['SUPINT','Supervisor interno'],['INGRED','Ing. de red (oficina)'],['COORD','Coordinador (oficina)'],['DESPACHO','Despacho (oficina)'],['GERENCIA','Gerencia (oficina, solo lectura)'],['ADMIN','Administrador'],['DEMO','Demostración']];
-const ROL_NOM = {ADMIN:'Administrador', SUPINT:'Supervisor interno', SUPERVISOR:'Supervisor GTB', INGRED:'Ing. de red', COORD:'Coordinador', DESPACHO:'Despacho', GERENCIA:'Gerencia', TECNICO:'Técnico', AUXILIAR:'Auxiliar', EXTERNO:'Externo', DEMO:'Demostración'};
+const ROLES = [['TECNICO','Técnico'],['AUXILIAR','Auxiliar'],['SUPERVISOR','Supervisor GTB (proveedor)'],['EXTERNO','Externo / póliza: solo documenta 2N'],['SUPINT','Supervisor interno'],['INGRED','Ing. de red (oficina)'],['COORD','Coordinador (oficina)'],['DESPACHO','Despacho (oficina)'],['GERENCIA','Gerencia (oficina)'],['ADMIN','Administrador'],['DEMO','Demostración']];
+Object.defineProperty(ROLES.find(r => r[0] === 'SUPERVISOR'), 1, {get: () => 'Supervisor ' + provNom() + ' (proveedor)', enumerable: true});   // 0.52.0: el nombre del proveedor de operación diaria
+const ROL_NOM = {ADMIN:'Administrador', SUPINT:'Supervisor interno', get SUPERVISOR(){ return 'Supervisor ' + provNom(); }, INGRED:'Ing. de red', COORD:'Coordinador', DESPACHO:'Despacho', GERENCIA:'Gerencia', TECNICO:'Técnico', AUXILIAR:'Auxiliar', EXTERNO:'Externo', DEMO:'Demostración'};
 const ROL_COLOR = {ADMIN:'#8b5cf6', SUPINT:'#3d6bff', SUPERVISOR:'#0ea5a4', INGRED:'#e0a400', COORD:'#f97316', DESPACHO:'#db2777', GERENCIA:'#475569', TECNICO:'#1fa855', AUXILIAR:'#5cb85c', EXTERNO:'#8a94a0', DEMO:'#64748b'};
 const ROLES_CAMPO_APP = ['TECNICO','AUXILIAR','SUPERVISOR','EXTERNO'];
 // 0.51.6: roles que administra quien entra (igual que rolesQueAdministra_ de Code.gs): campo con Usuarios, despacho con "Usuarios de despacho"
@@ -3215,7 +3299,7 @@ function editarUsuario(u){
       const filas = PERMISOS.filter(p => p[1] === g), vivas = filas.filter(([k]) => (t[k] || 0) > 0);
       return `<div class="pgrp"><div class="pgt">${icono(ICO_GRUPO[g] || 'doc', 'currentColor', 18)}<b>${esc(g)}</b>${vivas.length ? '' : '<small>No aplica para este rol</small>'}</div>${vivas.map(([k, , nom, ops]) => {
         const aj = perm[k] !== base[k];
-        return `<div class="prow${aj ? ' aj' : ''}"><div class="pnom">${esc(nom)}${aj ? `<small>Su rol trae: ${esc(ops[base[k]])}${ajusta ? ` · <a href="javascript:void 0" data-rk="${k}">volver</a>` : ''}</small>` : ''}</div>
+        return `<div class="prow${aj ? ' aj' : ''}"><div class="pnom">${esc(txtProv(nom))}${aj ? `<small>Su rol trae: ${esc(ops[base[k]])}${ajusta ? ` · <a href="javascript:void 0" data-rk="${k}">volver</a>` : ''}</small>` : ''}</div>
           <div class="pseg" data-pk="${k}">${ops.map((x, i) => i > (t[k] || 0) ? '' : `<button type="button" class="${perm[k] === i ? 'on' : ''}" data-n="${i}" ${!ajusta || !permitido(k, i) ? 'disabled' : ''}>${esc(x)}</button>`).join('')}</div></div>`; }).join('')}</div>`; }).join('');
     o.querySelectorAll('.pseg button').forEach(b => b.onclick = () => { perm[b.parentElement.dataset.pk] = +b.dataset.n; pintarPerm(); });
     o.querySelectorAll('[data-rk]').forEach(a => a.onclick = () => { perm[a.dataset.rk] = base[a.dataset.rk]; pintarPerm(); }); };
@@ -3295,6 +3379,7 @@ function editarUsuario(u){
      aparte de la demostración (sin datos del Sheets: solo los catálogos y nombres) y nada sale al servidor. */
 const esSimulado = () => !!USER && !!USER.simulado;
 const PRES_ROLES = [['DEMO', 'Todo'], ['TECNICO', 'Téc. correctivo'], ['TECNICO:PREVENTIVO', 'Téc. preventivo'], ['AUXILIAR', 'Aux. correctivo'], ['AUXILIAR:PREVENTIVO', 'Aux. preventivo'], ['SUPERVISOR', 'Supervisor GTB'], ['SUPINT', 'Supervisor interno'], ['INGRED', 'Ing. de red'], ['COORD', 'Coordinador'], ['DESPACHO', 'Despacho'], ['GERENCIA', 'Gerencia'], ['EXTERNO', 'Externo'], ['ADMIN', 'Administrador']];
+Object.defineProperty(PRES_ROLES.find(r => r[0] === 'SUPERVISOR'), 1, {get: () => 'Supervisor ' + provNom(), enumerable: true});   // 0.52.0
 // 0.47.1: datos inventados para la presentación (folios y documentación de ejemplo); se ponen una sola vez
 const SEMILLA_PRES = 8;   // 0.49.0: saturación de 1N y masivas con puerto del DFO; 0.48.7: a dónde va y colonias de ejemplo
 // antes: 0.47.2: masivas, recorrido, OTs e IDR de ejemplo (se vuelve a sembrar si la semilla es más vieja); 0.48.0: TENGIGA
@@ -3326,7 +3411,7 @@ function sembrarPresentacion(){
   // masivas de ejemplo: una abierta y una cerrada
   const hace = h => new Date(Date.now() - h * 36e5).toISOString().slice(0, 16), cm = cl[0] || 'ZONA CENTRO', ol = ((CFG.clusters[cm] || {}).olts || ['OLT 1'])[0];
   const mas = (id, folio, h, est, x) => Object.assign({id, folio, olt: ol, puerto: x.puerto, puertos: [x.puerto], cluster: cm, clientesTP: x.cl, clientesEnlace: '0', clientesTFE: '0', ingeniero: 'NOC DEMO', link: '', asignacion: hace(h),
-    estado: est, edo: '', tipo: 'CORRECTIVO', proveedor: 'GTB', potIni: 'Low', potFin: 'Activos', calibre: '48H', tecnicos: x.tec, enviados: x.env, folios: [{folio, olt: ol, puertos: [x.puerto], clientesTP: x.cl, clientesEnlace: '0', clientesTFE: '0'}],
+    estado: est, edo: '', tipo: 'CORRECTIVO', proveedor: provDiario(), potIni: 'Low', potFin: 'Activos', calibre: '48H', tecnicos: x.tec, enviados: x.env, folios: [{folio, olt: ol, puertos: [x.puerto], clientesTP: x.cl, clientesEnlace: '0', clientesTFE: '0'}],
     causa: x.causa || '', actualizado: ahora, subida: ahora, pausas: [], coordDanio: x.co ? (centroMapa()[0] + x.co[0]).toFixed(5) + ', ' + (centroMapa()[1] + x.co[1]).toFixed(5) : ''}, x.mas || {});   // 0.48.4: con coordenadas para el mapa de calor
   const tn = tecs.slice(0, 2).map(t => t.nombre);
   MASIVAS = [mas('pres-m1', '990412', 3, 'ABIERTA', {puerto: '0/3/7', cl: '64', tec: tn, env: {1: ahora}, causa: 'FIBRA DAÑADA', co: [.012, -.018]}),
@@ -3344,7 +3429,7 @@ function sembrarPresentacion(){
   [ot('pres-o1', '40112233', 'BRAZO 1', 6, 'FIBRA HOLGADA'), ot('pres-o2', '40112290', 'BRAZO 2', 2, 'GAZA CAÍDA'), ot('pres-o3', '40112301', 'BRAZO 2', 1, 'CIERRE ABIERTO')].forEach(o => { pv.ots[o.id] = o; });
   LS.set('demoPrev', pv);
   const di = LS.get('demoIdr', {}); Object.keys(di).filter(k => k.startsWith('pres-')).forEach(k => delete di[k]);
-  di['pres-i1'] = {id: 'pres-i1', tipo: 'FIBRA HOLGADA', prioridad: Object.keys(PRIO_IDR)[1] || Object.keys(PRIO_IDR)[0], estado: 'ATENCION', lat: 20.6590, lng: -105.2333, cluster: (clusterDe(20.6590, -105.2333) || {}).cluster || cm, brazo: 'BRAZO 2', nota: 'Fibra colgando sobre la calle',
+  di['pres-i1'] = {id: 'pres-i1', tipo: 'FIBRA HOLGADA', prioridad: Object.keys(prioIdr())[1] || Object.keys(prioIdr())[0], estado: 'ATENCION', lat: 20.6590, lng: -105.2333, cluster: (clusterDe(20.6590, -105.2333) || {}).cluster || cm, brazo: 'BRAZO 2', nota: 'Fibra colgando sobre la calle',
     reporto: (tecs[0] || {}).nombre || 'TÉCNICO', capturo: (tecs[0] || {}).id || '', atiende: cuaP, ot: '', fecha: hace(20), limite: new Date(Date.now() + 52 * 36e5).toISOString(), actualizado: ahora};
   LS.set('demoIdr', di);
   // TENGIGA de ejemplo: un sitio con dos OLT, una reserva de 6 GBIC y cambios en cada estado (datos inventados)
@@ -6036,7 +6121,7 @@ function pantallaOtPrev(id){
     if(faltan.length){ err.textContent = 'Falta: ' + faltan.join(', '); toast(err.textContent); return; }
     if(o.inicio < o.asignacion || o.termino < o.inicio){ err.textContent = 'Revisa las fechas: el inicio va después de la asignación y el término después del inicio.'; toast(err.textContent); return; }
     if(PREV.ots.some(x => x.ot === o.ot && x.id !== o.id)){ err.textContent = `La OT ${o.ot} ya está registrada.`; toast(err.textContent); return; }
-    o.fin = new Date(o.termino).toISOString(); o.proveedor = (CFG.listas.PROVEEDOR || ['GTB'])[0];
+    o.fin = new Date(o.termino).toISOString(); o.proveedor = provDe(o.cuadrilla);   // 0.52.0: el proveedor de su cuadrilla
     o.actualizado = new Date().toISOString(); if(!previa){ o.creado = o.actualizado; o.usuario = USER.id; }
     const k = PREV.ots.findIndex(x => x.id === o.id); if(k >= 0) PREV.ots[k] = o; else PREV.ots.push(o);
     if(!previa && !o.idr && o.origen === 'IDR'){         // 0.47.3: OT fuera del recorrido sin reporte: el IDR se crea solo, ya atendido
@@ -6785,9 +6870,14 @@ function excelLev(L){
    Anomalías en la red que cualquiera de GTB, el supervisor o el administrador reporta (foto, tipo y ubicación) y que las
    cuadrillas de preventivo atienden aparte de su recorrido. Plazo según prioridad: crítica 24 h, media 72 h, normal 1 semana.
    Al atenderla se registra su OT (origen IDR). Por ahora visible igual que Preventivo (en construcción). */
-const PRIO_IDR = {CRITICA: ['Crítica', 24], MEDIA: ['Media', 72], NORMAL: ['Normal', 168]};
+const PRIO_IDR_BASE = {CRITICA: ['Crítica', 24], MEDIA: ['Media', 72], NORMAL: ['Normal', 168]};
+// 0.52.0: nombre y horas de cada prioridad editables en Catálogos (lista PRIO_IDR: "CLAVE|Nombre|horas"); las claves no cambian
+function prioIdr(){ const o = {}; Object.entries(PRIO_IDR_BASE).forEach(([k, v]) => { o[k] = [...v]; });
+  (((typeof CFG !== 'undefined' && CFG && CFG.listas) || {}).PRIO_IDR || []).forEach(x => { const [k, n, h] = String(x).split('|'), K = MAY(k || '').trim();
+    if(o[K]){ if(n && n.trim()) o[K][0] = n.trim(); if(+h > 0) o[K][1] = Math.round(+h); } });
+  return o; }
 const IDR_BASE = ['FIBRA HOLGADA|CRITICA', 'GAZA CAÍDA|MEDIA', 'MIGRACIÓN A POSTE NUEVO|MEDIA', 'FLEJAR|NORMAL'];
-const tiposIdr = () => ((CFG.listas && CFG.listas.IDR_TIPOS && CFG.listas.IDR_TIPOS.length) ? CFG.listas.IDR_TIPOS : IDR_BASE).map(x => { const [t, p] = String(x).split('|'); return [t.trim(), PRIO_IDR[p] ? p : 'NORMAL']; });
+const tiposIdr = () => ((CFG.listas && CFG.listas.IDR_TIPOS && CFG.listas.IDR_TIPOS.length) ? CFG.listas.IDR_TIPOS : IDR_BASE).map(x => { const [t, p] = String(x).split('|'); return [t.trim(), prioIdr()[p] ? p : 'NORMAL']; });
 const EST_IDR = {PENDIENTE: 'Pendiente', ATENCION: 'En atención', ATENDIDO: 'Atendido'};
 let IDR = LS.get('idr', {lista: [], t: ''});
 const guardarIdr = () => { LS.set('idr', IDR); pintarPendientes(); };
@@ -6839,9 +6929,9 @@ function pantallaIdr(sinBajar){
      <div style="margin-top:6px">${vis.length ? vis.map(i => `<div class="item fr ${i.estado === 'ATENDIDO' ? 'f-ok' : i.prioridad === 'CRITICA' || idrVencido(i) ? 'f-err' : 'f-pend'}" data-i="${esc(i.id)}" style="cursor:pointer">
         ${i.mini ? `<img src="${i.mini}" alt="" style="width:52px;height:52px;object-fit:cover;border-radius:8px;flex:none">` : '<span style="width:52px;height:52px;border-radius:8px;background:var(--fondo);flex:none"></span>'}
         <span class="nom"><b>${esc(i.tipo)}</b>${i.brazo ? ' · ' + esc(i.brazo) : ''}<small style="color:${idrVencido(i) ? 'var(--err)' : 'inherit'}">${esc(plazoIdr(i))}${i.atiende ? ' · ' + esc(i.atiende) : ''}${i.subida !== i.actualizado ? ' · por enviar' : ''}</small></span>
-        <span class="estado ${i.estado === 'ATENDIDO' ? 'enviado' : i.prioridad === 'CRITICA' || idrVencido(i) ? 'error' : 'pendiente'}">${i.estado === 'PENDIENTE' ? PRIO_IDR[i.prioridad][0] : EST_IDR[i.estado]}</span></div>`).join('') : '<div class="vacio">Nada aquí.</div>'}</div>
+        <span class="estado ${i.estado === 'ATENDIDO' ? 'enviado' : i.prioridad === 'CRITICA' || idrVencido(i) ? 'error' : 'pendiente'}">${i.estado === 'PENDIENTE' ? prioIdr()[i.prioridad][0] : EST_IDR[i.estado]}</span></div>`).join('') : '<div class="vacio">Nada aquí.</div>'}</div>
      ${vis.length && f === 'ABIERTOS' ? '<button class="btn ghost sm" id="idMapa" style="margin-top:8px">🗺️ Ver en el mapa</button>' : ''}</div>
-   ${mandaPrev() ? `<div class="card"><h2>Tipos de anomalía</h2><div class="hint">${esc(tiposIdr().map(([t, p]) => `${t} (${PRIO_IDR[p][0].toLowerCase()})`).join(', '))}</div><button class="btn ghost sm" id="idTipos">Editar lista</button></div>` : ''}`;
+   ${mandaPrev() ? `<div class="card"><h2>Tipos de anomalía</h2><div class="hint">${esc(tiposIdr().map(([t, p]) => `${t} (${prioIdr()[p][0].toLowerCase()})`).join(', '))}</div><button class="btn ghost sm" id="idTipos">Editar lista</button></div>` : ''}`;
   document.querySelectorAll('#idF .chip').forEach(b => b.onclick = () => { sessionStorage.setItem('fo.idrF', b.dataset.f); pantallaIdr(true); });
   document.querySelectorAll('[data-i]').forEach(el => el.onclick = () => ir('#idr/ver/' + el.dataset.i));
   const bm = $('#idMapa'); if(bm) bm.onclick = () => abrirMapa('', null, {soloVer: true, titulo: 'IDR por atender', puntos: vis.map(i => ({lat: +i.lat, lng: +i.lng, color: i.prioridad === 'CRITICA' || idrVencido(i) ? '#d93025' : '#e0a400',
@@ -6862,7 +6952,7 @@ function pantallaIdrNuevo(){
      <label class="btn" style="text-align:center;display:block">📷 Tomar foto<input type="file" id="irFoto" accept="image/*" capture="environment" hidden></label></div>
    <div class="card"><h2>¿Qué es? <span class="req">*</span></h2><div class="chips" id="irTipo">${tipos.map(([t, p]) => `<button type="button" class="chip" data-t="${esc(t)}" data-p="${p}">${esc(t.charAt(0) + t.slice(1).toLowerCase())}</button>`).join('')}<button type="button" class="chip" data-t="" data-p="NORMAL">Otra</button></div>
      <input id="irOtra" class="hidden" placeholder="¿Cuál?" autocapitalize="characters" style="margin-top:8px">
-     <label>Prioridad</label><div class="chips" id="irPrio">${Object.entries(PRIO_IDR).map(([k, [t, h]]) => `<button type="button" class="chip" data-p="${k}">${t} · ${h >= 48 ? h / 24 + ' días' : h + ' h'}</button>`).join('')}</div>
+     <label>Prioridad</label><div class="chips" id="irPrio">${Object.entries(prioIdr()).map(([k, [t, h]]) => `<button type="button" class="chip" data-p="${k}">${t} · ${h >= 48 ? h / 24 + ' días' : h + ' h'}</button>`).join('')}</div>
      <label>Detalle</label><textarea id="irNota" rows="2" placeholder="Opcional: poste, calle, qué pasa"></textarea></div>
    <div class="card"><h2>Ubicación <span class="req">*</span></h2><div class="row"><input id="irCoord" inputmode="decimal" placeholder="De la foto o del GPS"><button type="button" class="btn sm sec" id="irGps" style="flex:0 0 auto">📍</button><button type="button" class="btn sm sec" id="irMapa" style="flex:0 0 auto">🗺️</button></div><div class="hint" id="irCoH"></div>
      <label>Brazo</label><input id="irBrazo" placeholder="Se propone con la red al poner la ubicación" autocapitalize="characters"><div class="chips" id="irBrS"></div><div class="hint" id="irBrH"></div>
@@ -6900,7 +6990,7 @@ function pantallaIdrNuevo(){
     if(faltan.length){ $('#irErr').textContent = 'Falta: ' + faltan.join(', '); toast($('#irErr').textContent); return; }
     const id = uuid(), ahora = new Date(), cl = clusterDe(c[0], c[1]); await IDB.poner('idr-' + id, foto.blob);
     IDR.lista.push({id, tipo, prioridad: p.dataset.p, estado: 'PENDIENTE', lat: c[0], lng: c[1], cluster: cl ? cl.cluster : '', brazo: MAY($('#irBrazo').value).trim(), red: redIdr(red, $('#irBrazo').value), nota: $('#irNota').value.trim(),
-      reporto: MAY($('#irQuien').value).trim() || USER.nombre, capturo: USER.id, atiende: '', ot: '', fecha: ahora.toISOString(), limite: new Date(ahora.getTime() + PRIO_IDR[p.dataset.p][1] * 36e5).toISOString(),
+      reporto: MAY($('#irQuien').value).trim() || USER.nombre, capturo: USER.id, atiende: '', ot: '', fecha: ahora.toISOString(), limite: new Date(ahora.getTime() + prioIdr()[p.dataset.p][1] * 36e5).toISOString(),
       mini: foto.mini, _fotoPend: 'idr-' + id, actualizado: ahora.toISOString()});
     guardarIdr(); subirIdr(); toast('Anomalía reportada'); volver('#idr');
   };
@@ -6912,7 +7002,7 @@ function verIdr(id){
   $('#titulo').textContent = 'IDR';
   const puedeAtender = atiendeIdr(), cambio = () => { i.actualizado = new Date().toISOString(); guardarIdr(); subirIdr(); verIdr(id); };
   $('#app').innerHTML = `${i.mini ? `<img src="${i.mini}" alt="" class="fotoDoc" style="margin-bottom:10px">` : ''}
-   <div class="card"><div class="row" style="align-items:center"><div style="flex:1"><b style="font-size:18px">${esc(i.tipo)}</b><div class="hint" style="margin:2px 0 0;color:${idrVencido(i) ? 'var(--err)' : ''}">${PRIO_IDR[i.prioridad][0]} · ${esc(plazoIdr(i))}</div></div>
+   <div class="card"><div class="row" style="align-items:center"><div style="flex:1"><b style="font-size:18px">${esc(i.tipo)}</b><div class="hint" style="margin:2px 0 0;color:${idrVencido(i) ? 'var(--err)' : ''}">${prioIdr()[i.prioridad][0]} · ${esc(plazoIdr(i))}</div></div>
      <span class="estado ${i.estado === 'ATENDIDO' ? 'enviado' : idrVencido(i) ? 'error' : 'pendiente'}">${EST_IDR[i.estado]}</span></div>
      ${i.nota ? `<div style="margin-top:8px">${esc(i.nota)}</div>` : ''}
      <div class="hint">${esc([i.cluster, i.brazo ? 'Brazo ' + i.brazo : '', coordsTexto([+i.lat, +i.lng])].filter(Boolean).join(' · '))}${i.red ? '<br>Red: ' + esc(textoRedIdr(i.red)) : ''}<span id="ivRed"></span><br>Reportó ${esc(i.reporto)} · ${esc(fmtFecha(local(i.fecha)).slice(0, 16))}${i.atiende ? '<br>Atiende: ' + esc(i.atiende) : ''}${i.ot ? ' · OT ' + esc(i.ot) : ''}</div>
@@ -7424,6 +7514,11 @@ const colTxt = (olt, fsp, n) => { const c = coloniasDe(olt, fsp); return c.lengt
 // 0.48.7: troncal de 96 = 4 secundarias de 24 (secundaria 1 = posiciones 1 a 24, 2 = 25 a 48…)
 const secDe = pos => Math.ceil((+pos || 1) / 24);
 const hiloSec = pos => ((Math.max(1, +pos || 1) - 1) % 24) + 1;
+/* 0.52.0 · Colores del hilo en las tarjetas de Jumpeos: barra al borde (arriba el buffer, abajo el hilo; 12 hilos por buffer). Al tocarla dice los nombres. */
+function barraFibra(sitio, hoja, pos, mini){ if(!(+pos > 0)) return '';
+  const fh = sitio && hoja ? dfoHilo(sitio, hoja, pos) : null, b = colorBuffer(pos), h = colorHilo((fh && fh.sec) || pos);
+  return `<span class="jbar${mini ? ' mini' : ''}" style="--b:${b[1]};--h:${h[1]}" data-fib="Buffer ${esc(b[0].toLowerCase())} · hilo ${esc(h[0].toLowerCase())}" role="img" aria-label="Buffer ${esc(b[0].toLowerCase())}, hilo ${esc(h[0].toLowerCase())}"></span>`; }
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.jbar'); if(!b) return; e.stopPropagation(); e.preventDefault(); toast(b.dataset.fib); }, true);
 const celdasSinCol = () => { const c = new Set(); DFO.qr.forEach(r => { if(+r[3]){ const k = celdaCol(r[3], r[4]); if(!((DFO.col || {}).hasOwnProperty(k))) c.add(k); } }); return c.size; };
 async function buscarColonias(aviso){                       // tandas mientras falten (la cuota de Google es diaria)
   if(demo() || !navigator.onLine || P('jump') < 2 || buscarColonias.ocupado || !celdasSinCol()) return;
@@ -7561,7 +7656,7 @@ function jTabProg(){
     <div class="row" style="margin-top:8px"><button class="btn ghost sm" id="jpXls" ${l.length ? '' : 'disabled'}>⬇️ Excel</button><button class="btn ghost sm" id="jpSh" ${l.length ? '' : 'disabled'}>Compartir</button></div></div>
     ${l.length ? `<div class="card tw" style="padding:4px 6px"><table class="tdoc" id="jpTabla"><thead><tr><th>Para qué</th><th>OLT</th><th>F/S/P</th><th>Troncal</th><th>Pos</th><th>Fecha</th><th>Estado</th></tr></thead><tbody>
       ${l.map(j => { const f = faltaProg(j); return `<tr data-id="${esc(j.id)}"><td class="tx"><b class="cl2">${esc(j.para)}</b>${j.nota || colTxt(j.olt, j.fsp, 2) ? `<small class="hint cl2">${esc([j.nota, colTxt(j.olt, j.fsp, 2)].filter(Boolean).join(' · '))}</small>` : ''}</td><td>${esc(j.olt || '—')}</td><td>${esc(fspOk(j.fsp) ? j.fsp : '—')}</td>
-        <td>${esc(j.troncal || '—')}</td><td>${esc(j.pos || '—')}</td><td>${esc(String(j.fechaProg || j.fecha || '').slice(0, 10))}</td>
+        <td>${esc(j.troncal || '—')}</td><td style="white-space:nowrap">${barraFibra(j.sitio, j.hoja, j.pos, true)}${esc(j.pos || '—')}</td><td>${esc(String(j.fechaProg || j.fecha || '').slice(0, 10))}</td>
         <td class="tx">${f.length ? `<span class="cl2" style="color:var(--warn)">Falta ${esc(f.join(', '))}</span>` : '<span style="color:var(--ok);font-weight:650">Completo</span>'}</td></tr>`; }).join('')}</tbody></table></div>`
       : `<div class="card"><div class="hint">No hay jumpeos pendientes.${ed ? ' Toca "+ Programar". Si ya se hizo sin programar, agrégalo en Hechos.' : ''}</div></div>`}`;
   document.querySelectorAll('#jpTabla tr[data-id]').forEach(t => t.onclick = () => verProg(JUMP.lista.find(x => x.id === t.dataset.id)));
@@ -7623,7 +7718,7 @@ function ligarCamposHilo(o, x){
     const l = libres(s, h, secSel), f = l[0], pos = q('#jPos').value.replace(/\D/g, '');
     if(f && (auto || !pos)){ q('#jPos').value = f.pos; revisar(); }
     const pv = +q('#jPos').value.replace(/\D/g, '');
-    q('#jHs').innerHTML = f ? `<div class="hint" style="margin-top:0">${pv === f.pos ? '✔️ ' : ''}Primer hilo libre de la secundaria ${secSel}: <b>posición ${f.pos}</b> · ${fibraChip(f.pos, colorBuffer(f.pos))} ${fibraChip(hiloSec(f.pos), colorHilo(hiloSec(f.pos)))} hilo ${hiloSec(f.pos)}</div>
+    q('#jHs').innerHTML = f ? `<div class="hint" style="margin-top:0">${pv === f.pos ? '✔️ ' : ''}Primer hilo libre de la secundaria ${secSel}: <b>posición ${f.pos}</b> · ${fibraChip(f.pos, colorBuffer(f.pos))} ${fibraChip(hiloSec(f.pos), colorHilo(hiloSec(f.pos)))} hilo ${hiloSec(f.pos)}${f.np && f.np.t ? `<br>📝 ${esc(f.np.t)} <small>(${esc(f.np.q || '')})</small>` : ''}</div>
       <div class="row" style="margin-top:4px">${pv !== f.pos ? '<button type="button" class="btn ghost sm" id="jHsU">Usar este</button>' : ''}<button type="button" class="btn ghost sm" id="jHsN" style="color:var(--warn)">No se puede usar</button></div>`
       : `<div class="hint" style="margin-top:0;color:var(--warn)">La secundaria ${secSel} no tiene hilos libres.</div>`;
     const u = q('#jHsU'); if(u) u.onclick = () => { q('#jPos').value = f.pos; revisar(); pintaSec(); };
@@ -7715,7 +7810,7 @@ function jTabHechos(){
   const pintar = () => { const q = sinAcento(MAY($('#jBus').value)).replace(/\s+/g, ''), qPat = fspPatron($('#jBus').value); sessionStorage.setItem('fo.jBus', $('#jBus').value);
     const l = hechos().filter(j => !q || fspCasa(j.fsp, qPat) || sinAcento(MAY([j.olt, j.fsp, j.troncal + '-' + j.pos, 'T' + j.troncal + 'P' + j.pos, j.para, j.registro, j.hoja].join('|'))).replace(/\s+/g, '').includes(q))
       .sort((a, b) => (a.estado === 'ACTIVO' ? 0 : 1) - (b.estado === 'ACTIVO' ? 0 : 1) || String(b.fecha).localeCompare(String(a.fecha)));
-    $('#jLista').innerHTML = l.length ? l.slice(0, 400).map(j => `<div class="card lista" data-j="${esc(j.id)}" style="${j.estado !== 'ACTIVO' ? 'opacity:.6' : ''}">
+    $('#jLista').innerHTML = l.length ? l.slice(0, 400).map(j => `<div class="card lista${+j.pos > 0 ? ' jcol' : ''}" data-j="${esc(j.id)}" style="${j.estado !== 'ACTIVO' ? 'opacity:.6' : ''}">${barraFibra(j.sitio, j.hoja, j.pos)}
       <div class="f"><b>${esc(j.olt)} · ${esc(j.fsp)}${j.reserva && j.estado === 'ACTIVO' ? ' <span class="dch rs">Reserva</span>' : ''}</b><span class="estado ${j.subido === j.actualizado || demo() ? 'enviado' : 'pendiente'}">${j.estado === 'ACTIVO' ? (j.subido === j.actualizado || demo() ? 'guardado' : 'por enviar') : esc(j.estado.toLowerCase())}</span></div>
       <div class="hint">${esc(j.hoja || 'Troncal ' + j.troncal)} · posición ${esc(j.pos)} · ${esc(j.pot || '?')}${j.pot && !/dbm/i.test(j.pot) ? ' dBm' : ''} · trazo ${esc(j.trazo || '?')}${(j.hist || []).length ? ` · <span style="color:var(--azul)">${j.hist.length} cambio(s)</span>` : ''}</div>
       <div class="hint">${j.para ? 'Para: <b>' + esc(j.para) + '</b> · ' : ''}${esc(fmtLarga(j.fecha))} · ${esc(j.registro || '')}</div></div>`).join('')
@@ -7819,8 +7914,8 @@ function jTabDfo(){
   const todas = s === '*' ? DFO.filas.slice().sort(ordT) : todo ? DFO.filas.filter(f => f.sitio === s).sort(ordT) : dfoDeHoja(s, h), op = s === '*' ? '' : oltPrincipal(s);
   const cuenta = l => ({act: l.filter(f => f.estado === 'ACTIVO').length, res: l.filter(f => f.estado === 'RESERVA').length, disp: l.filter(f => f.estado === 'DISPONIBLE').length, rev: l.filter(f => dfoAvisos(f).length).length});
   const c = cuenta(todas), cs = cuenta(s === '*' ? DFO.filas : DFO.filas.filter(f => f.sitio === s)), tx = todas.some(f => f.tx);
-  const qn = sinAcento(MAY(bus)).replace(/\s+/g, ''), qPat = fspPatron(bus), pasaQ = f => !qn || fspCasa(f.fsp, qPat) || sinAcento(MAY([f.pos, f.fsp, f.olt, f.nota, f.va, colTxt(f.olt, f.fsp, 9), f.trazo, f.motivo, todo ? f.hoja : ''].join('|'))).replace(/\s+/g, '').includes(qn);
-  const enTodo = qn && s !== '*' ? DFO.filas.filter(pasaQ).length : 0;
+  const qn = sinAcento(MAY(bus)).replace(/\s+/g, ''), qPat = fspPatron(bus), pasaQ = f => !qn || fspCasa(f.fsp, qPat) || sinAcento(MAY([f.pos, f.fsp, f.olt, f.nota, f.va, colTxt(f.olt, f.fsp, 9), f.trazo, f.motivo, (f.np || {}).t, todo ? f.hoja : ''].join('|'))).replace(/\s+/g, '').includes(qn);
+  const enTodo = DFO.filas.filter(pasaQ).length;   // 0.52.0: el aviso siempre se ve
   const l = todas.filter(f => fil === 'todo' || (fil === 'rev' ? dfoAvisos(f).length : fil === 'act' ? f.estado === 'ACTIVO' : fil === 'res' ? f.estado === 'RESERVA' : f.estado === 'DISPONIBLE'))
     .filter(pasaQ), MAXF = 300;
   const chip = f => { const av = dfoAvisos(f), r = av.find(a => a[0] === 'r');
@@ -7828,14 +7923,14 @@ function jTabDfo(){
   // 0.49.2: se pintan primero 50 renglones y el resto enseguida (con el DFO real, 300 renglones tardaban ~0.4 s en un teléfono)
   const PRIM = 50, filasH = l.slice(0, MAXF).map(f => { const av = dfoAvisos(f), ings = f.fsp ? docsDeFsp(f.olt, f.fsp).map(d => ingX(d) || d.qr).filter(Boolean) : [];
       return `<tr data-id="${esc(f.id)}" class="${av.some(a => a[0] === 'r') ? 'dr' : av.length ? 'dn' : ''}">${todo ? `${s === '*' ? `<td><small>${esc(f.sitio)}</small></td>` : ''}<td><small>${esc(f.hoja)}</small></td>` : ''}<td>${fibraChip(f.pos, colorBuffer(f.pos))}</td><td>${fibraChip(f.sec || f.pos, colorHilo(f.sec || f.pos))}</td>
-        <td><b>${esc(f.fsp || '')}</b></td><td>${chip(f)}</td><td><small>${esc(f.olt && f.olt !== op ? f.olt : f.olt ? '' : '')}</small></td><td>${esc(f.trazo || '')}</td><td class="tx"><small class="cl2">${f.va ? `<b>${esc(f.va)}</b>` : ''}${colTxt(f.olt, f.fsp, 2) ? `${f.va ? ' · ' : ''}<span class="hint">${esc(colTxt(f.olt, f.fsp, 2))}</span>` : ''}</small></td>
-        <td class="tx"><small class="cl2">${av.length ? `<span style="color:${av.some(a => a[0] === 'r') ? 'var(--err)' : 'var(--warn)'}">${esc(av.map(a => a[1]).join(' · '))}</span>${f.nota || ings.length ? ' · ' : ''}` : ''}${esc([f.nota, ...[...new Set(ings)].slice(0, 2)].filter(Boolean).join(' · '))}</small></td></tr>`; });
-  $('#jCuerpo').innerHTML = `<div class="card"><div class="row"><div><label style="margin-top:0">Sitio</label><select id="dfoS"><option value="*" ${s === '*' ? 'selected' : ''}>Todos</option>${sitios.map(x => `<option ${x === s ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></div>
-      <div><label style="margin-top:0">Troncal</label><select id="dfoH"><option value="*" ${h === '*' ? 'selected' : ''}>Todas</option>${hojas.map(x => `<option ${x === h ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></div></div>
+        <td><b>${esc(f.fsp || '')}</b></td><td>${chip(f)}</td><td><small>${esc(f.olt || '')}</small></td><td>${esc(f.trazo || '')}</td><td class="tx"><small class="cl2">${f.va ? `<b>${esc(f.va)}</b>` : ''}${colTxt(f.olt, f.fsp, 2) ? `${f.va ? ' · ' : ''}<span class="hint">${esc(colTxt(f.olt, f.fsp, 2))}</span>` : ''}</small></td>
+        <td class="tx"><small class="cl2">${f.np && f.np.t ? '📝 ' : ''}${av.length ? `<span style="color:${av.some(a => a[0] === 'r') ? 'var(--err)' : 'var(--warn)'}">${esc(av.map(a => a[1]).join(' · '))}</span>${f.nota || ings.length ? ' · ' : ''}` : ''}${esc([f.nota, ...[...new Set(ings)].slice(0, 2)].filter(Boolean).join(' · '))}</small></td></tr>`; });
+  $('#jCuerpo').innerHTML = `<div class="card"><input id="dfoQ" placeholder="Buscar en el DFO: posición, F/S/P, OLT, a dónde va, colonia o nota" value="${esc(bus)}" style="margin:0 0 4px">
+    <div class="hint" style="margin-top:0">${s === '*' ? `${l.length} en todo el DFO` : `${l.length} en ${todo ? 'este sitio' : 'esta troncal'} · <b>${enTodo}</b> en todo el DFO`}${enTodo > l.length && s !== '*' ? ' <a href="javascript:void 0" id="dfoTodo">ver en todo el DFO</a>' : ''}</div>
+    <div class="row"><div><label>Sitio</label><select id="dfoS"><option value="*" ${s === '*' ? 'selected' : ''}>Todos</option>${sitios.map(x => `<option ${x === s ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></div>
+      <div><label>Troncal</label><select id="dfoH"><option value="*" ${h === '*' ? 'selected' : ''}>Todas</option>${hojas.map(x => `<option ${x === h ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></div></div>
     <div class="hint">${s === '*' ? 'Todo el DFO' : esc(op || '') + ' · sitio'}: ${cs.act} activos, ${cs.disp} disponibles${cs.res ? `, ${cs.res} en reserva` : ''}${cs.rev ? `, <span style="color:var(--warn)">${cs.rev} por revisar</span>` : ''}</div>
     <div class="pseg" style="margin-top:8px" id="dfoF">${[['todo', `Todo (${todas.length})`], ['act', `Activos (${c.act})`], ['disp', `Disponibles (${c.disp})`], ...(c.res ? [['res', `Reservas (${c.res})`]] : []), ['rev', `Por revisar (${c.rev})`]].map(([k, t]) => `<button data-df="${k}" class="${k === fil ? 'on' : ''}">${t}</button>`).join('')}</div>
-    <input id="dfoQ" placeholder="Buscar posición, F/S/P, a dónde va, colonia o nota" value="${esc(bus)}" style="margin-top:8px">
-    ${qn && s !== '*' ? `<div class="hint">${l.length} en ${todo ? 'este sitio' : 'esta troncal'} · <b>${enTodo}</b> en todo el DFO ${enTodo > l.length ? '<a href="javascript:void 0" id="dfoTodo">ver en todo el DFO</a>' : ''}</div>` : ''}
     <div class="row" style="margin-top:8px"><button class="btn ghost sm" id="dfoX">⬇️ Excel ${s === '*' ? 'de todo el DFO' : 'del sitio'}</button><button class="btn ghost sm" id="dfoDn">⚠️ Daño en troncal</button></div><div class="hint" id="colAv"></div></div>
     ${tx ? '<div class="hint" style="margin:0 4px 8px">Hilos prestados por TX (su DFO). A futuro se pasan a propio.</div>' : ''}
     <div class="card tw" style="padding:4px 6px"><table class="tdoc" id="dfoT"><thead><tr>${todo ? `${s === '*' ? '<th>Sitio</th>' : ''}<th>Troncal</th>` : ''}<th>Primaria</th><th>Secundaria</th><th>F/S/P</th><th>Estado</th><th>OLT</th><th>Trazo</th><th>A dónde va</th><th>Nota</th></tr></thead><tbody>
@@ -7872,12 +7967,37 @@ function verHiloDfo(f){
     ${p ? fila('Puerto en la OLT', `${p.estado === 'CORTE' ? '<span style="color:var(--err)">En corte</span>' : estNom(p.estado)}${p.qrs.length ? ` · ${p.qrs.length} QR` : ''}`) : ''}
     ${docs.length ? `<label>Ingenierías y cierres que alimenta</label>${docs.slice(0, 12).map(d => `<div class="hint">${esc(ingX(d) || '—')} · QR ${esc(d.qr || '—')}${d.brazo ? ' · ' + esc(d.brazo) : ''}</div>`).join('')}` : ''}
     ${js.length ? `<label>Jumpeos</label>${js.map(j => `<div class="hint">${esc(String(j.fecha || '').slice(0, 10))} · ${esc(j.estado.toLowerCase())} · ${esc(j.fsp || '')}${j.para ? ' · ' + esc(j.para) : ''}</div>`).join('')}` : ''}
+    ${f.np && f.np.t || puedeNotaDfo() ? `<label>📝 Nota de la posición</label>${f.np && f.np.t ? `<div class="card" style="margin:4px 0;padding:8px 10px;white-space:pre-wrap">${esc(f.np.t)}<div class="hint" style="margin:4px 0 0">${esc(f.np.q || '')}${f.np.f ? ' · ' + esc(fmtLarga(f.np.f) || f.np.f) : ''}</div></div>` : '<div class="hint" style="margin-top:0">Sin nota.</div>'}
+      ${puedeNotaDfo() ? `<button type="button" class="btn ghost sm" id="dhNp" style="width:auto">${f.np && f.np.t ? '✏️ Editar nota' : '＋ Escribir nota'}</button>` : ''}` : ''}
     ${(f.hist || []).length ? `<label>Historial</label>${f.hist.slice(-10).reverse().map(h => `<div class="hint">${esc(fmtLarga(h.f) || h.f)} · ${esc(h.t)}${h.q ? ' · ' + esc(h.q) : ''}</div>`).join('')}` : ''}
     ${ed ? '<div class="row" style="margin-top:10px"><button class="btn ghost sm" id="dhEd">Editar hilo</button>' + (f.nota && !f.va ? '<button class="btn ghost sm" id="dhVa">Pasar nota a A dónde va</button>' : '') + (p ? '<button class="btn ghost sm" id="dhP">Ver puerto</button>' : '') + '</div>' : p ? '<button class="btn ghost sm" id="dhP" style="margin-top:10px">Ver puerto</button>' : ''}</div>`, null);
   const on = (k, fn) => { const b = o.querySelector(k); if(b) b.onclick = fn; };
   on('#dhEd', () => { cerrar(); setTimeout(() => editarHiloDfo(f), 80); });
   on('#dhVa', () => { dfoCambiar(f, {va: f.nota.slice(0, 120), nota: ''}, 'La nota pasó a A dónde va'); cerrar(); pantallaJumpeos(true); });
   on('#dhP', () => { cerrar(); setTimeout(() => verPuerto(f.olt, f.fsp), 80); });
+  on('#dhNp', () => { cerrar(); setTimeout(() => editarNotaDfo(f), 80); });
+}
+/* 0.52.0 · Nota de una posición de troncal (quién y cuándo). La escriben el administrador, el supervisor interno y el ing. de red.
+   "Para:" del jumpeo sigue siendo el destino; la nota es aparte y se ve con 📝 en la tabla del DFO y en el hilo libre. */
+const puedeNotaDfo = () => !!USER && ['ADMIN', 'SUPINT', 'INGRED', 'DEMO'].includes(USER.rol) && P('jump') >= 1;
+function editarNotaDfo(f){
+  if(!f || !puedeNotaDfo()) return;
+  const {o, cerrar} = ventana(`Nota · ${f.hoja} pos ${f.pos}`, `<div class="mbody"><textarea id="npT" maxlength="300" style="min-height:90px" placeholder="Ej. reservada para el fraccionamiento nuevo; hablar con el ing. antes de usarla">${esc((f.np || {}).t || '')}</textarea>
+    <div class="hint">Se guarda con tu nombre y la hora. Todos los que ven Jumpeos la ven.</div><div class="hint err" id="npE"></div></div>`,
+    `${f.np && f.np.t ? '<button class="btn ghost" id="npQ" style="flex:.6">Quitar</button>' : ''}<button class="btn verde" id="npG">Guardar</button>`);
+  const guardar = async texto => {
+    texto = String(texto || '').replace(/[ \t]+/g, ' ').trim().slice(0, 300);
+    const ahora = new Date().toISOString();
+    try{
+      if(demo() || esDemoUser()){ if(texto) f.np = {t: texto, q: USER.nombre, f: ahora}; else delete f.np;
+        f.hist = [...(f.hist || []), {f: ahoraLocal(), q: USER.nombre, t: texto ? 'Nota: ' + texto : 'Quitó la nota'}].slice(-30); f.actualizado = ahora; f.subido = ahora; }
+      else { if(!navigator.onLine) throw new Error('Necesitas señal para guardar la nota.');
+        const j = await api('notaDfo', {id: f.id, texto}); Object.keys(f).forEach(k => { if(!(k in j.fila)) delete f[k]; }); Object.assign(f, j.fila, {subido: j.fila.actualizado}); }
+      dfoIndice(); guardarDfoLocal(); cerrar(); toast(texto ? 'Nota guardada' : 'Nota quitada', 'ok'); pantallaJumpeos(true);
+    }catch(e){ o.querySelector('#npE').textContent = e.message || String(e); }
+  };
+  o.querySelector('#npG').onclick = () => guardar(o.querySelector('#npT').value);
+  const bq = o.querySelector('#npQ'); if(bq) bq.onclick = () => guardar('');
 }
 function editarHiloDfo(f){
   const [a, b, c] = fspOk(f.fsp) ? f.fsp.split('/') : ['0', '', ''], olts = [...new Set([...dfoOlts(), f.olt].filter(Boolean))];
@@ -8927,9 +9047,22 @@ async function cargarHistorialTG(f){
    Clusters y OLT (hoja CATALOGOS ENUM), coberturas (KMZ con el contorno de cada zona) y las listas de la app.
    Nada se borra: lo que se quita queda "desactivado" (no sale al capturar; los registros viejos conservan su texto). */
 const LISTAS_CAT = [['CAUSA', 'Causas de daño'], ['FALLA', 'Fallas reportadas'], ['TIPO_MANT', 'Tipos de mantenimiento'], ['PROVEEDOR', 'Proveedores'],
-  ['SUPERVISOR', 'Supervisor del distrito'], ['POTENCIA', 'Potencias'], ['INC_PREV', 'Incidencias de preventivo'], ['INC_PROY', 'Incidencias de proyectos']];
-const baseLista = k => k === 'INC_PREV' ? INC_PREV_BASE : k === 'INC_PROY' ? TIPOS_INC : [];
+  ['SUPERVISOR', 'Supervisor del distrito'], ['POTENCIA', 'Potencias'], ['INC_PREV', 'Incidencias de preventivo'], ['INC_PROY', 'Incidencias de proyectos'],
+  ['DET_TIPOS', 'Detenciones: tipos'], ['DET_HECHO', 'Detenciones: trabajos'], ['DET_HECHO_TG', 'Detenciones: trabajos TENGIGA']];   // 0.52.0
+const baseLista = k => k === 'INC_PREV' ? INC_PREV_BASE : k === 'INC_PROY' ? TIPOS_INC : k === 'DET_TIPOS' ? DET_TIPOS_BASE : k === 'DET_HECHO' ? DET_HECHO_BASE : k === 'DET_HECHO_TG' ? DET_HECHO_TG_BASE : [];
 const listaCat = k => (CFG.listas && CFG.listas[k] && CFG.listas[k].length) ? CFG.listas[k] : baseLista(k);
+/* 0.52.0 · Proveedores desde Catálogos: varios proveedores, uno "de operación diaria" (PROV_DIARIO) y cada cuadrilla con un solo proveedor
+   (PROV_CUADRILLA: "PROVEEDOR|CUADRILLA"). Sin datos (instalaciones de antes) el de operación diaria es el primero de la lista, como hasta hoy. */
+function provDiario(){ const L = (typeof CFG !== 'undefined' && CFG && CFG.listas) || {}, act = L.PROVEEDOR || [], d = (L.PROV_DIARIO || [])[0];
+  return d && (!act.length || act.includes(d)) ? d : (act[0] || 'GTB'); }
+const provNom = () => provDiario();
+const txtProv = t => String(t).replace(/\bGTB\b/g, provNom());   // 0.52.0: los textos de la app dicen el proveedor de operación diaria
+function provDeCuadrilla(c){ if(!c) return ''; const L = (CFG && CFG.listas) || {}, act = L.PROVEEDOR || [], C = MAY(c).trim();
+  const x = (L.PROV_CUADRILLA || []).map(y => String(y).split('|')).find(([, q]) => MAY(q || '').trim() === C);
+  return x && x[0] && (!act.length || act.includes(x[0])) ? x[0] : ''; }
+const provDe = cuadrilla => provDeCuadrilla(cuadrilla) || provDiario();
+const cuadrillaDeNombre = n => ((CFG.usuarios || []).find(u => MAY(u.nombre || '') === MAY(n || '')) || {}).cuadrilla || '';
+function provDeTecnicos(noms){ for(const n of noms || []){ const p = provDeCuadrilla(cuadrillaDeNombre(n)); if(p) return p; } return provDe(USER && USER.cuadrilla); }
 const puedeCat = () => P('cat') >= 1;
 /* 0.51.4: Formatos y carga de datos, todo junto en Catálogos (menos botones en cada pantalla). Mismos permisos que antes en cada importador. */
 function cargasCat(){
@@ -8969,12 +9102,12 @@ function pantallaCatalogos(){
     <div class="menu">${esAdmin() ? fila('distrito', '📍', 'Datos del distrito', dd.nombre ? `${esc(dd.nombre)} · ${(dd.lugares || []).length} localidades · ${(dd.siglas || []).length} siglas de OLT` : '<span style="color:var(--warn)">Sin capturar</span>') : ''}
       ${fila('clusters', '📡', 'Clusters y OLT', `${cls.length} clusters · ${nOlt} OLT`)}
       ${fila('coberturas', '🗺️', 'Coberturas (KMZ)', `${CLUSTERS_GEO.length} zonas · ${cb && cb.version ? 'cargadas el ' + esc(cb.version) : 'sin cargar'}`)}
-      ${fila('topes', '📏', 'Topes de material', 'Máximo por folio, masiva u OT')}${P('jump') ? fila('tarjetas', '🧩', 'Tarjetas por OLT', '16 puertos por tarjeta (pestaña OLT de Jumpeos)') : ''}</div>
+      ${fila('topes', '📏', 'Topes de material', 'Máximo por folio, masiva u OT')}${fila('prioIdr', '⏱️', 'Prioridades de IDR', Object.values(prioIdr()).map(([t, h]) => `${esc(t)} ${h} h`).join(' · '))}${fila('masPlant', '🧾', 'Plantillas de masivas por causa', (n => n ? n + ' causa' + (n > 1 ? 's' : '') + ' con datos ya puestos' : 'Ninguna')(Object.keys(masPlantillas()).length))}${P('jump') ? fila('tarjetas', '🧩', 'Tarjetas por OLT', '16 puertos por tarjeta (pestaña OLT de Jumpeos)') : ''}</div>
     <div class="seccion">Listas</div>
     <div class="menu">${LISTAS_CAT.map(([k, t]) => fila(k, '📋', t, `${listaCat(k).length} activas${(L[k + '_INACTIVO'] || []).length ? ' · ' + L[k + '_INACTIVO'].length + ' desactivadas' : ''}`)).join('')}</div>${secCargas}`;
   ligarCargas();
   const bdf = $('#catDistF'); if(bdf) bdf.onclick = () => editarDistrito();
-  document.querySelectorAll('[data-cat]').forEach(a => a.onclick = () => { const k = a.dataset.cat; k === 'distrito' ? editarDistrito() : k === 'clusters' ? editarClusters() : k === 'coberturas' ? editarCoberturas() : k === 'topes' ? editarTopes() : k === 'tarjetas' ? editarTarjetas() : editarListaCat(k); });
+  document.querySelectorAll('[data-cat]').forEach(a => a.onclick = () => { const k = a.dataset.cat; k === 'distrito' ? editarDistrito() : k === 'clusters' ? editarClusters() : k === 'coberturas' ? editarCoberturas() : k === 'topes' ? editarTopes() : k === 'prioIdr' ? editarPrioIdr() : k === 'masPlant' ? editarMasPlant() : k === 'tarjetas' ? editarTarjetas() : editarListaCat(k); });
 }
 /* 0.51.15 · Datos del distrito (solo administrador). Sustituyen lo que antes estaba fijo en el código. */
 const textoLugares = l => (l || []).map(([y, x, n]) => `${y}, ${x}, ${n}`).join('\n');
@@ -9017,6 +9150,67 @@ function editarDistrito(){
       LS.set('distritoPub', {nombre: dist.nombre, encabezado: dist.encabezado}); cerrar(); toast('Datos del distrito guardados', 'ok'); router(); }
     catch(e){ b.disabled = false; b.textContent = 'Guardar'; err(e.message); }
   };
+}
+// 0.52.0: nombre y horas de cada prioridad de IDR (el límite de atención de los reportes nuevos)
+function editarPrioIdr(){
+  const pr = prioIdr();
+  const {o, cerrar} = ventana('Prioridades de IDR', `<div class="mbody"><div class="hint" style="margin-top:0">Horas para atender una anomalía según su prioridad. Cuenta para los reportes nuevos; los ya hechos conservan su límite.</div>
+    <div class="card" style="margin:10px 0 0;padding:4px 12px">${Object.entries(pr).map(([k, [t, h]]) => `<div class="item"><span class="nom"><input data-pn="${k}" value="${esc(t)}" maxlength="20"><small>de fábrica: ${esc(PRIO_IDR_BASE[k][0])}, ${PRIO_IDR_BASE[k][1]} h</small></span>
+      <input data-ph="${k}" inputmode="numeric" value="${h}" style="width:80px;text-align:center"><span style="flex:0 0 auto;margin-left:4px">h</span></div>`).join('')}</div><div id="piErr" class="hint err"></div></div>`,
+    '<button class="btn verde" id="piG">Guardar</button>');
+  o.querySelector('#piG').onclick = async () => {
+    const err = t => { o.querySelector('#piErr').textContent = t; };
+    const l = Object.keys(pr).map(k => { const n = o.querySelector(`[data-pn="${k}"]`).value.replace(/[|]/g, ' ').replace(/\s+/g, ' ').trim() || PRIO_IDR_BASE[k][0], h = parseInt(o.querySelector(`[data-ph="${k}"]`).value);
+      return {k, n, h}; });
+    if(l.some(x => !(x.h > 0 && x.h <= 24 * 90))) return err('Pon horas entre 1 y 2160 en cada prioridad.');
+    if(!demo() && !esDemoUser() && !navigator.onLine) return err('Necesitas señal para guardar.');
+    const lista = l.map(x => `${x.k}|${x.n}|${x.h}`), b = o.querySelector('#piG'); b.disabled = true; b.textContent = 'Guardando…';
+    try{ await guardarCat('guardarListas', {cambios: {PRIO_IDR: lista}}, c => { c.listas.PRIO_IDR = lista; }); cerrar(); toast('Prioridades guardadas', 'ok'); router(); }
+    catch(e){ b.disabled = false; b.textContent = 'Guardar'; err(e.message); }
+  };
+}
+// 0.52.0: plantillas de masivas por causa de daño
+async function guardarMasPlant(pl){
+  const lista = [];
+  Object.entries(MAS_PLANT_BASE).forEach(([c]) => { if(!pl[canonCausa(c)]) lista.push(c + '|{"off":1}'); });
+  Object.values(pl).forEach(p => lista.push(p.causa + '|' + JSON.stringify({accion: p.accion || '', etr: p.etr == null ? null : p.etr, calibre: p.calibre || '', ocultar: p.ocultar || []})));
+  await guardarCat('guardarListas', {cambios: {MAS_PLANT: lista}}, c => { c.listas.MAS_PLANT = lista; });
+}
+function editarMasPlant(){
+  let pl = masPlantillas();
+  const resumen = p => [p.accion, p.etr != null ? 'ETR ' + etrTxt(p.etr) : '', p.calibre ? 'capacidad ' + p.calibre : '', p.ocultar.length ? 'sin ' + PLANT_CAMPOS.filter(([k]) => p.ocultar.includes(k)).map(x => x[1].toLowerCase()).join(', ') : ''].filter(Boolean).join(' · ');
+  const {o} = ventana('Plantillas de masivas', `<div class="mbody"><div class="hint" style="margin-top:0">Al elegir la causa del daño en una masiva, se llenan solos estos datos (solo los vacíos) y se ocultan los campos que no aplican. Todo se puede cambiar a mano.</div>
+    <div class="card" style="margin:10px 0 0;padding:4px 12px" id="mpL"></div>
+    <button class="btn ghost" id="mpN" style="margin-top:10px">＋ Plantilla para otra causa</button></div>`, '');
+  const pinta = () => { pl = masPlantillas();
+    o.querySelector('#mpL').innerHTML = Object.entries(pl).map(([k, p]) => `<div class="item"><span class="nom"><b>${esc(p.causa)}</b><small>${esc(resumen(p))}</small></span><button class="btn ghost sm" data-pe="${esc(k)}" style="width:auto;margin:0">✏️</button></div>`).join('') || '<div class="vacio">Sin plantillas.</div>';
+    o.querySelectorAll('[data-pe]').forEach(b => b.onclick = () => editarUnaPlant(pl, pl[b.dataset.pe], false, pinta)); };
+  pinta();
+  o.querySelector('#mpN').onclick = () => { const causas = ((CFG.listas || {}).CAUSA || []).filter(c => !SOLO_OPERACION.includes(canonCausa(c)) && !pl[canonCausa(c)]);
+    elegirDeLista('Causa del daño', causas, '', v => { if(v) setTimeout(() => editarUnaPlant(pl, {causa: v, accion: '', etr: null, calibre: '', ocultar: []}, true, pinta), 350); }); };   // después de que se cierre la lista
+}
+function editarUnaPlant(pl, p, nueva, alListo){
+  const {o, cerrar} = ventana('Plantilla: ' + p.causa, `<div class="mbody">
+    <label>Acción correctiva</label><input id="upA" value="${esc(p.accion || '')}" maxlength="200" autocapitalize="characters">
+    <label>ETR en minutos (vacío = no se llena)</label><input id="upE" inputmode="numeric" value="${p.etr == null ? '' : p.etr}" style="width:120px">
+    <label>Capacidad de FO</label><select id="upC"><option value="">No se llena</option>${CALIBRES.map(c => `<option ${c === p.calibre ? 'selected' : ''}>${c}</option>`).join('')}</select>
+    <label>Campos que no aplican (se ocultan)</label>${PLANT_CAMPOS.map(([k, t]) => `<label style="display:flex;align-items:center;gap:10px;color:var(--txt);font-size:15px;margin-top:8px"><input type="checkbox" data-uo="${k}" style="width:22px;height:22px" ${p.ocultar.includes(k) ? 'checked' : ''}> ${esc(t)}</label>`).join('')}
+    <div id="upErr" class="hint err"></div></div>`,
+    `${nueva ? '' : '<button class="btn ghost" id="upQ" style="color:var(--err)">Quitar plantilla</button>'}<button class="btn verde" id="upG">Guardar</button>`, true);
+  const err = t => { o.querySelector('#upErr').textContent = t; };
+  const guarda = async (b, quitar) => {
+    if(!demo() && !esDemoUser() && !navigator.onLine) return err('Necesitas señal para guardar.');
+    const e = o.querySelector('#upE').value.trim(), en = e === '' ? null : parseInt(e);
+    if(!quitar && e !== '' && !(en >= 0 && en <= 12 * 60 + 59)) return err('El ETR va de 0 a 779 minutos.');
+    const k = canonCausa(p.causa), nuevo = {...pl};
+    if(quitar) delete nuevo[k];
+    else nuevo[k] = {causa: p.causa, accion: MAY(o.querySelector('#upA').value).replace(/[|]/g, ' ').replace(/\s+/g, ' ').trim(), etr: en, calibre: o.querySelector('#upC').value,
+      ocultar: [...o.querySelectorAll('[data-uo]:checked')].map(x => x.dataset.uo)};
+    b.disabled = true;
+    try{ await guardarMasPlant(nuevo); cerrar(); toast(quitar ? 'Plantilla quitada' : 'Plantilla guardada', 'ok'); if(alListo) alListo(); }
+    catch(x){ b.disabled = false; err(x.message); } };
+  o.querySelector('#upG').onclick = e => guarda(e.target, false);
+  if(o.querySelector('#upQ')) o.querySelector('#upQ').onclick = e => guarda(e.target, true);
 }
 function editarTopes(){
   const mats = MATERIALES.filter(([h]) => MAX_MAT[invClave_(h)]);
@@ -9075,13 +9269,24 @@ function editarListaCat(k){
   let act = [...listaCat(k)], ina = [...((CFG.listas || {})[k + '_INACTIVO'] || [])].filter(x => !act.includes(x));
   const gtb = {}; ((CFG.listas || {})[kGtb] || []).forEach(x => { const [a, b] = String(x).split('|'); if(a && b) gtb[MAY(a)] = b; });
   if(k === 'INC_PREV') act.forEach(x => { if(!gtb[MAY(x)] && FALLA_GTB_BASE[MAY(x)]) gtb[MAY(x)] = FALLA_GTB_BASE[MAY(x)]; });
+  // 0.52.0: proveedores: uno de operación diaria y el proveedor de cada cuadrilla
+  const esProv = k === 'PROVEEDOR'; let dia = esProv ? provDiario() : ''; const cuad = {};
+  if(esProv) ((CFG.listas || {}).PROV_CUADRILLA || []).forEach(x => { const [p, c] = String(x).split('|'); if(p && c) cuad[MAY(c).trim()] = p; });
   const {o, cerrar} = ventana(titulo, `<div class="mbody"><div class="row"><input id="lcN" placeholder="Agregar…" ${k === 'POTENCIA' ? '' : 'autocapitalize="characters"'}><button type="button" class="btn sm" id="lcA" style="flex:0 0 auto;width:auto">Agregar</button></div>
-    ${esCausa ? `<div class="hint">${k === 'CAUSA' ? 'Nombre GTB: cómo se llama esa causa en el catálogo del reporte semanal de material. Vacío = el mismo nombre.' : 'Código de falla GTB (columna FALLA del reporte semanal), ej. GASA - GSA. Vacío = el mismo nombre.'}</div>` : ''}
+    ${esCausa ? `<div class="hint">${k === 'CAUSA' ? `Nombre ${esc(provNom())}: cómo se llama esa causa en el catálogo del reporte semanal de material. Vacío = el mismo nombre.` : `Código de falla ${esc(provNom())} (columna FALLA del reporte semanal), ej. GASA - GSA. Vacío = el mismo nombre.`}</div>` : ''}
     <div id="lcL"></div><div id="lcErr" class="hint err"></div></div>`, '<button class="btn verde" id="lcG">Guardar</button>');
   const pintar = () => {
-    o.querySelector('#lcL').innerHTML = `<div class="card" style="margin:10px 0 0;padding:4px 12px">${act.map((x, i) => `<div class="item"><span class="nom">${esc(x)}${esCausa ? `<input data-gtb="${i}" value="${esc(gtb[MAY(x)] || '')}"  placeholder="${k === 'CAUSA' ? 'Nombre GTB (opcional)' : 'Código de falla GTB'}" style="margin-top:4px;font-size:13px;padding:6px 8px">` : ''}</span>
-        ${RENOMBRABLES.includes(k) ? `<button type="button" class="btn ghost sm" data-ren="a${i}" title="Corregir el nombre" style="flex:0 0 auto;width:auto">✏️</button>` : ''}<button type="button" class="btn ghost sm" data-des="${i}" style="flex:0 0 auto;width:auto">Desactivar</button></div>`).join('') || '<div class="hint">Vacía.</div>'}</div>
+    o.querySelector('#lcL').innerHTML = `<div class="card" style="margin:10px 0 0;padding:4px 12px">${act.map((x, i) => `<div class="item"><span class="nom">${esc(x)}${esCausa ? `<input data-gtb="${i}" value="${esc(gtb[MAY(x)] || '')}"  placeholder="${k === 'CAUSA' ? 'Nombre ' + esc(provNom()) + ' (opcional)' : 'Código de falla ' + esc(provNom())}" style="margin-top:4px;font-size:13px;padding:6px 8px">` : ''}</span>
+        ${esProv ? `<button type="button" class="btn ${x === dia ? '' : 'ghost'} sm" data-dia="${i}" title="Proveedor de operación diaria" style="flex:0 0 auto;width:auto">${x === dia ? '⭐ Diario' : '☆'}</button>` : ''}${RENOMBRABLES.includes(k) ? `<button type="button" class="btn ghost sm" data-ren="a${i}" title="Corregir el nombre" style="flex:0 0 auto;width:auto">✏️</button>` : ''}<button type="button" class="btn ghost sm" data-des="${i}" style="flex:0 0 auto;width:auto">Desactivar</button></div>`).join('') || '<div class="hint">Vacía.</div>'}</div>
       ${ina.length ? `<div class="seccion">Desactivadas</div><div class="card" style="padding:4px 12px">${ina.map((x, i) => `<div class="item" style="opacity:.7"><span class="nom">${esc(x)}</span>${RENOMBRABLES.includes(k) ? `<button type="button" class="btn ghost sm" data-ren="i${i}" title="Corregir el nombre" style="flex:0 0 auto;width:auto">✏️</button>` : ''}<button type="button" class="btn ghost sm" data-act="${i}" style="flex:0 0 auto;width:auto">Activar</button></div>`).join('')}</div>` : ''}`;
+    if(esProv){ if(!act.includes(dia)) dia = act[0] || '';
+      const cs = cuadrillasTodas();
+      o.querySelector('#lcL').insertAdjacentHTML('beforeend', `<div class="hint">⭐ De operación diaria: el que se pone cuando el técnico no tiene cuadrilla y el que nombran los textos y reportes de la app.</div>
+        ${cs.length ? `<div class="seccion">Proveedor de cada cuadrilla</div><div class="card" style="padding:4px 12px">${cs.map(c => `<div class="item"><span class="nom">${esc(c)}</span>
+          <select data-cua="${esc(c)}" style="max-width:55%">${opcSel(act, act.includes(cuad[MAY(c)]) ? cuad[MAY(c)] : '', 'De operación diaria')}</select></div>`).join('')}</div>
+          <div class="hint">Cada cuadrilla tiene un solo proveedor; en el folio se pone solo según el técnico.</div>` : ''}`);
+      o.querySelectorAll('[data-dia]').forEach(b => b.onclick = () => { dia = act[+b.dataset.dia]; pintar(); });
+      o.querySelectorAll('[data-cua]').forEach(sl => sl.onchange = () => { if(sl.value) cuad[MAY(sl.dataset.cua)] = sl.value; else delete cuad[MAY(sl.dataset.cua)]; }); }
     o.querySelectorAll('[data-gtb]').forEach(i => i.oninput = () => { gtb[MAY(act[+i.dataset.gtb])] = MAY(i.value).trim(); });
     o.querySelectorAll('[data-des]').forEach(b => b.onclick = () => { const [x] = act.splice(+b.dataset.des, 1); ina.unshift(x); pintar(); });
     o.querySelectorAll('[data-act]').forEach(b => b.onclick = () => { const [x] = ina.splice(+b.dataset.act, 1); act.push(x); pintar(); });
@@ -9090,6 +9295,7 @@ function editarListaCat(k){
         const cambia = l => { const j = l.indexOf(x); if(j >= 0){ if(l.includes(nuevo)) l.splice(j, 1); else l[j] = nuevo; } };
         cambia(act); cambia(ina); ina = ina.filter(y => !act.includes(y));
         if(gtb[MAY(x)] !== undefined){ if(!gtb[MAY(nuevo)]) gtb[MAY(nuevo)] = gtb[MAY(x)]; delete gtb[MAY(x)]; }
+        if(esProv){ if(dia === x) dia = nuevo; Object.keys(cuad).forEach(c => { if(cuad[c] === x) cuad[c] = nuevo; }); }
         pintar(); }); });
   };
   pintar();
@@ -9099,6 +9305,7 @@ function editarListaCat(k){
     if(!act.length) return o.querySelector('#lcErr').textContent = 'Debe quedar al menos una activa.';
     if(!demo() && !navigator.onLine) return o.querySelector('#lcErr').textContent = 'Necesitas señal para guardar.';
     const cambios = {[k]: act, [k + '_INACTIVO']: ina}; if(esCausa) cambios[kGtb] = act.filter(x => gtb[MAY(x)]).map(x => x + '|' + gtb[MAY(x)]);
+    if(esProv){ cambios.PROV_DIARIO = [act.includes(dia) ? dia : act[0]]; cambios.PROV_CUADRILLA = Object.keys(cuad).filter(c => act.includes(cuad[c])).map(c => cuad[c] + '|' + c); }
     const b = o.querySelector('#lcG'); b.disabled = true; b.textContent = 'Guardando…';
     try{ await guardarCat('guardarListas', {cambios}, c => Object.assign(c.listas, cambios)); cerrar(); toast('Guardado'); router(); }
     catch(e){ b.disabled = false; b.textContent = 'Guardar'; o.querySelector('#lcErr').textContent = e.message; }
@@ -9838,7 +10045,7 @@ function generarMasiva(items){
     const a = o.querySelector('#gmA').value, g = o.querySelector('#gmG').value;
     if(!completa(g)) return o.querySelector('#gmE').textContent = 'Pon la hora en que se genera.';
     const base = al.map(x => [llaveAl(x), x.fsp, x.puerto ? 'PUERTO' : x.tipo || '', x.verHora || '']).slice(0, 2000);
-    const m = {id: uuid(), enviados: {}, tecnicos: [], calibre: '', tipo: 'CORRECTIVO', proveedor: 'GTB', potIni: 'Low', potFin: 'Activos', folio: '', estado: 'ABIERTA',
+    const m = {id: uuid(), enviados: {}, tecnicos: [], calibre: '', tipo: 'CORRECTIVO', proveedor: provDiario(), potIni: 'Low', potFin: 'Activos', folio: '', estado: 'ABIERTA',
       olt: olts.join('/'), puerto: fsps.join(', '), cluster: clusterDeOlt(olts[0]), clientesTP: nCu ? String(nCu) : '', asignacion: '', alarma: a, generada: g, origen: 'UBICAR FALLA',
       ubi: {base, lev: {}, nuevas: [], pegados: [{f: g, act: base.length, lev: 0, nue: 0}]}, actualizado: new Date().toISOString()};
     MASIVAS.push(m); guardarMasivas(); subirMasiva(m); cerrar(); toast('Masiva generada; falta el folio de MDR', 'ok'); setTimeout(() => ir('#masiva/' + m.id), 60);
@@ -9902,11 +10109,12 @@ function segUbi(id){
    Detención = OS que Planta Interna no resolvió y pasa a Planta Externa. 0.50.1: el nombre y el teléfono del titular se guardan CIFRADOS en el servidor
    (solo despacho, ing. de red y administrador; se borran 7 días después de cerrar) y NUNCA en este equipo: aquí solo viven en memoria mientras se usan.
    Al asignar, a la cuadrilla le aparece un folio "Por atender" con OS, OT, tipo, coordenadas y trabajo planeado. */
-const DET_TIPOS = ['INSTALACIÓN', 'SOPORTE', 'CDOM', 'EMPRESARIAL', 'AC/CP'];
+const DET_TIPOS_BASE = ['INSTALACIÓN', 'SOPORTE', 'CDOM', 'EMPRESARIAL', 'AC/CP'];
 const DET_TRABAJO_TIPO = ['AUMENTO DE CAPACIDAD EN LA RED', 'CORRECCIÓN EN LA RED'];
-const DET_HECHO = ['NO ILUMINADO', 'BYPASS', 'ATENUACIÓN', 'SUSTITUCIÓN', 'PUERTOS DAÑADOS', 'SE TRABAJA CON OS PADRE', 'BUSCAR PUERTO', 'COLOCAR 2N', 'COLOCAR 1N Y 2N', 'DESAGREGACIÓN', 'AB INSUFICIENTE'];
-const DET_HECHO_TG = ['MIGRACIÓN DE PUERTO', 'CAMBIO DE GBIC', 'CAMBIO DE TARJETA Y GBIC'];
-const DET_AUMENTO = ['BYPASS', 'SUSTITUCIÓN', 'COLOCAR 2N', 'COLOCAR 1N Y 2N', 'DESAGREGACIÓN', 'AB INSUFICIENTE', ...DET_HECHO_TG];
+const DET_HECHO_BASE = ['NO ILUMINADO', 'BYPASS', 'ATENUACIÓN', 'SUSTITUCIÓN', 'PUERTOS DAÑADOS', 'SE TRABAJA CON OS PADRE', 'BUSCAR PUERTO', 'COLOCAR 2N', 'COLOCAR 1N Y 2N', 'DESAGREGACIÓN', 'AB INSUFICIENTE'];
+const DET_HECHO_TG_BASE = ['MIGRACIÓN DE PUERTO', 'CAMBIO DE GBIC', 'CAMBIO DE TARJETA Y GBIC'];
+const detTipos = () => listaCat('DET_TIPOS'), detHecho = () => listaCat('DET_HECHO'), detHechoTg = () => listaCat('DET_HECHO_TG');   // 0.52.0: editables en Catálogos
+const DET_AUMENTO = ['BYPASS', 'SUSTITUCIÓN', 'COLOCAR 2N', 'COLOCAR 1N Y 2N', 'DESAGREGACIÓN', 'AB INSUFICIENTE', ...DET_HECHO_TG_BASE];
 const DET_CORRECCION = ['NO ILUMINADO', 'ATENUACIÓN', 'PUERTOS DAÑADOS', 'BUSCAR PUERTO'];
 const DET_COLOCA = ['COLOCAR 2N', 'COLOCAR 1N Y 2N'];
 // 0.51.4: en el folio de una detención la falla reportada sale de lo que se hizo (Patho 6-dic)
@@ -9970,8 +10178,8 @@ const DEMO_CLI = {};          // la demo tampoco guarda nombres en el equipo
 function demoDetenciones(){        // datos inventados (sin clientes reales)
   const h = new Date(), f = (dh, mm) => { const d = new Date(h.getTime() - dh * 3600e3 - (mm || 0) * 6e4); return local(d).slice(0, 16); }, t = new Date().toISOString();
   const cs = cuadrillasTodas(), c1 = cs[0] || 'CUADRILLA 1';
-  const b = (i, o) => ({id: 'det-demo-' + i, os: 'OS-' + (51000000 + i * 137), ot: String(7300000 + i * 11), tipo: DET_TIPOS[i % 4], tg: false, cluster: ['MARINA', 'NUEVO VALLARTA', 'MALECON', 'BUCERIAS'][i % 4],
-    coords: ['20.6520, -105.2380', '20.7000, -105.2650', '20.6110, -105.2330', '20.7530, -105.3330'][i % 4], tipoTrabajo: '', planeado: [DET_HECHO[(i * 3) % 11 === 5 ? 1 : (i * 3) % 11]], comentarios: '', cayo: f(2 + i * 9),
+  const b = (i, o) => ({id: 'det-demo-' + i, os: 'OS-' + (51000000 + i * 137), ot: String(7300000 + i * 11), tipo: DET_TIPOS_BASE[i % 4], tg: false, cluster: ['MARINA', 'NUEVO VALLARTA', 'MALECON', 'BUCERIAS'][i % 4],
+    coords: ['20.6520, -105.2380', '20.7000, -105.2650', '20.6110, -105.2330', '20.7530, -105.3330'][i % 4], tipoTrabajo: '', planeado: [DET_HECHO_BASE[(i * 3) % 11 === 5 ? 1 : (i * 3) % 11]], comentarios: '', cayo: f(2 + i * 9),
     avisado: '', avisoPor: '', asignado: '', estado: 'PENDIENTE', motivo: '', trabajo: [], puertosNuevos: 0, termino: '', notas: [], registro: 'DESPACHO DEMO', actualizado: t, subida: t, ...o});
   return [b(1, {cayo: f(0, 40), ot: ''}), b(2, {cayo: f(1, 20)}), b(3, {avisado: f(20), avisoPor: 'DESPACHO DEMO', avisoMedio: 'COPIAR', estado: 'AVISADA'}),
     b(4, {avisado: f(30), avisoPor: 'DESPACHO DEMO', asignado: f(28), estado: 'ASIGNADA', cayo: f(90), cuadrilla: c1}),
@@ -10067,9 +10275,9 @@ function pantallaDet(sinBajar){
   clearInterval(pantallaDet.reloj); pantallaDet.reloj = setInterval(() => { if(location.hash !== '#detenciones'){ clearInterval(pantallaDet.reloj); return; } if(!MODALES.length && document.activeElement !== $('#dtQ')) pintar(); }, 60000);
 }
 // Chips de trabajo (por realizar / lo que se hizo); "Se trabaja con OS padre" pide la detención padre
-function chipsTrabajo(sel, tg){ return (tg ? DET_HECHO_TG : DET_HECHO).map(t => `<button type="button" class="chip ${sel.has(t) ? 'on' : ''}" data-t="${esc(t)}">${esc(t)}</button>`).join(''); }
+function chipsTrabajo(sel, tg){ return (tg ? detHechoTg() : detHecho()).map(t => `<button type="button" class="chip ${sel.has(t) ? 'on' : ''}" data-t="${esc(t)}">${esc(t)}</button>`).join(''); }
 // 0.51.16: en el alta, el trabajo por realizar es una lista desplegable (solo uno)
-function opcionesTrabajo(sel, tg){ const v = [...sel][0] || ''; return `<option value="">Elige el trabajo…</option>` + (tg ? DET_HECHO_TG : DET_HECHO).map(t => `<option value="${esc(t)}" ${t === v ? 'selected' : ''}>${esc(t)}</option>`).join(''); }
+function opcionesTrabajo(sel, tg){ const v = [...sel][0] || ''; return `<option value="">Elige el trabajo…</option>` + (tg ? detHechoTg() : detHecho()).map(t => `<option value="${esc(t)}" ${t === v ? 'selected' : ''}>${esc(t)}</option>`).join(''); }
 // 0.51.16: 1N de la red del distrito para un domicilio: los candidatos de brazoRed que traen 1N, sin repetir, del más cercano al más lejano
 function det1N(la, lo){
   const R = RED.idx; if(!R || !isFinite(la) || !isFinite(lo) || !la) return [];
@@ -10094,7 +10302,7 @@ function nuevaDet(d0){
       <button type="button" class="btn sm sec" id="dnM" style="flex:0 0 auto;width:auto" aria-label="Mapa">🗺️</button></div>
     <div class="hint" id="dnCl">${d.coords && parseCoords(d.coords) ? esc((clusterDe(...parseCoords(d.coords)) || {}).cluster || 'fuera de los clusters') : 'El cluster y el 1N salen de las coordenadas.'}</div>
     <label>1N</label><div class="hint" id="dn1H" style="margin-top:0">${d.n1 ? esc('Ligada a ' + d.n1) : ''}</div><div class="chips" id="dn1S"></div>
-    <div class="row"><div><label>Tipo</label><select data-k="tipo">${opciones(DET_TIPOS, d.tipo)}</select></div><div><label>Hora en que cayó</label><input type="datetime-local" data-k="cayo" value="${esc(d.cayo || '')}"></div></div>
+    <div class="row"><div><label>Tipo</label><select data-k="tipo">${opciones(detTipos(), d.tipo)}</select></div><div><label>Hora en que cayó</label><input type="datetime-local" data-k="cayo" value="${esc(d.cayo || '')}"></div></div>
     <label class="chk" style="margin-top:8px"><input type="checkbox" data-k="tg" ${d.tg ? 'checked' : ''}> Es TENGIGA</label>
     <div id="dtTg" class="${d.tg ? '' : 'hidden'}"><div class="row"><div><label>OLT</label><select data-k="olt">${opciones([...new Set([...tgOltsCat(), d.olt].filter(Boolean))], d.olt)}</select></div><div><label>F/S/P</label><input data-k="fsp" value="${esc(d.fsp || '')}" placeholder="0/3/7"></div></div>
       <div class="row"><div><label>Cuenta</label><input data-k="cuenta" value="${esc(d.cuenta || '')}"></div></div>
@@ -10108,7 +10316,7 @@ function nuevaDet(d0){
   const q = s => o.querySelector(s), val = k => { const e = q(`[data-k="${k}"]`); return e ? (e.type === 'checkbox' ? e.checked : e.value.trim()) : d[k]; };
   const pintaT = () => { q('#dnT').innerHTML = opcionesTrabajo(sel, val('tg')); q('#dnP').classList.toggle('hidden', !sel.has('SE TRABAJA CON OS PADRE')); };
   q('#dnT').onchange = e => { sel.clear(); if(e.target.value) sel.add(e.target.value); pintaT(); };   // 0.51.16: lista desplegable (solo uno)
-  q('[data-k="tg"]').onchange = e => { q('#dtTg').classList.toggle('hidden', !e.target.checked); [...sel].forEach(t => { if(!(e.target.checked ? DET_HECHO_TG : DET_HECHO).includes(t)) sel.delete(t); }); pintaT(); };
+  q('[data-k="tg"]').onchange = e => { q('#dtTg').classList.toggle('hidden', !e.target.checked); [...sel].forEach(t => { if(!(e.target.checked ? detHechoTg() : detHecho()).includes(t)) sel.delete(t); }); pintaT(); };
   campoFsp(q('[data-k="fsp"]'));
   // 0.51.16: el 1N sale de la red del distrito con las coordenadas del domicilio (se puede elegir otro cercano)
   let red1 = d.n1 ? {n1: d.n1, n2: d.n2Red || '', brazo: d.brazo || '', d: d.n1M} : null;
@@ -10415,7 +10623,7 @@ async function importarPoliza(file){
         nom: c(/^NOMBRE TITULAR/), tel: c(/^TEL(EFONO)? TITULAR/), tec: c(/^TECNICO$|^TECNICO ASIGNADO/)};
       const v = (r, k) => I[k] >= 0 ? r[I[k]] : '', t = (r, k) => String(v(r, k) == null ? '' : v(r, k)).replace(/\s+/g, ' ').trim();
       h.filas.slice(fi + 1).forEach(r => { const os = detOs(t(r, 'os')); if(!os) return;
-        const st = sinAcento(MAY(t(r, 'st'))), est = estado(st), tp = sinAcento(MAY(t(r, 'tipo'))), tipo = DET_TIPOS.find(x => sinAcento(x) === tp) || t(r, 'tipo').toUpperCase();
+        const st = sinAcento(MAY(t(r, 'st'))), est = estado(st), tp = sinAcento(MAY(t(r, 'tipo'))), tipo = detTipos().find(x => sinAcento(x) === tp) || t(r, 'tipo').toUpperCase();
         const hecho = MAY(t(r, 'hecho')).replace('GIBIC', 'GBIC').replace('MIGRACION', 'MIGRACIÓN'), co = parseCoords(t(r, 'co')), abierta = !['TERMINADA', 'REGRESADA'].includes(est);
         const lst = hecho ? hecho.split(/\s*[,/]\s*/).filter(Boolean) : [], tt = detTipoTrabajo(lst, tg);
         const ahora = new Date().toISOString(), d = {id: 'det-' + uuid(), os, ot: t(r, 'ot').replace(/\.0$/, '').replace(/\D/g, ''), tipo, tg, cluster: co && clusterDe(...co) ? clusterDe(...co).cluster : MAY(t(r, 'cl')), coords: co ? coordsTexto(co) : '',
@@ -10642,7 +10850,7 @@ function fichaRfc(r0, pre){
     <div class="row"><div><label>Estado</label><select data-k="estado" ${dis}>${Object.entries(RFC_EST).map(([k, v]) => `<option value="${k}" ${k === r.estado ? 'selected' : ''}>${v[0]}</option>`).join('')}</select></div><div><label>Clientes afectados</label><input type="number" min="0" data-k="clientes" value="${+r.clientes || ''}" ${dis}></div></div>
     <label>Motivo</label><input data-k="motivo" list="rcMot" value="${esc(r.motivo || '')}" ${dis}><datalist id="rcMot">${motivos.map(m => `<option value="${esc(m)}">`).join('')}</datalist>
     <label>Descripción</label><textarea data-k="detalle" style="min-height:70px" ${dis}>${esc(r.detalle || '')}</textarea>
-    <div class="hint">Técnico: <b>${esc(r.tecnicoNom || 'por asignar')}</b>${r.cuadrilla ? ' · ' + esc(r.cuadrilla) : ''} (lo asigna el sup. GTB)${r.folio ? ' · hecha con folio' : ''}</div>
+    <div class="hint">Técnico: <b>${esc(r.tecnicoNom || 'por asignar')}</b>${r.cuadrilla ? ' · ' + esc(r.cuadrilla) : ''} (lo asigna el sup. ${esc(provNom())})${r.folio ? ' · hecha con folio' : ''}</div>
     ${r.otId ? `<div class="hint">Viene de la OT preventiva ${esc(r.ot || '')} (riesgo: ${esc(r.motivo || '')}).</div>` : ''}
     ${r.docAplicada ? `<div class="hint" style="color:var(--ok)">✔ Aplicada a Documentación el ${esc(fmtFecha(r.docAplicada.fecha))} · ${esc(r.docAplicada.capa)}${r.docAplicada.anterior ? ' · reemplazó ' + esc(r.docAplicada.anterior) : ''}</div>` : ''}
     ${(r.hist || []).length ? `<label>Historial</label>${r.hist.slice().reverse().map(h => `<div class="hint">${esc(fmtLarga(h.f) || h.f)} · ${esc(h.q)} · ${esc(h.t)}</div>`).join('')}` : ''}</div>`,
@@ -11061,7 +11269,7 @@ function pantallaInformes(){
        return `<div class="item"><span class="nom"><b>${esc(r.nombre)}</b><small>${r.brazos.length} brazos · ${con ? `${con} con ID` : '<span style="color:var(--warn)">sin ID: carga el Excel de brazos</span>'}</small></span></div>
        <div class="row">${mandaPrev() || P('prevVer') >= 3 ? `<label class="btn ghost sm" style="text-align:center;flex:1">⬆️ Excel de brazos (ID)<input type="file" data-iids="${esc(r.id)}" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></label><button class="btn ghost sm" data-fmt="brazos" style="flex:0 0 auto;width:auto">⬇️ Formato</button>` : ''}
          <button class="btn sm" data-iav="${esc(r.id)}" style="flex:1">⬇️ Avance</button></div>`; }).join('') : `<div class="hint">No hay recorrido cargado en ${NOM_MES(mes)}.</div>`}</div>
-   <div class="card"><h2>🗓️ Reporte semanal para GTB</h2><div class="hint" style="margin-top:0">Hoja LAYAOUT con el avance y la gráfica, y la hoja de la semana con cada OT y sus 3 fotos.</div>
+   <div class="card"><h2>🗓️ Reporte semanal para ${esc(provNom())}</h2><div class="hint" style="margin-top:0">Hoja LAYAOUT con el avance y la gráfica, y la hoja de la semana con cada OT y sus 3 fotos.</div>
      <label>Semana</label><select id="iSem">${semanas.map(l => `<option value="${l.toISOString()}">${nomSem(l)}</option>`).join('')}</select>
      <button class="btn" id="iGtb">⬇️ Reporte semanal</button></div>
    <div class="card"><h2>📣 IDR</h2><div class="hint" style="margin-top:0">Anomalías reportadas en ${NOM_MES(mes)} y las que siguen abiertas: estado, prioridad, plazo y OT que las atendió.</div><button class="btn sec" id="iIdr">⬇️ Reporte de IDR</button></div>`;
@@ -11179,7 +11387,7 @@ async function reporteSemanalGtb(lun){
   const fin = new Date(lun); fin.setDate(fin.getDate() + 7);
   const ots = PREV.ots.filter(o => { const d = fechaD(o.fin || o.termino); return d && d >= lun && d < fin; }).sort((a, b) => String(a.termino).localeCompare(String(b.termino)));
   const mes = new Date(fin.getTime() - 864e5).toISOString().slice(0, 7), rs = recsDelMes(mes);
-  const {o} = ventana('Reporte semanal para GTB', '<div class="mbody"><div class="vacio" id="gtbEst">Armando el reporte…</div></div>', '', true);
+  const {o} = ventana('Reporte semanal para ' + esc(provNom()), '<div class="mbody"><div class="vacio" id="gtbEst">Armando el reporte…</div></div>', '', true);
   try{
     if(!ots.length && !rs.length) throw new Error('No hay OTs ni recorrido en esa semana.');
     const est = t => { const e = o.querySelector('#gtbEst'); if(e) e.textContent = t; };
@@ -11493,7 +11701,7 @@ function pantallaFolio(id){
   if(!edit && esPrev()){ toast('Preventivo registra OTs, no folios.'); return reemplazar(prevVisible() ? '#prev' : '#'); }   // 0.47.3
   const hoy = hoyISO();
   const d = edit ? structuredClone(edit.d) : (borr ? borr.d : {
-    'ÁREA':'DISTRITO','PROVEEDOR':(CFG.listas.PROVEEDOR||[''])[0],'TIPO DE MANTENIMIENTO':'CORRECTIVO',
+    'ÁREA':'DISTRITO','PROVEEDOR':provDiario(),'TIPO DE MANTENIMIENTO':'CORRECTIVO',
     'SUPERVISOR DISTRITO': CFG.supervisorDefault || (CFG.listas.SUPERVISOR||[''])[0],
     'TECNICO QUE ATIENDE': USER.rol==='TECNICO' ? USER.nombre
       : USER.rol==='AUXILIAR' ? (CFG.usuarios||[]).filter(u => u.rol==='TECNICO' && u.activo!==false && USER.cuadrilla && u.cuadrilla===USER.cuadrilla).map(u => u.nombre).join(' , ') : '',
@@ -11513,8 +11721,12 @@ function pantallaFolio(id){
   const tecnicos = (CFG.usuarios||[]).filter(u=>u.rol==='TECNICO' && u.activo!==false && (prevF || u.area!=='PREVENTIVO')).map(u=>u.nombre);
   if(USER.rol==='TECNICO' && !tecnicos.includes(USER.nombre)) tecnicos.unshift(USER.nombre);
   const fijo = k => (L[k]||[]).length <= 1;       // proveedor / supervisor con un solo valor: no se pregunta
-  if(fijo('PROVEEDOR') && !edit) d['PROVEEDOR'] = (L.PROVEEDOR||[''])[0];
+  // 0.52.0: el proveedor sale de la cuadrilla del técnico (o del que captura); sin cuadrilla, el de operación diaria. Si lo escoge a mano, se respeta.
+  const tecsDe = () => String(d['TECNICO QUE ATIENDE']||'').split(',').map(x => x.trim()).filter(Boolean);
+  if(!edit && !d._provMano) d['PROVEEDOR'] = provDeTecnicos(tecsDe());
   if(fijo('SUPERVISOR') && !edit) d['SUPERVISOR DISTRITO'] = (L.SUPERVISOR||[''])[0];
+  const provOpc = [...new Set([...(L.PROVEEDOR||[]), d['PROVEEDOR']].filter(Boolean))], supOpc = [...new Set([...(L.SUPERVISOR||[]), d['SUPERVISOR DISTRITO']].filter(Boolean))];
+  const chipsDe = (id, l, v) => `<div class="chips" id="${id}">${l.map(x => `<button type="button" class="chip ${x === v ? 'on' : ''}" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
   const opcionesCausa = (falla, val) => {
     const fk = Object.keys(CFG.sugerencias.causasPorFalla).find(x => canonCausa(x) === canonCausa(falla));
     const com = (fk && CFG.sugerencias.causasPorFalla[fk]) || [], todas = (L.CAUSA || []).filter(c => !(esMasiva(falla) && SOLO_OPERACION.includes(canonCausa(c))));
@@ -11580,11 +11792,10 @@ function pantallaFolio(id){
     <label>QR segundo nivel</label><div class="row"><input data-c="QR SEGUNDO NIVEL" id="fQr" value="${esc(d['QR SEGUNDO NIVEL']||'')}" placeholder="TP000000" autocapitalize="characters"><button type="button" class="btn sm sec" id="bQr" style="flex:0 0 auto;white-space:nowrap">📷 Escanear</button></div>
     ${htmlCierreFolio(d)}
     <label>Técnicos que atienden</label><div class="chips" id="cTec">${tecnicos.map(t=>`<button type="button" class="chip ${selTec.has(t)?'on':''}">${esc(t)}</button>`).join('')}</div>
-    ${fijo('PROVEEDOR') && fijo('SUPERVISOR')
-      ? `<div class="hint" style="margin-top:12px">Proveedor: <b>${esc(d['PROVEEDOR'])}</b> · Supervisor: <b>${esc(d['SUPERVISOR DISTRITO'])}</b></div>
-         <input type="hidden" data-c="PROVEEDOR" value="${esc(d['PROVEEDOR']||'')}"><input type="hidden" data-c="SUPERVISOR DISTRITO" value="${esc(d['SUPERVISOR DISTRITO']||'')}">`
-      : `<div class="row"><div><label>Proveedor</label><select data-c="PROVEEDOR">${opciones(L.PROVEEDOR, d['PROVEEDOR'])}</select></div>
-      <div><label>Supervisor</label><select data-c="SUPERVISOR DISTRITO">${opciones(L.SUPERVISOR, d['SUPERVISOR DISTRITO'])}</select></div></div>`}
+    <input type="hidden" data-c="PROVEEDOR" id="fProv" value="${esc(d['PROVEEDOR']||'')}"><input type="hidden" data-c="SUPERVISOR DISTRITO" id="fSup" value="${esc(d['SUPERVISOR DISTRITO']||'')}">
+    ${provOpc.length > 1 ? `<label>Proveedor</label>${chipsDe('cProv', provOpc, d['PROVEEDOR'])}<div class="hint" id="fProvH">${d._provMano ? 'Escogido a mano.' : 'Se pone solo según la cuadrilla del técnico.'}</div>` : ''}
+    ${supOpc.length > 1 ? `<label>Supervisor</label>${chipsDe('cSup', supOpc, d['SUPERVISOR DISTRITO'])}` : ''}
+    ${provOpc.length > 1 && supOpc.length > 1 ? '' : `<div class="hint" style="margin-top:12px">${provOpc.length > 1 ? '' : `Proveedor: <b id="fProvT">${esc(d['PROVEEDOR'])}</b>`}${provOpc.length > 1 || supOpc.length > 1 ? '' : ' · '}${supOpc.length > 1 ? '' : `Supervisor: <b>${esc(d['SUPERVISOR DISTRITO'])}</b>`}</div>`}
   </details>
   <div id="ferr" class="hint err"></div></div>`;
   $('#bar').classList.remove('hidden');
@@ -11831,7 +12042,12 @@ function pantallaFolio(id){
   $('#bQr').onclick = () => escanearQR(v => { $('#fQr').value = v; toast('QR leído: ' + v); autosave(); });
   $('#fQr').addEventListener('change', e => { e.target.value = e.target.value.toUpperCase(); });
   activarCierreFolio(d, autosave);
-  document.querySelectorAll('#cTec .chip').forEach(b => b.onclick = () => { b.classList.toggle('on'); autosave(); });
+  const ponProv = p => { $('#fProv').value = p; d['PROVEEDOR'] = p; document.querySelectorAll('#cProv .chip').forEach(x => x.classList.toggle('on', x.dataset.v === p)); const t = $('#fProvT'); if(t) t.textContent = p; };
+  document.querySelectorAll('#cTec .chip').forEach(b => b.onclick = () => { b.classList.toggle('on');
+    if(!edit && !d._provMano) ponProv(provDeTecnicos([...document.querySelectorAll('#cTec .chip.on')].map(x => x.textContent)));   // 0.52.0
+    autosave(); });
+  document.querySelectorAll('#cProv .chip').forEach(b => b.onclick = () => { d._provMano = 1; ponProv(b.dataset.v); const h = $('#fProvH'); if(h) h.textContent = 'Escogido a mano.'; autosave(); });
+  document.querySelectorAll('#cSup .chip').forEach(b => b.onclick = () => { $('#fSup').value = b.dataset.v; document.querySelectorAll('#cSup .chip').forEach(x => x.classList.toggle('on', x === b)); autosave(); });
   $('#bCanc').onclick = () => {
     if(edit && edit.remoto && edit.estado === 'enviado' && !edit.editor){ FOLIOS = FOLIOS.filter(f => f !== edit); guardarFolios(); }
     volver(edit ? '#ver/'+edit.id : '#'); };
