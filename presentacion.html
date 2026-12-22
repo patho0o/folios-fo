@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#465264">
@@ -25,11 +25,11 @@ aplicarTema(); matchMedia('(prefers-color-scheme: dark)').addEventListener('chan
 <meta name="apple-mobile-web-app-title" content="NODO">
 <style>
 /* Colores: todo sale de estas variables. El tema oscuro solo las cambia. */
-:root{color-scheme:light;--azul:#1f5f99;--azul2:#eef3f8;--txt:#1c2127;--gris:#6f7882;--borde:#d5dbe3;--linea:#e8ecf0;--fondo:#e4e8ee;--sup:#fbfcfd;--campo:#fff;--hd:#465264;--hdtx:#fff;--hdbt:rgba(255,255,255,.14);--hdbo:rgba(255,255,255,.22);--hdln:#465264;
-  --ok:#1e8449;--warn:#a85d00;--err:#b8382b;--sobre:#fff;--okbg:#e3f4ea;--warnbg:#fff4d6;--warntx:#6b4a00;--errbg:#fde8e6;--sugbg:#f1f7f2;--sugtx:#24613a;--wabg:#f6f8f6;--conbg:#fffbea;--mapa:#e9edf0;--tenue:#b3bac2;
+:root{color-scheme:light;--azul:#1f5f99;--azul2:#eef3f8;--txt:#1c2127;--gris:#565f69;--borde:#d5dbe3;--linea:#e8ecf0;--fondo:#e4e8ee;--sup:#fbfcfd;--campo:#fff;--hd:#465264;--hdtx:#fff;--hdbt:rgba(255,255,255,.14);--hdbo:rgba(255,255,255,.22);--hdln:#465264;
+  --ok:#18703d;--warn:#a85d00;--err:#b8382b;--sobre:#fff;--okbg:#e3f4ea;--warnbg:#fff4d6;--warntx:#6b4a00;--errbg:#fde8e6;--sugbg:#f1f7f2;--sugtx:#24613a;--wabg:#f6f8f6;--conbg:#fffbea;--mapa:#e9edf0;--tenue:#b3bac2;
   --sombra:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.04);--foco:rgba(31,95,153,.12)}
 :root[data-tema="oscuro"]{color-scheme:dark;--azul:#6aa9e6;--azul2:#1c2f44;--txt:#e7eaee;--gris:#98a2ad;--borde:#3a3d43;--linea:#2e3135;--fondo:#1c1d20;--sup:#26282c;--campo:#202226;--hd:#2b2d32;--hdtx:#e7eaee;--hdbt:rgba(255,255,255,.08);--hdbo:#3a3d43;--hdln:#3a3d43;
-  --ok:#2f9e5f;--warn:#e0a03a;--err:#e5695b;--sobre:#fff;--okbg:#153524;--warnbg:#3a2e12;--warntx:#f0cf85;--errbg:#3d1c18;--sugbg:#16291d;--sugtx:#9ed3b0;--wabg:#141c17;--conbg:#332b10;--mapa:#222428;--tenue:#56606b;
+  --ok:#3fb873;--warn:#e0a03a;--err:#e5695b;--sobre:#fff;--okbg:#153524;--warnbg:#3a2e12;--warntx:#f0cf85;--errbg:#3d1c18;--sugbg:#16291d;--sugtx:#9ed3b0;--wabg:#141c17;--conbg:#332b10;--mapa:#222428;--tenue:#56606b;
   --sombra:0 0 0 1px #2e3135;--foco:rgba(106,169,230,.22)}
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--fondo);color:var(--txt);font-size:16px}
@@ -174,7 +174,7 @@ details.gr .cnt{margin-left:auto;font-weight:400;font-size:13px;color:var(--gris
 .mzoom button{width:44px;height:44px;border-radius:8px;border:1px solid #d5dbe0;background:#fff;font-size:22px;color:#1f5f99}
 .mv .mx{position:absolute;z-index:3;width:30px;height:30px;border-radius:50%;border:2px solid #fff;background:#d93025;color:#fff;font-size:16px;font-weight:700;line-height:1;padding:0;transform:translate(6px,-36px);box-shadow:0 1px 4px rgba(0,0,0,.35)}
 .lomi{display:inline-block;margin:4px 4px 0 0;padding:2px 8px;border-radius:12px;font-size:12px;border:1px solid var(--azul);color:var(--azul);cursor:pointer}
-.mzoom button.myo{font-size:20px;margin-top:4px}.mzoom button.myo.on{background:#1a73e8;color:#fff;border-color:#1a73e8}.mzoom button.myo.re{box-shadow:0 0 0 3px #1a73e8 inset}
+.mzoom button.msat{font-size:19px}.mzoom button.msat.on{background:#1a73e8;color:#fff;border-color:#1a73e8}.mzoom button.myo{font-size:20px;margin-top:4px}.mzoom button.myo.on{background:#1a73e8;color:#fff;border-color:#1a73e8}.mzoom button.myo.re{box-shadow:0 0 0 3px #1a73e8 inset}
 .mqb{position:absolute;left:10px;bottom:22px;z-index:3;display:flex;gap:6px}.mqb button{border:1px solid #ccd;background:#fff;color:#1c2127;border-radius:8px;padding:6px 10px;font:inherit;font-size:13px;font-weight:650;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.18)}.mqb button.on{background:#1a73e8;color:#fff;border-color:#1a73e8}
 .mqp{position:absolute;left:10px;top:56px;bottom:64px;width:min(300px,calc(100% - 80px));z-index:3;background:rgba(255,255,255,.97);color:#1c2127;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.25);display:flex;flex-direction:column;font-size:13px;user-select:auto;-webkit-user-select:auto}
 .mqp input[type=search]{margin:8px;width:calc(100% - 16px);box-sizing:border-box;padding:7px 9px;border:1px solid #ccd;border-radius:7px;font:inherit;background:#fff;color:#1c2127;user-select:text;-webkit-user-select:text}.mqp .arb{overflow:auto;flex:1;padding:0 8px 8px}.mqp details{margin-left:10px}.mqp summary{cursor:pointer;padding:3px 0;list-style:none;display:flex;align-items:center;gap:6px}.mqp summary::-webkit-details-marker{display:none}
@@ -322,7 +322,7 @@ button.ocupado::before{content:"";display:inline-block;width:14px;height:14px;ma
 .toast.warn,.toast.err,.toast.ok{top:auto;bottom:calc(96px + env(safe-area-inset-bottom));width:min(90vw,440px);box-sizing:border-box;text-align:center;font-size:15px;font-weight:600;padding:12px 16px;border-radius:10px;box-shadow:0 6px 22px rgba(0,0,0,.4);z-index:60}
 .toast.warn{background:#f2b33d;color:#241800}
 .toast.err{background:#d9483b;color:#fff}
-.toast.ok{background:#2f8f4e;color:#fff}
+.toast.ok{background:#237a41;color:#fff}
 input.falta,select.falta,textarea.falta,.falta input,.falta select,.falta textarea{border-color:var(--err)!important;box-shadow:0 0 0 2px rgba(229,105,91,.35)!important}
 .chips.falta{outline:2px solid var(--err);outline-offset:3px;border-radius:10px}
 .faltaTxt{margin-top:4px;font-weight:600}
@@ -330,7 +330,7 @@ input.falta,select.falta,textarea.falta,.falta input,.falta select,.falta textar
 .dirTxt.gris{color:var(--sub);font-style:italic}
 
 /* ===== 0.45: estilo de marca, Coco, imágenes de entrada y tablero de escritorio ===== */
-:root{--azul:#0a6eb0;--gris:#5c6570;--foco:rgba(10,110,176,.16);--marcaLinea:linear-gradient(90deg,#ec008c,#8e3fd1,#00a6e8,#7ac142,#f9b10b);--marino:#0a0f2c}
+:root{--azul:#0a6eb0;--gris:#565f69;--foco:rgba(10,110,176,.16);--marcaLinea:linear-gradient(90deg,#ec008c,#8e3fd1,#00a6e8,#7ac142,#f9b10b);--marino:#0a0f2c}
 :root[data-tema="oscuro"]{--azul:#4cb4ee;--azul2:#16324a;--gris:#aeb7c2;--tenue:#6b7480;--foco:rgba(76,180,238,.25);--sub:#aeb7c2}
 :root[data-tema="oscuro"] .btn,:root[data-tema="oscuro"] .accion,:root[data-tema="oscuro"] .fab,:root[data-tema="oscuro"] .segm button.on,
 :root[data-tema="oscuro"] .pasos button.on i{background:#0b7cc1;border-color:#0b7cc1}
@@ -504,7 +504,7 @@ const localStorage = !PRESENTACION ? window.localStorage : (() => {
 })();
 const IDB_DEMO = PRESENTACION ? 'nodo-presentacion' : 'folios-fo-demo';
 const API_URL = '';            // URL de la implementación de Apps Script (termina en /exec). Vacío = modo demo.
-const APP_VERSION = '0.52.1';
+const APP_VERSION = '0.53.0';
 const HORAS_EDICION = 48;      // horas que un técnico puede corregir su folio
 /* 0.51.15: Datos del distrito. Lo propio de cada distrito (nombre, encabezado, centro del mapa, localidades de los Plus Code,
    siglas de la ingeniería por OLT, filtro del archivo de cuentas) lo guarda el administrador en Catálogos > Datos del distrito
@@ -1249,7 +1249,7 @@ function sesionCerrada(msg){
 }
 /* 0.51.10: aviso "Servidor desactualizado". Si el Code.gs publicado es más viejo que lo que esta app necesita, secciones enteras
    (ej. Detenciones) no aparecen porque el servidor no conoce sus permisos. Al administrador se le dice qué hacer; a los demás, que le avisen. */
-const SERVIDOR_REQUERIDO = '0.52.0';
+const SERVIDOR_REQUERIDO = '0.53.0';
 const verMenorApp = (a, b) => { const x = String(a || '0').split('.').map(Number), y = String(b).split('.').map(Number); for(let i = 0; i < 3; i++){ if((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) < (y[i] || 0); } return false; };
 function revisarServidor(j){
   if(!USER || USER.simulado) return;
@@ -1610,6 +1610,7 @@ function rutaBase(){
   if(h.startsWith('#inv/conteo/')) return pantallaConteo(decodeURIComponent(h.slice(12)));
   if(h.startsWith('#inv/mov/')) return pantallaMov(h.slice(9));
   if(h === '#compartido') return pantallaCompartido();
+  if(h === '#recibidos') return pantallaRecibidos();      // 0.53.0
   if(h === '#catalogos') return pantallaCatalogos();
   if(h === '#jumpeos') return pantallaJumpeos();
   if(h === '#detenciones') return pantallaDet();
@@ -2098,7 +2099,10 @@ function leerAsignacion(txt){
   const w = t.match(/\[(\d{1,2}):(\d{2})\s*([ap])?\.?\s*m?\.?,\s*(\d{1,2})\/(\d{1,2})\/(\d{2,4})\]/i);
   if(w){ let h = +w[1]; if(w[3]){ const pm = w[3].toLowerCase() === 'p'; if(pm && h < 12) h += 12; if(!pm && h === 12) h = 0; }
     const y = w[6].length === 2 ? '20' + w[6] : w[6]; r.asignacion = `${y}-${w[5].padStart(2,'0')}-${w[4].padStart(2,'0')}T${String(h).padStart(2,'0')}:${w[2]}`; }
-  else r.asignacion = ahoraLocal();
+  else { const w2 = t.match(/\[(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?,?\s*(\d{1,2}):(\d{2})\s*([ap])?\.?\s*m?\.?\s*\]/i);   // 0.53.0: [dd/mm, h:mm p.m.] (WhatsApp al copiar varios mensajes)
+    if(w2){ let h = +w2[4]; if(w2[6]){ const pm = w2[6].toLowerCase() === 'p'; if(pm && h < 12) h += 12; if(!pm && h === 12) h = 0; }
+      const y = w2[3] ? (w2[3].length === 2 ? '20' + w2[3] : w2[3]) : hoyISO().slice(0, 4); r.asignacion = `${y}-${w2[2].padStart(2,'0')}-${w2[1].padStart(2,'0')}T${String(h).padStart(2,'0')}:${w2[5]}`; }
+    else r.asignacion = ahoraLocal(); }
   const cl = Object.entries(CFG.clusters||{}).find(([, c]) => (c.olts||[]).includes(r.olt));
   if(cl){ r.cluster = cl[0]; r.ciudad = cl[1].ciudad; r.estado = cl[1].estado; }
   return r;
@@ -2589,9 +2593,9 @@ async function reporteMasivas(){
       {hoja: 'POR OLT', cab: ['OLT', 'MASIVAS', 'CLIENTES', 'HORAS EFECTIVAS'], filas: grupo(m => oltsM(m).length ? oltsM(m) : ['SIN OLT']), anchos: [24, 10, 10, 14]}]), nom + '.xlsx', o, {t: 'Excel listo', h: `${l.length} masiva(s)`}); };
   return cerrar;
 }
-function importarMdr(anio){
+function importarMdr(anio, archivo){
   const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.xlsx';
-  inp.onchange = async () => { const f = inp.files[0]; if(!f) return; const h = $('#mdImpH') || {set textContent(v){ if(v && v !== 'Leyendo…' && !/^Subiendo/.test(v)) toast(v); }}; h.textContent = 'Leyendo…';
+  const procesar = async f => { if(!f) return; const h = $('#mdImpH') || {set textContent(v){ if(v && v !== 'Leyendo…' && !/^Subiendo/.test(v)) toast(v); }}; h.textContent = 'Leyendo…';
     try{
       const filas = await leerXlsx(new Uint8Array(await f.arrayBuffer()), `MDR ${anio} APP`), cab = (filas[0] || []).map(x => sinAcento(MAY(x || '')).trim());
       const col = re => cab.findIndex(x => re.test(x)), I = {sd: col(/^SD$/), olt: col(/^OLT$/), fr: col(/^FRAME/), sl: col(/^SLOT/), po: col(/^PORT/), tp: col(/^CLIENTES TP/), ec: col(/^CLIENTES EC/), tfe: col(/^CLIENTES TFE/),
@@ -2620,6 +2624,8 @@ function importarMdr(anio){
       toast(error ? `Faltan ${tot - hechas} por subir` : hechas + ' masivas importadas', error ? 'warn' : 'ok');
     }catch(e){ h.textContent = e.message; }
   };
+  inp.onchange = () => procesar(inp.files[0]);
+  if(archivo) return procesar(archivo);      // 0.53.0: compartido desde WhatsApp
   inp.click();
 }
 /* --- Pausas de la masiva: varias por masiva; inicio y fin reales; se descuentan del tiempo de atención --- */
@@ -2810,17 +2816,26 @@ function nuevaMasiva(){
   o.querySelector('#mTxt').addEventListener('input', prev);
   o.querySelector('#mPegar').onclick = async () => { try{ o.querySelector('#mTxt').value = await navigator.clipboard.readText(); prev(); }catch(e){ toast('Pégalo manteniendo presionado el cuadro'); } };
   o.querySelector('#mCrear').onclick = async () => {
-    const txt = o.querySelector('#mTxt').value, ps = leerAsignaciones(txt).filter(r => r.folio);
-    if(!ps.length) return toast('No encontré el número de folio en el mensaje');
+    const txt = o.querySelector('#mTxt').value, conCli = tieneClientes(txt), resto = conCli ? sinClientes(txt) : txt;   // 0.53.0: si trae la lista de clientes, se separa
+    const m = await masivaDesdeTexto(resto); if(!m) return;
+    cerrar();
+    if(conCli){ setTimeout(() => recibirListaClientes(txt, {masiva: m}), 80); return; }
+    setTimeout(() => ir('#masiva/' + m.id), 50);
+  };
+}
+// 0.53.0: crea la masiva con el mensaje del folio (o la une a la abierta del mismo cluster, o le pone el folio a la generada en Ubicar falla) y la regresa
+async function masivaDesdeTexto(txt){
+    const ps = leerAsignaciones(txt).filter(r => r.folio);
+    if(!ps.length){ toast('No encontré el número de folio en el mensaje'); return null; }
     const ya = ps.map(r => masivaDeFolio(r.folio, true)).find(Boolean);
-    if(ya && ps.every(r => masivaDeFolio(r.folio, true) === ya)){ cerrar(); setTimeout(() => ir('#masiva/' + ya.id), 50); return; }
+    if(ya && ps.every(r => masivaDeFolio(r.folio, true) === ya)) return ya;
     // ¿hay una masiva abierta del mismo cluster de las últimas 6 horas? puede ser la misma afectación en otra OLT
     const cl = ps[0].cluster, cerca = cl && MASIVAS.filter(x => x.estado !== 'CERRADA' && x.cluster === cl && !ps.some(r => masivaDeFolio(r.folio) === x) &&
       Math.abs(new Date(x.asignacion || 0) - new Date(ps[0].asignacion || 0)) < 6 * 36e5).sort((a, b) => String(b.asignacion).localeCompare(String(a.asignacion)))[0];
     let m = ya || null;
     const sf = !m && sinFolioUbi(ps[0].olt);       // 0.51.14: masiva generada desde Ubicar falla que espera su folio
     if(sf && await preguntar(`¿Es la masiva generada desde Ubicar falla (${sf.olt}, generada ${verFH(sf.generada)})? Se le pone este folio.`, 'Sí, ponerle el folio', 'Es otra')){
-      asignarFolioUbi(sf, ps, txt); cerrar(); setTimeout(() => ir('#masiva/' + sf.id), 50); return; }
+      asignarFolioUbi(sf, ps, txt); return sf; }
     if(!m && cerca && await preguntar(`¿Es la misma afectación que la masiva ${cerca.folio} (${cerca.olt})? Se juntan en un solo seguimiento y script.`, 'Unir', 'Es otra')) m = cerca;
     if(m){ const r = agregarFolios(m, ps); m.actualizado = new Date().toISOString(); m.mensajeOriginal = [m.mensajeOriginal, txt].filter(Boolean).join('\n\n'); guardarMasivas(); subirMasiva(m);
       toast(r.nuevos.length ? `Folio(s) ${r.nuevos.join(', ')} unidos` : 'Ya estaban en la masiva'); }
@@ -2828,8 +2843,7 @@ function nuevaMasiva(){
       m.edo = ps[0].estado || ''; m.estado = 'ABIERTA';
       m.folios = [folioDe(ps[0])]; const r = agregarFolios(m, ps.slice(1)); if(r.otros.length) toast(`Folio(s) ${r.otros.join(', ')} de otro cluster: créalos aparte`);
       m.actualizado = new Date().toISOString(); MASIVAS.push(m); guardarMasivas(); subirMasiva(m); }
-    cerrar(); setTimeout(() => ir('#masiva/' + m.id), 50);
-  };
+    return m;
 }
 // 0.52.0: separar folio(s) de una masiva agrupada cuando resultan ser daños distintos. La nueva copia la llegada (hora, punto y coordenadas)
 // y los técnicos; daño, ETR, materiales, clientes y cierre quedan independientes. La asignación se propone igual a la original.
@@ -2904,6 +2918,7 @@ function pantallaMasiva(id){
    <div class="card"><h2>Técnicos</h2>${faltanListas ? `<div class="hint warn" style="margin-bottom:8px">Faltan técnicos o causas en este teléfono. <button type="button" class="chip" id="mListas">Actualizar usuarios y listas</button></div>` : ''}<div class="chips" id="mTec">${tecs.map(t => `<button type="button" class="chip ${(m.tecnicos||[]).includes(t)?'on':''}">${esc(t)}</button>`).join('')}</div>
      <button type="button" class="btn ghost" id="mTraer">⟵ Traer datos del folio del técnico</button><div class="hint" id="mTraerH"></div></div>
    <div class="card" id="mAfect" hidden></div>
+   <div class="card" id="mLista"></div>
    ${P('masPau') ? '<div class="card" id="mPausas"></div>' : ''}
    ${etapa(1, '1. Llegada', `<div data-pc="punto"><label>Punto de medición</label><select data-m="punto">${op(PUNTOS, m.punto)}</select></div>${fh('llegada','Llegada')}<div data-pc="coordPunto">${coord('coordPunto','Coordenadas del punto de medición')}</div>`)}
    ${etapa(2, '2. Daño encontrado', `<label>Causa del daño</label><button type="button" class="selbtn" id="mCausa"><span>${esc(m.causa || 'Toca para buscar')}</span><span class="ch">⌕</span></button><div class="hint" id="mPlant"></div>
@@ -2917,6 +2932,7 @@ function pantallaMasiva(id){
      <div data-pc="qr"><label style="display:flex;align-items:center;gap:10px;color:var(--txt);font-size:15px;margin-top:12px"><input type="checkbox" id="mVarios" style="width:22px;height:22px" ${m.varios?'checked':''}> Más de un cierre afectado</label>
      <div id="mQrBox" class="${m.varios?'hidden':''}"><label>Número QR</label><div class="row"><input data-m="qr" id="mQr" value="${esc(m.qr||'')}" placeholder="TP000000" autocapitalize="characters"><button type="button" class="btn sm sec" id="mQrEsc" style="flex:0 0 auto;white-space:nowrap">📷 Escanear</button></div></div></div>`)}
    <div class="card" id="mDanos"></div>
+   <div class="card" id="mCies"></div>
    ${etapa(3, '3. Cierre', `<label>Ubicación del daño (dirección)</label><div class="row"><input data-m="ubicacion" value="${esc(m.ubicacion||'')}" placeholder="se llena sola con las coordenadas del daño"><button type="button" class="btn sm sec" id="mDir" style="flex:0 0 auto" aria-label="Buscar dirección">📍</button></div><div class="hint" id="mDirH"></div>
      <label>Descripción de actividades</label><textarea data-m="descripcion">${esc(m.descripcion||'')}</textarea>
      <div class="row"><div><label>Potencia inicial</label><input data-m="potIni" list="dlPotM" value="${esc(m.potIni||'')}"></div><div><label>Potencia final</label><input data-m="potFin" list="dlPotM" value="${esc(m.potFin||'')}"></div></div>
@@ -2982,6 +2998,7 @@ function pantallaMasiva(id){
   pintaFaltan();
   fo.addEventListener('input', e => { const k = e.target.dataset.m; if(k){ m[k] = e.target.value; cambio(); } });
   activarMat(m, cambio); pintarDanos(m, cambio);
+  pintarListaMasiva(m); pintarCierresMasiva(m); bajarCierresRed().then(() => { if(location.hash === '#masiva/' + m.id && !MODALES.length) pintarCierresMasiva(m); });   // 0.53.0
   const pintaPlant = () => { const p = plantDe(m.causa), oc = ocultosM(m), h = $('#mPlant');
     document.querySelectorAll('#fm [data-pc]').forEach(d => d.classList.toggle('hidden', oc.includes(d.dataset.pc)));
     if(h) h.innerHTML = !p ? '' : `Plantilla de ${esc(p.causa)}${oc.length ? ': no aplica ' + esc(PLANT_CAMPOS.filter(([k]) => oc.includes(k)).map(x => x[1].toLowerCase()).join(', ')) + '. <button type="button" class="chip" id="mPlantVer">Mostrar todo</button>' : (m.plantVer ? '. <button type="button" class="chip" id="mPlantVer">Ocultar lo que no aplica</button>' : '')}`;
@@ -4083,16 +4100,17 @@ async function editorRutas(capa){
   const docsCapa = vistaDocs().filter(x => x.capa === capa.id && isFinite(x.lat));
   const {o, cerrar} = ventana('Rutas · ' + capa.nombre, `<div class="mv" id="mv"><div id="mt"></div><svg id="ms"><g id="mg"></g></svg>
       <div class="mhint" id="mhint"></div>
-      <div class="mzoom"><button id="mzi" aria-label="Acercar">+</button><button id="mzo" aria-label="Alejar">−</button></div><div class="mattr">© OpenStreetMap</div></div>
+      <div class="mzoom"><button id="mzi" aria-label="Acercar">+</button><button id="mzo" aria-label="Alejar">−</button><button id="msat" class="msat" aria-label="Calles o satélite" title="Calles / satélite">🛰️</button></div><div class="mattr">${atribMapa()}</div></div>
     <div class="minfo" id="minf"></div>`, '<div id="rPie" style="display:flex;gap:8px;width:100%"></div>');
   const mv = o.querySelector('#mv'), mt = o.querySelector('#mt'), mg = o.querySelector('#mg'), tiles = new Map();
+  ligarSat(o, tiles, () => pintar());       // 0.53.0
   const X = (lo) => wx(lo, z) - cx + mv.clientWidth / 2, Y = (la) => wy(la, z) - cy + mv.clientHeight / 2;
   const path = c => 'M' + c.map(([la, lo]) => X(lo).toFixed(1) + ' ' + Y(la).toFixed(1)).join('L');
   function pintar(){
     const W = mv.clientWidth, H = mv.clientHeight, x0 = cx - W / 2, y0 = cy - H / 2, n = 2 ** z, vistos = new Set();
     for(let tx = Math.floor(x0 / 256); tx <= Math.floor((x0 + W) / 256); tx++) for(let ty = Math.floor(y0 / 256); ty <= Math.floor((y0 + H) / 256); ty++){
       if(ty < 0 || ty >= n) continue; const k = `${z}/${((tx % n) + n) % n}/${ty}`; vistos.add(k + '@' + tx);
-      let im = tiles.get(k + '@' + tx); if(!im){ im = new Image(); im.alt = ''; im.onerror = () => { im.style.visibility = 'hidden'; }; im.src = `https://tile.openstreetmap.org/${k}.png`; tiles.set(k + '@' + tx, im); mt.appendChild(im); }
+      let im = tiles.get(k + '@' + tx); if(!im){ im = new Image(); im.alt = ''; im.onerror = () => { im.style.visibility = 'hidden'; }; im.src = tileUrl(k); tiles.set(k + '@' + tx, im); mt.appendChild(im); }
       im.style.left = (tx * 256 - x0) + 'px'; im.style.top = (ty * 256 - y0) + 'px'; }
     for(const [k, im] of tiles) if(!vistos.has(k)){ im.remove(); tiles.delete(k); }
     mg.removeAttribute('transform');
@@ -4313,7 +4331,7 @@ async function mapaDocs(foco, qrSolo){
    Cada capa lleva su permiso: la ve quien ya ve esa sección. Técnicos, auxiliares, sup. GTB, externos y gerencia no las ven. */
 const capasRolOk = () => !!USER && !['TECNICO', 'AUXILIAR', 'SUPERVISOR', 'EXTERNO', 'GERENCIA'].includes(USER.rol);
 const verMapa = () => !!USER && USER.rol !== 'INGRED' && (P('mapa') >= 1 || capasConsulta().length > 0);     // 0.51.9: el ing. de red ya no ve la sección Mapa (los mapas dentro de otras pantallas se quedan)
-const CAPA_COL = {pdoc: '#e8710a', mas: '#d93025', det: '#e0a400', rfc: '#3d6bff', rie: '#8b5cf6', sal: '#0ea5a4', rein: '#c026d3'};
+const CAPA_COL = {pdoc: '#e8710a', mas: '#d93025', det: '#e0a400', rfc: '#3d6bff', rie: '#8b5cf6', sal: '#0ea5a4', rein: '#c026d3', red: '#1f8a4c'};
 const mapaPunto = (c, lat, lng, color, info, extra) => ({lat, lng, color, info, ...(extra || {})});
 function capasConsulta(){
   if(!capasRolOk()) return [];
@@ -4389,6 +4407,9 @@ function capasConsulta(){
     return {puntos: g.map(x => ({...x, l: x.l.filter((a, i, v) => v.findIndex(b => String(b.f.d['FOLIO/OS']) === String(a.f.d['FOLIO/OS'])) === i)})).filter(x => x.l.length >= 2).map(x =>
       mapaPunto(0, x.c[0], x.c[1], '#c026d3', `<b>${x.l.length} folios en 30 días</b><div class="hint" style="margin:2px 0 0">${esc(x.l[0].f.d['CLUSTER'] || '')}</div>${x.l.sort((a, b) => b.t - a.t).map(y => `<div class="hint" style="margin:2px 0 0">${esc(y.f.d['FOLIO/OS'] || '—')} · ${esc(fmtFecha(local(new Date(y.t).toISOString())).slice(0, 5))} · ${esc(y.f.d['CAUSA DE DAÑO'] || '')}</div>`).join('')}`, {r: 7 + 2 * Math.min(x.l.length, 6)}))};
   });
+  // 9) 0.53.0: Red: 1N y cierres de reparación y derivación (del KMZ de la red más lo registrado o corregido en NODO)
+  ok('red', 'Red (1N y cierres)', verRedMapa(), async f => { await cargarRedLocal(); await bajarCierresRed(); return {puntos: puntosRed(f.tipo)}; },
+    [{k: 'tipo', nom: 'Tipo', ops: () => [['', '1N y cierres'], ['1N', 'Solo 1N'], ['REP', 'Cierres de reparación'], ['DER', 'Cierres de derivación']]}]);
   return L;
 }
 
@@ -6693,16 +6714,17 @@ async function mapaLev(L){
   else if(lineasF.length){ c0 = lineasF[0].c[0]; z = 16; }
   let cx = wx(c0[1], z), cy = wy(c0[0], z), sel = null, modo = 'ver', tipoConex = 'AEREO', alta = null, cambio = false, vert = [], cxSel = null, vsel = null, tipoV = 'POSTE', nuevosV = [], tvToc = '';
   const {o, cerrar} = ventana('Mapa · ' + L.nombre, `<div class="mv" id="mv"><div id="mt"></div><svg id="ms"><g id="mg"></g></svg><div class="yo hidden" id="myo"></div>
-      <div class="mhint" id="mhint"></div><div class="mzoom"><button id="mzi" aria-label="Acercar">+</button><button id="mzo" aria-label="Alejar">−</button><button id="lmYo" class="myo" aria-label="Mi ubicación · seguir">📍</button></div><button type="button" class="mx hidden" id="lmX" aria-label="Borrar punto">✕</button><div class="mattr">© OpenStreetMap</div></div>
+      <div class="mhint" id="mhint"></div><div class="mzoom"><button id="mzi" aria-label="Acercar">+</button><button id="mzo" aria-label="Alejar">−</button><button id="msat" class="msat" aria-label="Calles o satélite" title="Calles / satélite">🛰️</button><button id="lmYo" class="myo" aria-label="Mi ubicación · seguir">📍</button></div><button type="button" class="mx hidden" id="lmX" aria-label="Borrar punto">✕</button><div class="mattr">${atribMapa()}</div></div>
     <div class="minfo" id="minf"></div>`, '<div id="lmPie" style="display:flex;gap:8px;width:100%"></div>');
   const mv = o.querySelector('#mv'), mt = o.querySelector('#mt'), mg = o.querySelector('#mg'), tiles = new Map(); let yo = null, rumL = null, sigL = null, centL = false, ultL = null, huella = [];
+  ligarSat(o, tiles, () => pintar());       // 0.53.0
   const X = lo => wx(lo, z) - cx + mv.clientWidth / 2, Y = la => wy(la, z) - cy + mv.clientHeight / 2;
   const P = id => L.puntos.find(p => p.id === id);
   function pintar(){
     const W = mv.clientWidth, H = mv.clientHeight, x0 = cx - W / 2, y0 = cy - H / 2, n = 2 ** z, vistos = new Set();
     for(let tx = Math.floor(x0 / 256); tx <= Math.floor((x0 + W) / 256); tx++) for(let ty = Math.floor(y0 / 256); ty <= Math.floor((y0 + H) / 256); ty++){
       if(ty < 0 || ty >= n) continue; const k = `${z}/${((tx % n) + n) % n}/${ty}`; vistos.add(k + '@' + tx);
-      let im = tiles.get(k + '@' + tx); if(!im){ im = new Image(); im.alt = ''; im.onerror = () => { im.style.visibility = 'hidden'; }; im.src = `https://tile.openstreetmap.org/${k}.png`; tiles.set(k + '@' + tx, im); mt.appendChild(im); }
+      let im = tiles.get(k + '@' + tx); if(!im){ im = new Image(); im.alt = ''; im.onerror = () => { im.style.visibility = 'hidden'; }; im.src = tileUrl(k); tiles.set(k + '@' + tx, im); mt.appendChild(im); }
       im.style.left = (tx * 256 - x0) + 'px'; im.style.top = (ty * 256 - y0) + 'px'; }
     for(const [k, im] of tiles) if(!vistos.has(k)){ im.remove(); tiles.delete(k); }
     let h = lineasF.map(l => `<path d="M${l.c.map(([la, lo]) => X(lo).toFixed(1) + ' ' + Y(la).toFixed(1)).join('L')}" fill="none" stroke="${l.color || '#7a5cc4'}" stroke-width="2.5" stroke-opacity=".4"/>`).join('');
@@ -7151,6 +7173,15 @@ function pantallaReportes(sinBajar){
   if(!sinBajar){ const antes = firmaRep(); sincRep().then(() => { if(firmaRep() !== antes && location.hash === '#reportes' && !MODALES.length) pantallaReportes(true); }); }
 }
 
+/* 0.53.0: capa de satélite (Esri World Imagery, gratis con atribución) para poner pines; se recuerda en el teléfono */
+const mapaSat = () => !!LS.get('mapa.sat', false);
+const tileUrl = k => { if(!mapaSat()) return `https://tile.openstreetmap.org/${k}.png`; const [z, x, y] = String(k).split('/'); return `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`; };
+const atribMapa = () => mapaSat() ? 'Imágenes © Esri, Maxar, Earthstar Geographics' : '© OpenStreetMap';
+function ligarSat(o, tiles, repintar){          // botón 🛰️: cambia calles ↔ satélite y vuelve a pedir los pedazos
+  const b = o.querySelector('#msat'); if(!b) return;
+  const marca = () => { b.classList.toggle('on', mapaSat()); b.title = mapaSat() ? 'Ver calles' : 'Ver satélite'; const a = o.querySelector('.mattr'); if(a) a.textContent = atribMapa(); };
+  marca(); b.onclick = e => { e.stopPropagation(); LS.set('mapa.sat', !mapaSat()); for(const im of tiles.values()) im.remove(); tiles.clear(); marca(); repintar(); };
+}
 /* ===== Mini mapa (sin librerías) ===== */
 const MAPA_COLORES = new Proxy({}, {get: (_, n) => ['#2a7ab8', '#c2702a', '#2f9e5b', '#8b5cc4', '#c4415e', '#0e8f8a', '#b8860b'][[...String(n)].reduce((s, c) => (s * 31 + c.charCodeAt(0)) >>> 0, 7) % 7]});   // color fijo por cluster, sin nombres en el código
 function abrirMapa(coordsTxt, alElegir, opts = {}){   // opts: titulo, hint, lineas, puntos, soloVer; 0.50.1 trazo: [[lat, lng]…] (cada toque agrega un punto; alElegir(trazo))
@@ -7179,12 +7210,13 @@ function abrirMapa(coordsTxt, alElegir, opts = {}){   // opts: titulo, hint, lin
     ${capas.length ? '<div class="mcap" id="mcap"></div>' : ''}<div class="mv" id="mv"><div id="mt"></div><svg id="ms"><g id="mg"></g></svg><div class="yo hidden" id="myo"></div>
        <svg class="pin hidden" id="mpin" viewBox="0 0 30 40" aria-hidden="true"><path d="M15 39C15 39 2 23 2 14a13 13 0 0 1 26 0c0 9-13 25-13 25z" fill="#d93025" stroke="#a50e0e" stroke-width="1.5"/><circle cx="15" cy="14" r="5" fill="#fff"/></svg>
        <div class="mhint" id="mhint">${opts.hint || 'Toca el mapa donde está el daño.'}</div>
-       <div class="mzoom"><button id="mzi" aria-label="Acercar">+</button><button id="mzo" aria-label="Alejar">−</button><button id="mgps" class="myo" aria-label="Mi ubicación · seguir" title="Mi ubicación · seguir">📍</button></div><div class="mattr">© OpenStreetMap</div>
+       <div class="mzoom"><button id="mzi" aria-label="Acercar">+</button><button id="mzo" aria-label="Alejar">−</button><button id="msat" class="msat" aria-label="Calles o satélite" title="Calles / satélite">🛰️</button><button id="mgps" class="myo" aria-label="Mi ubicación · seguir" title="Mi ubicación · seguir">📍</button></div><div class="mattr">${atribMapa()}</div>
        ${opts.qr ? '<svg id="mqs" style="z-index:1"><g id="mqg"></g></svg><div class="mqb"><button type="button" id="mqOn">QR</button><button type="button" id="mqCar" hidden>📁 Carpetas</button></div><div class="mqp" id="mqp" hidden></div>' : ''}</div>
      <div class="minfo" id="minf"></div>`,
     `${opts.soloVer ? '<button class="btn ghost" id="mok">Cerrar</button>' : `<button class="btn verde" id="mok">${trazo ? 'Usar esta ruta' : 'Usar este punto'}</button>`}`, true);
   const mv = o.querySelector('#mv'), mt = o.querySelector('#mt'), mg = o.querySelector('#mg'), pin = o.querySelector('#mpin'), yoEl = o.querySelector('#myo');
   const tiles = new Map();
+  ligarSat(o, tiles, () => pintar());       // 0.53.0
   function zonas(){
     ox = cx; oy = cy;
     mg.innerHTML = CLUSTERS_GEO.map(zn => {
@@ -7203,7 +7235,7 @@ function abrirMapa(coordsTxt, alElegir, opts = {}){   // opts: titulo, hint, lin
         if(ty < 0 || ty >= n) continue;
         const k = `${z}/${((tx % n) + n) % n}/${ty}`; vistos.add(k+'@'+tx);
         let im = tiles.get(k+'@'+tx);
-        if(!im){ im = new Image(); im.alt=''; im.onerror = () => { im.style.visibility='hidden'; }; im.src = `https://tile.openstreetmap.org/${k}.png`; tiles.set(k+'@'+tx, im); mt.appendChild(im); }
+        if(!im){ im = new Image(); im.alt=''; im.onerror = () => { im.style.visibility='hidden'; }; im.src = tileUrl(k); tiles.set(k+'@'+tx, im); mt.appendChild(im); }
         im.style.left = (tx*256 - x0) + 'px'; im.style.top = (ty*256 - y0) + 'px';
       }
     for(const [k, im] of tiles) if(!vistos.has(k)){ im.remove(); tiles.delete(k); }
@@ -8771,9 +8803,10 @@ function verCambioTG(c){
 // 0.52.1: solo para GBICs (TENGIGA): lee solo códigos de barras de una línea (no QR ni el cuadrito DataMatrix, que trae serie, parte y más todo junto);
 // abre con zoom 2x y una barra para ajustarlo (zoom de la cámara si el teléfono lo deja; si no, se amplía la imagen).
 const ESC_1D = ['code_128', 'code_39', 'code_93', 'codabar', 'ean_13', 'ean_8', 'itf', 'upc_a', 'upc_e'];   // 0.52.1: GBICs: solo códigos de barras de una línea
-async function escanearCodigo(conocidos){
+async function escanearCodigo(conocidos, opc){     // 0.53.0: opc.qr = solo el QR de la tablilla (regresa el texto tal cual)
+  const soloQr = !!(opc && opc.qr), FMT = soloQr ? ['qr_code'] : ESC_1D;
   if(!('BarcodeDetector' in window) || !navigator.mediaDevices){ toast('Este teléfono no lee códigos de barras desde la app: escribe el número de serie.', 'warn'); return ''; }
-  let det; try{ const f = await BarcodeDetector.getSupportedFormats(); const fs = f.filter(x => ESC_1D.includes(x)); if(!fs.length) throw 0; det = new BarcodeDetector({formats: fs}); }
+  let det; try{ const f = await BarcodeDetector.getSupportedFormats(); const fs = f.filter(x => FMT.includes(x)); if(!fs.length) throw 0; det = new BarcodeDetector({formats: fs}); }
   catch(e){ toast('No se pudo usar el lector de códigos.', 'warn'); return ''; }
   // 0.51.10: más resolución y enfoque continuo; zoom 2x, linterna y tocar para enfocar (donde el teléfono lo permite)
   let stream; try{ stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: {ideal: 'environment'}, width: {ideal: 1920}, height: {ideal: 1080}, zoom: true, advanced: [{focusMode: 'continuous'}]}}); }
@@ -8784,11 +8817,11 @@ async function escanearCodigo(conocidos){
     let fin = false, luz = false; const vistos = new Set();
     const zc = caps.zoom && +caps.zoom.max >= 1.5 ? caps.zoom : null, zMin = zc ? Math.max(1, +zc.min || 1) : 1, zMax = zc ? Math.min(+zc.max, 10) : 4, zPaso = zc && +zc.step > 0 ? +zc.step : 0.1;
     let zoom = Math.min(Math.max(2, zMin), zMax), hw = false;
-    const {o, cerrar} = ventana('Escanear número de serie', `<div class="mbody"><div id="scCaja" style="position:relative;overflow:hidden;border-radius:12px;background:#000">
+    const {o, cerrar} = ventana(soloQr ? 'Escanear QR de la tablilla' : 'Escanear número de serie', `<div class="mbody"><div id="scCaja" style="position:relative;overflow:hidden;border-radius:12px;background:#000">
         <video playsinline muted style="width:100%;display:block;transform-origin:center;cursor:crosshair"></video>
         <div style="position:absolute;left:10%;right:10%;top:38%;bottom:38%;border:2px solid rgba(255,255,255,.7);border-radius:8px;pointer-events:none"></div></div>
       <div class="row" style="margin-top:8px;gap:8px;align-items:center"><span class="hint" style="margin:0;flex:0 0 auto">🔍</span><input type="range" id="scZoom" min="${zMin}" max="${zMax}" step="${zPaso}" value="${zoom}" aria-label="Zoom" style="flex:1;margin:0"><b id="scZv" style="flex:0 0 auto;min-width:3.2em;text-align:right">${zoom.toFixed(1)}x</b><button type="button" class="btn ghost sm" id="scLuz" style="margin:0;flex:0 0 auto;width:auto" ${caps.torch ? '' : 'hidden'}>🔦 Linterna</button></div>
-      <div class="hint">Apunta al código de barras de una línea del número de serie (el que está bajo "HSC" o "S/N"), dentro del recuadro. El cuadrito (QR o DataMatrix) no se lee aquí. Toca la imagen para enfocar. Si la etiqueta trae varios códigos de barras, elige el correcto abajo.</div><div id="scOps"></div>
+      <div class="hint">${soloQr ? 'Apunta al QR "S/N(2D)" de la etiqueta de la tablilla, el que trae todos los números de serie. Aquí no se leen códigos de barras.' : 'Apunta al código de barras de una línea del número de serie (el que está bajo "HSC" o "S/N"), dentro del recuadro. El cuadrito (QR o DataMatrix) no se lee aquí.'} Toca la imagen para enfocar. Si la etiqueta trae varios códigos de barras, elige el correcto abajo.</div><div id="scOps"></div>
       ${conocidos && conocidos.size ? `<label>¿No lo lee? Escribe lo que alcances a ver</label><input id="scTx" autocapitalize="characters" autocomplete="off" placeholder="Ej. últimos 5 caracteres"><div id="scPar"></div>` : ''}</div>`, null);
     const v = o.querySelector('video'); v.srcObject = stream; v.play().catch(() => {});
     const terminar = val => { if(fin) return; fin = true; stream.getTracks().forEach(t => t.stop()); res(val || ''); if(o.isConnected) cerrar(); };
@@ -8815,7 +8848,8 @@ async function escanearCodigo(conocidos){
         cv.getContext('2d').drawImage(v, w / 2, h / 2, w, h, 0, 0, w * 2, h * 2); cs = await det.detect(cv); }
       return cs; };
     const ciclo = async () => { if(fin) return;
-      try{ const cs = (await leer()).filter(x => !x.format || ESC_1D.includes(x.format)); const nuevos = cs.map(x => tgSerieEtq(x.rawValue)).filter(s => s.length >= 6);
+      try{ const cs = (await leer()).filter(x => !x.format || FMT.includes(x.format)); if(soloQr){ const q = cs.find(x => String(x.rawValue || '').trim()); if(q) return terminar(String(q.rawValue)); setTimeout(ciclo, 250); return; }
+        const nuevos = cs.map(x => tgSerieEtq(x.rawValue)).filter(s => s.length >= 6);
         const bueno = nuevos.find(s => conocidos && conocidos.has(s)); if(bueno) return terminar(bueno);
         nuevos.forEach(s => vistos.add(s)); if(vistos.size === 1 && nuevos.length === 1 && !(conocidos && conocidos.size)) return terminar(nuevos[0]); if(nuevos.length) ops(); }catch(e){}
       setTimeout(ciclo, 250); };
@@ -8939,13 +8973,13 @@ function tgStock(nv){
     r.total++; r[e]++; if(t.llegada && (!r.llegada || t.llegada < r.llegada)) r.llegada = t.llegada; });
   const rs = Object.values(filas).sort((a, b) => String(b.llegada).localeCompare(String(a.llegada))), disp = tgDisponibles().sort((a, b) => String(b.llegada).localeCompare(String(a.llegada)) || a.serie.localeCompare(b.serie));
   $('#tgCuerpo').innerHTML = `<div class="card"><h2>Por reserva</h2><div class="hint" style="margin-top:0">Disponible: en stock. Falta portal: colocado sin registrar en el portal. Por regresar: en portal, falta regresar el GBIC retirado.</div>
-    ${rs.length ? rs.map(r => `<div class="item"><span class="nom"><b>${r.reserva === sinRes ? 'Sin reserva' : 'Reserva ' + esc(r.reserva)}</b><small>${r.llegada ? 'Llegó ' + esc(String(r.llegada).slice(0, 10)) + ' · ' : ''}${r.total} GBIC</small>
-      <small><span style="color:var(--ok);font-weight:700">${r.DISPONIBLE} disponible(s)</span> · <span style="${r.COLOCADO ? 'color:var(--warn);font-weight:700' : ''}">${r.COLOCADO} falta portal</span> · <span style="${r.PORTAL ? 'color:#8b5cf6;font-weight:700' : ''}">${r.PORTAL} por regresar</span> · ${r.REGRESADO} regresado(s)</small></span></div>`).join('') : '<div class="hint">Aún no hay GBIC en el stock.</div>'}
+    ${rs.length ? rs.map(r => `<div class="item" ${nv >= 3 ? `data-tgr="${esc(r.reserva)}" style="cursor:pointer"` : ''}><span class="nom"><b>${r.reserva === sinRes ? 'Sin reserva' : 'Reserva ' + esc(r.reserva)}</b><small>${r.llegada ? 'Llegó ' + esc(String(r.llegada).slice(0, 10)) + ' · ' : ''}${r.total} GBIC</small>
+      <small><span style="color:var(--ok);font-weight:700">${r.DISPONIBLE} disponible(s)</span> · <span style="${r.COLOCADO ? 'color:var(--warn);font-weight:700' : ''}">${r.COLOCADO} falta portal</span> · <span style="${r.PORTAL ? 'color:#8b5cf6;font-weight:700' : ''}">${r.PORTAL} por regresar</span> · ${r.REGRESADO} regresado(s)</small></span>${nv >= 3 ? '<span class="ch">›</span>' : ''}</div>`).join('') : '<div class="hint">Aún no hay GBIC en el stock.</div>'}${nv >= 3 && rs.length ? '<div class="hint">Toca una reserva para agregar, corregir o quitar GBIC.</div>' : ''}
     <div class="row" style="margin-top:10px">${nv >= 3 ? '<button class="btn sm" id="tgLleg">＋ Llegada de GBIC</button>' : ''}<button class="btn ghost sm" id="tgRepo">⬇️ Excel de reposición</button></div>
     ${nv >= 4 ? '<div class="hint">El historial (Excel de GBICS) se carga en Catálogos → Formatos y carga de datos.</div>' : ''}</div>
-    <div class="card"><h2>Disponibles (${disp.length})</h2>${disp.length ? disp.map(g => `<div class="item" data-tgg="${esc(g.id)}" style="${nv >= 3 ? 'cursor:pointer' : ''}"><span class="nom"><b>${esc(g.serie)}</b>
-      <small>${esc([g.reserva ? 'Reserva ' + g.reserva : 'Sin reserva', g.llegada ? 'llegó ' + g.llegada : '', g.entregadoA ? 'entregado a ' + g.entregadoA : 'con la coordinadora', g.nota].filter(Boolean).join(' · '))}${!demo() && g.subido !== g.actualizado ? ' · por enviar' : ''}</small></span></div>`).join('') : '<div class="hint">No hay GBIC disponibles.</div>'}</div>`;
-  const l = $('#tgLleg'); if(l) l.onclick = llegadaTG;
+    <div class="card"><h2>Disponibles (${disp.length})</h2>${tablillasDisp(disp)}${disp.length ? disp.map(g => `<div class="item" data-tgg="${esc(g.id)}" style="${nv >= 3 ? 'cursor:pointer' : ''}"><span class="nom"><b>${esc(g.serie)}</b>
+      <small>${esc([g.reserva ? 'Reserva ' + g.reserva : 'Sin reserva', g.tablilla ? 'tablilla ' + g.tablilla : '', g.llegada ? 'llegó ' + g.llegada : '', g.entregadoA ? 'entregado a ' + g.entregadoA : 'con la coordinadora', g.nota].filter(Boolean).join(' · '))}${!demo() && g.subido !== g.actualizado ? ' · por enviar' : ''}</small></span></div>`).join('') : '<div class="hint">No hay GBIC disponibles.</div>'}</div>`;
+  const l = $('#tgLleg'); if(l) l.onclick = () => llegadaTG();
   $('#tgRepo').onclick = () => { const {o} = ventana('Excel de reposición', '<div class="mbody"></div>');
     const det = todos.map(t => { const cm = tgCambioDe(t.serie) || {}, e = t.g ? tgEstadoGbic(t.g) : cm.estado || 'COLOCADO';
       return [t.reserva, String(t.llegada).slice(0, 10), t.serie, (TG_EST[e] || [e])[0], cm.olt || '', cm.fsp || '', cm.rfc || '', cm.ot || '', cm.os || '', String(cm.fecha || '').slice(0, 10), String(cm.portalFecha || '').slice(0, 10), String(cm.regresadoFecha || '').slice(0, 10), (t.g || {}).entregadoA || '']; })
@@ -8954,24 +8988,115 @@ function tgStock(nv){
       {hoja: 'GBIC', cab: ['RESERVA', 'LLEGADA', 'SERIE', 'ESTADO', 'OLT', 'F/S/P', 'RFC', 'OT', 'OS', 'FECHA CAMBIO', 'PORTAL', 'REGRESADO', 'ENTREGADO A'], filas: det, anchos: [18, 12, 20, 24, 16, 9, 10, 12, 14, 12, 11, 11, 20]}]),
       `Reposicion GBIC ${hoyISO()}.xlsx`, o, {t: 'Excel listo', h: 'stock y uso por reserva'}); };
   if(nv >= 3) document.querySelectorAll('[data-tgg]').forEach(x => x.onclick = () => entregarTG(TG.gbics.find(g => g.id === x.dataset.tgg)));
+  if(nv >= 3) document.querySelectorAll('[data-tgr]').forEach(x => x.onclick = () => editarReservaTG(x.dataset.tgr));
 }
-function llegadaTG(){
-  const series = [];
-  const {o, cerrar} = ventana('Llegada de GBIC clase D', `<div class="mbody">
-    <div class="row"><div><label style="margin-top:0">Número de reserva</label><input id="tgRes" inputmode="numeric" placeholder="4597241"></div><div><label style="margin-top:0">Fecha de llegada</label><input id="tgFl" type="date" value="${hoyISO()}"></div></div>
-    <label>Números de serie (uno por renglón)</label><textarea id="tgSers" rows="6" autocapitalize="characters" placeholder="Escanea o pega la lista"></textarea>
-    <button type="button" class="btn ghost sm" id="tgScan2">📷 Escanear uno</button>
+// 0.53.0: resumen de disponibles por tablilla (cuántos quedan de los que traía)
+function tablillasDisp(disp){
+  const t = {}; disp.filter(g => g.tablilla).forEach(g => { const x = t[g.tablilla] = t[g.tablilla] || {n: 0, qty: 0}; x.n++; x.qty = Math.max(x.qty, +g.qty || 0); });
+  const l = Object.entries(t).sort((a, b) => a[0].localeCompare(b[0])); if(!l.length) return '';
+  return `<div class="hint" style="margin:0 0 6px">${l.map(([k, x]) => `Tablilla <b>${esc(k)}</b>: quedan ${x.n}${x.qty ? ' de ' + x.qty : ''}`).join('<br>')}</div>`;
+}
+// 0.53.0: GBIC por tablilla. El QR "S/N(2D)" de la etiqueta Huawei trae las series de la tablilla (una por renglón); el Carton ID
+// (LX…) y QTY se escriben o vienen en el mismo QR. Los sueltos siguen con el código de barras de una línea. Lo repetido sale en rojo y no se da de alta.
+function leerQrTablilla(txt){
+  const tk = String(txt || '').split(/[\r\n\t,;|]+|\s{2,}/).map(x => x.trim()).filter(Boolean), series = [];
+  let carton = '', qty = 0;
+  tk.forEach(t => { const u = MAY(t).replace(/\s+/g, '');
+    const c = /(?:CARTON\s*ID|CARTONID)[:=]?([A-Z0-9]{8,30})/.exec(u) || /^(LX\d{8,20})$/.exec(u); if(c){ carton = c[1]; return; }
+    const q = /^(?:QTY|CANT(?:IDAD)?)[:=]?(\d{1,3})$/.exec(u); if(q){ qty = +q[1]; return; }
+    const sr = tgSerieEtq(u.replace(/^(?:S\/?N|SN|SERIE)[:=]?/, '')); if(sr.length >= 8 && sr.length <= 30 && /\d/.test(sr) && /[A-Z]/.test(sr) && !/^LX\d+$/.test(sr)) series.push(sr); });
+  return {series: [...new Set(series)], carton, qty: qty || 0};
+}
+function llegadaTG(fija){                       // fija: {reserva, llegada} para agregar a una reserva que ya existe
+  fija = fija && typeof fija.reserva === 'string' ? fija : null;      // como onclick llega el evento: no es una reserva
+  const tabs = [], sueltos = [];
+  const {o, cerrar} = ventana(fija ? 'Agregar GBIC a la reserva ' + fija.reserva : 'Llegada de GBIC clase D', `<div class="mbody">
+    <div class="row"><div><label style="margin-top:0">Número de reserva</label><input id="tgRes" inputmode="numeric" placeholder="4597241" value="${esc(fija ? fija.reserva : '')}" ${fija ? 'readonly' : ''}></div><div><label style="margin-top:0">Fecha de llegada</label><input id="tgFl" type="date" value="${esc(fija && fija.llegada || hoyISO())}"></div></div>
+    <div class="tsec">1 · Por tablilla (QR)</div>
+    <div class="hint" style="margin-top:0">Escanea el QR "S/N(2D)" de la etiqueta: trae las series de toda la tablilla. Este lector solo acepta QR.</div>
+    <div class="row"><div><label>Carton ID (tablilla)</label><input id="tgCar" autocapitalize="characters" placeholder="LX0026716503787"></div><div style="flex:0 0 90px"><label>QTY</label><input id="tgQty" type="number" inputmode="numeric" value="10" min="1" max="200"></div></div>
+    <button type="button" class="btn sec" id="tgScanQ">📷 Escanear QR de la tablilla</button>
+    <details style="margin-top:6px"><summary class="hint" style="display:list-item">¿No lo lee? Pega el contenido del QR</summary><textarea id="tgQtx" rows="3" placeholder="Una serie por renglón"></textarea><button type="button" class="btn ghost sm" id="tgQadd" style="width:auto">Agregar tablilla</button></details>
+    <div id="tgTabs"></div>
+    <div class="tsec">2 · Sueltos (código de barras)</div>
+    <label style="margin-top:0">Números de serie (uno por renglón)</label><textarea id="tgSers" rows="4" autocapitalize="characters" placeholder="Escanea o pega la lista"></textarea>
+    <button type="button" class="btn ghost sm" id="tgScan2">📷 Escanear uno</button><div id="tgSuel"></div>
     <div class="hint" id="tgCuenta"></div><div class="hint err" id="tgErr"></div></div>`, '<button class="btn" id="tgOk">Dar de alta</button>');
-  const q = k => o.querySelector(k);
-  const lee = () => { const l = [...new Set(q('#tgSers').value.split(/[\s,;]+/).map(tgSerieEtq).filter(s => s.length >= 6))], ya = l.filter(s => TG.gbics.some(g => g.serie === s));
-    q('#tgCuenta').innerHTML = `${l.length} número(s) de serie${ya.length ? ` · <span style="color:var(--warn)">${ya.length} ya están en el stock y se omiten</span>` : ''}`; return l.filter(s => !ya.includes(s)); };
-  q('#tgSers').addEventListener('input', lee); lee();
-  q('#tgScan2').onclick = async () => { const v = await escanearCodigo(); if(v){ q('#tgSers').value = (q('#tgSers').value.trim() + '\n' + v).trim() + '\n'; lee(); } };
-  q('#tgOk').onclick = () => { const l = lee(), res = MAY(q('#tgRes').value.trim()).replace(/^RESERVA_?\s*/, '');
+  const q = k => o.querySelector(k), enStock = s => TG.gbics.some(g => g.serie === s), cartonYa = c => !!c && TG.gbics.some(g => g.tablilla === c);
+  const rojo = t => `<span style="color:var(--err);font-weight:700">${t}</span>`;
+  // repetido = ya en el stock, ya escaneado en otra tablilla de esta llegada o repetido entre los sueltos
+  // malas: renglones en rojo (clave "t<n>|serie" o "s|serie"); se da de alta la primera vez que aparece cada serie que no está en el stock
+  const estado = () => { const visto = new Set(), malas = new Set();
+    tabs.forEach((t, ti) => t.series.forEach(sr => { if(enStock(sr) || visto.has(sr)) malas.add('t' + ti + '|' + sr); visto.add(sr); }));
+    sueltos.length = 0; [...new Set(q('#tgSers').value.split(/[\s,;]+/).map(tgSerieEtq).filter(sr => sr.length >= 6))].forEach(sr => { sueltos.push(sr); if(enStock(sr) || visto.has(sr)) malas.add('s|' + sr); visto.add(sr); });
+    return malas; };
+  const pinta = () => { const malas = estado();
+    q('#tgTabs').innerHTML = tabs.map((t, ti) => { const falta = t.qty && t.series.length < t.qty, dupC = cartonYa(t.carton) || tabs.some((x, k) => k !== ti && x.carton && x.carton === t.carton);
+      return `<div class="card" style="margin:8px 0;padding:8px 12px;${dupC ? 'border:2px solid var(--err)' : ''}"><div class="row" style="align-items:center"><b style="flex:1">Tablilla ${esc(t.carton || 'sin Carton ID')} · ${t.series.length}${t.qty ? ' de ' + t.qty : ''}</b><button type="button" class="btn ghost sm" data-qt="${ti}" style="flex:0 0 auto;width:auto;color:var(--err)">Quitar</button></div>
+        ${dupC ? `<div class="hint" style="margin-top:0">${rojo('Esta tablilla ya está registrada.')}</div>` : ''}${falta ? `<div class="hint warn" style="margin-top:0">El QR trae ${t.series.length} series y la tablilla dice QTY ${t.qty}: faltan ${t.qty - t.series.length}. Escanea los que faltan como sueltos.</div>` : ''}
+        <div class="hint" style="margin-top:2px">${t.series.map(sr => malas.has('t' + ti + '|' + sr) ? rojo(esc(sr) + (enStock(sr) ? ' (ya en el stock)' : ' (repetido)')) : esc(sr)).join('<br>')}</div></div>`; }).join('');
+    q('#tgSuel').innerHTML = sueltos.some(sr => malas.has('s|' + sr)) ? `<div class="hint">${sueltos.filter(sr => malas.has('s|' + sr)).map(sr => rojo(esc(sr) + (enStock(sr) ? ' ya está en el stock' : ' está repetido'))).join('<br>')}</div>` : '';
+    const nuevos = [...new Set([...tabs.flatMap(t => t.series), ...sueltos])].filter(sr => !enStock(sr)), nm = malas.size;
+    q('#tgCuenta').innerHTML = `${nuevos.length} GBIC nuevo(s) para dar de alta${nm ? ` · ${rojo(nm + ' repetido(s) en rojo: no se dan de alta')}` : ''}`;
+    o.querySelectorAll('[data-qt]').forEach(b => b.onclick = () => { tabs.splice(+b.dataset.qt, 1); pinta(); });
+    return {nuevos, malas}; };
+  const agregarTab = txt => { const r = leerQrTablilla(txt); if(!r.series.length) return toast('No encontré números de serie en ese QR', 'warn');
+    const car = MAY(q('#tgCar').value.trim()).replace(/[^A-Z0-9-]/g, '') || r.carton, qty = r.qty || Math.round(+q('#tgQty').value) || 0;
+    if(car && (cartonYa(car) || tabs.some(t => t.carton === car))) toast('Esa tablilla ya está registrada', 'err');
+    tabs.push({carton: car, qty, series: r.series}); q('#tgCar').value = ''; pinta(); };
+  q('#tgSers').addEventListener('input', pinta); pinta();
+  q('#tgScanQ').onclick = async () => { const v = await escanearCodigo(null, {qr: true}); if(v) agregarTab(v); };
+  q('#tgQadd').onclick = () => { agregarTab(q('#tgQtx').value); q('#tgQtx').value = ''; };
+  q('#tgScan2').onclick = async () => { const v = await escanearCodigo(); if(v){ const sr = tgSerieEtq(v); estado();
+      if(enStock(sr) || sueltos.includes(sr) || tabs.some(t => t.series.includes(sr))) toast(`${sr}: ya registrado`, 'err');
+      q('#tgSers').value = (q('#tgSers').value.trim() + '\n' + v).trim() + '\n'; pinta(); } };
+  q('#tgOk').onclick = () => { const {nuevos} = pinta(), res = MAY(q('#tgRes').value.trim()).replace(/^RESERVA_?\s*/, '');
     if(!res) return q('#tgErr').textContent = 'Escribe el número de reserva.';
-    if(!l.length) return q('#tgErr').textContent = 'Agrega al menos un número de serie nuevo.';
-    tgGuardar('gbics', l.map(s => ({id: 'g-' + s, serie: s, reserva: res, llegada: q('#tgFl').value || hoyISO(), entregadoA: '', nota: '', alta: USER.nombre})));
-    toast(`${l.length} GBIC dado(s) de alta`, 'ok'); cerrar(); pantallaTengiga(true); };
+    if(!nuevos.length) return q('#tgErr').textContent = 'Agrega al menos un número de serie nuevo.';
+    const tabDe = sr => tabs.find(t => t.series.includes(sr)), fl = q('#tgFl').value || hoyISO();
+    tgGuardar('gbics', nuevos.map(sr => { const t = tabDe(sr); return {id: 'g-' + sr, serie: sr, reserva: res, llegada: fl, entregadoA: '', nota: '', alta: USER.nombre, tablilla: t ? t.carton : '', qty: t ? t.qty : ''}; }));
+    toast(`${nuevos.length} GBIC dado(s) de alta`, 'ok'); cerrar(); pantallaTengiga(true); };
+}
+// 0.53.0: tocar una reserva en Stock → ver sus GBIC, agregar, corregir una serie mal capturada, quitar la que no llegó o cambiar número y fecha
+function tgQuitarGbics(ids){
+  if(demo()){ TG.gbics = TG.gbics.filter(g => !ids.includes(g.id)); guardarTG(); return Promise.resolve(ids); }
+  if(!navigator.onLine) return Promise.reject(new Error('Necesitas señal para quitar GBIC del stock.'));
+  return api('guardarTengiga', {quitarGbics: ids}).then(r => { const q = r.quitadosG || []; TG.gbics = TG.gbics.filter(g => !q.includes(g.id)); guardarTG();
+    if((r.rechazos || []).length) toast(r.rechazos[0].error, 'err'); return q; });
+}
+function editarReservaTG(reserva){
+  const sinRes = '— sin reserva —', de = g => (g.reserva || sinRes) === reserva, l = TG.gbics.filter(de).sort((a, b) => String(a.tablilla || '').localeCompare(String(b.tablilla || '')) || a.serie.localeCompare(b.serie));
+  const nom = reserva === sinRes ? 'Sin reserva' : 'Reserva ' + reserva, llegada = (l.find(g => g.llegada) || {}).llegada || '';
+  const {o, cerrar} = ventana(nom, `<div class="mbody">
+    ${reserva !== sinRes ? `<div class="row"><div><label style="margin-top:0">Número de reserva</label><input id="erR" inputmode="numeric" value="${esc(reserva)}"></div><div><label style="margin-top:0">Llegada</label><input id="erF" type="date" value="${esc(String(llegada).slice(0, 10))}"></div></div>
+      <button type="button" class="btn ghost sm" id="erG" style="width:auto">Guardar número y fecha</button>` : ''}
+    <div class="row" style="margin-top:8px"><button type="button" class="btn sm" id="erMas">＋ Agregar GBIC</button></div>
+    <div class="hint">Toca un GBIC disponible para corregir su serie o quitarlo (si se capturó mal o no llegó). Los ya usados no se tocan.</div>
+    <div id="erL"></div></div>`, null);
+  const pinta = () => { const ls = TG.gbics.filter(de).sort((a, b) => String(a.tablilla || '').localeCompare(String(b.tablilla || '')) || a.serie.localeCompare(b.serie)), grupos = {};
+    ls.forEach(g => (grupos[g.tablilla || ''] = grupos[g.tablilla || ''] || []).push(g));
+    o.querySelector('#erL').innerHTML = Object.keys(grupos).length ? Object.entries(grupos).map(([t, gs]) => { const qty = +((gs.find(g => g.qty) || {}).qty) || 0;
+      return `<div class="card" style="margin:8px 0;padding:6px 12px"><b>${t ? 'Tablilla ' + esc(t) : 'Sueltos'}</b> <span class="hint">${gs.length}${qty ? ' de ' + qty : ''}${qty && gs.length < qty ? ' · <span style="color:var(--warn)">faltan ' + (qty - gs.length) + '</span>' : ''}</span>
+        ${gs.map(g => { const e = tgEstadoGbic(g), libre = e === 'DISPONIBLE'; return `<div class="item" ${libre ? `data-erg="${esc(g.id)}" style="cursor:pointer"` : ''}><span class="nom"><b>${esc(g.serie)}</b><small><span style="color:${(TG_EST[e] || [, 'var(--gris)'])[1]}">${esc((TG_EST[e] || [e])[0])}</span>${g.entregadoA ? ' · ' + esc(g.entregadoA) : ''}${!demo() && g.subido !== g.actualizado ? ' · por enviar' : ''}</small></span>${libre ? '<span class="ch">✏️</span>' : ''}</div>`; }).join('')}</div>`; }).join('') : '<div class="hint">Ya no quedan GBIC en esta reserva.</div>';
+    o.querySelectorAll('[data-erg]').forEach(x => x.onclick = () => corregir(TG.gbics.find(g => g.id === x.dataset.erg))); };
+  const corregir = g => { if(!g) return;
+    const v = ventana(g.serie, `<div class="mbody"><label style="margin-top:0">Número de serie correcto</label><input id="ecS" autocapitalize="characters" value="${esc(g.serie)}"><button type="button" class="btn ghost sm" id="ecEsc" style="width:auto">📷 Escanear</button><div class="hint err" id="ecE"></div></div>`,
+      '<button class="btn ghost" id="ecQ" style="flex:.7;color:var(--err)">Quitar del stock</button><button class="btn" id="ecOk">Guardar</button>');
+    const qq = k => v.o.querySelector(k);
+    qq('#ecEsc').onclick = async () => { const s2 = await escanearCodigo(); if(s2) qq('#ecS').value = tgSerieEtq(s2); };
+    qq('#ecQ').onclick = async () => { if(!await preguntar(`¿Quitar ${g.serie} del stock? Úsalo si se capturó mal o no llegó.`, 'Quitar')) return;
+      try{ await tgQuitarGbics([g.id]); toast('Quitado del stock', 'ok'); v.cerrar(); pinta(); }catch(e){ qq('#ecE').textContent = e.message; } };
+    qq('#ecOk').onclick = async () => { const s2 = tgSerieEtq(qq('#ecS').value); if(s2.length < 6) return qq('#ecE').textContent = 'Escribe el número de serie.';
+      if(s2 === g.serie) return v.cerrar(); if(TG.gbics.some(x => x.serie === s2)) return qq('#ecE').textContent = 'Esa serie ya está en el stock.';
+      try{ tgGuardar('gbics', [{...g, id: 'g-' + s2, serie: s2, nota: [g.nota, 'antes ' + g.serie].filter(Boolean).join(' · ').slice(0, 300)}]); await tgQuitarGbics([g.id]); toast('Serie corregida', 'ok'); v.cerrar(); pinta(); }
+      catch(e){ qq('#ecE').textContent = e.message; } }; };
+  const g1 = o.querySelector('#erG'); if(g1) g1.onclick = () => { const r2 = MAY(o.querySelector('#erR').value.trim()).replace(/^RESERVA_?\s*/, ''), f2 = o.querySelector('#erF').value;
+    if(!r2) return toast('Escribe el número de reserva', 'warn');
+    const ls = TG.gbics.filter(de); if(!ls.length) return; tgGuardar('gbics', ls.map(g => ({...g, reserva: r2, llegada: f2 || g.llegada})));
+    toast('Reserva actualizada', 'ok'); cerrar(); pantallaTengiga(true); };
+  o.querySelector('#erMas').onclick = () => { cerrar(); setTimeout(() => llegadaTG({reserva: reserva === sinRes ? '' : reserva, llegada: String(llegada).slice(0, 10)}), 120); };
+  o.addEventListener('cerrar', () => { if(location.hash.startsWith('#tengiga')) setTimeout(() => { if(!MODALES.length) pantallaTengiga(true); }, 60); });
+  pinta();
 }
 function entregarTG(g){
   if(!g) return; const nombres = [...new Set((CFG.usuarios || []).filter(u => u.activo !== false && u.rol === 'SUPINT').map(u => MAY(u.nombre)).filter(Boolean))].sort();   // 0.49.2: los GBIC pasan de la coordinadora al sup. interno
@@ -9106,7 +9231,8 @@ function cargasCat(){
     P('masAdm') && {id: 'mdImp', ic: '🚨', t: `MDR ${anio}`, sub: `Hoja "MDR ${anio} APP": agrega las masivas que no estén en NODO`, fmt: 'mdr', boton: () => importarMdr(+anio)},
     esAdmin() && {id: 'dfoImp', ic: '🧵', t: 'DFO', sub: 'Un Excel por sitio, una hoja por troncal', fmt: 'dfo', acc: '.xlsx', multi: true, fn: fs => importarDfo(fs)},
     esAdmin() && {id: 'qrImp', ic: '📍', t: 'KMZ de QR', sub: 'Reemplaza el anterior', acc: '.kmz,.kml', fn: fs => importarQr(fs[0])},
-    P('tg') >= 4 && {id: 'tgHist', ic: '🔆', t: 'Historial TENGIGA (GBICS)', sub: 'Hojas control y Detalles gbics utilizados', fmt: 'tghist', acc: '.xlsx', fn: fs => cargarHistorialTG(fs[0])}
+    P('tg') >= 4 && {id: 'tgHist', ic: '🔆', t: 'Historial TENGIGA (GBICS)', sub: 'Hojas control y Detalles gbics utilizados', fmt: 'tghist', acc: '.xlsx', fn: fs => cargarHistorialTG(fs[0])},
+    esAdmin() && {id: 'recV', ic: '📥', t: 'Recibidos de WhatsApp', sub: `Archivos guardados para revisar (${LS.get('recibidos', []).length})`, btxt: 'Ver', boton: () => ir('#recibidos')}
   ].filter(Boolean);
 }
 // tras cargar desde Catálogos se queda en Catálogos
@@ -9121,7 +9247,7 @@ function pantallaCatalogos(){
   if(!puedeCatalogos()) return reemplazar('#');
   $('#titulo').textContent = 'Catálogos';
   const cargas = cargasCat(), filaCarga = c => `<div class="item"><span class="nom"><b>${c.ic} ${esc(c.t)}</b><small>${esc(c.sub)}</small></span><span class="row" style="flex:0 0 auto;gap:6px;margin:0">
-      ${c.boton ? `<button class="btn sm" id="${c.id}" style="width:auto;margin:0">⬆️ Cargar</button>` : `<label class="btn sm" style="width:auto;margin:0;text-align:center">⬆️ Cargar<input type="file" id="${c.id}" accept="${c.acc}" ${c.multi ? 'multiple' : ''} hidden></label>`}
+      ${c.boton ? `<button class="btn sm" id="${c.id}" style="width:auto;margin:0">${c.btxt || '⬆️ Cargar'}</button>` : `<label class="btn sm" style="width:auto;margin:0;text-align:center">⬆️ Cargar<input type="file" id="${c.id}" accept="${c.acc}" ${c.multi ? 'multiple' : ''} hidden></label>`}
       ${c.fmt ? `<button class="btn ghost sm" data-fmt="${c.fmt}" id="${c.id}Fmt" style="width:auto;margin:0">⬇️ Formato</button>` : ''}</span></div>`;
   const secCargas = cargas.length ? `<div class="seccion">Formatos y carga de datos</div><div class="hint" style="margin:0 0 6px">⬇️ Formato: plantilla vacía con un ejemplo y la hoja LÉEME (sirve para otros distritos). ⬆️ Cargar: lee tu archivo y te muestra lo que va a entrar antes de guardar.</div>
     <div class="card" style="padding:4px 12px" id="catCargas">${cargas.map(filaCarga).join('')}</div>` : '';
@@ -9746,13 +9872,26 @@ function importarSoportes(file){
 const RED = {idx: null, info: null, cargada: false, srv: undefined};
 const nomRed = s => sinAcento(MAY(xmlDec(s))).trim().replace(/\s+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
 const CAT_RED = [['SPLITTER 1N', 'n1'], ['SPLITTER 2N', 'n2'], ['DISTRIBUCION', 'dist'], ['TRONCAL SECUNDARIA', 'sec'], ['TRONCAL PRIMARIA', 'pri']];
+// 0.53.0: cierres de reparación y de derivación del KMZ (puntos), por su carpeta o su nombre; solo nombre y coordenadas (sin fichas)
+function tipoCierreKml(pila, t){
+  if(!/<Point\b/.test(t) || pila.some(x => /^SPLITTER [12]N/.test(x))) return '';
+  const nom = sinAcento(MAY(xmlDec((/<name>([\s\S]*?)<\/name>/.exec(t) || [])[1] || ''))).trim(), ruta = pila.join(' / ');
+  if(/^[A-Z]{2,6}[- ]?\d{1,3}[- ]\d{1,3}N\b|SPLITTER|\b2N\b/.test(nom)) return '';
+  if(/^CD\b|DERIVACI/.test(nom) || (/DERIVACI/.test(ruta) && !/SPLITTER|\b1N\b/.test(ruta.split(' / ').pop() || ''))) return 'der';
+  if(/REPARACI|EMPALME|HERMETIC|^CIERRE\b/.test(nom) || /CIERRES? (DE )?REPARACI|EMPALME|HERMETIC/.test(ruta)) return 'rep';
+  return '';
+}
 function parseRedKml(kml){
-  const re = /<(\/?)(Folder|Document|Placemark)\b[^>]*>/g, pila = [], out = {n1: [], n2: [], dist: [], sec: [], pri: []}, vistos = new Set();
+  const re = /<(\/?)(Folder|Document|Placemark)\b[^>]*>/g, pila = [], out = {n1: [], n2: [], dist: [], sec: [], pri: [], rep: [], der: []}, vistos = new Set();
   let m, dup = 0;
   while((m = re.exec(kml))){
     if(m[2] === 'Placemark'){ if(m[1]) continue; const fin = kml.indexOf('</Placemark>', re.lastIndex); if(fin < 0) break;
       const t = kml.slice(re.lastIndex, fin); re.lastIndex = fin + 12;
-      if(!pila.some(x => /^RED[_ ]TPE/.test(x)) || pila.some(x => /PROYECTO|CONSTRUCCION|FACTIBILIDAD/.test(x))) continue;
+      if(pila.some(x => /PROYECTO|CONSTRUCCION|FACTIBILIDAD/.test(x))) continue;
+      const tc = tipoCierreKml(pila, t); if(tc){ const nc = nomRed((/<name>([\s\S]*?)<\/name>/.exec(t) || [])[1] || '') || (tc === 'der' ? 'CD' : 'CIERRE'), cc = ((/<coordinates>([\s\S]*?)<\/coordinates>/.exec(t) || [])[1] || '').trim().split(/[\s,]+/).map(Number);
+        if(isFinite(cc[0]) && isFinite(cc[1]) && cc[0] && cc[1]){ const la = +cc[1].toFixed(6), lo = +cc[0].toFixed(6), kc = tc + '|' + la.toFixed(5) + ',' + lo.toFixed(5);
+          if(vistos.has(kc)) dup++; else { vistos.add(kc); out[tc].push([nc, la, lo]); } } continue; }
+      if(!pila.some(x => /^RED[_ ]TPE/.test(x))) continue;
       let cat = ''; for(let i = pila.length - 1; i >= 0 && !cat; i--){ const h = CAT_RED.find(c => pila[i] === c[0]); if(h) cat = h[1]; } if(!cat) continue;
       const nom = nomRed((/<name>([\s\S]*?)<\/name>/.exec(t) || [])[1] || ''), cs = ((/<coordinates>([\s\S]*?)<\/coordinates>/.exec(t) || [])[1] || '').trim().split(/\s+/).map(x => x.split(',').map(Number)).filter(x => isFinite(x[0]) && isFinite(x[1]) && x[0]);
       if(!nom || !cs.length) continue;
@@ -9810,12 +9949,12 @@ async function importarRed(file){
     await new Promise(r => setTimeout(r, 30));
     const {idx, dup} = parseRedKml(kml);
     if(!idx.n2.length && !idx.n1.length) throw new Error('El KMZ no trae carpetas RED_TPE con SPLITTER 1N / 2N.');
-    let info = {archivo: file.name || '', fecha: new Date().toISOString(), n1: idx.n1.length, n2: idx.n2.length, dist: idx.dist.length, sec: idx.sec.length, pri: idx.pri.length, dup, conQr: idx.n2.filter(x => x[5]).length};
+    let info = {archivo: file.name || '', fecha: new Date().toISOString(), n1: idx.n1.length, n2: idx.n2.length, dist: idx.dist.length, sec: idx.sec.length, pri: idx.pri.length, rep: idx.rep.length, der: idx.der.length, dup, conQr: idx.n2.filter(x => x[5]).length};
     const alServidor = esAdmin() && redRemota();
     if(alServidor){ if(!navigator.onLine) throw new Error('Necesitas señal para guardarla en el servidor.'); info = await subirRedServidor(idx, info, ca); RED.srv = info; }
     RED.idx = idx; RED.info = info; RED.cargada = true; redIndice();
     await IDB.poner('red.idx', new Blob([JSON.stringify({idx, info})], {type: 'application/json'}));
-    ca.fin(`<div class="hint">${alServidor ? 'Guardado en el servidor del distrito (todos los equipos lo bajan al abrir Ubicar falla o IDR)' : 'Guardado solo en este equipo'}: <b>${info.n2}</b> 2N · <b>${info.n1}</b> 1N · <b>${info.dist}</b> cables de distribución · <b>${info.sec}</b> secundarias · <b>${info.pri}</b> primarias. Repetidos quitados: <b>${dup}</b>.</div>`, 'ok', () => { if(location.hash === '#ubicar') pantallaUbicar(); });
+    ca.fin(`<div class="hint">${alServidor ? 'Guardado en el servidor del distrito (todos los equipos lo bajan al abrir Ubicar falla o IDR)' : 'Guardado solo en este equipo'}: <b>${info.n2}</b> 2N · <b>${info.n1}</b> 1N · <b>${info.dist}</b> cables de distribución · <b>${info.sec}</b> secundarias · <b>${info.pri}</b> primarias · <b>${info.rep}</b> cierres de reparación · <b>${info.der}</b> de derivación (para el mapa de red). Repetidos quitados: <b>${dup}</b>.</div>`, 'ok', () => { if(location.hash === '#ubicar') pantallaUbicar(); });
   }catch(e){ ca.fin(`<div class="hint err">${esc(e.message)}</div>`, 'err'); }
 }
 const distM = (a, b, c, d) => Math.hypot((a - c) * 111320, (b - d) * 111320 * Math.cos(a * Math.PI / 180));
@@ -9922,7 +10061,7 @@ function puntoComun(items){
   const p = todos('pri'); if(p) return `misma primaria (${p}): revisa la troncal primaria`;
   return '';
 }
-const UBI = {res: null, txt: ''};
+const UBI = {res: null, txt: '', masiva: ''};
 async function pantallaUbicar(){
   if(!P('ubi')) return reemplazar('#');
   $('#titulo').textContent = 'Ubicar falla';
@@ -9958,7 +10097,13 @@ async function ubicarFalla(txt){
   if(!items.length) return toast('Pega al menos una cuenta, un QR (TP…) o las alarmas del gestor', 'warn');
   if(!demo() && !esDemoUser() && !navigator.onLine) return toast('Necesitas señal para buscar', 'warn');
   const b = $('#ufOk'); if(b){ b.disabled = true; b.textContent = 'Buscando…'; }
-  try{
+  try{ UBI.masiva = ''; UBI.res = await ubicarItems(items); pintarUbicar(UBI.res); }
+  catch(e){ toast(e.message, 'warn'); }
+  finally{ if(b){ b.disabled = false; b.textContent = '🎯 Ubicar'; } }
+}
+// 0.53.0: la búsqueda por partes (también la usa la lista de clientes de la masiva): cuenta → QR → 2N → 1N → secundaria
+async function ubicarItems(items){
+  {
     const cuentas = items.filter(x => x.cuenta).map(x => x.cuenta), puertos = [...new Map(items.filter(x => x.puerto && x.olt && fspOk(x.fsp)).map(x => [llaveP(x.olt, x.fsp), [x.olt, x.fsp]])).values()];
     const r = await apiUbi('cuentasQrBuscar', {cuentas, qrs: items.filter(x => x.qr).map(x => x.qr), puertos});
     let i = 0; items.forEach(x => { if(x.cuenta){ const y = (r.resultados || [])[i++]; if(y){ Object.assign(x, {qr: y.qr, olt: x.olt || y.olt, fsp: x.fsp || y.fsp, estatus: y.estatus, otros: y.otros}); } else x.sin = true; } });
@@ -9973,9 +10118,8 @@ async function ubicarFalla(txt){
         return; }
       const q = x.qr && (r.qr || {})[x.qr]; if(q){ x.olt = x.olt || q[0]; x.fsp = x.fsp || q[1]; x.lat = +q[2]; x.lng = +q[3]; x.cap = q[4]; x.tipoQr = q[5]; } else if(x.qr) x.qrSin = true;
       x.cad = cadenaRed(x); });
-    UBI.res = items; pintarUbicar(items);
-  }catch(e){ toast(e.message, 'warn'); }
-  finally{ if(b){ b.disabled = false; b.textContent = '🎯 Ubicar'; } }
+    return items;
+  }
 }
 // alarmas de puerto de la misma OLT dentro de 10 minutos
 function puertosJuntos(items){
@@ -10012,7 +10156,8 @@ function pintarUbicar(items){
   const prim = {}; items.filter(x => !x.puerto).forEach(x => { if(x.cad && x.cad.pri) (prim[x.cad.pri.nom] = prim[x.cad.pri.nom] || new Set()).add(x.olt + ' ' + x.fsp); });
   const varias = Object.entries(prim).filter(([, s]) => s.size > 1).map(([p, s]) => `La primaria <b>${esc(p)}</b> lleva ${s.size} puertos con fallas: el daño puede estar en la troncal.`);
   const avisos = [...juntos, ...varias];
-  box.innerHTML = `${avisos.length ? `<div class="card"><div class="hint warn" style="margin:0">${avisos.join('<br>')}</div></div>` : ''}${res}
+  const mL = UBI.masiva && MASIVAS.find(x => x.id === UBI.masiva);      // 0.53.0: resultado de la lista de clientes de una masiva
+  box.innerHTML = `${mL ? `<div class="card"><div class="sug" style="margin:0">Lista de clientes de la masiva <b>${esc(mL.folio || 'sin folio')}</b> · ${items.length} cliente(s). <a href="#masiva/${esc(mL.id)}">Volver a la masiva</a></div></div>` : ''}${avisos.length ? `<div class="card"><div class="hint warn" style="margin:0">${avisos.join('<br>')}</div></div>` : ''}${res}
     ${items.some(x => x.lat) ? '<div class="card"><button class="btn ghost" id="ufMapa">🗺️ Ver en el mapa</button></div>' : ''}
     ${!RED.idx ? '<div class="card"><div class="hint" style="margin:0">Carga el KMZ de Mis lugares para llegar del QR al 2N, 1N, secundaria y primaria.</div></div>' : ''}`;
   box.querySelectorAll('[data-genmas]').forEach(b => b.onclick = () => generarMasiva(grupos[b.dataset.genmas] || []));
@@ -11566,35 +11711,443 @@ document.addEventListener('click', e => {
     const mx = maxMat(k); if(mx && parseFloat(i.value) > mx){ i.value = mx; i.dispatchEvent(new Event('input', {bubbles:true})); toast(`${nombreMat(k)}: máximo ${mx} por trabajo.`, 'warn'); } }, 0);
 });
 
-/* ===== Archivo compartido desde otra app (Android: WhatsApp → Compartir → NODO) =====
-   El service worker lo guarda en el caché "nodo-compartido" y abre #compartido; aquí se decide qué hacer con él. */
-async function leerCompartido(){
-  try{ const c = await caches.open('nodo-compartido'), r = await c.match('./compartido'); if(!r) return null;
-    const b = await r.blob(); return new File([b], decodeURIComponent(r.headers.get('x-nombre') || 'archivo.kmz'), {type: b.type}); }catch(e){ return null; }
+/* ===== 0.53.0 · Lista de clientes de la masiva (compartida desde WhatsApp o pegada) =====
+   Llega como texto ("Cuenta: N Slot: S Puerto: P OntID: N", sin OLT ni frame; la OLT viene en el mensaje del folio) o como CSV listaONTs
+   (encabezado con SD, Afectación y "CFO PON-OLT <OLT>", luego OLT, Estatus, Frame, Slot, Port, OntId, Alias ONT…; solo cuentan los OOS).
+   De cada renglón se toma cuenta, F/S/P y OntID; los nombres se tiran aquí mismo. La cuenta solo viaja al servidor para buscar su QR
+   (el servidor la compara por huella) y nunca se guarda: en la masiva queda el conteo por puerto y el resultado de ubicar (2N, 1N, secundaria). */
+// WhatsApp antepone "[dd/mm, h:mm p.m.] <número>: " (o "[h:mm, dd/mm/aa] <nombre>: ") al copiar varios mensajes
+const PREF_WA = /^\s*\[\s*(?:\d{1,2}\/\d{1,2}(?:\/\d{2,4})?,?\s*\d{1,2}:\d{2}(?::\d{2})?\s*(?:[ap]\.?\s*m\.?)?|\d{1,2}:\d{2}(?::\d{2})?\s*(?:[ap]\.?\s*m\.?)?,?\s*\d{1,2}\/\d{1,2}(?:\/\d{2,4})?)\s*\]\s*[^:\n]{0,60}:\s?/i;
+const quitarPrefWa = t => String(t || '').split(/\r?\n/).map(l => l.replace(PREF_WA, '')).join('\n');
+const RE_CLI = /Cuenta:\s*(\d{6,14})\s*Slot:\s*(\d{1,2})\s*Puerto:\s*(\d{1,3})(?:\s*Ont\s*-?\s*ID:\s*(\d{1,4}))?/gi;
+const esCsvOnts = t => /(^|[,;\t])\s*"?OntId"?\s*([,;\t]|$)/im.test(t) && /Alias/i.test(t);
+function leerListaClientes(txt){
+  const t = String(txt || ''), out = {folio: '', olt: '', clientes: [], total: 0, oos: 0, fuente: ''};
+  if(esCsvOnts(t)){
+    out.fuente = 'csv'; const ls = t.split(/\r?\n/), sep = l => [';', '\t', ','].sort((a, b) => l.split(b).length - l.split(a).length)[0];
+    const sd = /\bSD\b[^0-9\n]{0,6}(\d{6,9})/i.exec(t); if(sd) out.folio = sd[1];
+    const de = /CFO\s+PON-?OLT\s+([A-Z0-9_]+)/i.exec(t); if(de) out.olt = MAY(de[1]);
+    const ih = ls.findIndex(l => /OntId/i.test(l) && /Alias/i.test(l)); if(ih < 0) return out;
+    const s = sep(ls[ih]), partir = l => l.split(s).map(x => x.replace(/^\s*"|"\s*$/g, '').trim()), cab = partir(ls[ih]).map(x => sinAcento(MAY(x)));
+    const c = re => cab.findIndex(x => re.test(x)), I = {olt: c(/^OLT$/), est: c(/^ESTATUS|^STATUS|^ESTADO/), fr: c(/^FRAME/), sl: c(/^SLOT/), pt: c(/^PORT|^PUERTO/), ont: c(/^ONT ?ID/), al: c(/^ALIAS/)};
+    ls.slice(ih + 1).forEach(l => { if(!l.trim()) return; const f = partir(l); if(f.length < 4) return; out.total++;
+      if(I.est >= 0 && !/OOS/i.test(f[I.est] || '')) return; out.oos++;
+      const cu = (/^(\d{6,14})(?:_|$)/.exec(f[I.al] || '') || [])[1]; if(!cu) return;
+      const fsp = `${+f[I.fr] || 0}/${+f[I.sl] || 0}/${+f[I.pt] || 0}`;
+      out.clientes.push({cuenta: cu, fsp, ont: I.ont >= 0 && String(f[I.ont]).trim() !== '' ? +f[I.ont] : null, olt: I.olt >= 0 ? MAY(f[I.olt]).trim() : out.olt}); });
+    if(!out.olt) out.olt = (out.clientes.find(x => x.olt) || {}).olt || '';
+    return out;
+  }
+  const limpio = quitarPrefWa(t); out.fuente = 'texto';
+  const pts = [...limpio.matchAll(/(?:^|\n)[ \t]*(\d{1,2})\/(\d{1,2})\/(\d{1,3})[ \t]*(?=\n|$)/g)], fr = pts.length ? +pts[0][1] : 0;
+  const ol = /OLT\s+([A-Z0-9_]+)/i.exec(limpio); if(ol) out.olt = MAY(ol[1]);
+  const fo = /(?:^|\n)[ \t]*(\d{6,9})[ \t]*(?=\n)/.exec(limpio); if(fo) out.folio = fo[1];
+  const vistos = new Set();
+  for(const m of limpio.matchAll(RE_CLI)){ const k = m[1] + '|' + m[2] + '|' + m[3]; if(vistos.has(k)) continue; vistos.add(k);
+    out.clientes.push({cuenta: m[1], fsp: `${fr}/${+m[2]}/${+m[3]}`, ont: m[4] != null ? +m[4] : null, olt: out.olt}); }
+  out.total = out.oos = out.clientes.length;
+  return out;
 }
-const olvidarCompartido = () => caches.open('nodo-compartido').then(c => c.delete('./compartido')).catch(() => {});
+// Quita del texto los renglones de clientes (para guardar solo el mensaje del folio)
+const sinClientes = t => String(t || '').split(/\r?\n/).filter(l => !/Cuenta:\s*\d{6,14}\s*Slot:/i.test(l)).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+const tieneClientes = t => { RE_CLI.lastIndex = 0; const s = String(t || ''); return /Cuenta:\s*\d{6,14}\s*Slot:\s*\d/i.test(s) || esCsvOnts(s); };
+const masivasAbiertas = () => MASIVAS.filter(m => m.estado !== 'CERRADA').sort((a, b) => String(b.asignacion || b.generada || b.actualizado || '').localeCompare(String(a.asignacion || a.generada || a.actualizado || '')));
+function elegirMasivaAbierta(titulo){
+  return new Promise(res => { const l = masivasAbiertas(); let r = null;
+    if(!l.length){ toast('No hay masivas abiertas: crea la masiva con el mensaje del folio primero.', 'warn'); return res(null); }
+    const {o, cerrar} = ventana(titulo || '¿A qué masiva va la lista?', `<div class="mbody"><div class="hint" style="margin-top:0">La más reciente ya está elegida.</div>
+      ${l.map((m, i) => `<label class="chk"><input type="radio" name="emA" value="${esc(m.id)}" ${i === 0 ? 'checked' : ''}> ${esc(m.folio || 'sin folio')} · ${esc(m.olt || '')} · ${esc(fmtLarga(m.asignacion || m.generada) || '')}</label>`).join('')}</div>`, '<button class="btn" id="emOk">Usar esta masiva</button>');
+    o.addEventListener('cerrar', () => res(r));
+    o.querySelector('#emOk').onclick = () => { const v = (o.querySelector('[name=emA]:checked') || {}).value; r = MASIVAS.find(m => m.id === v) || null; cerrar(); }; });
+}
+// Texto o CSV de clientes (con o sin el mensaje del folio) → masiva → Ubicar falla con esos clientes
+async function recibirListaClientes(txt, opc){
+  opc = opc || {}; if(!editaMasivas()){ toast('Tu usuario no edita masivas.', 'warn'); return null; }
+  const lista = leerListaClientes(txt); if(!lista.clientes.length){ toast(lista.fuente === 'csv' ? 'El archivo no trae clientes OOS con cuenta.' : 'No encontré renglones "Cuenta: … Slot: … Puerto: …".', 'warn'); return null; }
+  let m = opc.masiva || null;
+  if(!m && lista.folio) m = masivaDeFolio(lista.folio, true) || (MASIVAS.find(x => (x.folios || []).some(f => f.folio === lista.folio)) || null);
+  if(!m && lista.fuente === 'texto'){ const resto = sinClientes(txt); if(/Afectaci[oó]n\s+masiva/i.test(resto) && leerAsignaciones(resto).some(r => r.folio)) m = await masivaDesdeTexto(resto); }
+  if(!m) m = await elegirMasivaAbierta();
+  if(!m) return null;
+  await aplicarListaMasiva(m, lista);
+  return m;
+}
+async function aplicarListaMasiva(m, lista){
+  const olt = lista.olt || String(m.olt || '').split('/')[0] || '', porFsp = {};
+  const items = lista.clientes.map(c => ({cuenta: c.cuenta, olt: c.olt || olt, fsp: c.fsp, ont: c.ont, tipo: 'LOS', hora: null, verHora: ''}));
+  items.forEach(x => { porFsp[x.fsp] = (porFsp[x.fsp] || 0) + 1; });
+  m.lista = {f: ahoraLocal(), n: items.length, total: lista.total, fuente: lista.fuente, olt, porFsp};
+  if(!(+m.clientesTP)) m.clientesTP = String(items.length);
+  if(!m.puerto) m.puerto = Object.keys(porFsp).join(', ');
+  if(!m.ubi && olt) m.ubi = {base: items.map(x => [llaveAl(x), x.fsp, 'LOS', '']).slice(0, 2000), lev: {}, nuevas: [], pegados: [{f: ahoraLocal(), act: items.length, lev: 0, nue: 0}]};
+  m.actualizado = new Date().toISOString(); guardarMasivas(); subirMasiva(m);
+  if(!P('ubi')){ toast(`Lista de ${items.length} cliente(s) en la masiva ${m.folio || ''}`, 'ok'); ir('#masiva/' + m.id); return; }
+  if(!demo() && !esDemoUser() && !navigator.onLine){ toast('Lista guardada en la masiva; para ubicar el daño necesitas señal.', 'warn'); ir('#masiva/' + m.id); return; }
+  const ca = cargaAvance('Ubicando el daño').paso(0, 0, `Buscando los QR de ${items.length} cliente(s)…`);
+  try{ await cargarRedLocal(); const r = await ubicarItems(items);
+    const cad = r.map(x => x.cad).filter(Boolean), top = l => masComun(l).slice(0, 3).map(([v, n]) => v + (n > 1 ? ' (' + n + ')' : ''));
+    m.lista.res = {conQr: r.filter(x => x.qr).length, pc: puntoComun(r.filter(x => !x.puerto)), n2: top(cad.map(c => c.n2 && c.n2.nom)), n1: top(cad.map(c => c.n1 && c.n1.nom)), sec: top(cad.map(c => c.sec && c.sec.nom))};
+    m.actualizado = new Date().toISOString(); guardarMasivas(); subirMasiva(m);
+    UBI.res = r; UBI.txt = ''; UBI.masiva = m.id; ca.o.addEventListener('cerrar', () => setTimeout(() => ir('#ubicar'), 60), {once: true}); ca.cerrar();
+  }catch(e){ ca.fin(`<div class="hint err">${esc(e.message)}</div><div class="hint">La lista quedó guardada en la masiva.</div>`, 'warn', () => ir('#masiva/' + m.id)); }
+}
+function pegarListaClientes(m){
+  const {o, cerrar} = ventana('Pegar lista de clientes', `<div class="mbody"><div class="hint" style="margin-top:0">Copia de WhatsApp los renglones "Cuenta: … Slot: … Puerto: … OntID: …" (o el contenido del CSV) y pégalos aquí. Los nombres no se guardan.</div>
+    <textarea id="plT" rows="8" placeholder="Cuenta: 0000000 Slot: 15 Puerto: 14 OntID: 3"></textarea><button type="button" class="btn sec" id="plP">📋 Pegar del portapapeles</button><div id="plR"></div></div>`, '<button class="btn" id="plOk">Ubicar con la lista</button>');
+  const q = k => o.querySelector(k), ver = () => { const l = leerListaClientes(q('#plT').value);
+    q('#plR').innerHTML = q('#plT').value.trim() ? (l.clientes.length ? `<div class="sug" style="margin-top:10px"><b>${l.clientes.length}</b> cliente(s)${l.fuente === 'csv' ? ` OOS de ${l.total}` : ''} · ${esc([...new Set(l.clientes.map(c => c.fsp))].join(', '))}${l.olt ? ' · ' + esc(l.olt) : ''}</div>` : '<div class="hint warn">No encontré renglones de clientes.</div>') : ''; };
+  q('#plT').addEventListener('input', ver);
+  q('#plP').onclick = async () => { try{ q('#plT').value = await navigator.clipboard.readText(); ver(); }catch(e){ toast('Pégalo manteniendo presionado el cuadro'); } };
+  q('#plOk').onclick = async () => { const t = q('#plT').value; if(!leerListaClientes(t).clientes.length) return toast('No encontré renglones de clientes', 'warn'); cerrar(); await recibirListaClientes(t, {masiva: m}); };
+}
+function pintarListaMasiva(m){
+  const box = $('#mLista'); if(!box) return; const l = m.lista, r = l && l.res;
+  box.innerHTML = `<h2>Lista de clientes</h2>${l ? `<div class="hint" style="margin-top:0"><b>${l.n}</b> cliente(s)${l.fuente === 'csv' && l.total ? ` OOS de ${l.total}` : ''} · ${esc(Object.entries(l.porFsp || {}).map(([k, v]) => k + ' (' + v + ')').join(', '))} · ${esc(fmtLarga(l.f) || '')}</div>
+      ${r ? `<div class="hint">${r.conQr} con QR${r.pc ? ` · <b>Punto común:</b> ${esc(r.pc)}` : ''}${r.n2.length ? '<br>2N: ' + esc(r.n2.join(', ')) : ''}${r.n1.length ? '<br>1N: ' + esc(r.n1.join(', ')) : ''}${r.sec.length ? '<br>Secundaria: ' + esc(r.sec.join(', ')) : ''}</div>` : ''}`
+    : '<div class="hint" style="margin-top:0">Comparte desde WhatsApp la lista de clientes (texto o CSV) o pégala aquí: NODO busca sus QR y ubica el daño.</div>'}
+    ${editaMasivas() ? '<button type="button" class="btn ghost sm" id="mListaP" style="margin-top:8px">📋 Pegar lista</button>' : ''}`;
+  const b = box.querySelector('#mListaP'); if(b) b.onclick = () => pegarListaClientes(m);
+}
+
+/* ===== 0.53.0 · Mapa de red: 1N, cierres de reparación y de derivación =====
+   Los puntos vienen del índice de la red (KMZ de Mis lugares, cargado en Ubicar falla) y de la hoja CIERRES_RED del servidor:
+   cierres de reparación colocados en masivas, puntos nuevos y correcciones de los del KMZ (moverlo, renombrarlo, cambiarle el tipo
+   o marcar que no existe). Al tocar un punto se ven sus datos; quien corrige la red (administrador, sup. interno, ing. de red) lo corrige ahí. */
+const RCIE = {lista: LS.get('redcie', [])};
+const guardarRcie = () => LS.set('redcie', RCIE.lista);
+const TIPO_CIE = {'1N': ['1N', '#1f8a4c'], REP: ['Cierre de reparación', '#d97706'], DER: ['Cierre de derivación', '#2563eb']};
+const verRedMapa = () => !!USER && (esAdmin() || P('ubi') >= 1 || P('mas') >= 1 || P('jump') >= 1);
+const corrigeRed = () => !!USER && (['ADMIN', 'INGRED', 'SUPINT', 'DEMO'].includes(USER.rol) || P('docEdit') >= 1);
+const llaveRed = (t, la, lo) => t + '|' + (+la).toFixed(5) + ',' + (+lo).toFixed(5);
+async function bajarCierresRed(forzar){
+  await subirCierresPend();
+  if(demo() || esDemoUser() || !navigator.onLine || !USER || !USER.token) return;
+  const t = +sessionStorage.getItem('fo.cieT') || 0; if(!forzar && Date.now() - t < 6e4) return; sessionStorage.setItem('fo.cieT', String(Date.now()));
+  try{ const j = await api('cierresRed', {}); const pend = RCIE.lista.filter(c => c._pend);
+    RCIE.lista = [...(j.lista || []).filter(c => !pend.some(p => p.id === c.id)), ...pend]; guardarRcie(); }catch(e){ console.log('cierres', e); }
+}
+async function subirCierresPend(){
+  if(demo() || esDemoUser() || !navigator.onLine || subirCierresPend.p) return;
+  subirCierresPend.p = true;
+  try{ for(const c of RCIE.lista.filter(x => x._pend)){ const {_pend, _foto, _error, ...limpio} = c; let foto = null;
+      if(_foto){ try{ const b = await IDB.traer('cie.' + c.id); if(b) foto = await blobAb64(b); }catch(e){} }
+      try{ const j = await api('guardarCierreRed', {cierre: limpio, foto}); Object.assign(c, j.cierre || {}); delete c._pend; if(_foto){ delete c._foto; IDB.quitar('cie.' + c.id).catch(() => {}); } }
+      catch(e){ if(!/señal|conex|fetch|network/i.test(e.message || '')){ c._error = e.message; delete c._pend; toast(e.message, 'err'); } break; } }
+    guardarRcie(); }
+  finally{ subirCierresPend.p = false; }
+}
+async function guardarCierreRed(c, fotoBlob){
+  c.actualizado = new Date().toISOString(); c.por = USER.nombre; if(!c.alta) c.alta = USER.nombre; delete c._error;
+  if(fotoBlob){ await IDB.poner('cie.' + c.id, fotoBlob); c._foto = 1; }
+  if(!demo() && !esDemoUser()) c._pend = 1;
+  const i = RCIE.lista.findIndex(x => x.id === c.id); if(i < 0) RCIE.lista.push(c); else RCIE.lista[i] = c; guardarRcie();
+  await subirCierresPend();
+  return c;
+}
+// Junta los puntos del KMZ con lo de NODO: la corrección (ref) gana al del KMZ; "borrado" lo esconde
+function puntosRed(tipo){
+  const R = RED.idx || {}, corr = new Map(), extra = [];
+  RCIE.lista.forEach(c => { if(c.origen === 'CORRECCION' && c.ref) corr.set(c.ref, c); else if(!c.borrado) extra.push(c); });
+  const out = [], pon = (x, de) => { if(tipo && x.tipo !== tipo) return; if(!isFinite(+x.lat) || !+x.lat) return;
+    const col = (TIPO_CIE[x.tipo] || TIPO_CIE.REP)[1], puede = corrigeRed() || (x.origen === 'MASIVA' && editaMasivas());
+    out.push(mapaPunto(0, +x.lat, +x.lng, col, infoCierreRed(x, de), {r: x.tipo === '1N' ? 7 : 6, op: .9,
+      acc: puede ? {txt: '✏️ Corregir', fn: m => { m.cerrar(); setTimeout(() => editarCierreRed(x, () => toast('Guardado: vuelve a prender la capa para verlo', 'ok')), 120); }} : null})); };
+  [['n1', '1N'], ['rep', 'REP'], ['der', 'DER']].forEach(([k, t]) => (R[k] || []).forEach(([nom, la, lo]) => { const ref = llaveRed(t, la, lo), c = corr.get(ref);
+    if(c){ if(!c.borrado) pon({...c, ref}, 'corregido'); return; } pon({tipo: t, nombre: nom, lat: la, lng: lo, ref, origen: 'KMZ'}, 'kmz'); }));
+  extra.forEach(c => pon(c, c.origen === 'MASIVA' ? 'masiva' : 'nuevo'));
+  return out;
+}
+function infoCierreRed(x, de){
+  const nt = (TIPO_CIE[x.tipo] || TIPO_CIE.REP)[0];
+  return `<b>${esc(nt)}${x.nombre ? ' · ' + esc(x.nombre) : ''}</b><div class="hint" style="margin:2px 0 0">${esc((+x.lat).toFixed(6) + ', ' + (+x.lng).toFixed(6))} · ${de === 'kmz' ? 'del KMZ de la red' : de === 'masiva' ? 'colocado en la masiva ' + esc(x.folio || '') : de === 'corregido' ? 'corregido en NODO' : 'agregado en NODO'}${x.fecha ? ' · ' + esc(fmtLarga(x.fecha) || x.fecha) : ''}${x.por ? ' · ' + esc(x.por) : ''}
+    ${x.fibras ? '<br>Fibras: ' + esc(x.fibras) : ''}${x.nota ? '<br>' + esc(x.nota) : ''}${x._pend ? '<br><span style="color:var(--warn)">por enviar</span>' : ''}</div>${x.foto && x.foto.id ? `<button type="button" class="btn ghost sm" style="margin-top:6px;width:auto" data-fcie="${esc(x.foto.id)}">📷 Ver foto</button>` : ''}`;
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-fcie]'); if(b) verFotoCierre(b.dataset.fcie); });
+async function verFotoCierre(id){
+  try{ const j = demo() || esDemoUser() ? {b64: ''} : await api('foto', {id}); if(!j.b64) return toast('Foto no disponible en la demostración');
+    ventana('Foto del cierre', `<div class="mbody"><img src="data:image/jpeg;base64,${j.b64}" alt="Foto del cierre" style="width:100%;border-radius:10px"></div>`, null); }catch(e){ toast(e.message, 'warn'); }
+}
+// Alta o corrección. base: punto del KMZ (origen KMZ, con ref), cierre de NODO, o {tipo, lat, lng, masiva, folio, fibras}
+function editarCierreRed(base, alGuardar, opc){
+  opc = opc || {}; const delKmz = base.origen === 'KMZ';
+  const x = delKmz ? {id: 'cie-' + uuid(), origen: 'CORRECCION', ref: base.ref, tipo: base.tipo, nombre: base.nombre, lat: base.lat, lng: base.lng}
+    : base.id ? {...base} : {id: 'cie-' + uuid(), origen: base.masiva ? 'MASIVA' : 'NUEVO', tipo: base.tipo || 'REP', nombre: base.nombre || '', lat: base.lat || '', lng: base.lng || '', masiva: base.masiva || '', folio: base.folio || '', fecha: base.fecha || ahoraLocal(), fibras: base.fibras || '', nota: base.nota || ''};
+  let foto = opc.foto || null;
+  const tit = delKmz ? 'Corregir punto de la red' : x.origen === 'MASIVA' ? 'Cierre de reparación de la masiva' : base.id ? 'Editar cierre' : 'Nuevo cierre';
+  const {o, cerrar} = ventana(tit, `<div class="mbody">
+    ${delKmz ? `<div class="hint" style="margin-top:0">Viene del KMZ de la red como <b>${esc(base.nombre || '')}</b>. La corrección se guarda en NODO; el KMZ no se toca.</div>` : ''}
+    <label style="margin-top:0">Tipo</label><div class="chips" id="ecT">${Object.entries(TIPO_CIE).map(([k, [n]]) => `<button type="button" class="chip ${x.tipo === k ? 'on' : ''}" data-t="${k}">${esc(n)}</button>`).join('')}</div>
+    <label>Nombre o ingeniería</label><input id="ecN" autocapitalize="characters" value="${esc(x.nombre || '')}" placeholder="CIERRE REPARACIÓN">
+    <label>Coordenadas</label><div class="row"><input id="ecC" inputmode="decimal" value="${x.lat ? esc((+x.lat).toFixed(6) + ', ' + (+x.lng).toFixed(6)) : ''}" placeholder="20.63942, -105.20797"><button type="button" class="btn sm sec" id="ecM" style="flex:0 0 auto;width:auto" aria-label="Marcar en el mapa">🗺️</button></div>
+    <label>Fibras que pasan (opcional)</label><textarea id="ecF" rows="2" placeholder="FO24 → MAL-1-27; FO12 → brazo 9">${esc(x.fibras || '')}</textarea>
+    <label>Nota (opcional)</label><input id="ecNo" value="${esc(x.nota || '')}" placeholder="Junto al poste CFE">
+    <label>Foto (opcional)</label><div class="row" style="align-items:center"><label class="btn ghost sm" style="width:auto;text-align:center;margin:0">📷 ${foto || x.foto ? 'Cambiar foto' : 'Agregar foto'}<input type="file" id="ecFo" accept="image/*" hidden></label><span class="hint" id="ecFoH" style="margin:0">${foto ? 'Foto lista' : x.foto ? 'Ya tiene foto' : ''}</span></div>
+    ${delKmz || (base.id && x.origen === 'CORRECCION') ? '<label class="chk" style="margin-top:10px"><input type="checkbox" id="ecB"> Este punto no existe en campo (se quita del mapa)</label>' : ''}
+    <div class="hint err" id="ecE"></div></div>`, `${base.id && x.origen !== 'CORRECCION' ? '<button class="btn ghost" id="ecDel" style="flex:.6;color:var(--err)">Quitar</button>' : ''}<button class="btn" id="ecOk">Guardar</button>`);
+  const q = k => o.querySelector(k);
+  o.querySelectorAll('#ecT [data-t]').forEach(b => b.onclick = () => { x.tipo = b.dataset.t; o.querySelectorAll('#ecT [data-t]').forEach(y => y.classList.toggle('on', y === b)); });
+  q('#ecM').onclick = () => abrirMapa(q('#ecC').value, (la, lo) => { q('#ecC').value = coordsTexto([la, lo]); }, {titulo: 'Toca dónde está el cierre', hint: 'Toca el mapa donde está el cierre. 🛰️ cambia a satélite.'});
+  q('#ecFo').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if(!f) return; try{ foto = await reducirFoto(f); q('#ecFoH').textContent = 'Foto lista'; }catch(er){ toast('No se pudo leer la foto', 'warn'); } };
+  const del = q('#ecDel'); if(del) del.onclick = async () => { if(!await preguntar('¿Quitar este cierre del mapa?', 'Quitar')) return; x.borrado = true; try{ await guardarCierreRed(x); cerrar(); if(alGuardar) alGuardar(x); }catch(e){ q('#ecE').textContent = e.message; } };
+  q('#ecOk').onclick = async () => { const borrar = q('#ecB') && q('#ecB').checked, c = parseCoords(q('#ecC').value);
+    if(!borrar && !c) return q('#ecE').textContent = 'Pon las coordenadas o márcalo en el mapa.';
+    Object.assign(x, {nombre: MAY(q('#ecN').value.trim()), nota: q('#ecNo').value.trim(), fibras: q('#ecF').value.trim(), borrado: !!borrar});
+    if(c){ x.lat = +c[0].toFixed(6); x.lng = +c[1].toFixed(6); }
+    const b = q('#ecOk'); b.disabled = true;
+    try{ await guardarCierreRed(x, foto); toast(x._pend ? 'Guardado; se envía al tener señal' : 'Guardado', 'ok'); cerrar(); if(alGuardar) alGuardar(x); }
+    catch(e){ q('#ecE').textContent = e.message; b.disabled = false; } };
+}
+// Masiva: tarjeta "Cierres de reparación colocados" (salen en el mapa de red)
+function pintarCierresMasiva(m){
+  const box = $('#mCies'); if(!box) return;
+  const l = RCIE.lista.filter(c => c.masiva === m.id && !c.borrado), edita = editaMasivas();
+  box.innerHTML = `<h2>Cierres de reparación colocados</h2>${l.length ? l.map(c => `<div class="item" ${edita ? `data-cie="${esc(c.id)}" style="cursor:pointer"` : ''}><span class="nom"><b>${esc(c.nombre || 'Cierre de reparación')}</b><small>${esc((+c.lat).toFixed(6) + ', ' + (+c.lng).toFixed(6))}${c.fibras ? ' · ' + esc(c.fibras) : ''}${c.foto || c._foto ? ' · con foto' : ''}${c._pend ? ' · por enviar' : ''}</small></span>${edita ? '<span class="ch">✏️</span>' : ''}</div>`).join('') : '<div class="hint" style="margin-top:0">Registra aquí el cierre que se colocó (ubicación, fibras y foto): sale en el mapa de red.</div>'}
+    <div class="row" style="margin-top:8px">${edita ? '<button type="button" class="btn ghost sm" id="mCieN">＋ Registrar cierre</button>' : ''}${l.length ? '<button type="button" class="btn ghost sm" id="mCieV">🗺️ Ver en el mapa</button>' : ''}</div>`;
+  const re = () => pintarCierresMasiva(m), c0 = parseCoords(m.coordDanio || '');
+  box.querySelectorAll('[data-cie]').forEach(x => x.onclick = () => editarCierreRed(RCIE.lista.find(c => c.id === x.dataset.cie), re));
+  const n = box.querySelector('#mCieN'); if(n) n.onclick = () => editarCierreRed({tipo: 'REP', masiva: m.id, folio: m.folio || '', lat: c0 ? c0[0] : '', lng: c0 ? c0[1] : '', nombre: 'CIERRE REPARACIÓN'}, re);
+  const v = box.querySelector('#mCieV'); if(v) v.onclick = () => abrirMapa(`${l[0].lat}, ${l[0].lng}`, null, {soloVer: true, titulo: 'Cierres de la masiva ' + (m.folio || ''), puntos: l.map(c => ({lat: +c.lat, lng: +c.lng, color: TIPO_CIE.REP[1], info: infoCierreRed(c, 'masiva')}))});
+}
+
+/* ===== 0.53.0 · Todo lo que se comparte desde WhatsApp (Android, con NODO instalado) =====
+   El service worker guarda lo compartido (uno o varios archivos, y el texto o enlace) en el caché "nodo-compartido" y abre #compartido.
+   Aquí se reconoce qué es y se ofrece qué hacer, con lo más probable primero:
+   · KMZ/KML: documentación, proyecto o recorrido (como antes).
+   · Excel: potencias (cuentas ↔ QR), DFO, POLIZA (detenciones), RFC, soportes PI, MDR o historial TENGIGA (el mismo importador de Catálogos).
+   · CSV listaONTs o texto con "Cuenta: … Slot: …": lista de clientes de una masiva → Ubicar falla.
+   · Texto del folio de MDR: masiva nueva (o la une). Texto de alarmas, cuentas o QR: Ubicar falla. Texto con OS: detención nueva.
+   · Ubicación (enlace de Maps o coordenadas): pin de cierre de reparación, punto del daño o cierre nuevo en el mapa de red.
+   · Foto: se lee el GPS de la foto (solo si se mandó como documento; como foto, WhatsApp se lo quita) y va como evidencia del cierre.
+   · Chat exportado (.txt): qué QR y puntos del chat faltan por documentar. No guarda nombres, teléfonos ni cuentas.
+   · Lo que aún no se reconoce (ej. exporte del gestor por OLT) se guarda en este teléfono para el administrador (Catálogos → Recibidos). */
+async function leerCompartido(){
+  try{ const c = await caches.open('nodo-compartido'), ks = await c.keys(), files = []; let texto = '', titulo = '', url = '';
+    for(const k of ks){ const ruta = new URL(k.url).pathname;
+      if(/\/compartido-texto$/.test(ruta)){ const j = await (await c.match(k)).json().catch(() => ({})); texto = j.texto || ''; titulo = j.titulo || ''; url = j.url || ''; continue; }
+      if(/\/compartido(\/\d+)?$/.test(ruta)){ const r = await c.match(k), b = await r.blob(); files.push({i: +((ruta.match(/\/(\d+)$/) || [])[1] || 0), f: new File([b], decodeURIComponent(r.headers.get('x-nombre') || 'archivo'), {type: b.type || r.headers.get('content-type') || ''})}); } }
+    files.sort((a, b) => a.i - b.i);
+    return {files: files.map(x => x.f), texto, titulo, url};
+  }catch(e){ return null; }
+}
+const olvidarCompartido = () => caches.open('nodo-compartido').then(async c => { for(const k of await c.keys()) await c.delete(k); }).catch(() => {});
+const extDe = f => ((String(f.name || '').match(/\.([a-z0-9]{1,5})$/i) || [])[1] || '').toLowerCase();
+const esFoto = f => /^image\//.test(f.type || '') || /^(jpe?g|png|webp|heic|heif)$/.test(extDe(f));
+const esChatWa = t => (String(t).match(/^\[?\d{1,2}\/\d{1,2}\/\d{2,4},? \d{1,2}:\d{2}(?::\d{2})?(?:\s*[ap]\.?\s*m\.?)?\]? ?[-–]? ?[^:\n]{1,60}: /gim) || []).length >= 3;
+// Lee cabeceras del Excel sin cargarlo entero cuando es grande (potencias ~90 MB)
+async function clasificarExcel(f){
+  const n = sinAcento(MAY(f.name || ''));
+  if(/POTENCIA/.test(n)) return 'cuentas';
+  if(f.size > 15e6) return /DFO/.test(n) ? 'dfo' : 'cuentas';
+  try{ const x = await xlsxAbrir(new Uint8Array(await f.arrayBuffer())), hs = (await x.hojas()).map(h => ({...h, n: sinAcento(MAY(h.nombre)).trim()})), ns = hs.map(h => h.n);
+    if(ns.some(h => /^CONTROL 20\d\d$|^TEN ?GIGA$/.test(h))) return 'poliza';
+    if(ns.includes('RFCS')) return 'rfc';
+    if(ns.some(h => /^MDR 20\d\d APP$/.test(h))) return 'mdr';
+    if(ns.includes('CONTROL') && ns.includes('DETALLES GBICS UTILIZADOS')) return 'tghist';
+    const f0 = hs[0] && x.ents[hs[0].ruta] ? (await x.filas(hs[0].ruta)).slice(0, 15) : [], cab = f0.flat().map(v => encN(v));
+    if(cab.some(v => v.includes('CUENTA')) && cab.some(v => v === 'QR' || v.includes('CODIGO QR'))) return 'cuentas';
+    if(cab.some(v => v.includes('CUENTA')) && cab.some(v => v === 'OS' || v.includes('SOPORTE'))) return 'soportes';
+    if(/DFO/.test(n) || hs.some(h => /TRONCAL|^T ?\d{1,2}$/.test(h.n)) || cab.some(v => /FIBRA PRIMARIA|SECUNDARIA/.test(v))) return 'dfo';
+    if(cab.some(v => /^OLT$/.test(v)) && cab.some(v => /ALARM|AFECTAC|LOS\b/.test(v))) return 'gestor';
+  }catch(e){ console.log('excel', e); }
+  return 'otro';
+}
+async function clasificarArchivo(f){
+  const e = extDe(f);
+  if(/^(kmz|kml)$/.test(e)) return 'kmz';
+  if(esFoto(f)) return 'foto';
+  if(e === 'xlsx' || e === 'xlsm') return clasificarExcel(f);
+  if(e === 'csv' || e === 'txt' || /^text\//.test(f.type || '')){ const t = await f.slice(0, 200000).text();
+    if(esCsvOnts(t)) return 'clientes'; if(esChatWa(t)) return 'chat'; if(tieneClientes(t)) return 'clientes';
+    const h = encN(t.split(/\r?\n/).find(l => l.trim()) || ''); if(/CUENTA/.test(h) && /\bQR\b/.test(h)) return 'cuentas'; if(/CUENTA/.test(h) && /\bOS\b|SOPORTE/.test(h)) return 'soportes';
+    return 'texto'; }
+  return 'otro';
+}
+const NOM_TIPO = {kmz: 'KMZ', foto: 'Foto', cuentas: 'Potencias (cuentas ↔ QR)', dfo: 'Tabla DFO', poliza: 'Detenciones (POLIZA)', rfc: 'RFC (CONTROL)', mdr: 'MDR', tghist: 'Historial TENGIGA',
+  soportes: 'Soportes PI', clientes: 'Lista de clientes de masiva', chat: 'Chat exportado', texto: 'Texto', gestor: 'Exporte del gestor', otro: 'Archivo'};
 async function pantallaCompartido(){
-  $('#titulo').textContent = 'Archivo recibido';
-  const f = await leerCompartido();
-  if(!f){ $('#app').innerHTML = '<div class="card"><div class="vacio">No llegó ningún archivo. Vuelve a compartirlo desde WhatsApp.</div></div>'; return; }
-  const esKmz = /\.(kmz|kml)$/i.test(f.name);
-  if(!esAdmin() || USER.rol === 'DEMO'){
-    $('#app').innerHTML = `<div class="card"><h2>${esc(f.name)}</h2><div class="hint warn">Solo el administrador puede cargar KMZ en NODO.</div></div>`;
-    olvidarCompartido(); return; }
-  if(!esKmz){ $('#app').innerHTML = `<div class="card"><h2>${esc(f.name)}</h2><div class="hint warn">NODO solo recibe archivos KMZ o KML.</div></div>`; olvidarCompartido(); return; }
-  const activos = PROY.proyectos.filter(p => p.estado !== 'VALIDADO').sort((a, b) => String(b.actualizado).localeCompare(String(a.actualizado)));
-  $('#app').innerHTML = `<div class="card"><h2>📎 ${esc(f.name)}</h2><div class="hint">${Math.max(1, Math.round(f.size / 1024))} KB · ¿qué hago con él?</div></div>
-    <div class="menu"><a class="mi" id="cmDoc"><span class="ic">📍</span><span class="tx"><b>Documentación</b><small>Sus 2N quedan pendientes en el mapa</small></span><span class="ch">›</span></a>
-      <a class="mi" id="cmProy"><span class="ic">🏗️</span><span class="tx"><b>KMZ de un proyecto</b><small>${activos.length ? 'Se carga y se liga al proyecto que elijas' : 'No hay proyectos activos'}</small></span><span class="ch">›</span></a>
-      <a class="mi" id="cmRec"><span class="ic">🛠️</span><span class="tx"><b>Recorrido de preventivo</b><small>Los brazos del mes para las cuadrillas</small></span><span class="ch">›</span></a></div>
-    <button class="btn ghost" id="cmNo">Descartar</button>`;
-  const listo = ruta => { olvidarCompartido(); setTimeout(() => reemplazar(ruta), 300); };
-  $('#cmDoc').onclick = () => cargarKmz(f, () => listo('#docs'));
-  $('#cmProy').onclick = () => { if(!activos.length) return toast('No hay proyectos activos: crea uno primero.');
-    elegirDeLista('¿A qué proyecto?', activos.map(p => p.nombre), '', nom => { const p = activos.find(x => x.nombre === nom); if(!p) return;
-      cargarKmz(f, capa => { p.capa = capa.id; p.actualizado = new Date().toISOString(); guardarProyEd(); subirProy(); toast('KMZ ligado a ' + p.nombre); listo('#proyecto/' + p.id); }); }); };
-  $('#cmRec').onclick = () => cargarRecorrido(f, () => listo('#prev'));
-  $('#cmNo').onclick = () => { olvidarCompartido(); reemplazar('#'); };
+  $('#titulo').textContent = 'Recibido de WhatsApp';
+  const d = await leerCompartido();
+  if(!d || (!d.files.length && !String(d.texto || d.url || '').trim())){ $('#app').innerHTML = `<div class="card"><div class="vacio">No llegó nada nuevo. Vuelve a compartirlo desde WhatsApp.</div></div>${esAdmin() ? '<div class="card"><a class="mi" href="#recibidos"><span class="ic">📥</span><span class="tx"><b>Archivos guardados</b><small>Lo que se guardó para revisar después</small></span><span class="ch">›</span></a></div>' : ''}`; return; }
+  if(USER.rol === 'DEMO' && !demo()){ $('#app').innerHTML = '<div class="card"><div class="hint warn">El usuario de demostración no carga archivos.</div></div>'; olvidarCompartido(); return; }
+  const txt = [d.titulo && !d.texto.includes(d.titulo) ? d.titulo : '', d.texto, d.url && !d.texto.includes(d.url) ? d.url : ''].filter(Boolean).join('\n').trim();
+  const items = []; for(const f of d.files) items.push({f, tipo: await clasificarArchivo(f)});
+  const pendientes = items.slice();
+  const siguiente = () => { if(pendientes.length){ const it = pendientes.shift(); return opcionesArchivo(it.f, it.tipo, siguiente, items.length > 1 ? `${items.length - pendientes.length} de ${items.length}` : ''); }
+    if(txt && !opcionesTexto.hecho){ opcionesTexto.hecho = true; return opcionesTexto(txt, siguiente); }
+    opcionesTexto.hecho = false; olvidarCompartido(); };
+  opcionesTexto.hecho = !txt || items.length > 0 && !txt.replace(/https?:\/\/\S+/g, '').trim() && !/maps|goo\.gl/i.test(txt);   // el texto que solo acompaña al archivo no se ofrece aparte
+  siguiente();
+}
+// Cada opción: [id, ícono, título, subtítulo, permiso, acción]
+function menuCompartido(titulo, sub, ops, sugerido, alTerminar, cuenta){
+  const ok = ops.filter(x => x[4]), pri = ok.find(x => x[0] === sugerido), resto = ok.filter(x => x !== pri);
+  const fila = x => `<a class="mi" data-op="${x[0]}"><span class="ic">${x[1]}</span><span class="tx"><b>${esc(x[2])}</b><small>${esc(x[3])}</small></span><span class="ch">›</span></a>`;
+  $('#app').innerHTML = `<div class="card"><h2>📎 ${esc(titulo)}</h2><div class="hint" style="margin-top:0">${sub}${cuenta ? ' · ' + esc(cuenta) : ''}</div></div>
+    ${pri ? `<div class="seccion">Parece ${esc(pri[2].toLowerCase())}</div><div class="menu">${fila(pri)}</div>` : ''}
+    ${resto.length ? `<div class="seccion">${pri ? 'Otras opciones' : '¿Qué hago con esto?'}</div><div class="menu">${resto.map(fila).join('')}</div>` : !pri ? '<div class="card"><div class="hint warn">Tu usuario no tiene una sección para esto.</div></div>' : ''}
+    <button class="btn ghost" id="cmNo">${cuenta ? 'Saltar' : 'Descartar'}</button>`;
+  ok.forEach(x => { const a = $(`[data-op="${x[0]}"]`); if(a) a.onclick = () => x[5](); });
+  $('#cmNo').onclick = () => cuenta && alTerminar ? alTerminar() : (olvidarCompartido(), reemplazar('#'));
+}
+function opcionesArchivo(f, tipo, alTerminar, cuenta){
+  const listo = ruta => { setTimeout(() => { if(alTerminar && cuenta) alTerminar(); else { olvidarCompartido(); if(ruta) reemplazar(ruta); } }, 300); };
+  const kb = Math.max(1, Math.round(f.size / 1024)), adm = esAdmin();
+  const activos = (PROY.proyectos || []).filter(p => p.estado !== 'VALIDADO').sort((a, b) => String(b.actualizado).localeCompare(String(a.actualizado)));
+  const ops = [
+    ['kmz', '📍', 'Documentación', 'Sus 2N quedan pendientes en el mapa', adm && tipo === 'kmz', () => cargarKmz(f, () => listo('#docs'))],
+    ['kmzP', '🏗️', 'KMZ de un proyecto', activos.length ? 'Se carga y se liga al proyecto que elijas' : 'No hay proyectos activos', adm && tipo === 'kmz', () => { if(!activos.length) return toast('No hay proyectos activos: crea uno primero.');
+      elegirDeLista('¿A qué proyecto?', activos.map(p => p.nombre), '', nom => { const p = activos.find(x => x.nombre === nom); if(!p) return;
+        cargarKmz(f, capa => { p.capa = capa.id; p.actualizado = new Date().toISOString(); guardarProyEd(); subirProy(); toast('KMZ ligado a ' + p.nombre); listo('#proyecto/' + p.id); }); }); }],
+    ['kmzR', '🛠️', 'Recorrido de preventivo', 'Los brazos del mes para las cuadrillas', adm && tipo === 'kmz', () => cargarRecorrido(f, () => listo('#prev'))],
+    ['kmzRed', '🌐', 'Red del distrito (Mis lugares)', 'Índice para Ubicar falla y el mapa de red', adm && tipo === 'kmz', () => { importarRed(f); listo(); }],
+    ['kmzQr', '🔳', 'KMZ de QR por OLT', 'Reemplaza el anterior', adm && tipo === 'kmz', () => { importarQr(f); listo(); }],
+    ['cuentas', '🔗', 'Potencias: cuentas ↔ QR', 'Carga o actualiza cuentas ↔ QR (solo la huella de la cuenta)', P('ubi') >= 2 && /xlsx|csv|txt/.test(extDe(f)), () => { importarCuentasQr(f); listo(); }],
+    ['dfo', '🧵', 'Tabla DFO', 'Un Excel por sitio, una hoja por troncal', adm && extDe(f) === 'xlsx', () => { importarDfo([f]); listo(); }],
+    ['poliza', '🚧', 'Detenciones (POLIZA)', 'Hojas CONTROL y TEN GIGA', admDet() && extDe(f) === 'xlsx', () => { importarPoliza(f); listo(); }],
+    ['rfc', '📅', 'RFC (CONTROL)', 'Hoja RFCS', admDet() && extDe(f) === 'xlsx', () => { importarControlRfc(f); listo(); }],
+    ['soportes', '🧾', 'Soportes PI', 'Para reincidencias', P('ubi') >= 2 && /xlsx|csv|txt/.test(extDe(f)), () => { importarSoportes(f); listo(); }],
+    ['mdr', '🚨', 'MDR del año', 'Agrega las masivas que no estén en NODO', P('masAdm') && extDe(f) === 'xlsx', () => { importarMdr(+hoyISO().slice(0, 4), f); listo(); }],
+    ['tghist', '🔆', 'Historial TENGIGA (GBICS)', 'Hojas control y Detalles gbics utilizados', P('tg') >= 4 && extDe(f) === 'xlsx', () => { cargarHistorialTG(f); listo(); }],
+    ['clientes', '👥', 'Lista de clientes de masiva', 'Se pega a la masiva y ubica el daño (los nombres no se guardan)', editaMasivas() && /csv|txt/.test(extDe(f)), async () => { await recibirListaClientes(await f.text()); listo(); }],
+    ['chat', '💬', 'Chat exportado: qué falta documentar', 'Compara los QR y puntos del chat con lo documentado', (adm || admDocs()) && /txt/.test(extDe(f)), async () => { analizarChatDoc(await f.text(), f.name); }],
+    ['texto', '📝', 'Usar el texto del archivo', 'Masiva, alarmas, cuentas, QR, OS o ubicación', /csv|txt/.test(extDe(f)), async () => opcionesTexto(await f.text(), alTerminar)],
+    ['foto', '📷', 'Foto como evidencia', 'Se lee su ubicación (GPS) si la trae', tipo === 'foto', () => fotoCompartida(f, alTerminar)],
+    ['guardar', '📥', 'Guardar para revisar después', 'Queda en este teléfono (Catálogos → Recibidos)', adm, async () => { await guardarRecibido(f, tipo); toast('Guardado en Recibidos', 'ok'); listo(alTerminar && cuenta ? '' : '#recibidos'); }]
+  ];
+  const sug = tipo === 'gestor' || tipo === 'otro' ? 'guardar' : tipo;
+  const sub = `${kb.toLocaleString('es-MX')} KB · ${esc(NOM_TIPO[tipo] || 'Archivo')}${tipo === 'gestor' ? ' · aún no hay formato para este exporte: guárdalo y manda una muestra' : tipo === 'foto' && f.type === 'image/jpeg' ? '' : ''}`;
+  menuCompartido(f.name || 'Archivo', sub, ops, sug, alTerminar, cuenta);
+}
+// --- Texto compartido ---
+const RE_MAPS = /https?:\/\/(?:maps\.app\.goo\.gl\/[\w-]+|goo\.gl\/maps\/[\w-]+|maps\.google\.com(?:\.mx)?\/\S*|(?:www\.)?google\.com(?:\.mx)?\/maps\S*)/i;
+function coordsDeTexto(t){
+  const s = decodeURIComponent(String(t || '').replace(/%(?![0-9a-f]{2})/gi, '%25'));
+  for(const re of [/@(-?\d{1,2}\.\d{3,}),(-?\d{1,3}\.\d{3,})/, /[?&](?:q|query|ll|destination|center)=(-?\d{1,2}\.\d{3,}),\s*(-?\d{1,3}\.\d{3,})/, /!3d(-?\d{1,2}\.\d{3,})!4d(-?\d{1,3}\.\d{3,})/, /geo:(-?\d{1,2}\.\d{3,}),(-?\d{1,3}\.\d{3,})/])
+    { const m = re.exec(s); if(m) return [+(+m[1]).toFixed(6), +(+m[2]).toFixed(6)]; }
+  return parseCoords((s.match(/-?\d{1,2}\.\d{4,}\s*,\s*-?\d{1,3}\.\d{4,}/) || [''])[0]) || null;
+}
+async function opcionesTexto(t0, alTerminar){
+  const t = String(t0 || ''), limpio = quitarPrefWa(t), link = (t.match(RE_MAPS) || [])[0] || '';
+  let c = coordsDeTexto(t);
+  const os = (/\bOS[-\s:#]*(\d{6,10})\b/i.exec(limpio) || [])[1] || '', ot = (/\bOT[-\s:#]*(\d{6,10})\b/i.exec(limpio) || [])[1] || '';
+  const folioMas = /Afectaci[oó]n\s+masiva/i.test(limpio) && leerAsignaciones(sinClientes(t)).some(r => r.folio), cli = tieneClientes(t), cierre = !folioMas && leerCierre(t);
+  const alarmas = leerEntradaFalla(sinClientes(limpio)).length;
+  const fin = ruta => { setTimeout(() => { olvidarCompartido(); if(ruta) reemplazar(ruta); if(alTerminar) alTerminar(); }, 300); };
+  if(!c && link && navigator.onLine && !demo() && !esDemoUser()){ try{ const r = await api('resolverMapa', {url: link}); if(r.lat) c = [r.lat, r.lng]; }catch(e){ console.log('mapa', e); } }
+  const sug = cli ? 'cli' : folioMas ? 'mas' : c ? 'ubic' : os ? 'det' : alarmas ? 'ubi' : '';
+  const ops = [
+    ['cli', '👥', 'Lista de clientes de masiva', 'Se pega a la masiva y ubica el daño (los nombres no se guardan)', cli && editaMasivas(), async () => { await recibirListaClientes(t); fin(); }],
+    ['mas', '🚨', 'Masiva nueva con este folio', 'O se une a la abierta del mismo cluster', folioMas && editaMasivas(), async () => { const m = await masivaDesdeTexto(sinClientes(t)); if(m){ olvidarCompartido(); setTimeout(() => ir('#masiva/' + m.id), 80); if(alTerminar) alTerminar(); } }],
+    ['ubic', '📍', 'Usar esta ubicación', c ? coordsTexto(c) : '', !!c, () => ubicacionCompartida(c, null, alTerminar)],
+    ['ubicN', '📍', 'Enlace de Maps sin coordenadas', 'Ábrelo en Maps, copia las coordenadas y pégalas en NODO', !c && !!link, () => { window.open(link, '_blank', 'noopener'); }],
+    ['det', '🚧', 'Detención nueva con esta OS', `OS-${os}${ot ? ' · OT ' + ot : ''}`, !!os && typeof capDet === 'function' && capDet(), () => { olvidarCompartido(); ir('#detenciones'); setTimeout(() => { nuevaDet();
+      setTimeout(() => { const pon = (k, v) => { const i = document.querySelector(`.modal [data-k="${k}"]`); if(i && v){ i.value = v; i.dispatchEvent(new Event('input', {bubbles: true})); i.dispatchEvent(new Event('change', {bubbles: true})); } };
+        pon('os', 'OS-' + os); pon('ot', ot); if(c) pon('coords', coordsTexto(c)); }, 150); }, 400); if(alTerminar) alTerminar(); }],
+    ['ubi', '🎯', 'Ubicar falla con este texto', alarmas + ' alarma(s), cuenta(s) o QR', alarmas > 0 && P('ubi') >= 1, () => { UBI.txt = sinClientes(limpio); UBI.res = null; olvidarCompartido(); ir('#ubicar'); setTimeout(() => { const a = $('#ufTxt'); if(a){ a.value = UBI.txt; ubicarFalla(UBI.txt); } }, 500); if(alTerminar) alTerminar(); }],
+    ['cie', '🧾', 'Script de cierre de masiva', `Folio ${cierre && cierre.folio || ''}: se copia para pegarlo en "Llenar con masiva" del folio`, !!cierre && P('folCap'), async () => { await copiar(t); olvidarCompartido(); toast('Copiado: en el folio toca "Llenar con masiva" y pégalo.'); ir('#nuevo'); if(alTerminar) alTerminar(); }],
+    ['copiar', '📋', 'Copiar el texto', 'Para pegarlo donde lo necesites', true, () => copiar(t)]
+  ];
+  menuCompartido('Texto recibido', esc(t.slice(0, 140)) + (t.length > 140 ? '…' : ''), ops, sug, alTerminar);
+}
+// --- Ubicación: cierre de reparación de una masiva, punto del daño o cierre nuevo en el mapa de red ---
+function ubicacionCompartida(c, fotoBlob, alTerminar){
+  const fin = ruta => { olvidarCompartido(); if(ruta) reemplazar(ruta); if(alTerminar) alTerminar(); };
+  const ops = [
+    ['rep', '🧰', 'Cierre de reparación de una masiva', 'Queda en la masiva y en el mapa de red', editaMasivas(), async () => { const m = await elegirMasivaAbierta('¿En qué masiva se colocó?'); if(!m) return;
+      editarCierreRed({tipo: 'REP', masiva: m.id, folio: m.folio || '', lat: c[0], lng: c[1], nombre: 'CIERRE REPARACIÓN'}, () => fin('#masiva/' + m.id), {foto: fotoBlob}); }],
+    ['danio', '💥', 'Punto del daño de una masiva', 'Llena "Coordenadas del daño"', editaMasivas(), async () => { const m = await elegirMasivaAbierta('¿De qué masiva es el daño?'); if(!m) return;
+      m.coordDanio = coordsTexto(c); m.actualizado = new Date().toISOString(); guardarMasivas(); subirMasiva(m); toast('Coordenadas del daño puestas', 'ok'); fin('#masiva/' + m.id); }],
+    ['nuevo', '🌐', 'Cierre nuevo en el mapa de red', '1N, reparación o derivación', corrigeRed(), () => editarCierreRed({tipo: 'REP', lat: c[0], lng: c[1]}, () => fin(), {foto: fotoBlob})],
+    ['ver', '🗺️', 'Ver en el mapa', coordsTexto(c), true, () => abrirMapa(coordsTexto(c), null, {soloVer: true, titulo: 'Ubicación recibida', puntos: [{lat: c[0], lng: c[1], color: '#d93025', info: `<b>${coordsTexto(c)}</b>`}]})],
+    ['copiar', '📋', 'Copiar coordenadas', coordsTexto(c), true, () => copiar(coordsTexto(c))]
+  ];
+  menuCompartido('Ubicación ' + coordsTexto(c), fotoBlob ? 'De la foto recibida' : 'Recibida de WhatsApp', ops, editaMasivas() ? 'rep' : corrigeRed() ? 'nuevo' : 'ver', alTerminar);
+}
+// --- Foto: GPS del EXIF (las fotos mandadas como "documento" lo conservan) ---
+function gpsDeJpeg(buf){
+  const d = new DataView(buf); if(d.byteLength < 4 || d.getUint16(0) !== 0xFFD8) return null;
+  let p = 2;
+  while(p + 4 < d.byteLength){ const m = d.getUint16(p), L = d.getUint16(p + 2);
+    if(m === 0xFFE1 && d.getUint32(p + 4) === 0x45786966){ const t = p + 10, le = d.getUint16(t) === 0x4949, u16 = o => d.getUint16(t + o, le), u32 = o => d.getUint32(t + o, le);
+      const ifd = (o, tag) => { const n = u16(o); for(let i = 0; i < n; i++){ const e = o + 2 + i * 12; if(u16(e) === tag) return e; } return -1; };
+      const rat = o => { const a = u32(o), b = u32(o + 4); return b ? a / b : 0; };
+      const i0 = u32(4), g = ifd(i0, 0x8825); if(g < 0) return null; const go = u32(g + 8);
+      const ent = tag => ifd(go, tag), ref = tag => { const e = ent(tag); return e < 0 ? '' : String.fromCharCode(d.getUint8(t + e + 8)); };
+      const val = tag => { const e = ent(tag); if(e < 0) return null; const o = u32(e + 8); return rat(o) + rat(o + 8) / 60 + rat(o + 16) / 3600; };
+      let la = val(2), lo = val(4); if(la == null || lo == null || (!la && !lo)) return null;
+      if(ref(1) === 'S') la = -la; if(ref(3) === 'W') lo = -lo;
+      return [+la.toFixed(6), +lo.toFixed(6)]; }
+    if((m & 0xFF00) !== 0xFF00) break; p += 2 + L; }
+  return null;
+}
+async function fotoCompartida(f, alTerminar){
+  let c = null; try{ c = gpsDeJpeg(await f.slice(0, 262144).arrayBuffer()); }catch(e){}
+  let blob = null; try{ blob = await reducirFoto(f); }catch(e){ return toast('No se pudo leer la foto (¿formato HEIC?). Mándala como JPG.', 'warn'); }
+  const url = URL.createObjectURL(blob);
+  $('#app').innerHTML = `<div class="card"><h2>📷 ${esc(f.name || 'Foto')}</h2><img src="${url}" alt="Foto recibida" style="width:100%;border-radius:10px;margin-top:6px">
+    <div class="hint ${c ? 'ok' : 'warn'}">${c ? 'Ubicación de la foto: <b>' + esc(coordsTexto(c)) + '</b>' : 'La foto no trae ubicación. WhatsApp se la quita cuando se manda como foto; mándala como <b>documento</b> para que conserve el GPS. Puedes marcar el punto en el mapa.'}</div>
+    ${c ? '' : '<button class="btn sec" id="fcMapa">🗺️ Marcar dónde se tomó</button>'}</div><div id="fcOps"></div>`;
+  const seguir = cc => { const box = $('#fcOps'); if(!box) return; ubicacionCompartida(cc, blob, alTerminar); };
+  if(c) seguir(c); else $('#fcMapa').onclick = () => abrirMapa('', (la, lo) => seguir([+la.toFixed(6), +lo.toFixed(6)]), {titulo: 'Toca dónde se tomó la foto'});
+}
+// --- Chat exportado: QR y puntos que el chat menciona y no están documentados (no guarda nombres, teléfonos ni cuentas) ---
+function leerChatDoc(txt){
+  const re = /^\[?(\d{1,2})\/(\d{1,2})\/(\d{2,4}),? (\d{1,2}):(\d{2})(?::\d{2})?(?:\s*([ap])\.?\s*m\.?)?\]? ?[-–]? ?[^:\n]{1,60}: ?/i, msgs = [];
+  String(txt || '').split(/\r?\n/).forEach(l => { const m = re.exec(l);
+    if(m){ let h = +m[4]; if(m[6]){ const pm = m[6].toLowerCase() === 'p'; if(pm && h < 12) h += 12; if(!pm && h === 12) h = 0; }
+      const y = m[3].length === 2 ? '20' + m[3] : m[3]; msgs.push({f: `${y}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}T${String(h).padStart(2, '0')}:${m[5]}`, t: l.slice(m[0].length)}); }
+    else if(msgs.length) msgs[msgs.length - 1].t += '\n' + l; });
+  const out = [];
+  msgs.forEach((m, i) => { const qrs = [...new Set([...m.t.matchAll(/\bTP\s?\d{5,8}\b/gi)].map(x => qrNorm(x[0])))], u = sinAcento(MAY(m.t));
+    let c = coordsDeTexto(m.t); if(!c && qrs.length){ for(let k = i + 1; k <= i + 2 && k < msgs.length; k++){ const c2 = coordsDeTexto(msgs[k].t); if(c2){ c = c2; break; } } }   // las coordenadas suelen ir en el mensaje siguiente
+    const tipo = /\b1N\b|SPLITTER 1/.test(u) ? '1N' : /DERIVACI|\bCD\b/.test(u) ? 'DER' : /REPARACI|EMPALME/.test(u) ? 'REP' : /\b2N\b|\bQR\b/.test(u) || qrs.length ? '2N' : '';
+    if(qrs.length) qrs.forEach(q => out.push({qr: q, f: m.f, lat: c ? c[0] : null, lng: c ? c[1] : null, tipo: '2N'}));
+    else if(c && tipo) out.push({qr: '', f: m.f, lat: c[0], lng: c[1], tipo}); });
+  return {mensajes: msgs.length, puntos: out};
+}
+async function analizarChatDoc(txt, nombre){
+  const {mensajes, puntos} = leerChatDoc(txt);
+  await cargarRedLocal(); if(P('jump')) await cargarDfoLocal(); await bajarCierresRed();
+  const enRed = new Set(((RED.idx || {}).n2 || []).map(n => n[5]).filter(Boolean)), enQr = new Set((DFO.qr || []).map(r => qrNorm(r[0]))), enDocs = new Set((DOCS.lista || []).map(x => qrNorm(x.qr || '')).filter(Boolean));
+  const redPts = puntosRed('');
+  const ult = new Map(); puntos.forEach(p => { const k = p.qr || (p.tipo + '|' + p.lat.toFixed(5) + ',' + p.lng.toFixed(5)), y = ult.get(k); if(!y || p.f > y.f || (!y.lat && p.lat)) ult.set(k, {...p, lat: p.lat || (y && y.lat), lng: p.lng || (y && y.lng)}); });
+  const l = [...ult.values()].map(p => { let est = '';
+    if(p.qr) est = enRed.has(p.qr) ? 'red' : enDocs.has(p.qr) ? 'nodo' : enQr.has(p.qr) ? 'qr' : 'falta';
+    else est = redPts.some(x => distM(x.lat, x.lng, p.lat, p.lng) <= 15) ? 'red' : 'falta';
+    return {...p, est}; }).sort((a, b) => (a.est === 'falta' ? 0 : 1) - (b.est === 'falta' ? 0 : 1) || String(b.f).localeCompare(String(a.f)));
+  const faltan = l.filter(x => x.est === 'falta'), EST = {falta: ['Falta documentar', 'var(--err)'], red: ['Ya en el KMZ de la red', 'var(--ok)'], nodo: ['Documentado en NODO', 'var(--ok)'], qr: ['Solo en el KMZ de QR (falta su 2N en la red)', 'var(--warn)']};
+  $('#app').innerHTML = `<div class="card"><h2>💬 ${esc(nombre || 'Chat exportado')}</h2><div class="hint" style="margin-top:0">${mensajes.toLocaleString('es-MX')} mensajes · ${l.length} QR o puntos de red · <b style="color:var(--err)">${faltan.length} faltan por documentar</b>. No se guardó nada del chat: solo se muestran QR, coordenadas y fechas.</div>
+      ${RED.idx ? '' : '<div class="hint warn">Aún no hay red cargada (Ubicar falla): la comparación es solo con lo documentado en NODO y el KMZ de QR.</div>'}
+      <div class="row" style="margin-top:8px">${faltan.some(x => x.lat) ? '<button class="btn sm" id="chMapa">🗺️ Ver faltantes en el mapa</button><button class="btn ghost sm" id="chKml">⬇️ KML de faltantes</button>' : ''}</div></div>
+    <div class="card">${l.slice(0, 400).map(x => `<div class="item"><span class="nom"><b>${esc(x.qr || (TIPO_CIE[x.tipo] || ['Punto'])[0])}</b><small><span style="color:${EST[x.est][1]}">${EST[x.est][0]}</span> · ${esc(fmtLarga(x.f) || x.f)}${x.lat ? ' · ' + esc(coordsTexto([x.lat, x.lng])) : ' · sin coordenadas'}</small></span></div>`).join('') || '<div class="hint">El chat no menciona QR ni puntos con coordenadas.</div>'}
+      ${l.length > 400 ? `<div class="hint">Se muestran 400 de ${l.length}.</div>` : ''}</div>
+    <button class="btn ghost" id="chFin">Listo</button>`;
+  const fl = faltan.filter(x => x.lat);
+  const m = $('#chMapa'); if(m) m.onclick = () => abrirMapa('', null, {soloVer: true, titulo: 'Falta documentar', puntos: fl.map(x => ({lat: x.lat, lng: x.lng, color: '#d93025', info: `<b>${esc(x.qr || (TIPO_CIE[x.tipo] || ['Punto'])[0])}</b><div class="hint" style="margin:2px 0 0">${esc(fmtLarga(x.f) || x.f)}</div>`}))});
+  const k = $('#chKml'); if(k) k.onclick = () => { const kml = `<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>Falta documentar ${hoyISO()}</name>${fl.map(x => `<Placemark><name>${esc(x.qr || (TIPO_CIE[x.tipo] || ['Punto'])[0])}</name><description>${esc('Del chat · ' + (fmtLarga(x.f) || x.f))}</description><Point><coordinates>${x.lng},${x.lat},0</coordinates></Point></Placemark>`).join('')}</Document></kml>`;
+    const {o} = ventana('KML de faltantes', '<div class="mbody"></div>'); entregarArchivo(new Blob([kml], {type: 'application/vnd.google-earth.kml+xml'}), `Falta documentar ${hoyISO()}.kml`, o, {t: 'KML listo', h: `${fl.length} punto(s), sin datos de clientes`}); };
+  $('#chFin').onclick = () => { olvidarCompartido(); reemplazar('#'); };
+}
+// --- Recibidos: archivos guardados en este teléfono para revisarlos después (el administrador) ---
+const RECIBIDOS_MAX = 20;
+async function guardarRecibido(f, tipo){
+  const l = LS.get('recibidos', []), id = 'r' + Date.now().toString(36);
+  await IDB.poner('rec.' + id, f); l.unshift({id, nombre: f.name || 'archivo', tam: f.size, tipo: tipo || '', mime: f.type || '', fecha: ahoraLocal()});
+  l.slice(RECIBIDOS_MAX).forEach(x => IDB.quitar('rec.' + x.id).catch(() => {}));
+  LS.set('recibidos', l.slice(0, RECIBIDOS_MAX));
+}
+function pantallaRecibidos(){
+  if(!esAdmin()) return reemplazar('#');
+  $('#titulo').textContent = 'Recibidos';
+  const l = LS.get('recibidos', []);
+  $('#app').innerHTML = `<div class="card"><h2>Archivos recibidos</h2><div class="hint" style="margin-top:0">Lo que se compartió desde WhatsApp y NODO aún no sabe leer (por ejemplo, el exporte del gestor por OLT). Están solo en este teléfono; se guardan los últimos ${RECIBIDOS_MAX}.</div></div>
+    <div class="card">${l.length ? l.map(x => `<div class="item"><span class="nom"><b>${esc(x.nombre)}</b><small>${esc(NOM_TIPO[x.tipo] || 'Archivo')} · ${Math.max(1, Math.round(x.tam / 1024)).toLocaleString('es-MX')} KB · ${esc(fmtLarga(x.fecha) || x.fecha)}</small></span>
+      <span class="row" style="flex:0 0 auto;gap:6px;margin:0"><button class="btn ghost sm" data-rab="${esc(x.id)}" style="width:auto;margin:0">Abrir</button><button class="btn ghost sm" data-rdl="${esc(x.id)}" style="width:auto;margin:0">⬇️</button><button class="btn ghost sm" data-rbo="${esc(x.id)}" style="width:auto;margin:0;color:var(--err)" aria-label="Borrar">✕</button></span></div>`).join('') : '<div class="hint">No hay archivos guardados.</div>'}</div>`;
+  const traer = async id => { const x = l.find(y => y.id === id), b = await IDB.traer('rec.' + id); return b && x ? new File([b], x.nombre, {type: x.mime || b.type || ''}) : null; };
+  document.querySelectorAll('[data-rab]').forEach(b => b.onclick = async () => { const f = await traer(b.dataset.rab); if(!f) return toast('Ya no está en el teléfono', 'warn'); opcionesArchivo(f, await clasificarArchivo(f), () => pantallaRecibidos(), 'guardado'); });
+  document.querySelectorAll('[data-rdl]').forEach(b => b.onclick = async () => { const f = await traer(b.dataset.rdl); if(!f) return toast('Ya no está en el teléfono', 'warn');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); });
+  document.querySelectorAll('[data-rbo]').forEach(b => b.onclick = async () => { if(!await preguntar('¿Borrar este archivo del teléfono?', 'Borrar')) return; IDB.quitar('rec.' + b.dataset.rbo).catch(() => {}); LS.set('recibidos', l.filter(x => x.id !== b.dataset.rbo)); pantallaRecibidos(); });
 }
 
 /* ===== Reserva de SAP pegada como texto =====
@@ -12819,7 +13372,7 @@ function pintarMapaCalor(){
   const pts = MAPA_PTS, S = z => 256 * 2 ** z, mx = Math.max(1, ...pts.map(p => p.cli));
   const wx = (lon, z) => (lon + 180) / 360 * S(z), wy = (lat, z) => { const s = Math.sin(lat * Math.PI / 180); return (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * S(z); };
   el.innerHTML = `<div class="mtl" style="position:absolute;inset:0"></div><svg></svg><div class="mzb"><button type="button" data-z="1" title="Acercar">+</button><button type="button" data-z="-1" title="Alejar">−</button><button type="button" data-z="0" title="Encuadrar todas">⟲</button></div>
-    <div class="mtip"></div><div style="position:absolute;right:6px;bottom:4px;font-size:10px;color:#ccc;z-index:2">© OpenStreetMap</div>`;
+    <div class="mtip"></div><div style="position:absolute;right:6px;bottom:4px;font-size:10px;color:#ccc;z-index:2">${atribMapa()}</div>`;
   const tl = el.querySelector('.mtl'), sv = el.querySelector('svg'), tip = el.querySelector('.mtip'), tiles = new Map();
   let z, cx, cy;                                     // centro en coordenadas de mundo del zoom z
   const encuadrar = () => { const W = el.clientWidth || 600, H = el.clientHeight || 330; let c0 = centroMapa(); z = 11;
@@ -12832,7 +13385,7 @@ function pintarMapaCalor(){
     const W = el.clientWidth, H = el.clientHeight, x0 = cx - W / 2, y0 = cy - H / 2, n = 2 ** z, vistos = new Set();
     for(let tx = Math.floor(x0 / 256); tx <= Math.floor((x0 + W) / 256); tx++) for(let ty = Math.floor(y0 / 256); ty <= Math.floor((y0 + H) / 256); ty++){
       if(ty < 0 || ty >= n) continue; const k = `${z}/${((tx % n) + n) % n}/${ty}@${tx}`; vistos.add(k);
-      let im = tiles.get(k); if(!im){ im = new Image(); im.alt = ''; im.onerror = () => { im.style.visibility = 'hidden'; }; im.src = `https://tile.openstreetmap.org/${k.split('@')[0]}.png`; tiles.set(k, im); tl.appendChild(im); }
+      let im = tiles.get(k); if(!im){ im = new Image(); im.alt = ''; im.onerror = () => { im.style.visibility = 'hidden'; }; im.src = tileUrl(k.split('@')[0]); tiles.set(k, im); tl.appendChild(im); }
       im.style.left = Math.round(tx * 256 - x0) + 'px'; im.style.top = Math.round(ty * 256 - y0) + 'px'; }
     tiles.forEach((im, k) => { if(!vistos.has(k)){ im.remove(); tiles.delete(k); } });
     sv.innerHTML = `<defs><radialGradient id="calG"><stop offset="0" stop-color="#ff2d20" stop-opacity=".85"/><stop offset=".45" stop-color="#ff7a00" stop-opacity=".45"/><stop offset="1" stop-color="#ffb000" stop-opacity="0"/></radialGradient></defs>`

@@ -1,6 +1,6 @@
 // NODO · service worker: guarda la app en el teléfono para que abra al instante y sin señal.
 // Al publicar una versión nueva, cambia el número de CACHE (igual que APP_VERSION en index.html).
-const CACHE = 'folios-fo-v0.52.1';
+const CACHE = 'folios-fo-v0.53.0';
 const MAPAS = 'folios-fo-mapas';          // pedazos de mapa ya vistos, para verlos sin señal
 const COMPARTIDO = 'nodo-compartido';     // archivo que llega desde "Compartir" (ej. un KMZ de WhatsApp)
 const MARCA = 'nodo-marca';               // logotipo de la empresa que llega del servidor (Drive)
@@ -10,7 +10,8 @@ const COCO = [   // si falta alguna imagen de Coco la app se instala igual
   './coco/saludo.webp', './coco/tablet.webp', './coco/pulgar.webp', './coco/duda.webp', './coco/sinsenal.webp', './coco/cargando.webp', './coco/lupa.webp',
   './coco/durmiendo.webp', './coco/fibra.webp', './coco/senalando.webp', './coco/cara_feliz.webp', './coco/cara_sorprendido.webp', './coco/cara_preocupado.webp', './fondos/fondo_movil.webp', './fondos/fondo_escritorio.webp'];
 
-self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARCHIVOS).then(() => Promise.all(COCO.map(u => c.add(u).catch(() => {})))))); self.skipWaiting(); });
+// 0.53.0: primera carga más ligera: Coco y los fondos ya no se bajan al instalar; se guardan la primera vez que se ven
+self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARCHIVOS))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== MAPAS && k !== COMPARTIDO && k !== MARCA).map(k => caches.delete(k)))));
   self.clients.claim();
@@ -28,15 +29,19 @@ self.addEventListener('fetch', e => {
   if (e.request.method === 'POST' && url.origin === location.origin && url.pathname.endsWith('/compartir')) {
     e.respondWith((async () => {                            // Android "Compartir → NODO": se guarda el archivo y se abre la app
       try {
-        const fd = await e.request.formData(), f = fd.getAll('archivo').find(x => x && x.name) || fd.get('archivo');
-        if (f && f.name) await (await caches.open(COMPARTIDO)).put('./compartido', new Response(f, {headers: {'x-nombre': encodeURIComponent(f.name), 'content-type': f.type || 'application/octet-stream'}}));
+        // 0.53.0: uno o varios archivos, y el texto o enlace (folio, lista de clientes, ubicación de Maps…)
+        const fd = await e.request.formData(), fs = fd.getAll('archivo').filter(x => x && x.name && x.size).slice(0, 10), c = await caches.open(COMPARTIDO);
+        for (const k of await c.keys()) await c.delete(k);
+        for (let i = 0; i < fs.length; i++) await c.put('./compartido/' + i, new Response(fs[i], {headers: {'x-nombre': encodeURIComponent(fs[i].name), 'content-type': fs[i].type || 'application/octet-stream'}}));
+        const txt = {titulo: String(fd.get('titulo') || ''), texto: String(fd.get('texto') || ''), url: String(fd.get('url') || '')};
+        if (txt.titulo || txt.texto || txt.url) await c.put('./compartido-texto', new Response(JSON.stringify(txt), {headers: {'content-type': 'application/json'}}));
       } catch (err) {}
       return Response.redirect('./#compartido', 303);
     })());
     return;
   }
   if (e.request.method !== 'GET') return;
-  if (url.hostname === 'tile.openstreetmap.org') {          // mapas: lo guardado primero; si no, internet
+  if (url.hostname === 'tile.openstreetmap.org' || url.hostname === 'server.arcgisonline.com') {          // mapas (calles o satélite): lo guardado primero; si no, internet
     e.respondWith(caches.open(MAPAS).then(c => c.match(e.request).then(r => r || fetch(e.request).then(res => {
       if (res.ok) { c.put(e.request, res.clone()); recortarMapas(); }
       return res;

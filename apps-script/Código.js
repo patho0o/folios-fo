@@ -1,5 +1,5 @@
 /**
- * NODO (folios FO) · servidor en Apps Script                            versión 0.52.0
+ * NODO (folios FO) · servidor en Apps Script                            versión 0.53.0
  * Pega este archivo en el Apps Script del Sheets (Extensiones > Apps Script).
  * La app web manda aquí los folios y este código los escribe en "Hoja 1".
  *
@@ -277,10 +277,11 @@ function actualizarCausas() {           // reemplaza las filas CAUSA de LISTAS p
   CacheService.getScriptCache().remove('sugerencias_v3');
   SpreadsheetApp.getUi().alert('Listo: ' + CAUSAS_VIGENTES.length + ' causas vigentes + SATURACIÓN y RFC en LISTAS.');
 }
-function generarPines() {
+function generarPines() {             // 0.53.0: el PIN nuevo se muestra una vez y en la hoja queda solo su huella
   const u = SpreadsheetApp.getActive().getSheetByName('USUARIOS');
-  const v = u.getDataRange().getValues();
-  for (let i = 1; i < v.length; i++) if (v[i][0] && !v[i][5]) u.getRange(i + 1, 6).setNumberFormat('@').setValue(seguro_(pinAzar_(String(v[i][2]).toUpperCase())));
+  const v = u.getDataRange().getValues(), dados = [];
+  for (let i = 1; i < v.length; i++) if (v[i][0] && !v[i][5]) { const p = pinAzar_(String(v[i][2]).toUpperCase()); u.getRange(i + 1, 6).setNumberFormat('@').setValue(seguro_(huellaPin_(String(v[i][0]), p))); dados.push(v[i][0] + ' · ' + v[i][1] + ': ' + p); }
+  SpreadsheetApp.getUi().alert(dados.length ? 'Anota y entrega estos PIN (no se vuelven a mostrar; en la hoja queda solo su huella):\n\n' + dados.join('\n') : 'Todos los usuarios ya tienen PIN.');
 }
 
 /* ---------- Puerta de entrada de la app ---------- */
@@ -289,7 +290,7 @@ function doGet() {
 }
 
 // 0.51.7: gerencia es solo de consulta (lista cerrada de acciones); despacho y gerencia no tocan folios
-const ACCIONES_GERENCIA = ['config', 'registrar', 'privacidad', 'prefs', 'guardarPrefs', 'guardarReporte', 'cambiarPin', 'mdr', 'masivas', 'coberturas', 'infGer', 'reincidencias', 'cuentasQrInfo', 'cuentasQrBuscar', 'redIndice'];   // 0.51.14: + ubicar falla y reincidencias (solo consulta)
+const ACCIONES_GERENCIA = ['config', 'registrar', 'privacidad', 'prefs', 'guardarPrefs', 'guardarReporte', 'cambiarPin', 'mdr', 'masivas', 'coberturas', 'infGer', 'reincidencias', 'cuentasQrInfo', 'cuentasQrBuscar', 'redIndice', 'cierresRed', 'resolverMapa'];   // 0.51.14: + ubicar falla y reincidencias (solo consulta)
 const ACCIONES_FOLIOS = ['folios', 'guardarFolio', 'foliosRango', 'borrarFolio', 'solicitarBorrado', 'masivaParaFolio'];
 let TOKEN_NUEVO_ = null;                   // llave renovada que viaja en la respuesta
 function doPost(e) {
@@ -360,6 +361,9 @@ function doPost(e) {
     if (req.accion === 'guardarDistrito') { soloAdmin_(user); return json_(guardarDistrito_(user, req.distrito || {})); }   // 0.51.15
     if (req.accion === 'redSubir') { soloAdmin_(user); return json_(redSubir_(user, req)); }                                // 0.51.15
     if (req.accion === 'redIndice') return json_(redIndice_(String(req.ver || '')));                                     // 0.51.15
+    if (req.accion === 'cierresRed') return json_(cierresRed_(user));                                                     // 0.53.0
+    if (req.accion === 'guardarCierreRed') return json_(guardarCierreRed_(user, req));                                    // 0.53.0
+    if (req.accion === 'resolverMapa') return json_(resolverMapa_(req));                                                   // 0.53.0
     if (req.accion === 'colonias') return json_(colonias_(user));
     if (req.accion === 'guardarTengiga') return json_(guardarTengiga_(user, req));
     if (req.accion === 'tgAplicarCliente') return json_(tgAplicarCliente_(user, req));      // 0.51.2
@@ -2373,7 +2377,7 @@ function json_(o) {
  *  · Bitácora en la hoja SEGURIDAD, avisos por Telegram y resumen diario.
  *  · Todo lo que se escribe en las hojas pasa por celda_() para que nadie pueda meter fórmulas.
  * ===================================================================================== */
-const VERSION_SERVIDOR = '0.52.0';   // 0.51.10: versión de este Code.gs (súbela en cada entrega que cambie Code.gs)
+const VERSION_SERVIDOR = '0.53.0';   // 0.51.10: versión de este Code.gs (súbela en cada entrega que cambie Code.gs)
 const VERSION_MINIMA = '0.51.7';   // 0.51.7: gerencia y despacho sin folios; 0.51.5: los teléfonos con versiones anteriores tienen que actualizar antes de enviar                // la app más vieja que se acepta
 const ROLES_2PASOS = ['ADMIN', 'INGRED', 'COORD', 'DESPACHO', 'SUPINT', 'GERENCIA'];   // 0.51.5: también el supervisor interno (PIN de 6 y autenticador)
 const ROLES_OFICINA_SES = ['ADMIN', 'INGRED', 'COORD', 'DESPACHO', 'GERENCIA'];          // sesión corta (7 días) y aviso de entrada nocturna
@@ -2581,6 +2585,7 @@ function login_(req) {
   if (Number(c.get('fallos_' + id) || 0) >= MAX_INTENTOS) throw new Error('Demasiados intentos con PIN incorrecto. Espera 15 minutos o pide al administrador que revise tu PIN.');
   const u = u0;
   if (!u || !pinOk_(u, req.pin)) { falloEntrada_(id, req, 'FALLO_PIN'); throw new Error('Usuario o PIN incorrecto.'); }
+  try { protegerPinesAuto_(); } catch (e) {}           // 0.53.0
   if (u.rol === 'DEMO') throw new Error('El usuario de demostración ya no entra al servidor real: usa la demo de la app, con datos de ejemplo.');
   let dosPasos = false;
   if (ROLES_2PASOS.indexOf(u.rol) >= 0) {
@@ -2677,7 +2682,7 @@ function activarResumenSeguridad() {
 }
 
 /* --- Archivos de Drive: solo los de las carpetas de NODO, y privados salvo que se elija lo contrario --- */
-const CARPETAS_NODO = () => [CARPETA_DOC, CARPETA_LEV, CARPETA_PROY, CARPETA_PREV, CARPETA_REPORTES, 'Folios FO · Reportes', CARPETA_JUMP];
+const CARPETAS_NODO = () => [CARPETA_DOC, CARPETA_LEV, CARPETA_PROY, CARPETA_PREV, CARPETA_REPORTES, 'Folios FO · Reportes', CARPETA_JUMP, CARPETA_CIE];
 function archivoNodo_(id) {
   const f = DriveApp.getFileById(String(id)), nombres = CARPETAS_NODO();
   let nivel = [f.getParents()];
@@ -3104,11 +3109,25 @@ function guardarTengiga_(user, req) {
       try {
         g.serie = tgSerie_(g.serie); if (g.serie.length < 6 || g.serie.length > 40) throw new Error('Número de serie no válido.');
         g.id = 'g-' + g.serie; ['reserva', 'entregadoA', 'nota'].forEach(k => { g[k] = tgTxt_(g[k], k === 'nota' ? 300 : 80).toUpperCase(); });
+        g.tablilla = tgTxt_(g.tablilla, 40).toUpperCase().replace(/[^A-Z0-9-]/g, ''); g.qty = Math.max(0, Math.min(200, Math.floor(Number(g.qty) || 0))) || '';   // 0.53.0: tablilla (Carton ID) y cuántos trae
         g.llegada = String(g.llegada || '').slice(0, 10);
         if (!guardarFilaJson_(hg, g, [g.id, g.serie, g.reserva, g.llegada, g.entregadoA, g.nota, g.actualizado, JSON.stringify(g)], ENC_TGG.indexOf('ACTUALIZADO'))) throw new Error('En el Sheets hay una versión más nueva.');
         out.gbics.push(g.id);
       } catch (e) { out.rechazos.push({ id: g && g.id, tipo: 'gbic', error: e.message }); }
     });
+    // 0.53.0: quitar GBIC del stock (serie mal capturada o que no llegó); solo si no se ha usado en un cambio
+    const quitarG = Array.isArray(req.quitarGbics) ? req.quitarGbics.map(String).slice(0, 200) : [];
+    if (quitarG.length) {
+      if (nv < 3) throw new Error('Tu usuario no mueve el stock de GBIC.');
+      const usadas = {}; leerJson_(hojaTg_(), ENC_TG.length - 1).forEach(c => { if (c.serie && c.estado !== 'SOLICITADO') usadas[String(c.serie)] = 1; });
+      out.quitadosG = [];
+      const ng = hg.getLastRow(), ids = ng < 2 ? [] : hg.getRange(2, 1, ng - 1, 2).getValues();
+      for (let i = ids.length - 1; i >= 0; i--) if (quitarG.indexOf(String(ids[i][0])) >= 0) {
+        if (usadas[String(ids[i][1])]) { out.rechazos.push({ id: String(ids[i][0]), tipo: 'gbic', error: 'El GBIC ' + ids[i][1] + ' ya se usó en un cambio: no se quita.' }); continue; }
+        hg.deleteRow(i + 2); out.quitadosG.push(String(ids[i][0]));
+        hoja_('LOG_CAMBIOS').appendRow(seguro_([new Date(), String(ids[i][0]), 'TENGIGA', user.nombre, 'GBIC QUITADO DEL STOCK', '', '', String(ids[i][1])]));
+      }
+    }
     const hs = hojaTgs_();
     sitios.forEach(x => {
       try {
@@ -4055,7 +4074,7 @@ function redSubir_(user, req) {
     const v = h.getDataRange().getValues(), mias = v.slice(1).filter(r => String(r[0]) === ver);
     if (mias.length !== total) throw new Error('Faltaron pedazos del índice (' + mias.length + ' de ' + total + '). Vuelve a cargarlo.');
     const info = {}; const i = req.info || {};
-    ['n1', 'n2', 'dist', 'sec', 'pri', 'dup', 'conQr'].forEach(k => { if (isFinite(Number(i[k]))) info[k] = Number(i[k]); });
+    ['n1', 'n2', 'dist', 'sec', 'pri', 'rep', 'der', 'dup', 'conQr'].forEach(k => { if (isFinite(Number(i[k]))) info[k] = Number(i[k]); });
     info.archivo = String(i.archivo || '').slice(0, 120); info.fecha = new Date().toISOString(); info.por = user.nombre; info.ver = ver; info.piezas = total;
     props_().setProperty('RED_INFO', JSON.stringify(info));
     const resto = v.slice(1).filter(r => String(r[0]) === ver);          // solo queda la versión nueva
@@ -4072,4 +4091,75 @@ function redIndice_(verCliente) {
   const filas = h.getDataRange().getValues().slice(1).filter(r => String(r[0]) === info.ver).sort((a, b) => Number(a[1]) - Number(b[1]));
   if (filas.length !== info.piezas) return { ok: true, info: null, error: 'El índice está incompleto; vuelve a cargarlo.' };
   return { ok: true, info: info, datos: filas.map(r => String(r[2]).replace(/^~/, '')).join('') };
+}
+
+/* ---------- 0.53.0 · Cierres de la red (1N, reparación y derivación) para el mapa de red ----------
+ * Hoja CIERRES_RED: una fila por cierre registrado o corregido desde la app (los del KMZ de la red no se copian: solo sus correcciones).
+ * tipo: 1N | REP (reparación) | DER (derivación). origen: MASIVA (cierre de reparación colocado en una masiva) | CORRECCION (corrige un punto del
+ * KMZ; "ref" = llave del punto en el índice) | NUEVO. borrado = el punto del KMZ no existe en campo. Sin datos de clientes.
+ * Fotos en Drive, carpeta "NODO · Cierres de red". */
+const ENC_CIE_ = ['ID', 'TIPO', 'NOMBRE', 'LAT', 'LNG', 'ORIGEN', 'MASIVA', 'ACTUALIZADO', 'DATOS'];
+const CARPETA_CIE = 'NODO · Cierres de red';
+const TIPOS_CIE_ = ['1N', 'REP', 'DER'];
+const hojaCie_ = () => hojaCon_('CIERRES_RED', ENC_CIE_);
+function carpetaCie_() { const it = DriveApp.getFoldersByName(CARPETA_CIE); return it.hasNext() ? it.next() : DriveApp.createFolder(CARPETA_CIE); }
+const veCierres_ = u => u.rol === 'ADMIN' || puede_(u, 'ubi', 1) || puede_(u, 'mas', 1) || puede_(u, 'jump', 1) || puede_(u, 'docVer', 1);
+const corrigeRed_ = u => u.rol === 'ADMIN' || u.rol === 'INGRED' || u.rol === 'SUPINT' || docAdmin_(u);
+function cierresRed_(user) {
+  if (!veCierres_(user)) throw new Error('Tu usuario no ve el mapa de red.');
+  return { ok: true, lista: leerJson_(hojaCie_(), ENC_CIE_.length - 1) };
+}
+function guardarCierreRed_(user, req) {
+  const c = req.cierre || {}, deMasiva = String(c.origen || '') === 'MASIVA';
+  if (deMasiva ? !puede_(user, 'mas', 2) && !corrigeRed_(user) : !corrigeRed_(user)) throw new Error('Tu usuario no corrige el mapa de red.');
+  if (!/^cie-[\w-]{6,60}$/.test(String(c.id || ''))) throw new Error('Cierre incompleto.');
+  const lat = Number(c.lat), lng = Number(c.lng);
+  if (!c.borrado && !(isFinite(lat) && isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 && lat && lng)) throw new Error('Faltan las coordenadas del cierre.');
+  const txt = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f]+/g, ' ').trim().slice(0, n || 120);
+  const o = { id: String(c.id), tipo: TIPOS_CIE_.indexOf(String(c.tipo)) >= 0 ? String(c.tipo) : 'REP', nombre: txt(c.nombre, 80).toUpperCase(), lat: c.borrado ? '' : +lat.toFixed(6), lng: c.borrado ? '' : +lng.toFixed(6),
+    origen: ['MASIVA', 'CORRECCION', 'NUEVO'].indexOf(String(c.origen)) >= 0 ? String(c.origen) : 'NUEVO', masiva: txt(c.masiva, 60), folio: txt(c.folio, 40), ref: txt(c.ref, 160),
+    fibras: txt(c.fibras, 300), nota: txt(c.nota, 400), borrado: !!c.borrado, actualizado: String(c.actualizado || new Date().toISOString()).slice(0, 30),
+    fecha: txt(c.fecha, 16), alta: txt(c.alta, 80), por: user.nombre, foto: c.foto && /^[\w-]{10,80}$/.test(String(c.foto.id || '')) ? { id: String(c.foto.id) } : null };
+  if (req.foto) o.foto = { id: subirArchivo_(carpetaCie_(), req.foto, 'image/jpeg', 'CIERRE_' + o.tipo + '_' + o.id.slice(4, 14) + '_' + Date.now() + '.jpg').id };
+  const lock = candado_();
+  try {
+    const h = hojaCie_(), viejo = leerJson_(h, ENC_CIE_.length - 1).find(x => x.id === o.id);
+    if (viejo && viejo.foto && !o.foto) o.foto = viejo.foto;
+    if (viejo && !o.alta) o.alta = viejo.alta || '';
+    if (!guardarFilaJson_(h, o, [o.id, o.tipo, o.nombre, o.lat, o.lng, o.origen, o.masiva, o.actualizado, JSON.stringify(o)], ENC_CIE_.indexOf('ACTUALIZADO'))) throw new Error('En el Sheets hay una versión más nueva de ese cierre.');
+    hoja_('LOG_CAMBIOS').appendRow(seguro_([new Date(), o.id, o.folio || o.masiva, user.nombre, o.borrado ? 'CIERRE DE RED QUITADO' : viejo ? 'CIERRE DE RED CAMBIO' : 'CIERRE DE RED ALTA', o.tipo, viejo ? (viejo.nombre || '') + ' ' + (viejo.lat || '') + ',' + (viejo.lng || '') : '', o.nombre + ' ' + o.lat + ',' + o.lng]));
+    return { ok: true, cierre: o };
+  } finally { lock.releaseLock(); }
+}
+
+/* ---------- 0.53.0 · Ubicación compartida desde WhatsApp o Maps: enlace corto → coordenadas ----------
+ * Solo enlaces de Google Maps (maps.app.goo.gl, goo.gl/maps, maps.google.com, google.com/maps). Se sigue la redirección sin abrir la página. */
+function coordsDeUrl_(u) {
+  const t = decodeURIComponent(String(u || '')), pr = [/@(-?\d{1,2}\.\d{3,}),(-?\d{1,3}\.\d{3,})/, /[?&](?:q|query|ll|destination|center)=(-?\d{1,2}\.\d{3,}),\s*(-?\d{1,3}\.\d{3,})/, /!3d(-?\d{1,2}\.\d{3,})!4d(-?\d{1,3}\.\d{3,})/, /\/(-?\d{1,2}\.\d{3,}),\s*(-?\d{1,3}\.\d{3,})/];
+  for (let i = 0; i < pr.length; i++) { const m = pr[i].exec(t); if (m && Math.abs(+m[1]) <= 90 && Math.abs(+m[2]) <= 180) return [+(+m[1]).toFixed(6), +(+m[2]).toFixed(6)]; }
+  return null;
+}
+const urlMapaOk_ = u => /^https:\/\/(maps\.app\.goo\.gl\/[\w-]+|goo\.gl\/maps\/[\w-]+|maps\.google\.com(\.mx)?\/|(www\.)?google\.com(\.mx)?\/maps)/i.test(String(u || ''));
+function resolverMapa_(req) {
+  let url = String(req.url || '').trim().slice(0, 600);
+  if (!urlMapaOk_(url)) throw new Error('Solo se leen enlaces de Google Maps.');
+  for (let i = 0; i < 4; i++) {
+    const c = coordsDeUrl_(url); if (c) return { ok: true, lat: c[0], lng: c[1] };
+    const r = UrlFetchApp.fetch(url, { followRedirects: false, muteHttpExceptions: true }), h = r.getHeaders(), sig = h.Location || h.location || '';
+    if (!sig) break; if (!urlMapaOk_(sig) && !/^https:\/\/(www\.)?google\.[a-z.]+\//i.test(sig)) break; url = sig;
+  }
+  const c = coordsDeUrl_(url); if (c) return { ok: true, lat: c[0], lng: c[1] };
+  return { ok: true, lat: null, lng: null };
+}
+
+/* ---------- 0.53.0 · PIN viejos en claro: se cambian por su huella solos (antes solo con el menú "Proteger PIN") ----------
+ * Corre al entrar alguien, como mucho una vez cada 6 horas. Así ningún PIN queda legible en la hoja USUARIOS. */
+function protegerPinesAuto_() {
+  const c = CacheService.getScriptCache(); if (c.get('pinesRev')) return 0;
+  c.put('pinesRev', '1', 21600);
+  const h = hoja_('USUARIOS'), n = h.getLastRow(); if (n < 2) return 0;
+  const v = h.getRange(2, 1, n - 1, 6).getValues(); let k = 0;
+  v.forEach((r, i) => { const p = String(r[5]); if (r[0] && /^\d{4,6}$/.test(p)) { h.getRange(i + 2, 6).setNumberFormat('@').setValue(seguro_(huellaPin_(String(r[0]), p))); k++; } });
+  if (k) hoja_('LOG_CAMBIOS').appendRow(seguro_([new Date(), '', '', 'NODO', 'PIN PROTEGIDOS', '', '', k + ' PIN en claro cambiados por su huella']));
+  return k;
 }
