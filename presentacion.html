@@ -60,6 +60,8 @@ input[type=checkbox],input[type=radio]{width:20px;height:20px;flex:0 0 auto;padd
 label.chk,label:has(>input[type=checkbox]:first-child){display:flex;align-items:center;gap:10px;color:var(--txt);cursor:pointer}
 .tsec{margin:16px 0 0;padding-top:8px;border-top:1px solid var(--borde);font-size:13px;font-weight:700;color:var(--azul);letter-spacing:.2px}#tgSol>.tsec:first-child{margin-top:4px;border-top:0;padding-top:0}
 #verFranja{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(70px + env(safe-area-inset-bottom));z-index:9999;background:var(--azul);color:#fff;padding:8px 10px 8px 14px;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.3);display:flex;gap:8px;align-items:center;font-size:14px;max-width:calc(100vw - 32px)}
+#fallaFranja{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(70px + env(safe-area-inset-bottom));z-index:10000;background:#b3261e;color:#fff;padding:10px 12px;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.35);font-size:14px;width:min(520px,calc(100vw - 24px));display:flex;gap:8px;align-items:flex-start}
+#fallaFranja small{display:block;opacity:.9;margin-top:4px;word-break:break-word}#fallaFranja button{width:auto;background:transparent;color:#fff;border:0;padding:0 4px;font-size:18px;line-height:1}
 #verFranja button{width:auto;background:#fff;color:var(--azul);border:0;border-radius:8px;padding:5px 10px;font-weight:700}#verFranja #verX{background:transparent;color:#fff;padding:5px}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--azul);background:var(--sup);box-shadow:0 0 0 3px var(--foco)}
 textarea{min-height:80px;resize:vertical}
@@ -504,7 +506,7 @@ const localStorage = !PRESENTACION ? window.localStorage : (() => {
 })();
 const IDB_DEMO = PRESENTACION ? 'nodo-presentacion' : 'folios-fo-demo';
 const API_URL = '';            // URL de la implementación de Apps Script (termina en /exec). Vacío = modo demo.
-const APP_VERSION = '0.53.1';
+const APP_VERSION = '0.53.2';
 const HORAS_EDICION = 48;      // horas que un técnico puede corregir su folio
 /* 0.51.15: Datos del distrito. Lo propio de cada distrito (nombre, encabezado, centro del mapa, localidades de los Plus Code,
    siglas de la ingeniería por OLT, filtro del archivo de cuentas) lo guarda el administrador en Catálogos > Datos del distrito
@@ -1236,6 +1238,22 @@ async function buscarVersion(forzar){
   try{ const r = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if(r) await r.update(); }catch(e){}
   try{ await BOV.flush(); }catch(e){} setTimeout(() => location.reload(), 1200);
 }
+// 0.53.2: si Nuevo folio, Corregir o Guardar fallan por un error de la app, se avisa en palabras simples (una vez), con el detalle y la versión para mandarlo en foto
+const enFolio = () => /^#(nuevo|editar\/)/.test(location.hash);
+function borradorConDatos(){ try{ const b = LS.get(CLAVE_BORRADOR(), null); return !!(b && b.d && Object.keys(b.d).some(k => !k.startsWith('_') && String(b.d[k] || '').trim())); }catch(e){ return false; } }
+function avisoFalla(err, que){
+  const det = String((err && (err.name ? err.name + ': ' + err.message : err.message)) || err || 'error').replace(/\s+/g, ' ').slice(0, 140);
+  if(avisoFalla.ult === det && Date.now() - avisoFalla.t < 60e3) return; avisoFalla.ult = det; avisoFalla.t = Date.now();
+  const borr = location.hash.startsWith('#nuevo') && borradorConDatos();
+  let f = document.getElementById('fallaFranja'); if(!f){ f = document.createElement('div'); f.id = 'fallaFranja'; f.setAttribute('role', 'alert'); document.body.appendChild(f); }
+  f.innerHTML = `<div style="flex:1"><b>NODO tuvo una falla y no se pudo ${esc(que || 'terminar')}.</b>${borr ? ' Tu captura sigue como borrador.' : ''}<small>${esc(det)} · Versión ${esc(APP_VERSION)}. Mándale foto de este aviso al administrador.</small></div><button type="button" aria-label="Cerrar aviso">✕</button>`;
+  f.querySelector('button').onclick = () => f.remove();
+}
+function conAviso(que, fn){ try{ return fn(); }catch(e){ console.error(e); avisoFalla(e, que); } }
+addEventListener('error', e => { if(enFolio() && e.error) avisoFalla(e.error, 'terminar el folio'); });
+addEventListener('unhandledrejection', e => { if(enFolio()) avisoFalla(e.reason, 'terminar el folio'); });
+function quitarAvisoFalla(){ const f = document.getElementById('fallaFranja'); if(f && !enFolio()) f.remove(); }
+addEventListener('hashchange', quitarAvisoFalla);
 function franjaVersion(v){
   let f = document.getElementById('verFranja'); if(!f){ f = document.createElement('div'); f.id = 'verFranja'; document.body.appendChild(f); }
   f.innerHTML = `Hay versión <b>${esc(v)}</b> · <button type="button" id="verAct">Actualizar</button><button type="button" id="verX" aria-label="Después">✕</button>`;
@@ -1563,7 +1581,7 @@ function elegirNav(){
 let ultimaRuta = null;
 matchMedia('(min-width:1000px)').addEventListener('change', () => { if(USER && !MODALES.length) router(); });
 const esqueleto = (txt = 'Descargando datos…') => `<div class="card esq" aria-busy="true"><div class="esq-l"></div><div class="esq-l c"></div><div class="esq-l"></div><div class="hint">${esc(txt)}</div></div>`;
-function router(){ rutaBase(); try{ esqueletoSiFalta(); }catch(e){} try{ rgpsPintar(); }catch(e){} }
+function router(){ quitarAvisoFalla(); rutaBase(); try{ esqueletoSiFalta(); }catch(e){} try{ rgpsPintar(); }catch(e){} }
 function esqueletoSiFalta(){              // la primera vez que se abre una sección, mientras llegan sus datos
   if(demo() || !USER || !navigator.onLine || MODALES.length) return;
   const h = location.hash, t = h === '#docs' ? DOCS.t : h === '#prev' ? PREV.t : h === '#inventario' ? INV.t : h === '#proyectos' ? PROY.t : h === '#idr' ? IDR.t : h.startsWith('#folios') ? LS.get('remotosT', 0) : 'x';
@@ -1636,8 +1654,8 @@ function rutaBase(){
   if(h.startsWith('#doc2n')) return pantallaDoc2n(decodeURIComponent(h.slice(7)) || null);
   if(h === '#docfol') return pantallaDocFolios();
   if(sinFolios_(USER) && (h.startsWith('#nuevo') || h.startsWith('#editar/') || h.startsWith('#ver/') || h.startsWith('#folios'))) return reemplazar('#');   // 0.51.7: despacho y gerencia sin Folios
-  if(h.startsWith('#nuevo')) return pantallaFolio(null);
-  if(h.startsWith('#editar/')) return pantallaFolio(h.slice(8));
+  if(h.startsWith('#nuevo')) return conAviso('abrir Nuevo folio', () => pantallaFolio(null));
+  if(h.startsWith('#editar/')) return conAviso('abrir el folio para corregirlo', () => pantallaFolio(h.slice(8)));
   if(h.startsWith('#ver/')) return pantallaVer(h.slice(5));
   if(h.startsWith('#folios')) return pantallaLista();
   if(h.startsWith('#usuarios')) return pantallaUsuarios();
@@ -12641,16 +12659,25 @@ function pantallaFolio(id){
     volver(edit ? '#ver/'+edit.id : '#'); };
 
   /* --- guardar --- */
-  $('#bGuardar').onclick = async () => {
+  $('#bGuardar').onclick = async () => { try{ await guardarFolio_(); }catch(e){ console.error(e); avisoFalla(e, 'guardar el folio'); } };
+  const guardarFolio_ = async () => {
     leer();
     if(!completa(d['HORA FINAL'])) d['HORA FINAL'] = '';
     if(!d['OT']) d['OT'] = 'N/A';
     if(d['DETENCION'] === 'SI' && !(d._extra.hecho || []).length){ $('#ferr').textContent = 'Marca qué se hizo en la detención.'; toast('Marca qué se hizo en la detención', 'warn'); if($('#fo')._irPaso) $('#fo')._irPaso(0); return; }
     const req = [['FOLIO/OS','Folio'],['FALLA REPORTADA','Falla'],['COORDENADAS','Coordenadas'],['CLUSTER','Cluster'],['OLT','OLT'],['CAUSA DE DAÑO','Causa'],['TECNICO QUE ATIENDE','Técnicos']];
-    const faltan = req.filter(([k])=>!d[k]).map(x=>x[1]);
-    if(!completa(d['FECHA Y HORA DE ASIGNACIÓN'])) faltan.push('Fecha y hora de asignación');
-    if(!completa(d['FECHA Y HORA DE LLEGADA'])) faltan.push('Fecha y hora de llegada');
-    if(faltan.length){ $('#ferr').textContent = 'Falta: ' + faltan.join(', '); toast('Falta: '+faltan.join(', ')); return; }
+    // 0.53.2: todo lo que falta en una sola lista, con el paso donde está (Cierre incluido), y se va al primer paso con algo pendiente
+    const PASO_NOM = ['Datos', 'Ubicación', 'Atención', 'Material', 'Cierre'];
+    const pasoDe = sel => { const el = sel && $('#fo').querySelector(sel); if(!el) return 4; const c = el.closest('#fo > details.card'), ds = [...$('#fo').querySelectorAll(':scope > details.card')], i = ds.indexOf(c); return i < 0 ? 4 : i <= 2 ? i : i <= 4 ? 3 : 4; };
+    const SEL = {'TECNICO QUE ATIENDE': '#cTec', 'COORDENADAS': '#fCoord', 'CLUSTER': '#fCluster', 'OLT': '#fOlt'};
+    const falta = req.filter(([k]) => !d[k]).map(([k, t]) => [t, pasoDe(SEL[k] || `[data-c="${k}"]`)]);
+    if(!completa(d['FECHA Y HORA DE ASIGNACIÓN'])) falta.push(['Fecha y hora de asignación', pasoDe('[data-fh="FECHA Y HORA DE ASIGNACIÓN"]')]);
+    if(!completa(d['FECHA Y HORA DE LLEGADA'])) falta.push(['Fecha y hora de llegada', pasoDe('[data-fh="FECHA Y HORA DE LLEGADA"]')]);
+    const fc0 = faltaCierreFolio(d); if(fc0) falta.push([fc0.replace(/ \(Cierre\)$/, ''), 4]);
+    if(falta.length){
+      const porPaso = PASO_NOM.map((nm, i) => [nm, falta.filter(x => x[1] === i).map(x => x[0])]).filter(x => x[1].length);
+      const txt = 'Falta: ' + porPaso.map(([nm, l]) => `${l.join(', ')} (${nm})`).join(' · ');
+      $('#ferr').textContent = txt; toast(txt, 'warn'); if($('#fo')._irPaso) $('#fo')._irPaso(Math.min(...falta.map(x => x[1]))); return; }
     if(!/^(\d+|N\/A)$/.test(d['FOLIO/OS']) || !/^(\d+|N\/A)$/.test(d['OT'])){ toast('Folio y OT: solo números o N/A'); return; }
     if(!parseCoords(d['COORDENADAS'])){ toast('Coordenadas con formato incorrecto'); return; }
     const fc = faltaCierreFolio(d);
