@@ -504,7 +504,7 @@ const localStorage = !PRESENTACION ? window.localStorage : (() => {
 })();
 const IDB_DEMO = PRESENTACION ? 'nodo-presentacion' : 'folios-fo-demo';
 const API_URL = '';            // URL de la implementación de Apps Script (termina en /exec). Vacío = modo demo.
-const APP_VERSION = '0.53.0';
+const APP_VERSION = '0.53.1';
 const HORAS_EDICION = 48;      // horas que un técnico puede corregir su folio
 /* 0.51.15: Datos del distrito. Lo propio de cada distrito (nombre, encabezado, centro del mapa, localidades de los Plus Code,
    siglas de la ingeniería por OLT, filtro del archivo de cuentas) lo guarda el administrador en Catálogos > Datos del distrito
@@ -1229,7 +1229,7 @@ const capturando = () => MODALES.length > 0 || /^#(inv\/(nuevo|traspaso|conteo|m
 async function buscarVersion(forzar){
   if(demo() || !navigator.onLine || actualizando) return;
   const ahora = Date.now(); if(!forzar && ahora - (+LS.get('verRev', 0) || 0) < 30 * 60e3) return; LS.set('verRev', ahora);
-  let v; try{ v = ((await (await fetch('index.html?t=' + ahora, {cache: 'no-store'})).text()).match(/APP_VERSION = '([^']+)'/) || [])[1]; }catch(e){ return; }
+  let v; try{ v = ((await (await fetch('index.html?t=' + ahora, {cache: 'no-store'})).text()).match(/APP_VERSION ?= ?["']([0-9.]+)["']/) || [])[1]; }catch(e){ return; }
   if(!v || verNum(v) <= verNum(APP_VERSION)) return;
   if(capturando()) return franjaVersion(v);
   actualizando = true; toast(`Actualizando a la versión ${v}…`);
@@ -12274,6 +12274,7 @@ function sugerenciasPara(causa){
 function tipico(h, causa){ const x = sugerenciasPara(causa).find(([k]) => k === h); return x ? x[1] : null; }
 
 function pantallaFolio(id){
+  let matListo = false;                              // 0.53.1: bandera explícita; el compactador quitaba el try de pintarResumenMat
   if(id ? !P('folCor') : !P('folCap')){ toast(id ? 'Tu usuario no corrige folios.' : 'Tu usuario no captura folios.'); return reemplazar('#'); }
   let edit = id ? FOLIOS.find(f=>f.id===id) : null;
   if(id && !edit){                                  // folio del servidor: se trae una copia al teléfono para corregirlo
@@ -12550,7 +12551,7 @@ function pantallaFolio(id){
   const firmaMat = () => 'm:' + [...CATALOGO.trab, ...CATALOGO.mat].filter(i => num(i.h) > 0).map(i => i.h + '=' + num(i.h)).join('|');   // 0.47.2: con prefijo, para que un folio sin material también se pueda confirmar
   function pintarResumenMat(){
     const box = $('#rMat'); if(!box) return;
-    try{ descuadres; }catch(e){ return; }          // todavía no se arma el formulario
+    if(!matListo) return;                         // todavía no se arma el formulario (0.53.1: sin try, que el compactador quitaba)
     const l = descuadres(), ok = d._matOk && d._matOk === firmaMat(), causa = $('#fCausa').value;
     const fila = i => `<div class="f" style="display:flex;justify-content:space-between;gap:10px;padding:2px 0"><span>${esc(i.n)}${(d._auto || []).includes(i.h) ? ' <span class="auto">auto</span>' : ''}</span><b>${num(i.h)}${i.uni === 'm' ? ' m' : ''}</b></div>`;
     const tr = CATALOGO.trab.filter(i => num(i.h) > 0), mt = CATALOGO.mat.filter(i => num(i.h) > 0);
@@ -12623,6 +12624,7 @@ function pantallaFolio(id){
     const ms = mats.filter(h => CATALOGO.mat.some(i => i.h === h)), m = ms.reduce((a, h) => a + num(h), 0), t = num(tr);
     return (m > 0 || t > 0) && m !== t ? {tr, m, t, txt: m > 0 ? `Usaste ${m} ${nm} pero anotaste ${t} en ${nombreTrab(tr)}.` : `Anotaste ${t} en ${nombreTrab(tr)} pero no hay ${nm} en el material.`} : null; }).filter(Boolean); };
   const igualar = l => { l.filter(x => x.m > 0).forEach(x => { d[x.tr] = String(x.m); if(!vis.trab.includes(x.tr)) vis.trab.push(x.tr); }); pintarListas(); autosave(); };
+  matListo = true;
   pintarResumenMat();
   /* --- cierre --- */
   $('#bQr').onclick = () => escanearQR(v => { $('#fQr').value = v; toast('QR leído: ' + v); autosave(); });
@@ -13073,7 +13075,7 @@ function pantallaAjustes(){
     if(!('serviceWorker' in navigator)){ location.reload(); return; }
     h.textContent = 'Buscando…';
     try{ const r = await navigator.serviceWorker.getRegistration(); if(r) await r.update();
-      const t = await (await fetch('index.html?t=' + Date.now(), {cache:'no-store'})).text(), v = (t.match(/APP_VERSION = '([^']+)'/) || [])[1];
+      const t = await (await fetch('index.html?t=' + Date.now(), {cache:'no-store'})).text(), v = (t.match(/APP_VERSION ?= ?["']([0-9.]+)["']/) || [])[1];
       if(v && v !== APP_VERSION){ h.textContent = `Hay versión ${v}. Abriendo…`; setTimeout(() => location.reload(), 1200); } else h.textContent = 'Ya tienes la versión más nueva.'; }
     catch(e){ h.textContent = 'No se pudo revisar; intenta con mejor señal.'; } };
 }
