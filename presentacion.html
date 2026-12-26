@@ -39,6 +39,10 @@ header h1{font-size:17px;font-weight:650;margin:0;flex:1;white-space:nowrap;over
 header button{background:var(--hdbt);color:var(--hdtx);border:1px solid var(--hdbo);border-radius:999px;padding:6px 12px;font-size:13px}
 #btnAjustes{width:36px;height:36px;padding:0;border-radius:50%;font-size:17px;flex:none;position:relative}
 #btnAjustes.aviso::after{content:"";position:absolute;top:-1px;right:-1px;width:11px;height:11px;border-radius:50%;background:var(--err);border:2px solid var(--hd)}
+#btnAvisos{width:36px;height:36px;padding:0;border-radius:50%;flex:none;position:relative;display:flex;align-items:center;justify-content:center}#btnAvisos.hidden{display:none}
+#nAvisos{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#b3261e;color:#fff;font:700 11px/18px system-ui,sans-serif;text-align:center}#nAvisos.ocu{background:#5c6673}#nAvisos.hidden{display:none}
+.avs{position:relative;touch-action:pan-y;transition:transform .18s,opacity .18s}.avs *{touch-action:pan-y}.avs.lleva{transition:none;user-select:none;-webkit-user-select:none}.avs>.card{border:1px solid var(--borde);padding-right:34px}
+.avX{position:absolute;top:4px;right:4px;width:30px;height:30px;border:0;background:transparent;color:var(--gris);font-size:16px;line-height:1;cursor:pointer;z-index:1}.avO{display:flex;align-items:center;gap:8px;margin:-6px 4px 14px;font-size:13px;color:var(--gris)}.avO span{flex:1}
 #btnAtras{width:36px;height:36px;padding:0 0 3px;border-radius:50%;font-size:24px;line-height:1;flex:none;display:flex;align-items:center;justify-content:center}
 .banner{padding:8px 16px;font-size:14px}
 .banner.demo{background:var(--warnbg);color:var(--warntx)}
@@ -194,12 +198,12 @@ video.qr{width:100%;border-radius:12px;background:#000;max-height:60vh;object-fi
 .fslot img,.fslot .fmas{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:var(--fondo);border:1px dashed var(--borde);display:flex;align-items:center;justify-content:center;font-size:26px}
 .fslot img{border-style:solid}
 .fslot.ver{cursor:default}
-.qrcaja{position:relative}.qrmarco{position:absolute;inset:18% 22%;border:3px solid rgba(255,255,255,.85);border-radius:14px;box-shadow:0 0 0 999px rgba(0,0,0,.25);pointer-events:none}
+.qrcaja{position:relative;overflow:hidden;border-radius:12px}.qrmarco{position:absolute;inset:18% 22%;border:3px solid rgba(255,255,255,.85);border-radius:14px;box-shadow:0 0 0 999px rgba(0,0,0,.25);pointer-events:none}
 .horaGrande{font-size:44px;font-weight:700;text-align:center;letter-spacing:2px}
 .horaGrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
 .horaGrid button{padding:10px 0;border-radius:10px;border:1px solid var(--borde);background:var(--campo);color:var(--txt);font-size:16px}
 .horaGrid button.on{background:var(--azul);border-color:var(--azul);color:#fff;font-weight:700}
-#qrLuz.on{background:#ffe14d;color:#222}
+#qrLuz.on,:root[data-tema="oscuro"] #qrLuz.on,#scLuz.on{background:#ffe14d;color:#222}.filaQr{display:flex;gap:8px;align-items:stretch;margin-top:10px}.filaQr .btn{margin:0;width:auto;font-size:16px}.filaQr label.btn{flex:1;min-width:0}.filaQr #qrLuz{flex:0 0 56px;padding:0}
 .fotoDoc{width:100%;max-height:40vh;object-fit:contain;border-radius:10px;background:#000;display:block}
 .grupoDoc{border-top:1px solid var(--linea)}.grupoDoc>summary{display:flex;justify-content:space-between;align-items:center;padding:12px 2px;cursor:pointer;list-style:none}
 .grupoDoc>summary::before{content:'▸';margin-right:8px;color:var(--gris);transition:transform .15s}.grupoDoc[open]>summary::before{transform:rotate(90deg)}
@@ -485,7 +489,7 @@ body.entrada.conlogo .logoEntrada{display:block;position:absolute;left:16px;top:
 </style>
 </head>
 <body>
-<header><button id="btnAtras" class="hidden" aria-label="Regresar">‹</button><h1 id="titulo">NODO</h1><button id="btnSync" class="hidden"><span class="gira">⟳</span> <span id="pend">0</span></button><button id="btnAjustes" class="hidden" aria-label="Ajustes">⚙</button><div id="carga" role="progressbar" aria-label="Cargando"></div></header>
+<header><button id="btnAtras" class="hidden" aria-label="Regresar">‹</button><h1 id="titulo">NODO</h1><button id="btnSync" class="hidden"><span class="gira">⟳</span> <span id="pend">0</span></button><button id="btnAjustes" class="hidden" aria-label="Ajustes">⚙</button><button id="btnAvisos" class="hidden" aria-label="Avisos"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7z M10 20a2 2 0 0 0 4 0"/></svg><i id="nAvisos" class="hidden"></i></button><div id="carga" role="progressbar" aria-label="Cargando"></div></header>
 <div id="bDemo" class="banner demo hidden">Modo demostración: los folios se guardan solo en este teléfono.</div>
 <div id="bOff" class="banner off hidden">Sin conexión. Puedes seguir capturando; se envía al volver la señal.</div>
 <main id="app"></main>
@@ -506,7 +510,7 @@ const localStorage = !PRESENTACION ? window.localStorage : (() => {
 })();
 const IDB_DEMO = PRESENTACION ? 'nodo-presentacion' : 'folios-fo-demo';
 const API_URL = '';            // URL de la implementación de Apps Script (termina en /exec). Vacío = modo demo.
-const APP_VERSION = '0.53.2';
+const APP_VERSION = '0.54.0';
 const HORAS_EDICION = 48;      // horas que un técnico puede corregir su folio
 /* 0.51.15: Datos del distrito. Lo propio de cada distrito (nombre, encabezado, centro del mapa, localidades de los Plus Code,
    siglas de la ingeniería por OLT, filtro del archivo de cuentas) lo guarda el administrador en Catálogos > Datos del distrito
@@ -585,7 +589,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
    con el PIN de cada usuario que ha entrado aquí (para abrir sin señal) y con el secreto que el servidor
    da a este teléfono al entrar (para que otro usuario la abra con señal). Abierta, la llave queda en el teléfono
    solo hasta el bloqueo por inactividad. Si el administrador da de baja el teléfono, se borra todo. */
-const PLANAS = new Set(['fo.tema', 'fo.letra', 'fo.servidor', 'fo.espacio', 'fo.boveda', 'fo.disp', 'fo.sesion', 'fo.cuentas', 'fo.actividad', 'fo.bloqueo', 'fo.fallos', 'fo.aviso']);
+const PLANAS = new Set(['fo.tema', 'fo.letra', 'fo.servidor', 'fo.espacio', 'fo.boveda', 'fo.disp', 'fo.sesion', 'fo.cuentas', 'fo.actividad', 'fo.bloqueo', 'fo.fallos', 'fo.aviso', 'fo.modelo', 'fo.lentes']);
 const BOV = (() => {
   let _existe = false; try{ _existe = !!localStorage.getItem('fo.boveda'); }catch(e){}
   const st = {on: false, abierta: false, probando: false, mem: new Map(), pend: new Map(), llave: null, raw: null, db: null, escribiendo: null};
@@ -722,7 +726,13 @@ const BOV = (() => {
 const DISP = (() => { let d = null; try{ d = localStorage.getItem('fo.disp'); }catch(e){}
   if(!d || !/^[a-f0-9]{32}$/.test(d)){ d = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join(''); try{ localStorage.setItem('fo.disp', d); }catch(e){} }
   return d; })();
-const nombreDisp = () => { const ua = navigator.userAgent, m = ua.match(/Android [\d.]+; ([^;)]+)/) || ua.match(/\((iPhone|iPad|Windows NT [\d.]+|Macintosh)/); return ((m && m[1]) || 'Navegador').trim() + (matchMedia('(display-mode: standalone)').matches ? ' · app' : ''); };
+// 0.54.0: Chrome ya no pone el modelo en el userAgent (sale "K"); se le pide aparte, se guarda en este teléfono y viaja en cada petición para la hoja DISPOSITIVOS
+let MODELO = ''; try{ MODELO = String(localStorage.getItem('fo.modelo') || '').slice(0, 60); }catch(e){}
+async function pedirModelo(){ try{ const u = navigator.userAgentData; if(!u || !u.getHighEntropyValues) return;
+    const h = await u.getHighEntropyValues(['model', 'platformVersion']), m = String(h.model || '').replace(/[^\w .()+\/-]/g, ' ').replace(/\s+/g, ' ').trim(); if(!m) return;
+    MODELO = (m + (h.platform === 'Android' && parseInt(h.platformVersion) ? ' · Android ' + parseInt(h.platformVersion) : '')).slice(0, 60); localStorage.setItem('fo.modelo', MODELO); }catch(e){} }
+pedirModelo();
+const nombreDisp = () => { const ua = navigator.userAgent, m = ua.match(/Android [\d.]+; ([^;)]+)/) || ua.match(/\((iPhone|iPad|Windows NT [\d.]+|Macintosh)/); return (MODELO || (m && m[1]) || 'Navegador').trim() + (matchMedia('(display-mode: standalone)').matches ? ' · app' : ''); };
 const limiteInactividad = u => u && ['ADMIN', 'INGRED', 'COORD', 'DESPACHO', 'GERENCIA'].includes(u.rol) ? 12 * 60 : 8 * 60;   // minutos: escritorio 12 h (su turno), campo 8 h
 let ESPACIO = 'fo.';                    // 'fo.demo.' mientras entra el usuario de demostración: sus datos no se mezclan con los reales
 const claveLS = k => (k === 'tema' || k === 'letra') ? 'fo.' + k : ESPACIO + k;
@@ -1186,7 +1196,7 @@ async function api(accion, datos, cred, espera){   // 0.51.10: espera = ms para 
   let r; cargando(1);
   try{
     r = await fetch(API_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, signal: ctl.signal,
-      body: JSON.stringify({accion, usuario:cred.id, token:cred.token, pin:cred.pin, disp:DISP, version:APP_VERSION, ...datos})});
+      body: JSON.stringify({accion, usuario:cred.id, token:cred.token, pin:cred.pin, disp:DISP, version:APP_VERSION, tel:nombreDisp(), ...datos})});
   }catch(e){ clearTimeout(reloj); cargando(-1); throw new Error(e.name === 'AbortError' ? 'La señal está muy débil; se reintentará.' : 'No hay conexión con el servidor; se reintentará.'); }
   // el límite de espera sigue mientras llega la respuesta completa (con señal débil se podía quedar a medias sin fin)
   let j; try{ j = await r.json(); }catch(e){ throw new Error(e.name === 'AbortError' ? 'La señal está muy débil; se reintentará.' : 'El servidor respondió algo inesperado; revisa que la implementación esté publicada.'); }
@@ -1604,7 +1614,7 @@ function rutaBase(){
   $('#bar').classList.add('hidden'); $('#bar').innerHTML=''; $('#fab').innerHTML = '';
   const logged = !!USER;
   $('#app').classList.toggle('ro', !!USER && /^#(proyecto|inc)/.test(location.hash) && !editaProy());    // proyectos de solo consulta
-  $('#btnSync').classList.toggle('hidden', !logged); $('#btnAjustes').classList.toggle('hidden', !logged || location.hash === '#ajustes' || ajustesEnNav()); try{ pintarAvisoRep(); }catch(e){}
+  $('#btnSync').classList.toggle('hidden', !logged); $('#btnAjustes').classList.toggle('hidden', !logged || location.hash === '#ajustes' || ajustesEnNav()); try{ pintarAvisoRep(); }catch(e){} pintarCampana();
   $('#btnAtras').classList.add('hidden');
   pintarNav(logged);
   document.body.classList.toggle('entrada', !logged);
@@ -1616,6 +1626,7 @@ function rutaBase(){
   if(USER.rol === 'EXTERNO' && !/^#(doc|ajustes)/.test(h)) return reemplazar('#docs');      // póliza / externos: solo documentación
   if(h.startsWith('#docs')) return pantallaDocs();
   if(h === '#ajustes') return pantallaAjustes();
+  if(h === '#campana') return pantallaCampana();
   if(h === '#reportes') return pantallaReportes();
   if(h === '#inventario') return pantallaInventario();
   if(h === '#inv/movs') return pantallaMovs();
@@ -1954,7 +1965,7 @@ const ICO_TABLERO = {'🔌': ['llave', '#0ea5a4'], '🚨': ['alerta', '#ff3b30']
 function pantallaInicio(){
   $('#titulo').textContent = 'NODO';
   const hoy = hoyISO(), mios = FOLIOS.filter(esMio), pend = mios.filter(f=>f.estado!=='enviado').length;
-  const deHoy = mios.filter(f=>local(f.creado).slice(0,10)===hoy).length, borr = P('folCap') && !esPrev() ? LS.get(CLAVE_BORRADOR(), null) : null;   // 0.47.3: el aviso solo a quien captura folios
+  const deHoy = mios.filter(f=>local(f.creado).slice(0,10)===hoy).length;
   const rol = USER.rol, nd = docsPorEnviar(), abiertas = MASIVAS.filter(m => m.estado !== 'CERRADA');
   // Tablero: cada opción es un cuadro con su ícono de línea (el emoji solo elige cuál ícono y color)
   const mi = (h, ic, t, sub, extra = '') => { const [k, c] = ICO_TABLERO[ic] || ['doc', 'var(--txt)'];
@@ -1962,8 +1973,7 @@ function pantallaInicio(){
   const num = n => n ? `<span class="num">${n}</span>` : '';
   const kpis = `<div class="kpis" style="margin-bottom:12px"><div class="card" style="cursor:pointer" onclick="ir('#folios/hoy')"><div class="big">${deHoy}</div><div class="hint">Folios hoy ›</div></div>
      <div class="card" style="cursor:pointer" onclick="ir('#folios/pendientes')"><div class="big" style="color:${pend?'var(--warn)':'var(--ok)'}">${pend}</div><div class="hint">Por enviar ›</div></div></div>`;
-  const borrador = borr ? `<div class="card"><h2>Tienes un folio sin terminar</h2><div class="hint">Folio ${esc(borr.d['FOLIO/OS']||'sin número')}, guardado en el teléfono.</div>
-     <div class="row"><button class="btn ghost" id="bDesc">Descartar</button><button class="btn" onclick="ir('#nuevo')">Continuar</button></div></div>` : '';
+  const borrador = cardBorrador();
   const folios = mi('#folios', '📄', verFolios() ? 'Folios de todos' : USER.cuadrilla ? 'Folios de mi cuadrilla' : 'Mis folios', 'Últimos 30 días');
   const docs = mi('#docs', '📍', 'Documentación', '2N, 1N y cierres de derivación', num(nd));
   const repT = mi('#informes', '📈', 'Reportes', !verInformes() && !P('semanal') && P('infGer') ? 'Informe del gerente' : verInformes() ? (P('semanal') ? 'Material por semana, avance, reporte ' + provNom() + ' e IDR' : 'Avance, reporte ' + provNom() + ' e IDR') : 'Material por semana (formato ' + provNom() + ')');
@@ -2005,10 +2015,10 @@ function pantallaInicio(){
         ${mi('#idr', '📣', 'IDR · Inspector de red', (v => v ? `<span style="color:var(--err)">${v} fuera de plazo</span>` : idrAbiertos().length + ' por atender')(idrAbiertos().filter(idrVencido).length), num(idrAbiertos().length))}</div>`;
   } else if(esPrev() && prevVisible()){
     // 0.48.0: los contadores son de brazos del recorrido; "Por enviar" solo sale como aviso cuando hay algo pendiente
-    const mes = PREV.ots.filter(o => o.cuadrilla === USER.cuadrilla && String(o.termino || '').startsWith(hoyISO().slice(0, 7))), pp = prevPorSubir() + (REC.marcas || []).length;
+    const mes = PREV.ots.filter(o => o.cuadrilla === USER.cuadrilla && String(o.termino || '').startsWith(hoyISO().slice(0, 7)));
     const rs = recsDelMes(hoyISO().slice(0, 7)), bz = rs.flatMap(r => r.brazos), hechos = bz.filter(b => b.estado === 'CONCLUIDO').length;
     cuerpo = `<button class="accion" onclick="ir('#prev/nueva')"><span class="ic">＋</span><span>Nueva OT preventiva<small>Fotos, material y script</small></span></button>
-      ${pp ? `<div class="card" id="avisoPorEnviar" style="cursor:pointer;border-color:var(--warn);color:var(--warn);text-align:center;font-weight:600" onclick="ir('#prev')">⚠️ ${pp} por enviar · se envía al tener señal ›</div>` : ''}
+      ${cardPorEnviarPrev()}
       <div class="card" id="recMes" style="cursor:pointer" onclick="ir('#prev')"><div class="row" style="align-items:center;margin:0"><h2 style="margin:0;flex:1">Recorrido del mes</h2>
           ${rs.length ? '<button type="button" class="btn ghost sm" id="recMapa" style="flex:0 0 auto;width:auto;margin:0">🗺️ Mapa</button>' : ''}</div>
         ${bz.length ? `<div style="height:8px;border-radius:4px;background:var(--fondo);overflow:hidden;margin:8px 0 6px"><div style="height:100%;width:${Math.round(hechos / bz.length * 100)}%;background:var(--ok)"></div></div>` : ''}
@@ -2028,7 +2038,7 @@ function pantallaInicio(){
    <div class="pie">Versión ${APP_VERSION}</div>`;
   if(tab){ activarTablero(); PREFS.bajar(); }
   const rm = $('#recMapa'); if(rm) rm.onclick = e => { e.stopPropagation(); const rs = recsDelMes(hoyISO().slice(0, 7)); if(rs.length === 1) mapaRecorrido(rs[0], hoyISO().slice(0, 7)); else ir('#prev'); };   // 0.49.4
-  const bd = $('#bDesc'); if(bd) bd.onclick = async () => { if(await preguntar('¿Descartar el folio sin terminar?','Descartar')){ LS.del(CLAVE_BORRADOR()); router(); } };
+  activarBorrador();
   activarPorAtender(); activarSolBorrado(); activarDifMas();
   if(veDifMas() && !demo() && Date.now() - (bajarDifMas.t || 0) > 300000){ bajarDifMas.t = Date.now(); const a0 = JSON.stringify(DIFM); bajarDifMas().then(() => { if(enInicioG() && JSON.stringify(DIFM) !== a0) redibujarQuieto(); }); }   // 0.51.1
   if(P('folBor') && !demo() && Date.now() - (bajarSolBorrado.t || 0) > 300000){ bajarSolBorrado.t = Date.now(); const n0 = SOLB.length; bajarSolBorrado().then(() => { if(enInicioG() && SOLB.length !== n0) redibujarQuieto(); }); }
@@ -2163,16 +2173,35 @@ function leerEtr(t){
 }
 // 0.52.0: plantilla de masiva por causa de daño (Catálogos → Plantillas de masivas). MAS_PLANT: "CAUSA|{json}"; {"off":1} quita una de fábrica.
 //   {accion, etr (minutos), calibre, ocultar: ['punto','coordPunto','mat','qr']}; solo llena lo que está vacío y todo se puede cambiar a mano.
-const MAS_PLANT_BASE = {'ACOMETIDA ROTA': {accion: 'SOLAMENTE SE MANDA PI PARA SU REVISIÓN', etr: 0, calibre: '1H', ocultar: ['punto', 'coordPunto', 'mat']}};
+// 0.54.0: acciones: las que se hacen siempre con esa causa (según las masivas ya llenadas): claves de ACC_FAB o propias {t, etr}. Se ofrecen para tocar una.
+const MANGA = 'MANGA TERMORETRACTIL';
+const ACC_FAB = {      // t: acción correctiva · tm: con metros · d: "se procede a…" del mensaje 3 (fr: frase completa) · etr en minutos · v/otros: materiales · fo: los metros son de fibra
+  reempalma: {n: 'Se reempalma', t: 'SE REEMPALMA', d: 'reempalmar', etr: 5, otros: MANGA},
+  acomoda: {n: 'Se acomoda y se reempalma', t: 'SE ACOMODA Y SE REEMPALMA', d: 'acomodar y reempalmar', etr: 20, otros: MANGA},
+  gaza: {n: 'Se recorre gaza + cierre de reparación', t: 'SE RECORRE GAZA Y SE COLOCA CIERRE DE REPARACIÓN', tm: 'SE RECORREN {m} M DE GAZA Y SE COLOCA CIERRE DE REPARACIÓN', d: 'recorrer gaza y colocar cierre de reparación empalmando de línea', dm: 'recorrer {m} m de gaza y colocar cierre de reparación empalmando de línea', etr: 60, v: {'CIERRE TIPO MEXFO': 1}},
+  tiende: {n: 'Se tiende fibra + cierres de reparación', t: 'SE TIENDE FO Y SE COLOCAN CIERRES DE REPARACIÓN', tm: 'SE TIENDEN {m} M DE FO Y SE COLOCAN CIERRES DE REPARACIÓN', d: 'tender FO y colocar cierres de reparación empalmando de línea', dm: 'tender {m} m de FO y colocar cierres de reparación empalmando de línea', etr: 100, v: {'CIERRE TIPO MEXFO': 2}, fo: 1},
+  cambia2n: {n: 'Se cambia 2N', t: 'SE CAMBIA 2N', d: 'cambiar 2N', etr: 40, v: {'CIERRE 2N': 1}},
+  cambiacierre: {n: 'Se cambia cierre', t: 'SE CAMBIA CIERRE', d: 'cambiar cierre', etr: 45, v: {'CIERRE 2N': 1}},
+  hilo: {n: 'Se cambia hilo', t: 'SE CAMBIA HILO', d: 'cambiar hilo', etr: 30, otros: MANGA},
+  jumper: {n: 'Se cambia jumper', t: 'SE CAMBIA JUMPER', d: 'cambiar jumper', etr: 5, otros: '1 JUMPER', cal: '1H'},
+  pi: {n: 'Solo se manda a PI', t: 'SOLAMENTE SE MANDA PI PARA SU REVISIÓN', fr: 'solamente se manda a PI para su revisión', etr: 0, cal: '1H'}
+};
+const MAS_PLANT_BASE = {'ACOMETIDA ROTA': {accion: ACC_FAB.pi.t, etr: 0, calibre: '1H', ocultar: ['punto', 'coordPunto', 'mat'], acciones: ['pi']}};
+[['EMPALME DEGRADADO', 'reempalma'], ['BOTE EN MAL ESTADO', 'acomoda,cambia2n,cambiacierre'], ['PODA DE ARBOLES', 'gaza,tiende'], ['FO SUELTA U HOLGADA', 'gaza,tiende'], ['VANDALISMO', 'tiende,gaza,acomoda'],
+ ['OBRA PÚBLICA', 'gaza,tiende'], ['VEHICULO CON EXCESO DE DIMENSIONES', 'gaza,tiende'], ['ACCIDENTE VEHICULAR', 'gaza,tiende'], ['INDUCCIÓN ELECTRICA', 'gaza,tiende'], ['MORDEDURA DE ROEDOR', 'tiende,gaza'], ['INCENDIO', 'tiende,gaza'],
+ ['TRABAJOS DE CARRIER OTROS', 'tiende,gaza'], ['FALLA EN JUMPER', 'jumper'], ['DAÑO INTERNO EN FO', 'hilo'], ['MALA MANIPULACIÓN', 'reempalma'], ['AFECTACIÓN POR TRABAJOS DE OS', 'reempalma']]
+  .forEach(([c, l]) => { MAS_PLANT_BASE[c] = {accion: '', etr: null, calibre: '', ocultar: [], acciones: l.split(',')}; });
+const limpiaAcciones = l => (Array.isArray(l) ? l : []).map(x => typeof x === 'string' ? (Object.hasOwn(ACC_FAB, x) ? x : null) : x && x.t ? {t: MAY(String(x.t)).replace(/[|]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160), etr: parseInt(x.etr) >= 0 ? Math.min(parseInt(x.etr), 779) : null} : null).filter(Boolean).slice(0, 12);
 const PLANT_CAMPOS = [['punto', 'Punto de medición'], ['coordPunto', 'Coordenadas del punto de medición'], ['mat', 'Materiales'], ['qr', 'Número QR']];
 function masPlantillas(){
-  const r = {}; Object.entries(MAS_PLANT_BASE).forEach(([k, v]) => { r[canonCausa(k)] = {causa: k, ...v, ocultar: [...v.ocultar]}; });
+  const r = {}; Object.entries(MAS_PLANT_BASE).forEach(([k, v]) => { r[canonCausa(k)] = {causa: k, ...v, ocultar: [...v.ocultar], acciones: [...v.acciones]}; });
   ((CFG.listas || {}).MAS_PLANT || []).forEach(x => { const i = String(x).indexOf('|'); if(i < 1) return; const c = String(x).slice(0, i).trim();
     try{ const j = JSON.parse(String(x).slice(i + 1)); if(!j || typeof j !== 'object') return;
       if(j.off){ delete r[canonCausa(c)]; return; }
       const e = parseInt(j.etr);
       r[canonCausa(c)] = {causa: c, accion: String(j.accion || '').slice(0, 200), etr: e >= 0 ? Math.min(e, 12 * 60 + 59) : null, calibre: CALIBRES.includes(j.calibre) ? j.calibre : '',
-        ocultar: (Array.isArray(j.ocultar) ? j.ocultar : []).filter(k => PLANT_CAMPOS.some(([p]) => p === k))}; }catch(e){} });
+        ocultar: (Array.isArray(j.ocultar) ? j.ocultar : []).filter(k => PLANT_CAMPOS.some(([p]) => p === k)),
+        acciones: Array.isArray(j.acciones) ? limpiaAcciones(j.acciones) : (r[canonCausa(c)] || {acciones: []}).acciones}; }catch(e){} });      // guardada antes de la 0.54.0: con las acciones de fábrica
   return r;
 }
 const plantDe = causa => causa ? masPlantillas()[canonCausa(causa)] || null : null;
@@ -2181,10 +2210,51 @@ const etrTxt = tot => [Math.floor(tot / 60) ? `${Math.floor(tot / 60)} hr${Math.
 const ocultosM = m => { const p = !m.plantVer && plantDe(m.causa); return p ? p.ocultar : []; };
 function aplicarPlant(m){      // llena lo vacío; devuelve lo que llenó
   const p = plantDe(m.causa), hecho = []; if(!p) return hecho;
-  if(p.accion && !String(m.accion || '').trim()){ m.accion = p.accion; hecho.push('acción'); }
+  if(p.accion && (!String(m.accion || '').trim() || m.accion === (m.auto || {}).acc)){ m.accion = p.accion; const k = Object.keys(ACC_FAB).find(x => ACC_FAB[x].t === p.accion); m.auto = {...(m.auto || {}), k: k || p.accion, m: '', acc: p.accion}; hecho.push('acción'); }
   if(p.etr != null && !String(m.etr || '').trim()){ m.etr = etrTxt(p.etr); hecho.push('ETR'); }
-  if(p.calibre && !m.calibre){ m.calibre = p.calibre; hecho.push('capacidad'); }
+  if(p.calibre && (!m.calibre || m.calibre === (m.auto || {}).cal)){ m.calibre = p.calibre; (m.auto = m.auto || {}).cal = p.calibre; hecho.push('capacidad'); }
   return hecho;
+}
+/* ===== 0.54.0 · Acción de un toque y texto armado =====
+   m.auto (masiva) y d._desc (folio) recuerdan lo que puso la app: {k: acción, m: metros, acc, etr, cal, mat, desc, pot, trz}. Solo se vuelve a escribir lo que
+   está vacío o sigue como la app lo puso; lo corregido a mano no se toca. */
+const accDe = k => !k ? null : typeof k === 'object' ? k : ACC_FAB[k] || {n: fraseMin(k, true), t: k};      // una propia se guarda por su texto
+const accMetros = a => !!(a && a.tm);
+const accTxt = (a, me) => me && a.tm ? a.tm.replace('{m}', me) : a.t;
+function fraseMin(t, may){ t = String(t || '').trim().replace(/[.\s]+$/, '').toLowerCase().replace(/\b(\d?n|fo|olt|pi|cfe|os|sp|mexfo|\d+h)\b/g, x => x.toUpperCase()); return may ? t.charAt(0).toUpperCase() + t.slice(1) : t; }
+// acciones para una causa: las suyas y, aparte, el resto
+function accionesDe(causa){ const p = plantDe(causa), l = (p ? p.acciones : []).map(x => typeof x === 'string' ? {k: x, a: ACC_FAB[x]} : {k: x.t, a: {n: fraseMin(x.t, true), t: x.t, etr: x.etr}});
+  return {suyas: l, resto: Object.keys(ACC_FAB).filter(k => !l.some(x => x.k === k)).map(k => ({k, a: ACC_FAB[k]}))}; }
+const HALLAZGO = [[/EMPALME DEGRADADO/, 'se encuentra empalme degradado'], [/BOTE EN MAL/, 'se encuentra cierre en mal estado'], [/PODA/, 'se encuentra daño por poda'], [/FO SUELTA/, 'se encuentra daño por fibra holgada'], [/ACOMETIDA/, 'se encuentran acometidas dañadas'],
+  [/JUMPER/, 'se encuentra jumper dañado'], [/SPLITTER/, 'se encuentra splitter dañado'], [/DANO INTERNO/, 'se encuentra daño interno en FO'], [/SATURACION/, 'se encuentra 2N saturado'], [/HARDWARE/, 'se encuentra falla de hardware'], [/INTERMITENCIA/, 'se encuentra intermitencia'],
+  [/CARRIER OTROS|OTRO CARRIER/, 'se encuentra daño por trabajos de otro carrier'], [/VEHICULO CON EXCESO/, 'se encuentra daño por vehículo con exceso de dimensiones'], [/INDUCCION/, 'se encuentra daño por inducción eléctrica'], [/OBRA PUBLICA/, 'se encuentra daño por obra pública'],
+  [/MALA MANIPULACION/, 'se encuentra daño por mala manipulación'], [/CLIMATICO/, 'se encuentra daño por factor climático'], [/NO DETERMINAD/, 'se encuentra daño'], [/RED DE DISTRITO|RED DE DTTO/, 'se encuentra falla por red de distrito'], [/RED DE TX/, 'se encuentra falla por red de TX'], [/^RFC$/, 'se atiende RFC']];
+function hallazgoDe(causa){ const c = canonCausa(causa); if(!c) return 'se encuentra daño'; const h = HALLAZGO.find(([re]) => re.test(c)); if(h) return h[1];
+  const ca = /TRABAJOS DE CARRIER (.+)/.exec(c); return 'se encuentra daño por ' + (ca ? 'trabajos de ' + ca[1].charAt(0) + ca[1].slice(1).toLowerCase() : fraseMin(String(causa).replace(/\s+/g, ' '))); }
+const DESC_POT = {'2n': '2N sin potencia', '2na': '2N atenuado', '1n': '1N sin potencia'};
+// x: {causa, k (acción tocada), me (metros), accion (texto escrito a mano), pot, trz}
+function textoDesc(x){
+  const a = accDe(x.k), fr = a && a.fr ? a.fr : a && a.d ? 'se procede a ' + (x.me && a.dm ? a.dm.replace('{m}', x.me) : a.d) + ' para validar activos' : (t => t ? t + ' para validar activos' : 'se valida para dejar activos')(fraseMin(a ? a.t : x.accion));
+  return `Se llega a sitio indicado por despacho,${DESC_POT[x.pot] ? ' encontrando ' + DESC_POT[x.pot] + ',' : ''}${x.trz ? ' se manda trazo, en sitio de trazo' : ''} ${hallazgoDe(x.causa)}, ${fr}.`;
+}
+// chips de acciones, metros y partes del texto; los usan la masiva y el folio
+const htmlAcciones = (causa, A, mas) => { const {suyas, resto} = accionesDe(causa), ch = x => `<button type="button" class="chip ${A.k === x.k ? 'on' : ''}" data-acc="${esc(x.k)}">${esc(x.a.n)}</button>`, ver = mas || !suyas.length || resto.some(x => x.k === A.k);
+  return `<div class="chips">${suyas.map(ch).join('')}${ver ? resto.map(ch).join('') : '<button type="button" class="chip add" data-accmas>Otras…</button>'}</div>${accMetros(accDe(A.k)) ? `<div class="row" style="align-items:center;margin-top:8px"><span class="hint" style="margin:0;flex:0 0 auto">${ACC_FAB[A.k] && ACC_FAB[A.k].fo ? 'Metros de fibra' : 'Metros de gaza'}</span><input data-accm inputmode="numeric" value="${esc(A.m || '')}" placeholder="opcional" style="flex:0 0 110px;width:110px"></div>` : ''}`; };
+const htmlDescPartes = A => `<div class="chips">${Object.entries(DESC_POT).map(([k, t]) => `<button type="button" class="chip ${A.pot === k ? 'on' : ''}" data-dpot="${k}">${t}</button>`).join('')}<button type="button" class="chip ${A.trz ? 'on' : ''}" data-dtrz>Se manda trazo</button><button type="button" class="chip add" data-drehacer>↻ Armar texto</button></div>`;
+const metrosAcc = (v, k) => { const n = Math.round(parseFloat(String(v).replace(',', '.'))) || 0; return n > 0 ? Math.min(n, k && ACC_FAB[k] && ACC_FAB[k].fo ? maxMat('FO 24H') : 5000) : ''; };
+function matAccion(m, a, me){ const v = {}; Object.entries(a.v || {}).forEach(([k, n]) => { v[k] = String(n); }); if(a.fo && me) v[m.calibre === '96H' ? 'FO 96' : 'FO 24H'] = String(me); return {v, otros: a.otros || ''}; }
+// Masiva: k = acción tocada (null = solo recalcular porque cambió algo: metros, capacidad o causa)
+function ponerAccion(m, k){
+  const A = m.auto = {...(m.auto || {})}, toque = !!k; if(toque){ if(A.k !== k) A.m = ''; A.k = k; }
+  const suya = accionesDe(m.causa).suyas.find(x => x.k === A.k), a = suya ? suya.a : accDe(A.k); if(!a) return;
+  if(toque || m.accion === A.acc) m.accion = A.acc = accTxt(a, A.m);
+  if(toque && a.etr != null && (!String(m.etr || '').trim() || m.etr === A.etr)) m.etr = A.etr = etrTxt(a.etr);
+  if(!m.calibre || (toque && m.calibre === A.cal)) m.calibre = A.cal = a.cal || (plantDe(m.causa) || {}).calibre || '24H';
+  const hay = textoMat(m.mat2) || m.materiales || ''; if(!hay || hay === A.mat){ m.mat2 = matAccion(m, a, A.m); A.mat = textoMat(m.mat2); }
+}
+function ponerDescM(m, forzar){      // descripción del mensaje 3; true si la escribió
+  const A = m.auto = {...(m.auto || {})}; if(!forzar && String(m.descripcion || '').trim() && m.descripcion !== A.desc) return false;
+  m.descripcion = A.desc = textoDesc({causa: m.causa, k: A.k && m.accion === A.acc ? A.k : null, me: A.m, accion: m.accion, pot: A.pot, trz: A.trz}); return true;
 }
 // 0.49.3: masiva con más de un daño (casos raros). m.danos = [{folio, causa, accion, etr, calibre, coord, qr, mat, mat3, nFotos}]; el daño 1 es el de la masiva.
 const FOTOS_DANO = {};      // evidencias en memoria para compartirlas con el texto (no se suben)
@@ -2393,10 +2463,10 @@ const masivasMdr = anio => { const m = new Map((MDR.anio[anio] || []).map(x => [
 function condFinMes(mes){ const hoy = hoyISO(), mh = hoy.slice(0, 7); if(mes < mh) return 'paso'; if(mes > mh) return '';
   const ult = new Date(+mes.slice(0, 4), +mes.slice(5, 7), 0).getDate(); return +hoy.slice(8, 10) >= ult - 2 ? 'fin' : ''; }
 function cardCondPend(){                    // 0.51.13: aviso de fin de mes en Inicio (sup. interno y administrador)
-  const l = condPorCapturar(); if(!l.length) return '';
+  const l = avVisibles('co'); if(!l.length) return '';
   const mes = l.map(m => mesDe(m.asignacion)).sort()[0];
-  return `<div class="card" id="avisoCond" style="cursor:pointer;border-color:var(--warn)" onclick="sessionStorage.setItem('fo.mdrMes','${mes}');ir('#mdr')"><b style="color:var(--warn)">⚠️ Condonaciones por capturar: ${l.length}</b>
-    <div class="hint">Es fin de mes: captura cuántos clientes condonaron de verdad en las masivas que quedaron pendientes. Toca para abrir la meta de masivas ›</div></div>`;
+  return avCaja('co', `<div class="card" id="avisoCond" style="cursor:pointer;border-color:var(--warn)" onclick="sessionStorage.setItem('fo.mdrMes','${mes}');ir('#mdr')"><b style="color:var(--warn)">⚠️ Condonaciones por capturar: ${l.length}</b>
+    <div class="hint">Es fin de mes: captura cuántos clientes condonaron de verdad en las masivas que quedaron pendientes. Toca para abrir la meta de masivas ›</div></div>`);
 }
 // Masivas con condonación pendiente que ya toca capturar (para el aviso de Inicio)
 function condPorCapturar(){ if(!USER || !P('masCond')) return [];
@@ -2940,19 +3010,20 @@ function pantallaMasiva(id){
    ${P('masPau') ? '<div class="card" id="mPausas"></div>' : ''}
    ${etapa(1, '1. Llegada', `<div data-pc="punto"><label>Punto de medición</label><select data-m="punto">${op(PUNTOS, m.punto)}</select></div>${fh('llegada','Llegada')}<div data-pc="coordPunto">${coord('coordPunto','Coordenadas del punto de medición')}</div>`)}
    ${etapa(2, '2. Daño encontrado', `<label>Causa del daño</label><button type="button" class="selbtn" id="mCausa"><span>${esc(m.causa || 'Toca para buscar')}</span><span class="ch">⌕</span></button><div class="hint" id="mPlant"></div>
+     <label>¿Qué se hace? Toca la acción y se llena lo demás</label><div id="mAccs"></div>
      ${txt('accion','Acción correctiva','SE ACOMODA Y SE REEMPALMA')}
      <label>ETR (tiempo estimado)</label><div class="row" id="mEtr">${(([h, mi]) => campoDur('id="mEtrD" aria-label="ETR (tiempo estimado)"', h * 60 + mi, 12))(leerEtr(m.etr))}</div>
      <div class="hint" id="mEtrT">${m.etr ? 'En el mensaje: ' + esc(m.etr) : 'Elige horas y minutos.'}</div>
      <div class="row" id="mEtrMas" style="margin-top:6px;flex-wrap:wrap">${[15, 30, 40, 60].map(x => `<button type="button" class="btn ghost sm" data-etrm="${x}" style="flex:0 0 auto;width:auto">+${x} min</button>`).join('')}</div>
      <div class="hint" id="mEtrHist">${(m.etrHist || []).slice(-3).map(h => esc(`${fmtLarga(h.f)} · ${h.t}`)).join('<br>')}</div>
      <label>Capacidad de FO</label><select data-m="calibre">${op(CALIBRES, m.calibre)}</select>
-     ${coord('coordDanio','Coordenadas del daño')}<div data-pc="mat"><label>Materiales a utilizar</label>${editorMat(2, m)}</div>
+     ${coord('coordDanio','Coordenadas del daño')}<button type="button" class="btn ghost sm" id="mMismas" style="margin-top:6px">📍 Las mismas del punto de medición</button><div data-pc="mat"><label>Materiales a utilizar</label>${editorMat(2, m)}</div>
      <div data-pc="qr"><label style="display:flex;align-items:center;gap:10px;color:var(--txt);font-size:15px;margin-top:12px"><input type="checkbox" id="mVarios" style="width:22px;height:22px" ${m.varios?'checked':''}> Más de un cierre afectado</label>
      <div id="mQrBox" class="${m.varios?'hidden':''}"><label>Número QR</label><div class="row"><input data-m="qr" id="mQr" value="${esc(m.qr||'')}" placeholder="TP000000" autocapitalize="characters"><button type="button" class="btn sm sec" id="mQrEsc" style="flex:0 0 auto;white-space:nowrap">📷 Escanear</button></div></div></div>`)}
    <div class="card" id="mDanos"></div>
    <div class="card" id="mCies"></div>
    ${etapa(3, '3. Cierre', `<label>Ubicación del daño (dirección)</label><div class="row"><input data-m="ubicacion" value="${esc(m.ubicacion||'')}" placeholder="se llena sola con las coordenadas del daño"><button type="button" class="btn sm sec" id="mDir" style="flex:0 0 auto" aria-label="Buscar dirección">📍</button></div><div class="hint" id="mDirH"></div>
-     <label>Descripción de actividades</label><textarea data-m="descripcion">${esc(m.descripcion||'')}</textarea>
+     <label>Descripción de actividades</label><textarea data-m="descripcion" style="min-height:120px">${esc(m.descripcion||'')}</textarea><div id="mDescP"></div><div class="hint">Se arma con la causa y la acción. Toca para poner o quitar partes; puedes corregirlo a mano.</div>
      <div class="row"><div><label>Potencia inicial</label><input data-m="potIni" list="dlPotM" value="${esc(m.potIni||'')}"></div><div><label>Potencia final</label><input data-m="potFin" list="dlPotM" value="${esc(m.potFin||'')}"></div></div>
      <datalist id="dlPotM">${(L.POTENCIA||[]).map(x => `<option value="${esc(x)}">`).join('')}</datalist>
      ${fh('horaFinal','Hora final de reparación')}<div data-pc="mat"><label>Material utilizado</label><div class="hint" id="mMat3H">${m.mat3 ? '' : 'Tomado de los materiales del mensaje 2. Cámbialo solo si se usó otra cosa.'}</div>${editorMat(3, m)}</div>
@@ -3019,16 +3090,39 @@ function pantallaMasiva(id){
   pintarListaMasiva(m); pintarCierresMasiva(m); bajarCierresRed().then(() => { if(location.hash === '#masiva/' + m.id && !MODALES.length) pintarCierresMasiva(m); });   // 0.53.0
   const pintaPlant = () => { const p = plantDe(m.causa), oc = ocultosM(m), h = $('#mPlant');
     document.querySelectorAll('#fm [data-pc]').forEach(d => d.classList.toggle('hidden', oc.includes(d.dataset.pc)));
-    if(h) h.innerHTML = !p ? '' : `Plantilla de ${esc(p.causa)}${oc.length ? ': no aplica ' + esc(PLANT_CAMPOS.filter(([k]) => oc.includes(k)).map(x => x[1].toLowerCase()).join(', ')) + '. <button type="button" class="chip" id="mPlantVer">Mostrar todo</button>' : (m.plantVer ? '. <button type="button" class="chip" id="mPlantVer">Ocultar lo que no aplica</button>' : '')}`;
+    if(h) h.innerHTML = !p || (!p.ocultar.length && !m.plantVer) ? '' : `Plantilla de ${esc(p.causa)}${oc.length ? ': no aplica ' + esc(PLANT_CAMPOS.filter(([k]) => oc.includes(k)).map(x => x[1].toLowerCase()).join(', ')) + '. <button type="button" class="chip" id="mPlantVer">Mostrar todo</button>' : (m.plantVer ? '. <button type="button" class="chip" id="mPlantVer">Ocultar lo que no aplica</button>' : '')}`;
     const b = $('#mPlantVer'); if(b) b.onclick = () => { m.plantVer = m.plantVer ? 0 : 1; pintaPlant(); pintaFaltan(); cambio(); }; };
   pintaPlant();
   $('#mCausa').onclick = () => elegirDeLista('Causa del daño', (L.CAUSA||[]).filter(c => !SOLO_OPERACION.includes(canonCausa(c))), m.causa, v => { m.causa = v; $('#mCausa').firstElementChild.textContent = v || 'Toca para buscar';
     m.plantVer = 0; const hecho = aplicarPlant(m);      // 0.52.0: plantilla de la causa
-    if(hecho.length){ const a = document.querySelector('#fm [data-m="accion"]'); if(a) a.value = m.accion || '';
-      const c = document.querySelector('#fm [data-m="calibre"]'); if(c) c.value = m.calibre || '';
-      const [h, mi] = leerEtr(m.etr), ed = $('#mEtrD'); ed.dataset.min = String(h * 60 + mi); ed.value = fmtDur(h * 60 + mi); $('#mEtrT').textContent = m.etr ? 'En el mensaje: ' + m.etr : 'Elige horas y minutos.';
-      toast('Plantilla de ' + v + ': ' + hecho.join(', '), 'ok'); }
-    pintaPlant(); pintaFaltan(); cambio(); });
+    if(!m.calibre || (m.calibre === (m.auto || {}).cal && !(plantDe(v) || {}).calibre)) m.calibre = (m.auto = m.auto || {}).cal = '24H';      // 0.54.0: 24H por omisión
+    if(hecho.length) toast('Plantilla de ' + v + ': ' + hecho.join(', '), 'ok');
+    if((m.auto || {}).desc) ponerDescM(m);
+    pintaCampos(); pintaPlant(); pintaAccs(); pintaFaltan(); cambio(); });
+  // 0.54.0: acciones de la causa y texto del mensaje 3
+  let masAcc = false;
+  const pintaCampos = () => { ['accion', 'calibre', 'descripcion', 'coordDanio'].forEach(k => { const i = document.querySelector(`#fm [data-m="${k}"]`); if(i && i.value !== (m[k] || '')) i.value = m[k] || ''; });
+    const [h, mi] = leerEtr(m.etr), ed = $('#mEtrD'); ed.dataset.min = String(h * 60 + mi); ed.value = fmtDur(h * 60 + mi); $('#mEtrT').textContent = m.etr ? 'En el mensaje: ' + m.etr : 'Elige horas y minutos.';
+    [2, 3].forEach(n => { const x = n === 3 ? m.mat3 || m.mat2 : m.mat2, b = document.querySelector(`.matm[data-matn="${n}"]`); if(!b || !x) return;
+      b.querySelectorAll('[data-mat]').forEach(i => { i.value = (x.v || {})[i.dataset.mat] || ''; i.closest('.item').classList.toggle('con', parseFloat(i.value) > 0); }); b.querySelector('[data-otros]').value = x.otros || ''; }); };
+  const pintaDescP = () => { const box = $('#mDescP'); if(!box) return; const A = m.auto || {}; box.innerHTML = htmlDescPartes(A);
+    const cam = (k, v) => { m.auto = {...(m.auto || {}), [k]: v}; if(!ponerDescM(m)) toast('Ese texto ya lo corregiste a mano. Toca "Armar texto" si lo quieres armar de nuevo.', 'warn'); pintaCampos(); pintaDescP(); cambio(); };
+    box.querySelectorAll('[data-dpot]').forEach(b => b.onclick = () => cam('pot', A.pot === b.dataset.dpot ? '' : b.dataset.dpot));
+    box.querySelector('[data-dtrz]').onclick = () => cam('trz', A.trz ? 0 : 1);
+    box.querySelector('[data-drehacer]').onclick = async () => { if(!m.causa) return toast('Primero elige la causa del daño', 'warn');
+      if(String(m.descripcion || '').trim() && m.descripcion !== (m.auto || {}).desc && !(await preguntar('¿Cambiar el texto que está escrito por el armado?', 'Sí, armarlo'))) return;
+      ponerDescM(m, true); pintaCampos(); pintaDescP(); cambio(); }; };
+  const pintaAccs = () => { const box = $('#mAccs'); if(!box) return; const A = m.auto || {}, vig = A.k && m.accion === A.acc ? A : {...A, k: ''};
+    box.innerHTML = htmlAcciones(m.causa, vig, masAcc);
+    const mb = box.querySelector('[data-accmas]'); if(mb) mb.onclick = () => { masAcc = true; pintaAccs(); };
+    box.querySelectorAll('[data-acc]').forEach(b => b.onclick = () => { ponerAccion(m, b.dataset.acc); ponerDescM(m); pintaCampos(); pintaAccs(); pintaDescP(); cambio(); });
+    const im = box.querySelector('[data-accm]'); if(im){ im.oninput = e => { e.stopPropagation(); m.auto = {...m.auto, m: metrosAcc(im.value, m.auto.k)}; ponerAccion(m, null); ponerDescM(m); pintaCampos(); cambio(); }; im.onchange = e => { e.stopPropagation(); im.value = (m.auto || {}).m || ''; }; } };
+  pintaAccs(); pintaDescP();
+  fo.addEventListener('change', e => { const k = e.target.dataset.m; if(k === 'calibre' && (m.auto || {}).k){ m.calibre = e.target.value; ponerAccion(m, null); pintaCampos(); cambio(); }
+    if(k === 'accion'){ m.accion = e.target.value; if((m.auto || {}).desc) ponerDescM(m); pintaCampos(); pintaAccs(); cambio(); } });
+  $('#mMismas').onclick = async () => { const c = parseCoords(m.coordPunto || ''); if(!c) return toast('Primero pon las coordenadas del punto de medición (mensaje 1)', 'warn'); const t = coordsTexto(c);
+    if(String(m.coordDanio || '').trim() && m.coordDanio !== t && !(await preguntar('El daño ya tiene otras coordenadas. ¿Cambiarlas por las del punto de medición?', 'Cambiarlas'))) return;
+    m.coordDanio = t; pintaCampos(); cambio(); dir(false); toast('Coordenadas del daño: las del punto de medición', 'ok'); };
   const etr = () => { const t = +$('#mEtrD').dataset.min || 0, h = Math.floor(t / 60), mi = t % 60;
     m.etr = [h ? `${h} hr${h > 1 ? 's' : ''}` : '', mi ? `${mi} min` : ''].filter(Boolean).join(' ') || ((plantDe(m.causa) || {}).etr === 0 ? '0 min' : ''); $('#mEtrT').textContent = m.etr ? 'En el mensaje: ' + m.etr : 'Elige horas y minutos.'; cambio(); };
   $('#mEtrD').onchange = etr;
@@ -8817,6 +8911,97 @@ function verCambioTG(c){
   on('#tgAtras', async () => { const e = c.estado === 'REGRESADO' ? 'PORTAL' : 'COLOCADO';
     if(await preguntar(`¿Regresar este cambio a "${TG_EST[e][0]}"?`, 'Sí, regresar')) paso(e, e === 'COLOCADO' ? {portalFecha: '', portalPor: '', regresadoFecha: '', regresadoPor: ''} : {regresadoFecha: '', regresadoPor: ''}); });
 }
+/* ===== 0.54.0 · Lentes del escáner =====
+   Solo para escanear (QR y códigos de barras); "Tomar foto" usa la cámara del teléfono. Cada teléfono deja ver lentes distintos y casi nunca dice cuál es cuál:
+   - si la cámara principal ya llega a menos de 1x, el mismo teléfono cambia de lente con el zoom y no se toca nada;
+   - si hay otros lentes traseros, se usan los que dicen qué son o los que el usuario ya marcó ("Cambiar lente" → ¿cómo se ve?); se recuerdan en este teléfono (fo.lentes);
+   - el que no abre se quita de la lista y se regresa al anterior; sin otros lentes queda el zoom de siempre.
+   El zoom que se ve es el total: aumento del lente × zoom de la cámara × ampliado en pantalla (digital). */
+const LENTES = {
+  leer(){ let j = null; try{ j = JSON.parse(localStorage.getItem('fo.lentes')); }catch(e){} j = j && typeof j === 'object' ? j : {}; return {f: j.f || {}, malo: j.malo || {}, fijo: String(j.fijo || '')}; },
+  guardar(j){ try{ localStorage.setItem('fo.lentes', JSON.stringify(j)); }catch(e){} },
+  clave: d => d.label || d.deviceId || '',
+  trasera(d){ const t = sinAcento(String(d.label || '').toLowerCase()); if(/front|user|delanter|selfie/.test(t)) return false; if(/back|rear|traser|posterior|environment/.test(t)) return true;
+    try{ const c = d.getCapabilities && d.getCapabilities(); return !!c && [].concat(c.facingMode || []).includes('environment'); }catch(e){ return false; } },
+  aumento(label){ const t = sinAcento(String(label || '').toLowerCase()); if(/ultra ?-?(wide|gran)/.test(t)) return 0.6;      // 0 = no se sabe
+    if(/tele/.test(t)){ const m = /(\d+(?:\.\d+)?) ?x\b/.exec(t); return m && +m[1] > 1.2 && +m[1] <= 12 ? +m[1] : 3; } return 0; }
+};
+async function camaraEscaner(video, pide, op){      // op: {digital: amplía en pantalla si la cámara no tiene zoom, max, alCambio}
+  const J = LENTES.leer(), c = {pista: null, caps: {}, lentes: [], act: null, fijo: false, zoom: 1, sw: 1, luz: false, vivo: true, cambiando: false};
+  const PPAL = {ppal: true, f: 1, k: ''}, avisa = () => { if(c.vivo && op.alCambio) op.alCambio(c); };
+  let stream = null, cola = Promise.resolve(), reloj = 0, mMin = 1, mMax = 1;
+  const parar = () => { if(stream) stream.getTracks().forEach(t => t.stop()); stream = null; };
+  const hw = () => { const z = c.caps.zoom; return z && +z.max >= 1.5 && +z.max > +z.min ? {min: +z.min || 1, max: +z.max} : null; };
+  const ajustar = async a => { try{ await c.pista.applyConstraints({advanced: [a]}); return true; }catch(e){ return false; } };
+  const abrir = async l => {
+    parar(); const {facingMode, ...resto} = pide;
+    let s; try{ s = await navigator.mediaDevices.getUserMedia({video: l.ppal ? pide : {...resto, deviceId: {exact: l.id}}, audio: false}); }
+    catch(e){ if(!l.ppal || /NotAllowed|Security/.test(e && e.name)) throw e; s = await navigator.mediaDevices.getUserMedia({video: {facingMode: {ideal: 'environment'}}, audio: false}); }
+    if(!c.vivo){ s.getTracks().forEach(t => t.stop()); throw new Error('cerrado'); }      // se cerró mientras pedía la cámara
+    stream = s; c.pista = s.getVideoTracks()[0]; c.act = l; try{ c.caps = (c.pista.getCapabilities && c.pista.getCapabilities()) || {}; }catch(e){ c.caps = {}; }
+    video.srcObject = s; video.play().catch(() => {});
+    if((c.caps.focusMode || []).includes('continuous')) ajustar({focusMode: 'continuous'});
+    if(l.ppal){ const z = hw(); mMin = z ? z.min : 1; mMax = z ? z.max : op.digital ? 4 : 1; }
+  };
+  const sabidos = () => c.lentes.filter(l => l.f && (l.f < 1 || l.f > 1.2));
+  c.rango = () => { const tope = op.max || 99, l = c.act;
+    if(c.fijo && !l.ppal){ const f = l.f || 1, z = hw(); return {min: f * (z ? z.min : 1), max: Math.min(tope, f * (z ? z.max : op.digital ? 4 : 1))}; }
+    const s = c.fijo || mMin < 1 ? [] : sabidos();
+    return {min: Math.min(mMin, ...s.map(x => x.f)), max: Math.min(tope, Math.max(mMax, ...s.map(x => x.f)))}; };
+  const elegir = z => { if(mMin < 1) return PPAL; const s = sabidos();      // el teléfono ya cambia solo de lente
+    if(z < mMin - 0.01){ const w = s.filter(l => l.f < 1).sort((a, b) => Math.abs(a.f - z) - Math.abs(b.f - z))[0]; if(w) return w; }
+    return s.filter(l => l.f > 1.2 && z >= l.f * (l === c.act ? 0.92 : 0.99)).sort((a, b) => b.f - a.f)[0] || PPAL; };
+  const aplicar = async () => { if(!c.vivo || !stream) return; const f = c.act.f || 1, z = hw(), n = c.zoom / f; let q = 1;
+    if(z){ q = Math.min(z.max, Math.max(z.min, n)); if(!await ajustar({zoom: q})) q = 1; }
+    c.sw = op.digital ? Math.max(1, n / q) : 1; video.style.transform = c.sw > 1.05 ? `scale(${c.sw})` : ''; };
+  // un cambio a la vez: el teléfono solo deja abierta una cámara
+  const cambiar = l => cola = cola.then(async () => { if(!c.vivo || l === c.act) return true; const antes = c.act; c.cambiando = true; let bien = true;
+    try{ try{ await abrir(l); }catch(e){ if(!c.vivo) return false; await new Promise(r => setTimeout(r, 350)); await abrir(l); } }
+    catch(e){ if(!c.vivo) return false; bien = false;
+      if(!l.ppal){ c.lentes = c.lentes.filter(x => x !== l); J.malo[l.k] = (J.malo[l.k] || 0) + 1; }
+      c.fijo = false; J.fijo = ''; LENTES.guardar(J); c.zoom = Math.max(1, c.zoom); toast('Ese lente no se puede usar desde la app.', 'warn');
+      try{ await abrir(antes === l ? PPAL : antes); }catch(x){ try{ await abrir(PPAL); }catch(y){} } }
+    finally{ c.cambiando = false; }
+    if(!c.vivo) return false;
+    if(c.luz){ c.luz = !!c.caps.torch && await ajustar({torch: true}); }
+    await aplicar(); avisa(); return bien; });
+  c.ponZoom = z => { const r = c.rango(); c.zoom = Math.min(r.max, Math.max(r.min, +z || 1)); clearTimeout(reloj);
+    const l = c.fijo ? c.act : elegir(c.zoom); if(l !== c.act) reloj = setTimeout(() => cambiar(l), 180); aplicar(); avisa(); };
+  c.auto = () => !c.fijo && mMin >= 1 && sabidos().length > 0;
+  c.nombre = () => { const l = c.act; return c.cambiando ? 'cambiando…' : c.auto() ? 'automático' : l.ppal ? 'principal' : l.f ? (l.f === 1 ? 'otro, 1x' : l.f + 'x') : 'otro ' + (c.lentes.indexOf(l) + 1); };
+  c.siguiente = async () => { if(c.cambiando || !c.lentes.length) return; clearTimeout(reloj);
+    const vueltas = [...(mMin >= 1 && sabidos().length ? ['auto'] : []), PPAL, ...c.lentes], i = c.auto() ? 0 : vueltas.indexOf(c.act), s = vueltas[(i + 1) % vueltas.length];
+    if(s === 'auto'){ c.fijo = false; J.fijo = ''; LENTES.guardar(J); return c.ponZoom(1); }
+    c.fijo = !(s === PPAL && !sabidos().length); J.fijo = c.fijo ? s.k || 'principal' : ''; c.zoom = s.f || 1; LENTES.guardar(J);
+    if(s === c.act){ await aplicar(); avisa(); } else { const p = cambiar(s); avisa(); await p; } };
+  c.marcar = async x => { const l = c.act; if(l.ppal) return; clearTimeout(reloj);
+    if(!x){ J.malo[l.k] = 9; delete J.f[l.k]; c.lentes = c.lentes.filter(y => y !== l); c.fijo = false; J.fijo = ''; c.zoom = 1; LENTES.guardar(J); return cambiar(PPAL); }
+    J.f[l.k] = l.f = x; if(x < 1 || x > 1.2){ c.fijo = false; J.fijo = ''; } c.zoom = x; LENTES.guardar(J); await aplicar(); avisa(); };
+  c.lampara = async on => { c.luz = await ajustar({torch: on}) && on; return c.luz === on; };
+  c.enfocar = async (x, y) => { const fm = c.caps.focusMode || []; return (fm.includes('single-shot') && await ajustar({focusMode: 'single-shot', pointsOfInterest: [{x, y}]})) || (fm.includes('continuous') && await ajustar({focusMode: 'continuous', pointsOfInterest: [{x, y}]})); };
+  c.cerrar = () => { c.vivo = false; clearTimeout(reloj); parar(); };
+  await abrir(PPAL);
+  try{ const ini = c.pista.getSettings ? c.pista.getSettings() : {}, ya = ini.deviceId || '', lab = c.pista.label || '';      // con el permiso dado ya se ven los nombres
+    PPAL.k = 'principal'; const z = hw(); c.zoom = z ? Math.min(z.max, Math.max(z.min, +ini.zoom || 1)) : 1;
+    navigator.mediaDevices.enumerateDevices().then(ds => { if(!c.vivo) return; const vistos = new Set();
+      c.lentes = ds.filter(d => d.kind === 'videoinput' && d.deviceId && d.deviceId !== ya && !(lab && d.label === lab) && LENTES.trasera(d)).map(d => ({id: d.deviceId, k: LENTES.clave(d), f: J.f[LENTES.clave(d)] || LENTES.aumento(d.label)}))
+        .filter(l => l.k && !(J.malo[l.k] >= 2) && !vistos.has(l.k) && vistos.add(l.k));
+      const fijo = J.fijo === 'principal' ? PPAL : c.lentes.find(l => l.k === J.fijo);
+      if(fijo && c.lentes.length){ c.fijo = true; if(fijo !== PPAL){ c.zoom = fijo.f || 1; cambiar(fijo); } }
+      avisa(); }).catch(() => {}); }catch(e){}
+  return c;
+}
+// Botones de zoom y de lente, iguales en los dos escáneres
+const HTML_LENTE = '<div class="chips" data-camz></div><div data-caml class="hidden" style="margin-top:8px"><button type="button" class="btn ghost sm" data-camb></button><div data-camq></div></div>';
+function pintarLente(o, c){
+  const r = c.rango(), n = x => (Math.round(x * 10) / 10) + 'x', cz = o.querySelector('[data-camz]'), cl = o.querySelector('[data-caml]'), cq = o.querySelector('[data-camq]'); if(!cz) return;
+  const zs = r.max - r.min < 0.05 ? [] : [...new Set([...(r.min < 0.95 ? [r.min] : []), 1, 2, 4, 8, ...(c.auto() ? c.lentes.map(l => l.f).filter(f => f > 1.2) : [])])].filter(x => x >= r.min - 0.01 && x <= r.max + 0.01).sort((a, b) => a - b);
+  cz.innerHTML = zs.map(x => `<button type="button" class="chip ${Math.abs(c.zoom - x) < 0.05 ? 'on' : ''}" data-z="${x}">${n(x)}</button>`).join('');
+  cz.querySelectorAll('[data-z]').forEach(b => b.onclick = () => c.ponZoom(+b.dataset.z));
+  cl.classList.toggle('hidden', !c.lentes.length); const b = cl.querySelector('[data-camb]'); b.textContent = '🔄 Cambiar lente · ' + c.nombre(); b.disabled = c.cambiando; b.onclick = () => c.siguiente();
+  cq.innerHTML = c.fijo && !c.act.ppal && !c.cambiando ? `<div class="hint">¿Cómo se ve este lente contra el normal? Se marca una vez y desde ahí cambia solo con el zoom.</div><div class="chips">${[[0.6, 'Más abierto (0.6x)'], [1, 'Igual'], [2, '2x'], [3, '3x'], [5, '5x'], [0, 'No sirve']].map(([x, t]) => `<button type="button" class="chip ${c.act.f === x && x ? 'on' : ''}" data-camf="${x}">${t}</button>`).join('')}</div>` : '';
+  cq.querySelectorAll('[data-camf]').forEach(x => x.onclick = () => c.marcar(+x.dataset.camf));
+}
 // Lee el código de barras con la cámara (BarcodeDetector). Si el teléfono no puede, se escribe a mano.
 // 0.52.1: solo para GBICs (TENGIGA): lee solo códigos de barras de una línea (no QR ni el cuadrito DataMatrix, que trae serie, parte y más todo junto);
 // abre con zoom 2x y una barra para ajustarlo (zoom de la cámara si el teléfono lo deja; si no, se amplía la imagen).
@@ -8826,31 +9011,25 @@ async function escanearCodigo(conocidos, opc){     // 0.53.0: opc.qr = solo el Q
   if(!('BarcodeDetector' in window) || !navigator.mediaDevices){ toast('Este teléfono no lee códigos de barras desde la app: escribe el número de serie.', 'warn'); return ''; }
   let det; try{ const f = await BarcodeDetector.getSupportedFormats(); const fs = f.filter(x => FMT.includes(x)); if(!fs.length) throw 0; det = new BarcodeDetector({formats: fs}); }
   catch(e){ toast('No se pudo usar el lector de códigos.', 'warn'); return ''; }
-  // 0.51.10: más resolución y enfoque continuo; zoom 2x, linterna y tocar para enfocar (donde el teléfono lo permite)
-  let stream; try{ stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: {ideal: 'environment'}, width: {ideal: 1920}, height: {ideal: 1080}, zoom: true, advanced: [{focusMode: 'continuous'}]}}); }
-  catch(e){ try{ stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: {ideal: 'environment'}}}); }catch(e2){ toast('Sin permiso para la cámara.', 'warn'); return ''; } }
-  const pista = stream.getVideoTracks()[0], caps = (pista && pista.getCapabilities) ? (() => { try{ return pista.getCapabilities() || {}; }catch(e){ return {}; } })() : {};
-  const ajustar = async a => { try{ await pista.applyConstraints({advanced: [a]}); return true; }catch(e){ return false; } };
+  // 0.51.10: más resolución y enfoque continuo; zoom 2x, linterna y tocar para enfocar (donde el teléfono lo permite). 0.54.0: la cámara la lleva camaraEscaner
+  const v = document.createElement('video'); v.playsInline = true; v.muted = true; v.style.cssText = 'width:100%;display:block;transform-origin:center;cursor:crosshair';
+  let cam, pintar = () => {}; try{ cam = await camaraEscaner(v, {facingMode: {ideal: 'environment'}, width: {ideal: 1920}, height: {ideal: 1080}, zoom: true, advanced: [{focusMode: 'continuous'}]}, {digital: true, max: 10, alCambio: () => pintar()}); }
+  catch(e){ toast('Sin permiso para la cámara.', 'warn'); return ''; }
   return new Promise(res => {
-    let fin = false, luz = false; const vistos = new Set();
-    const zc = caps.zoom && +caps.zoom.max >= 1.5 ? caps.zoom : null, zMin = zc ? Math.max(1, +zc.min || 1) : 1, zMax = zc ? Math.min(+zc.max, 10) : 4, zPaso = zc && +zc.step > 0 ? +zc.step : 0.1;
-    let zoom = Math.min(Math.max(2, zMin), zMax), hw = false;
+    let fin = false; const vistos = new Set();
     const {o, cerrar} = ventana(soloQr ? 'Escanear QR de la tablilla' : 'Escanear número de serie', `<div class="mbody"><div id="scCaja" style="position:relative;overflow:hidden;border-radius:12px;background:#000">
-        <video playsinline muted style="width:100%;display:block;transform-origin:center;cursor:crosshair"></video>
         <div style="position:absolute;left:10%;right:10%;top:38%;bottom:38%;border:2px solid rgba(255,255,255,.7);border-radius:8px;pointer-events:none"></div></div>
-      <div class="row" style="margin-top:8px;gap:8px;align-items:center"><span class="hint" style="margin:0;flex:0 0 auto">🔍</span><input type="range" id="scZoom" min="${zMin}" max="${zMax}" step="${zPaso}" value="${zoom}" aria-label="Zoom" style="flex:1;margin:0"><b id="scZv" style="flex:0 0 auto;min-width:3.2em;text-align:right">${zoom.toFixed(1)}x</b><button type="button" class="btn ghost sm" id="scLuz" style="margin:0;flex:0 0 auto;width:auto" ${caps.torch ? '' : 'hidden'}>🔦 Linterna</button></div>
+      <div class="row" style="margin-top:8px;gap:8px;align-items:center"><span class="hint" style="margin:0;flex:0 0 auto">🔍</span><input type="range" id="scZoom" step="0.1" aria-label="Zoom" style="flex:1;margin:0"><b id="scZv" style="flex:0 0 auto;min-width:3.2em;text-align:right"></b><button type="button" class="btn ghost sm hidden" id="scLuz" style="margin:0;flex:0 0 auto;width:auto">🔦 Linterna</button></div>${HTML_LENTE}
       <div class="hint">${soloQr ? 'Apunta al QR "S/N(2D)" de la etiqueta de la tablilla, el que trae todos los números de serie. Aquí no se leen códigos de barras.' : 'Apunta al código de barras de una línea del número de serie (el que está bajo "HSC" o "S/N"), dentro del recuadro. El cuadrito (QR o DataMatrix) no se lee aquí.'} Toca la imagen para enfocar. Si la etiqueta trae varios códigos de barras, elige el correcto abajo.</div><div id="scOps"></div>
       ${conocidos && conocidos.size ? `<label>¿No lo lee? Escribe lo que alcances a ver</label><input id="scTx" autocapitalize="characters" autocomplete="off" placeholder="Ej. últimos 5 caracteres"><div id="scPar"></div>` : ''}</div>`, null);
-    const v = o.querySelector('video'); v.srcObject = stream; v.play().catch(() => {});
-    const terminar = val => { if(fin) return; fin = true; stream.getTracks().forEach(t => t.stop()); res(val || ''); if(o.isConnected) cerrar(); };
+    o.querySelector('#scCaja').prepend(v); v.play().catch(() => {});
+    const terminar = val => { if(fin) return; fin = true; cam.cerrar(); res(val || ''); if(o.isConnected) cerrar(); };
     o.addEventListener('cerrar', () => terminar(''));
-    const ponZoom = async z => { zoom = Math.min(Math.max(+z || 1, zMin), zMax); o.querySelector('#scZv').textContent = zoom.toFixed(1) + 'x';
-      hw = !!zc && await ajustar({zoom});                   // zoom de la cámara; si no se puede, se amplía la imagen (y la lectura usa el mismo recorte)
-      v.style.transform = hw || zoom <= 1 ? '' : `scale(${zoom})`; };
-    const zr = o.querySelector('#scZoom'); zr.oninput = () => ponZoom(zr.value); ponZoom(zoom);
-    o.querySelector('#scLuz').onclick = async () => { luz = !luz; if(!await ajustar({torch: luz})){ luz = false; toast('Este teléfono no deja prender la linterna desde la app.', 'warn'); } o.querySelector('#scLuz').classList.toggle('on', luz); };
-    v.onclick = async ev => { const r = v.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width, y = (ev.clientY - r.top) / r.height, fm = caps.focusMode || [];
-      const ok = (fm.includes('single-shot') && await ajustar({focusMode: 'single-shot', pointsOfInterest: [{x, y}]})) || (fm.includes('continuous') && await ajustar({focusMode: 'continuous', pointsOfInterest: [{x, y}]}));
+    const zr = o.querySelector('#scZoom'), bl = o.querySelector('#scLuz'); zr.oninput = () => cam.ponZoom(zr.value);
+    pintar = () => { const r = cam.rango(); zr.min = r.min; zr.max = r.max; zr.value = cam.zoom; o.querySelector('#scZv').textContent = cam.zoom.toFixed(1) + 'x'; bl.classList.toggle('hidden', !cam.caps.torch); bl.classList.toggle('on', cam.luz); pintarLente(o, cam); };
+    cam.ponZoom(2);
+    bl.onclick = async () => { if(!await cam.lampara(!cam.luz)) toast('Este teléfono no deja prender la linterna desde la app.', 'warn'); bl.classList.toggle('on', cam.luz); };
+    v.onclick = async ev => { const r = v.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width, y = (ev.clientY - r.top) / r.height, ok = await cam.enfocar(x, y);
       toast(ok ? 'Enfocando…' : 'Acerca o aleja el teléfono despacio para que enfoque.'); };
     const tx = o.querySelector('#scTx'); if(tx) tx.oninput = () => { const l = tgParecidos(tx.value, [...conocidos], 5);
       o.querySelector('#scPar').innerHTML = l.length ? '<div class="hint">Del stock, los más parecidos:</div>' + l.map(s => `<button type="button" class="btn ghost sm" style="margin-top:6px" data-sc="${esc(s)}">${esc(s)}</button>`).join('') : (tgSerie(tx.value).length >= 3 ? '<div class="hint">Nada parecido en el stock.</div>' : '');
@@ -8860,7 +9039,7 @@ async function escanearCodigo(conocidos, opc){     // 0.53.0: opc.qr = solo el Q
     const cv = document.createElement('canvas');
     const recorte = z => { const w = v.videoWidth / z, h = v.videoHeight / z; cv.width = v.videoWidth; cv.height = v.videoHeight;
       cv.getContext('2d').drawImage(v, (v.videoWidth - w) / 2, (v.videoHeight - h) / 2, w, h, 0, 0, cv.width, cv.height); return det.detect(cv); };
-    const leer = async () => { let cs = !hw && zoom > 1.05 && v.videoWidth ? await recorte(zoom) : [];   // ampliado en pantalla: primero lo que se ve
+    const leer = async () => { let cs = cam.sw > 1.05 && v.videoWidth ? await recorte(cam.sw) : [];   // ampliado en pantalla: primero lo que se ve
       if(!cs.length) cs = await det.detect(v);
       if(!cs.length && v.videoWidth){ const w = v.videoWidth / 2, h = v.videoHeight / 2; cv.width = w * 2; cv.height = h * 2;   // sin nada: el centro ampliado al doble (letra chica)
         cv.getContext('2d').drawImage(v, w / 2, h / 2, w, h, 0, 0, w * 2, h * 2); cs = await det.detect(cv); }
@@ -8871,7 +9050,7 @@ async function escanearCodigo(conocidos, opc){     // 0.53.0: opc.qr = solo el Q
         const bueno = nuevos.find(s => conocidos && conocidos.has(s)); if(bueno) return terminar(bueno);
         nuevos.forEach(s => vistos.add(s)); if(vistos.size === 1 && nuevos.length === 1 && !(conocidos && conocidos.size)) return terminar(nuevos[0]); if(nuevos.length) ops(); }catch(e){}
       setTimeout(ciclo, 250); };
-    v.addEventListener('loadeddata', ciclo, {once: true});
+    if(v.readyState >= 2) ciclo(); else v.addEventListener('loadeddata', ciclo, {once: true});
   });
 }
 // 0.49.2: la solicitud queda "Por atender" (como los IDR). Al atender: "Hecho tal cual" (OT, OS y serie) o "Hubo cambios" (corrige OLT, F/S/P, tipo y destino);
@@ -9350,13 +9529,15 @@ function editarPrioIdr(){
 async function guardarMasPlant(pl){
   const lista = [];
   Object.entries(MAS_PLANT_BASE).forEach(([c]) => { if(!pl[canonCausa(c)]) lista.push(c + '|{"off":1}'); });
-  Object.values(pl).forEach(p => lista.push(p.causa + '|' + JSON.stringify({accion: p.accion || '', etr: p.etr == null ? null : p.etr, calibre: p.calibre || '', ocultar: p.ocultar || []})));
+  const txt = p => JSON.stringify({accion: p.accion || '', etr: p.etr == null ? null : p.etr, calibre: p.calibre || '', ocultar: p.ocultar || [], acciones: p.acciones || []}), fab = {};
+  Object.entries(MAS_PLANT_BASE).forEach(([c, p]) => { fab[canonCausa(c)] = txt(p); });
+  Object.entries(pl).forEach(([k, p]) => { if(fab[k] !== txt(p)) lista.push(p.causa + '|' + txt(p)); });      // 0.54.0: las que siguen como de fábrica no se guardan
   await guardarCat('guardarListas', {cambios: {MAS_PLANT: lista}}, c => { c.listas.MAS_PLANT = lista; });
 }
 function editarMasPlant(){
   let pl = masPlantillas();
-  const resumen = p => [p.accion, p.etr != null ? 'ETR ' + etrTxt(p.etr) : '', p.calibre ? 'capacidad ' + p.calibre : '', p.ocultar.length ? 'sin ' + PLANT_CAMPOS.filter(([k]) => p.ocultar.includes(k)).map(x => x[1].toLowerCase()).join(', ') : ''].filter(Boolean).join(' · ');
-  const {o} = ventana('Plantillas de masivas', `<div class="mbody"><div class="hint" style="margin-top:0">Al elegir la causa del daño en una masiva, se llenan solos estos datos (solo los vacíos) y se ocultan los campos que no aplican. Todo se puede cambiar a mano.</div>
+  const resumen = p => [(p.acciones || []).map(x => typeof x === 'string' ? ACC_FAB[x].n : fraseMin(x.t, true)).join(' / '), p.accion && !(p.acciones || []).some(x => typeof x === 'string' && ACC_FAB[x].t === p.accion) ? 'llena: ' + p.accion : '', p.etr != null ? 'ETR ' + etrTxt(p.etr) : '', p.calibre ? 'capacidad ' + p.calibre : '', p.ocultar.length ? 'sin ' + PLANT_CAMPOS.filter(([k]) => p.ocultar.includes(k)).map(x => x[1].toLowerCase()).join(', ') : ''].filter(Boolean).join(' · ');
+  const {o} = ventana('Plantillas de masivas', `<div class="mbody"><div class="hint" style="margin-top:0">Al elegir la causa del daño, salen sus acciones para tocar una: con ella se llenan materiales, ETR y el texto del mensaje 3. En masivas también se llenan solos los datos fijos de la plantilla y se ocultan los campos que no aplican. Todo se puede cambiar a mano.</div>
     <div class="card" style="margin:10px 0 0;padding:4px 12px" id="mpL"></div>
     <button class="btn ghost" id="mpN" style="margin-top:10px">＋ Plantilla para otra causa</button></div>`, '');
   const pinta = () => { pl = masPlantillas();
@@ -9364,17 +9545,20 @@ function editarMasPlant(){
     o.querySelectorAll('[data-pe]').forEach(b => b.onclick = () => editarUnaPlant(pl, pl[b.dataset.pe], false, pinta)); };
   pinta();
   o.querySelector('#mpN').onclick = () => { const causas = ((CFG.listas || {}).CAUSA || []).filter(c => !SOLO_OPERACION.includes(canonCausa(c)) && !pl[canonCausa(c)]);
-    elegirDeLista('Causa del daño', causas, '', v => { if(v) setTimeout(() => editarUnaPlant(pl, {causa: v, accion: '', etr: null, calibre: '', ocultar: []}, true, pinta), 350); }); };   // después de que se cierre la lista
+    elegirDeLista('Causa del daño', causas, '', v => { if(v) setTimeout(() => editarUnaPlant(pl, {causa: v, accion: '', etr: null, calibre: '', ocultar: [], acciones: []}, true, pinta), 350); }); };   // después de que se cierre la lista
 }
 function editarUnaPlant(pl, p, nueva, alListo){
   const {o, cerrar} = ventana('Plantilla: ' + p.causa, `<div class="mbody">
-    <label>Acción correctiva</label><input id="upA" value="${esc(p.accion || '')}" maxlength="200" autocapitalize="characters">
+    <label style="margin-top:0">Acciones que se ofrecen al elegir esta causa</label><div class="chips" id="upF">${Object.entries(ACC_FAB).map(([k, a]) => `<button type="button" class="chip ${(p.acciones || []).includes(k) ? 'on' : ''}" data-uf="${k}">${esc(a.n)}</button>`).join('')}</div>
+    <label>Otras acciones tuyas (una por renglón; si quieres, con sus minutos: SE CAMBIA POSTE | 90)</label><textarea id="upP" rows="2" autocapitalize="characters">${esc((p.acciones || []).filter(x => typeof x === 'object').map(x => x.t + (x.etr == null ? '' : ' | ' + x.etr)).join('\n'))}</textarea>
+    <label>Acción que se llena sola (vacío = se escoge al tocar)</label><input id="upA" value="${esc(p.accion || '')}" maxlength="200" autocapitalize="characters">
     <label>ETR en minutos (vacío = no se llena)</label><input id="upE" inputmode="numeric" value="${p.etr == null ? '' : p.etr}" style="width:120px">
     <label>Capacidad de FO</label><select id="upC"><option value="">No se llena</option>${CALIBRES.map(c => `<option ${c === p.calibre ? 'selected' : ''}>${c}</option>`).join('')}</select>
     <label>Campos que no aplican (se ocultan)</label>${PLANT_CAMPOS.map(([k, t]) => `<label style="display:flex;align-items:center;gap:10px;color:var(--txt);font-size:15px;margin-top:8px"><input type="checkbox" data-uo="${k}" style="width:22px;height:22px" ${p.ocultar.includes(k) ? 'checked' : ''}> ${esc(t)}</label>`).join('')}
     <div id="upErr" class="hint err"></div></div>`,
     `${nueva ? '' : '<button class="btn ghost" id="upQ" style="color:var(--err)">Quitar plantilla</button>'}<button class="btn verde" id="upG">Guardar</button>`, true);
   const err = t => { o.querySelector('#upErr').textContent = t; };
+  o.querySelectorAll('[data-uf]').forEach(b => b.onclick = () => b.classList.toggle('on'));
   const guarda = async (b, quitar) => {
     if(!demo() && !esDemoUser() && !navigator.onLine) return err('Necesitas señal para guardar.');
     const e = o.querySelector('#upE').value.trim(), en = e === '' ? null : parseInt(e);
@@ -9382,7 +9566,8 @@ function editarUnaPlant(pl, p, nueva, alListo){
     const k = canonCausa(p.causa), nuevo = {...pl};
     if(quitar) delete nuevo[k];
     else nuevo[k] = {causa: p.causa, accion: MAY(o.querySelector('#upA').value).replace(/[|]/g, ' ').replace(/\s+/g, ' ').trim(), etr: en, calibre: o.querySelector('#upC').value,
-      ocultar: [...o.querySelectorAll('[data-uo]:checked')].map(x => x.dataset.uo)};
+      ocultar: [...o.querySelectorAll('[data-uo]:checked')].map(x => x.dataset.uo),
+      acciones: limpiaAcciones([...o.querySelectorAll('[data-uf].on')].map(x => x.dataset.uf).concat(o.querySelector('#upP').value.split('\n').map(l => { const [t, e] = l.split('|'); return {t: t.trim(), etr: parseInt(e)}; })))};
     b.disabled = true;
     try{ await guardarMasPlant(nuevo); cerrar(); toast(quitar ? 'Plantilla quitada' : 'Plantilla guardada', 'ok'); if(alListo) alListo(); }
     catch(x){ b.disabled = false; err(x.message); } };
@@ -10691,9 +10876,9 @@ async function bajarPa(){
 }
 const paMios = () => PA.lista.filter(p => !FOLIOS.some(f => f.d && f.d._extra && f.d._extra.pa === p.id));
 function cardPorAtender(){
-  const l = paMios(); if(!P('folCap') || !l.length) return '';
-  return `<div class="card" id="cPa" style="border-color:var(--warn)"><h2 style="margin-top:0">Folios por atender (${l.length})</h2>${l.map(p => `<div class="item"><span class="nom"><b>${esc(p.os || (p.ot ? 'OT ' + p.ot : 'Hallazgo'))}${p.tg ? ' · TENGIGA' : ''}</b>
-    <small>${esc([p.origen === 'HALLAZGO' ? 'Hallazgo: ' + (p.descripcion || '') : (p.planeado || []).join(', ') || 'Detención', p.tipo, p.cluster, p.tecnico, p.cuadrilla].filter(Boolean).join(' · '))}</small></span><button class="btn sm" data-pa="${esc(p.id)}" style="flex:0 0 auto;width:auto">Atender</button></div>`).join('')}</div>`;
+  const l = avVisibles('pa'); if(!l.length) return '';
+  return avCaja('pa', `<div class="card" id="cPa" style="border-color:var(--warn)"><h2 style="margin-top:0">Folios por atender (${l.length})</h2>${l.map(p => `<div class="item"><span class="nom"><b>${esc(p.os || (p.ot ? 'OT ' + p.ot : 'Hallazgo'))}${p.tg ? ' · TENGIGA' : ''}</b>
+    <small>${esc([p.origen === 'HALLAZGO' ? 'Hallazgo: ' + (p.descripcion || '') : (p.planeado || []).join(', ') || 'Detención', p.tipo, p.cluster, p.tecnico, p.cuadrilla].filter(Boolean).join(' · '))}</small></span><button class="btn sm" data-pa="${esc(p.id)}" style="flex:0 0 auto;width:auto">Atender</button></div>`).join('')}</div>`);
 }
 function activarPorAtender(){ document.querySelectorAll('[data-pa]').forEach(b => b.onclick = async ev => { ev.stopPropagation(); const p = PA.lista.find(x => x.id === b.dataset.pa); if(!p) return;
   if(LS.get(CLAVE_BORRADOR(), null) && !(await preguntar('Tienes un folio a medias. ¿Lo reemplazas con este?', 'Reemplazar'))) return;
@@ -11655,34 +11840,28 @@ async function escanearQR(alLeer){
   let det; try{ det = new BarcodeDetector({formats:['qr_code']}); }catch(e){ return toast('Este teléfono no lee QR; escribe el código.'); }
   const {o, cerrar} = ventana('Escanear QR', `<div class="mbody"><div class="qrcaja"><video class="qr" playsinline muted></video><div class="qrmarco"></div></div>
     <div id="qrZoomW" class="hidden" style="margin-top:10px"><div class="row" style="align-items:center"><span style="flex:0 0 auto">🔍</span><input type="range" id="qrZoom" style="flex:1"><b id="qrZoomV" style="flex:0 0 auto;min-width:42px;text-align:right"></b></div>
-      <div class="chips" id="qrZoomC"></div></div>
+      </div>${HTML_LENTE}
     <div class="hint" id="qrh">Apunta al QR. Usa el zoom si está arriba del poste.</div>
-    <div class="row" style="margin-top:6px"><label class="btn sec" style="text-align:center;flex:1">📷 Leer de una foto<input type="file" id="qrFoto" accept="image/*" capture="environment" hidden></label>
-      <button type="button" class="btn sec hidden" id="qrLuz" style="flex:0 0 auto">🔦</button></div></div>`);
-  const video = o.querySelector('video'), h = o.querySelector('#qrh'); let stream = null, vivo = true;
-  o.addEventListener('cerrar', () => { vivo = false; if(stream) stream.getTracks().forEach(t => t.stop()); });
+    <div class="filaQr"><label class="btn sec">📷 Leer de una foto<input type="file" id="qrFoto" accept="image/*" capture="environment" hidden></label>
+      <button type="button" class="btn sec hidden" id="qrLuz" aria-label="Linterna">🔦</button></div></div>`);
+  const video = o.querySelector('video'), h = o.querySelector('#qrh'); let cam = null, vivo = true, pintar = () => {};
+  o.addEventListener('cerrar', () => { vivo = false; if(cam) cam.cerrar(); });
   const listo = (raw, foto) => { if(!vivo) return; vivo = false; if(navigator.vibrate) navigator.vibrate(80); alLeer(limpiaQR(raw), foto); cerrar(); };
   o.querySelector('#qrFoto').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if(!f) return;
     h.className = 'hint'; h.textContent = 'Leyendo la foto…';
     const raw = await qrDeFoto(det, f);
     if(raw) listo(raw, f); else { h.className = 'hint warn'; h.textContent = 'No se encontró el QR en la foto. Acércate con el zoom de la cámara y que el QR salga nítido.'; } });
-  try{ stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment', width:{ideal:1920}, height:{ideal:1080}}, audio:false});
-    if(!vivo){ stream.getTracks().forEach(t => t.stop()); return; }      // se cerró mientras pedía la cámara
-    video.srcObject = stream; await video.play(); }
-  catch(e){ h.className='hint err'; h.textContent = 'No se pudo abrir la cámara. Usa "Leer de una foto" o revisa el permiso de cámara.'; return; }
-  const pista = stream.getVideoTracks()[0], cap = pista.getCapabilities ? pista.getCapabilities() : {};
-  try{ if((cap.focusMode || []).includes('continuous')) await pista.applyConstraints({advanced:[{focusMode:'continuous'}]}); }catch(e){}
-  if(cap.zoom && cap.zoom.max > cap.zoom.min){
-    const z = o.querySelector('#qrZoom'), zv = o.querySelector('#qrZoomV'), ini = (pista.getSettings().zoom) || cap.zoom.min;
-    z.min = cap.zoom.min; z.max = cap.zoom.max; z.step = cap.zoom.step || 0.1; z.value = ini; zv.textContent = (+ini).toFixed(1) + 'x';
-    const poner = v => { v = Math.min(cap.zoom.max, Math.max(cap.zoom.min, v)); z.value = v; zv.textContent = (+v).toFixed(1) + 'x'; pista.applyConstraints({advanced:[{zoom: +v}]}).catch(() => {}); };
-    z.oninput = () => poner(+z.value);
-    o.querySelector('#qrZoomC').innerHTML = [1, 2, 4, 8].filter(x => x >= cap.zoom.min && x <= cap.zoom.max).map(x => `<button type="button" class="chip" data-z="${x}">${x}x</button>`).join('');
-    o.querySelectorAll('#qrZoomC .chip').forEach(b => b.onclick = () => poner(+b.dataset.z));
-    o.querySelector('#qrZoomW').classList.remove('hidden');
-  } else h.textContent = 'Este teléfono no deja hacer zoom aquí: si el QR está lejos, usa "Leer de una foto".';
-  if(cap.torch){ const bl = o.querySelector('#qrLuz'); let on = false; bl.classList.remove('hidden');
-    bl.onclick = () => { on = !on; pista.applyConstraints({advanced:[{torch: on}]}).catch(() => {}); bl.classList.toggle('on', on); }; }
+  // 0.54.0: la cámara, el zoom y los lentes los lleva camaraEscaner
+  try{ cam = await camaraEscaner(video, {facingMode: 'environment', width: {ideal: 1920}, height: {ideal: 1080}}, {alCambio: () => pintar()});
+    if(!vivo) return cam.cerrar(); }      // se cerró mientras pedía la cámara
+  catch(e){ if(!vivo) return; h.className='hint err'; h.textContent = 'No se pudo abrir la cámara. Usa "Leer de una foto" o revisa el permiso de cámara.'; return; }
+  const z = o.querySelector('#qrZoom'), bl = o.querySelector('#qrLuz'); let aviso = ''; z.oninput = () => cam.ponZoom(+z.value);
+  pintar = () => { const r = cam.rango(), hay = r.max - r.min > 0.05; o.querySelector('#qrZoomW').classList.toggle('hidden', !hay);
+    z.min = r.min; z.max = r.max; z.step = 0.1; z.value = cam.zoom; o.querySelector('#qrZoomV').textContent = cam.zoom.toFixed(1) + 'x';
+    const av = hay || cam.lentes.length ? 'Apunta al QR. Usa el zoom si está arriba del poste.' : 'Este teléfono no deja hacer zoom aquí: si el QR está lejos, usa "Leer de una foto".'; if(av !== aviso && h.className === 'hint'){ aviso = av; h.textContent = av; }
+    bl.classList.toggle('hidden', !cam.caps.torch); bl.classList.toggle('on', cam.luz); pintarLente(o, cam); };
+  pintar();
+  bl.onclick = async () => { if(!await cam.lampara(!cam.luz)) toast('Este teléfono no deja prender la linterna desde la app.', 'warn'); bl.classList.toggle('on', cam.luz); };
   const ciclo = async () => {
     if(!vivo) return;
     try{ const r = await det.detect(video); if(r.length) return listo(r[0].rawValue); }catch(e){}
@@ -12291,6 +12470,7 @@ function sugerenciasPara(causa){
 }
 function tipico(h, causa){ const x = sugerenciasPara(causa).find(([k]) => k === h); return x ? x[1] : null; }
 
+const TRAB_FIJOS = ['CAB-024 (MANTENIMINETO A CIERRE AEREO)', 'CAB-019 (TOMA DE POTENCIA)'];
 function pantallaFolio(id){
   let matListo = false;                              // 0.53.1: bandera explícita; el compactador quitaba el try de pintarResumenMat
   if(id ? !P('folCor') : !P('folCap')){ toast(id ? 'Tu usuario no corrige folios.' : 'Tu usuario no captura folios.'); return reemplazar('#'); }
@@ -12310,7 +12490,8 @@ function pantallaFolio(id){
     'SUPERVISOR DISTRITO': CFG.supervisorDefault || (CFG.listas.SUPERVISOR||[''])[0],
     'TECNICO QUE ATIENDE': USER.rol==='TECNICO' ? USER.nombre
       : USER.rol==='AUXILIAR' ? (CFG.usuarios||[]).filter(u => u.rol==='TECNICO' && u.activo!==false && USER.cuadrilla && u.cuadrilla===USER.cuadrilla).map(u => u.nombre).join(' , ') : '',
-    'FECHA Y HORA DE ASIGNACIÓN': hoy+'T', 'FECHA Y HORA DE LLEGADA': ahoraLocal(), 'HORA FINAL': hoy+'T', _llegAuto: 1});
+    'FECHA Y HORA DE ASIGNACIÓN': hoy+'T', 'FECHA Y HORA DE LLEGADA': ahoraLocal(), 'HORA FINAL': hoy+'T', _llegAuto: 1,
+    ...Object.fromEntries(TRAB_FIJOS.map(h => [h, '1'])), _auto: [...TRAB_FIJOS]});      // 0.54.0: van en casi todos los folios; se quitan o cambian a mano
   const folioDe = !edit ? JSON.parse(sessionStorage.getItem('fo.folioDe') || 'null') : null;   // 0.50.1: folio por atender (detención / hallazgo) o "Armar folio" de una RFC
   if(folioDe){ sessionStorage.removeItem('fo.folioDe'); aplicarFolioDe(d, folioDe); }
   d._extra = d._extra || {};
@@ -12382,7 +12563,8 @@ function pantallaFolio(id){
   <details class="card" open><summary>3. Atención</summary>
     ${campoFecha('FECHA Y HORA DE LLEGADA','Fecha y hora de llegada',true)}
     <label>Causa del daño <span class="req">*</span></label><select data-c="CAUSA DE DAÑO" id="fCausa">${opcionesCausa(d['FALLA REPORTADA'], MAY(d['CAUSA DE DAÑO']))}</select>
-    <label>Descripción de actividades</label><textarea data-c="DESCIPCIÓN DE ACTIVIDADES">${esc(d['DESCIPCIÓN DE ACTIVIDADES']||'')}</textarea>
+    <label>¿Qué se hizo? Toca y el texto se arma solo</label><div id="fAccs"></div><div id="fDescP"></div>
+    <label>Descripción de actividades</label><textarea data-c="DESCIPCIÓN DE ACTIVIDADES" style="min-height:120px">${esc(d['DESCIPCIÓN DE ACTIVIDADES']||'')}</textarea>
     <div class="row"><div><label>Potencia inicial</label><input data-c="POTENCIA INICIAL" list="dlPot" value="${esc(d['POTENCIA INICIAL']||'')}"></div>
       <div><label>Potencia final</label><input data-c="POTENCIA FINAL" list="dlPot" value="${esc(d['POTENCIA FINAL']||'')}"></div></div>
     <datalist id="dlPot">${(L.POTENCIA||[]).map(v=>`<option value="${esc(v)}">`).join('')}</datalist>
@@ -12598,7 +12780,22 @@ function pantallaFolio(id){
     $('#sugMat').innerHTML = causa && nm ? `<div class="sug">Agregamos ${nm} material(es) comunes para <b>${esc(causa)}</b>. Pon la cantidad; lo que quede vacío no se guarda.</div>` : '';
     pintarListas(); if(avisar && s.length) toast('Agregamos trabajos y materiales sugeridos');
   }
-  $('#fCausa').addEventListener('change', () => { leer(); aplicarSugerencias($('#fCausa').value, true); autosave(); });
+  $('#fCausa').addEventListener('change', () => { leer(); aplicarSugerencias($('#fCausa').value, true); if((d._desc || {}).desc) ponerTexto(); pintarTexto(); autosave(); });
+  /* --- 0.54.0: descripción armada con la causa y lo que se hizo (solo si está vacía o sigue como la armó la app) --- */
+  const cDesc = document.querySelector('[data-c="DESCIPCIÓN DE ACTIVIDADES"]'); let masAccF = false;
+  const ponerTexto = forzar => { const A = d._desc = {...(d._desc || {})}; if(!forzar && cDesc.value.trim() && cDesc.value.trim() !== A.desc) return false;
+    cDesc.value = A.desc = textoDesc({causa: $('#fCausa').value, k: A.k, me: A.m, pot: A.pot, trz: A.trz}); return true; };
+  const pintarTexto = () => { const A = d._desc || {}, ba = $('#fAccs'), bp = $('#fDescP'); ba.innerHTML = htmlAcciones($('#fCausa').value, A, masAccF); bp.innerHTML = htmlDescPartes(A);
+    const cam = x => { if(!$('#fCausa').value) return toast('Primero elige la causa del daño', 'warn'); d._desc = {...(d._desc || {}), ...x}; if(!ponerTexto()) toast('Ese texto ya lo escribiste a mano. Toca "Armar texto" si lo quieres armar de nuevo.', 'warn'); pintarTexto(); autosave(); };
+    const mb = ba.querySelector('[data-accmas]'); if(mb) mb.onclick = () => { masAccF = true; pintarTexto(); };
+    ba.querySelectorAll('[data-acc]').forEach(b => b.onclick = () => cam({k: b.dataset.acc, m: b.dataset.acc === A.k ? A.m : ''}));
+    const im = ba.querySelector('[data-accm]'); if(im) im.oninput = e => { e.stopPropagation(); d._desc = {...d._desc, m: metrosAcc(im.value, d._desc.k)}; ponerTexto(); autosave(); };
+    bp.querySelectorAll('[data-dpot]').forEach(b => b.onclick = () => cam({pot: A.pot === b.dataset.dpot ? '' : b.dataset.dpot}));
+    bp.querySelector('[data-dtrz]').onclick = () => cam({trz: A.trz ? 0 : 1});
+    bp.querySelector('[data-drehacer]').onclick = async () => { if(!$('#fCausa').value) return toast('Primero elige la causa del daño', 'warn');
+      if(cDesc.value.trim() && cDesc.value.trim() !== (d._desc || {}).desc && !(await preguntar('¿Cambiar el texto que está escrito por el armado?', 'Sí, armarlo'))) return;
+      ponerTexto(true); pintarTexto(); autosave(); }; };
+  pintarTexto();
   pintarListas();
   for(const id of ['#lTrab','#lMat']) {
     $(id).addEventListener('click', e => {
@@ -12853,9 +13050,9 @@ function pedirBorrado(f){
 let SOLB = LS.get('solBorrL', []);
 async function bajarSolBorrado(){ if(!P('folBor') || demo() || !navigator.onLine) return; try{ const j = await api('solicitudesBorrado', {}); SOLB = j.lista || []; LS.set('solBorrL', SOLB); if(location.hash === '#folios' && !MODALES.length) pantallaLista(); }catch(e){} }
 function cardSolBorrado(){
-  if(!P('folBor')) return ''; const l = (demo() ? LS.get('demoSolB', []) : SOLB).filter(s => s.estado === 'PENDIENTE'); if(!l.length) return '';
-  return `<div class="card" style="border-color:var(--err)"><h2 style="margin-top:0">Solicitudes de borrado (${l.length})</h2>${l.map(s => `<div class="item"><span class="nom"><b>Folio ${esc(s.os || '')}</b><small>${esc(s.pide)} · ${esc(fmtLarga(s.fecha) || s.fecha)} · ${esc(s.motivo)}${s.detencion ? ' · viene de una detención' : ''}</small></span>
-    <button class="btn sm ghost" data-sbr="${esc(s.id)}" style="flex:0 0 auto;width:auto">Rechazar</button><button class="btn sm" data-sba="${esc(s.id)}" style="flex:0 0 auto;width:auto;background:var(--err)">Aprobar</button></div>`).join('')}</div>`;
+  const l = avVisibles('sb'); if(!l.length) return '';
+  return avCaja('sb', `<div class="card" style="border-color:var(--err)"><h2 style="margin-top:0">Solicitudes de borrado (${l.length})</h2>${l.map(s => `<div class="item"><span class="nom"><b>Folio ${esc(s.os || '')}</b><small>${esc(s.pide)} · ${esc(fmtLarga(s.fecha) || s.fecha)} · ${esc(s.motivo)}${s.detencion ? ' · viene de una detención' : ''}</small></span>
+    <button class="btn sm ghost" data-sbr="${esc(s.id)}" style="flex:0 0 auto;width:auto">Rechazar</button><button class="btn sm" data-sba="${esc(s.id)}" style="flex:0 0 auto;width:auto;background:var(--err)">Aprobar</button></div>`).join('')}</div>`);
 }
 function activarSolBorrado(){
   const lista = () => demo() ? LS.get('demoSolB', []) : SOLB;
@@ -12877,7 +13074,7 @@ function activarSolBorrado(){
    Lo ven el técnico (su cuadrilla), el sup. interno y el administrador. El técnico solo agrega nota; el aviso se quita solo al corregir la masiva. */
 let DIFM = LS.get('difMas', []);
 const veDifMas = () => editaMasivas() || P('folCap') || P('folCor');
-async function bajarDifMas(){ if(!veDifMas() || demo() || !navigator.onLine) return; try{ const j = await api('difMasivas', {}); DIFM = j.lista || []; LS.set('difMas', DIFM); }catch(e){ console.log('difMas', e); } }
+async function bajarDifMas(){ if(!veDifMas() || demo() || !navigator.onLine) return; try{ const j = await api('difMasivas', {}); DIFM = j.lista || []; LS.set('difMas', DIFM); pintarCampana(); }catch(e){ console.log('difMas', e); } }
 // 0.51.7: el técnico corrige su folio desde el aviso (en sus 48 h; después lo corrige el sup. interno o el administrador)
 function difEditable(a){
   const f = a.folioId && buscarFolio(a.folioId); if(f) return puedeEditar(f);
@@ -12888,9 +13085,9 @@ function difEditable(a){
 }
 const difAntesDeHoy = a => a.fecha && local(a.fecha).slice(0, 10) < hoyISO();
 function cardDifMas(){
-  if(!veDifMas()) return ''; const l = demo() ? LS.get('demoDifMas', []) : DIFM; if(!l.length) return '';
-  const ed = editaMasivas(), viejos = ed ? l.filter(difAntesDeHoy).length : 0;
-  return `<div class="card" id="cDifMas" style="border-color:var(--warn,#e0a400)"><div class="row" style="align-items:center;margin:0"><h2 style="margin:0;flex:1">⚠️ Folio distinto a su masiva (${l.length})</h2>
+  const l = avVisibles('dm'); if(!l.length) return '';
+  const ed = editaMasivas(), viejos = ed ? AVISOS.dm.lista().filter(difAntesDeHoy).length : 0;
+  return avCaja('dm', `<div class="card" id="cDifMas" style="border-color:var(--warn,#e0a400)"><div class="row" style="align-items:center;margin:0"><h2 style="margin:0;flex:1">⚠️ Folio distinto a su masiva (${l.length})</h2>
       ${viejos ? `<button class="btn sm ghost" id="dmTodos" style="width:auto;flex:0 0 auto;margin:0">Descartar ${viejos} anterior(es) a hoy</button>` : ''}</div>
     <div class="hint" style="margin-top:4px">${ed ? 'Corrige la masiva (o confirma con el técnico). El aviso se quita solo cuando coinciden, o descártalo si ya se revisó.' : 'Tu folio no coincide con la masiva. Si tu folio está mal, corrígelo; si tu dato es el correcto, agrega una nota para el supervisor.'}</div>
     <div class="difLista" style="max-height:340px;overflow-y:auto;overscroll-behavior:contain;margin-top:6px;padding-right:4px">
@@ -12902,7 +13099,7 @@ function cardDifMas(){
       <span style="display:flex;flex-direction:column;gap:4px;flex:0 0 auto">${ed && MASIVAS.some(m => m.id === a.masivaId) ? `<button class="btn sm" data-dmv="${esc(a.masivaId)}" style="width:auto">Abrir masiva</button>` : ''}
         ${edF && a.folioId ? `<button class="btn sm" data-dme="${esc(a.folioId)}" style="width:auto">✏️ Editar mi folio</button>` : ''}
         <button class="btn sm ghost" data-dmn="${esc(a.id)}" style="width:auto">📝 Nota</button>
-        ${ed ? `<button class="btn sm ghost" data-dmd="${esc(a.id)}" style="width:auto">Descartar</button>` : ''}</span></div>`; }).join('')}</div></div>`;
+        ${ed ? `<button class="btn sm ghost" data-dmd="${esc(a.id)}" style="width:auto">Descartar</button>` : ''}</span></div>`; }).join('')}</div></div>`);
 }
 async function descartarDif(datos, msg){
   if(!(await preguntar(msg, 'Descartar'))) return;
@@ -12928,6 +13125,59 @@ function activarDifMas(){
     if(!navigator.onLine) return toast('Necesitas señal', 'warn');
     try{ const j = await api('notaDifMasiva', {id: a.id, texto: t}); a.notas = j.nota.notas; LS.set('difMas', DIFM); toast('Nota guardada', 'ok'); router(); }catch(e){ toast(e.message, 'warn'); } });
 }
+
+/* ===== 0.54.0 · Avisos: se deslizan para ocultarlos y todos viven en la campana =====
+   Cada aviso tiene su huella: si lo ocultaste y cambia (otro dato, otra nota), vuelve a salir. Ocultar no lo resuelve ni lo borra: en la campana siguen todos.
+   Lo oculto es de cada usuario en cada teléfono (avOc.<usuario>). */
+const AVISOS = {
+  bor: {lista: () => { const b = P('folCap') && !esPrev() ? LS.get(CLAVE_BORRADOR(), null) : null; return b && b.d ? [b] : []; }, id: b => (b.d['FOLIO/OS'] || 'sin') + '|' + local(b.t || 0).slice(0, 10), card: () => cardBorrador()},
+  sb: {lista: () => P('folBor') ? (demo() ? LS.get('demoSolB', []) : SOLB).filter(s => s.estado === 'PENDIENTE') : [], id: s => s.id, card: () => cardSolBorrado()},
+  dm: {lista: () => veDifMas() ? (demo() ? LS.get('demoDifMas', []) : DIFM) : [], id: a => a.id + '|' + (a.difs || []).map(d => d.campo + d.folio + d.masiva).join(';').slice(0, 200) + '|' + (a.notas || []).length, card: () => cardDifMas()},
+  co: {lista: () => condPorCapturar(), id: m => m.id, card: () => cardCondPend()},
+  pa: {lista: () => P('folCap') ? paMios() : [], id: p => p.id, card: () => cardPorAtender()},
+  pe: {lista: () => { const n = esPrev() && prevVisible() ? prevPorSubir() + (REC.marcas || []).length : 0; return n ? [{n}] : []; }, id: x => 'n' + x.n, card: () => cardPorEnviarPrev()}
+};
+let AV_TODOS = false;                                   // true solo mientras se pinta la campana: salen también los ocultos
+const avOcultos = () => new Set(USER ? LS.get('avOc.' + USER.id, []) : []);
+const avId = (t, x) => t + ':' + AVISOS[t].id(x);
+function avVisibles(t){ if(!USER) return []; const l = AVISOS[t].lista(); if(AV_TODOS) return l; const oc = avOcultos(); return l.filter(x => !oc.has(avId(t, x))); }
+const avCaja = (t, html) => AV_TODOS ? html : `<div class="avs" data-av="${t}">${html}<button type="button" class="avX" aria-label="Ocultar aviso" title="Ocultar (sigue en la campana)">✕</button></div>`;
+function avContar(){ let n = 0, ocu = 0; if(USER && USER.rol !== 'EXTERNO'){ const oc = avOcultos(); Object.keys(AVISOS).forEach(t => { try{ AVISOS[t].lista().forEach(x => { n++; if(oc.has(avId(t, x))) ocu++; }); }catch(e){ console.log('avisos', t, e); } }); } return {n, ocu}; }
+function pintarCampana(){ const b = $('#btnAvisos'), i = $('#nAvisos'); if(!b || !i) return; b.classList.toggle('hidden', !USER || USER.rol === 'EXTERNO'); const {n, ocu} = avContar();
+  i.classList.toggle('hidden', !n); i.classList.toggle('ocu', n === ocu); i.textContent = n > 99 ? '99+' : n; b.setAttribute('aria-label', n ? `Avisos: ${n}${ocu ? `, ${ocu} ocultos` : ''}` : 'Avisos'); }
+function avOcultar(t){ const ids = avVisibles(t).map(x => avId(t, x)), oc = [...avOcultos()].filter(x => !ids.includes(x)); LS.set('avOc.' + USER.id, [...oc, ...ids].slice(-300)); toast('Aviso oculto. Sigue en la campana de arriba.'); redibujarQuieto(); }
+function cardBorrador(){ const b = avVisibles('bor')[0]; if(!b) return '';
+  return avCaja('bor', `<div class="card"><h2>Tienes un folio sin terminar</h2><div class="hint">Folio ${esc(b.d['FOLIO/OS']||'sin número')}, guardado en el teléfono.</div>
+     <div class="row"><button class="btn ghost" id="bDesc">Descartar</button><button class="btn" onclick="ir('#nuevo')">Continuar</button></div></div>`); }
+function activarBorrador(){ const bd = $('#bDesc'); if(bd) bd.onclick = async () => { if(await preguntar('¿Descartar el folio sin terminar?','Descartar')){ LS.del(CLAVE_BORRADOR()); router(); } }; }
+function cardPorEnviarPrev(){ const x = avVisibles('pe')[0]; if(!x) return '';
+  return avCaja('pe', `<div class="card" id="avisoPorEnviar" style="cursor:pointer;border-color:var(--warn);color:var(--warn);text-align:center;font-weight:600" onclick="ir('#prev')">⚠️ ${x.n} por enviar · se envía al tener señal ›</div>`); }
+function pantallaCampana(){
+  $('#titulo').textContent = 'Avisos'; const oc = avOcultos(); let html = '';
+  AV_TODOS = true;
+  try{ Object.keys(AVISOS).forEach(t => { const l = AVISOS[t].lista(); if(!l.length) return; const n = l.filter(x => oc.has(avId(t, x))).length;
+    html += AVISOS[t].card() + (n ? `<div class="avO"><span>${n === l.length ? (n === 1 ? 'Oculto' : 'Ocultos') : n + ' de ' + l.length + ' ocultos'} en Inicio</span><button type="button" class="chip" data-avm="${t}">Volver a mostrar</button></div>` : ''); }); }
+  finally{ AV_TODOS = false; }
+  $('#app').innerHTML = (html ? '<div class="hint" style="margin:0 4px 10px">Aquí están todos tus avisos, también los que ocultaste en Inicio. Se quitan solos cuando se resuelven.</div>' : '') + (html || `<div class="card">${coco('pulgar', 'Sin avisos', 'Cuando haya algo por revisar aparecerá aquí.')}</div>`);
+  document.querySelectorAll('[data-avm]').forEach(b => b.onclick = () => { const ids = AVISOS[b.dataset.avm].lista().map(x => avId(b.dataset.avm, x)); LS.set('avOc.' + USER.id, [...avOcultos()].filter(x => !ids.includes(x))); toast('Vuelve a salir en Inicio', 'ok'); router(); });
+  activarPorAtender(); activarSolBorrado(); activarDifMas(); activarBorrador();
+  if(!demo() && navigator.onLine && Date.now() - (pantallaCampana.t || 0) > 60000){ pantallaCampana.t = Date.now(); const a0 = JSON.stringify([DIFM, SOLB, PA.lista]);
+    Promise.allSettled([bajarDifMas(), bajarSolBorrado(), bajarPa()]).then(() => { pintarCampana(); if(location.hash === '#campana' && !MODALES.length && JSON.stringify([DIFM, SOLB, PA.lista]) !== a0) redibujarQuieto(); }); }
+}
+// Deslizar a cualquier lado (o la ✕) oculta el aviso; si el dedo sube o baja, la página se mueve normal
+(() => {
+  let g = null, tapa = false;
+  document.addEventListener('pointerdown', e => { const c = e.isPrimary && e.button === 0 && e.target.closest && e.target.closest('.avs'); tapa = false; g = c && !e.target.closest('input,textarea,select,.avX') ? {c, x: e.clientX, y: e.clientY, id: e.pointerId, va: false, dx: 0} : null; });
+  document.addEventListener('pointermove', e => { if(!g || e.pointerId !== g.id) return; const dx = e.clientX - g.x, dy = e.clientY - g.y;
+    if(!g.va){ if(Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)){ g = null; return; } if(Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy) * 1.3) return; g.va = true; g.c.classList.add('lleva'); try{ g.c.setPointerCapture(g.id); }catch(x){} }
+    g.dx = dx; g.c.style.transform = `translateX(${dx}px)`; g.c.style.opacity = String(Math.max(.25, 1 - Math.abs(dx) / (g.c.offsetWidth || 300))); });
+  const fin = (e, cancela) => { if(!g || e.pointerId !== g.id) return; const {c, va, dx} = g; g = null; if(!va) return; tapa = true; setTimeout(() => { tapa = false; }, 60); c.classList.remove('lleva');
+    if(!cancela && Math.abs(dx) > Math.min(120, c.offsetWidth * .33)){ c.style.transform = `translateX(${dx > 0 ? 110 : -110}%)`; c.style.opacity = '0'; setTimeout(() => { if(c.isConnected) avOcultar(c.dataset.av); }, 170); }
+    else { c.style.transform = ''; c.style.opacity = ''; } };
+  document.addEventListener('pointerup', e => fin(e, false)); document.addEventListener('pointercancel', e => fin(e, true));
+  document.addEventListener('click', e => { if(tapa){ tapa = false; if(e.target.closest && e.target.closest('.avs')){ e.stopImmediatePropagation(); e.preventDefault(); } return; }
+    const x = e.target.closest && e.target.closest('.avX'); if(x){ e.stopPropagation(); e.preventDefault(); avOcultar(x.closest('.avs').dataset.av); } }, true);
+})();
 
 /* ===== Texto para WhatsApp ===== */
 function textoWA(f){
@@ -12983,6 +13233,7 @@ function pantallaVer(id){
 /* ===== Inicio ===== */
 $('#btnSync').onclick = () => sincronizar(true);
 $('#btnAjustes').onclick = () => ir('#ajustes');
+$('#btnAvisos').onclick = () => location.hash === '#campana' ? volver('#') : ir('#campana');
 async function cerrarSesion(){
   if(esSimulado() && USER.simulado.previa){ if(await preguntar('¿Salir de la vista previa?', 'Salir')) salirSimulado(); return; }
   if(esSimulado()){ USER = USER.simulado.base; LS.set('usuario', USER); }

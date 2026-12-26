@@ -1,5 +1,5 @@
 /**
- * NODO (folios FO) · servidor en Apps Script                            versión 0.53.0
+ * NODO (folios FO) · servidor en Apps Script                            versión 0.54.0
  * Pega este archivo en el Apps Script del Sheets (Extensiones > Apps Script).
  * La app web manda aquí los folios y este código los escribe en "Hoja 1".
  *
@@ -2377,7 +2377,7 @@ function json_(o) {
  *  · Bitácora en la hoja SEGURIDAD, avisos por Telegram y resumen diario.
  *  · Todo lo que se escribe en las hojas pasa por celda_() para que nadie pueda meter fórmulas.
  * ===================================================================================== */
-const VERSION_SERVIDOR = '0.53.0';   // 0.51.10: versión de este Code.gs (súbela en cada entrega que cambie Code.gs)
+const VERSION_SERVIDOR = '0.54.0';   // 0.51.10: versión de este Code.gs (súbela en cada entrega que cambie Code.gs)
 const VERSION_MINIMA = '0.51.7';   // 0.51.7: gerencia y despacho sin folios; 0.51.5: los teléfonos con versiones anteriores tienen que actualizar antes de enviar                // la app más vieja que se acepta
 const ROLES_2PASOS = ['ADMIN', 'INGRED', 'COORD', 'DESPACHO', 'SUPINT', 'GERENCIA'];   // 0.51.5: también el supervisor interno (PIN de 6 y autenticador)
 const ROLES_OFICINA_SES = ['ADMIN', 'INGRED', 'COORD', 'DESPACHO', 'GERENCIA'];          // sesión corta (7 días) y aviso de entrada nocturna
@@ -2510,10 +2510,13 @@ function registrarDisp_(u, disp, nombre, version, conDosPasos) {
   bitacora_(u, estado === 'APROBADO' ? 'DISPOSITIVO_NUEVO' : 'DISPOSITIVO_PENDIENTE', String(nombre || '').slice(0, 120) + (primero ? ' · primer teléfono de este usuario' : conDosPasos ? ' · aprobado con verificación en dos pasos' : ' · espera tu aprobación en Usuarios'), disp, version);
   return estado;
 }
-function usoDisp_(disp, u, version) {        // última vez que se usó: se escribe a lo más cada hora
-  const c = CacheService.getScriptCache(), k = 'ud_' + disp + '_' + u.id; if (c.get(k)) return; c.put(k, '1', 3600);
+function usoDisp_(disp, u, version, tel) {        // última vez que se usó: se escribe a lo más cada hora (y al momento si cambió la versión o el modelo)
+  tel = String(tel || '').replace(/[^\w .·()+\/-]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);      // 0.54.0: modelo del teléfono (TELEFONO), también para los ya registrados
+  const c = CacheService.getScriptCache(), k = 'ud_' + disp + '_' + u.id + '_' + String(version || '').slice(0, 12) + '_' + tel.replace(/[^\w]/g, ''); if (c.get(k)) return; c.put(k, '1', 3600);
   const h = hojaDisp_(), v = h.getDataRange().getValues(), i = v.findIndex((r, n) => n > 0 && String(r[0]) === disp && String(r[1]) === u.id);
-  if (i > 0) h.getRange(i + 1, 6, 1, 2).setValues(seguro_([[new Date(), version || '']]));
+  if (i < 1) return;
+  const antes = String(v[i][7] || ''), generico = /^(K|Navegador)?( · app)?$/.test(tel);      // "K" o vacío no borra un modelo que ya se sabía
+  h.getRange(i + 1, 6, 1, 3).setValues(seguro_([[new Date(), version || '', generico && antes ? antes : tel || antes]]));
 }
 function cambiarEstadoDisp_(admin, disp, id, estado) {
   soloAdmin_(admin);
@@ -2624,7 +2627,7 @@ function sesion_(req) {
   if (p.g !== generacion_(u.id)) throw errorCod_('El administrador cerró tu sesión; vuelve a entrar.', 'sesion');
   if (estadoDisp_(disp, u.id) !== 'APROBADO') throw errorCod_('Este teléfono ya no está autorizado para tu usuario.', 'sesion');
   if (p.c && ACCIONES_CON_PIN_PENDIENTE.indexOf(req.accion) < 0) throw errorCod_('Antes de seguir, cambia tu PIN.', 'cambiarPin');
-  limitePeticiones_(u, req); usoDisp_(disp, u, req.version);
+  limitePeticiones_(u, req); usoDisp_(disp, u, req.version, req.tel);
   u.renovar = p.e - Date.now() < (esOficinaOAdmin_(u) ? DIAS_SESION_OFICINA : DIAS_SESION_CAMPO) * 864e5 / 2 && !p.c;
   return u;
 }
@@ -3932,8 +3935,9 @@ function difFolioMasiva_(f, m, propio) {    // f: valores del folio por encabeza
   if (pa && pb) { const d = metrosDif_(pa, pb); if (d > DIF_M) out.push({ campo: 'Coordenadas', folio: pa.map(x => x.toFixed(6)).join(', '), masiva: pb.map(x => x.toFixed(6)).join(', '), metros: Math.round(d) }); }
   const fa = potDif_(f['POTENCIA FINAL']), fb = potDif_(m.potFin), na = parseFloat(fa), nb = parseFloat(fb);
   if (fa && fb && (isFinite(na) && isFinite(nb) && /^-?[\d.]+/.test(fa) && /^-?[\d.]+/.test(fb) ? Math.abs(na - nb) > 0.01 : fa !== fb)) out.push({ campo: 'Potencia final', folio: String(f['POTENCIA FINAL']), masiva: String(m.potFin) });
-  const cliF = f['CLIENTES AFECTADOS'], cliM = propio && hay(propio.clientesTP) ? propio.clientesTP : m.clientesTP;
-  if (hay(cliF) && hay(cliM) && Number(cliF) !== Number(cliM)) out.push({ campo: 'Clientes afectados', folio: String(cliF), masiva: String(cliM) });
+  // 0.54.0: coincide si es lo del folio o el total de la masiva (el detalle por folio a veces queda en 0)
+  const cliF = f['CLIENTES AFECTADOS'], ops = [propio && propio.clientesTP, m.clientesTP].filter(hay).map(Number), cliM = ops.find(n => n > 0) || ops[0];
+  if (hay(cliF) && ops.length && ops.indexOf(Number(cliF)) < 0) out.push({ campo: 'Clientes afectados', folio: String(cliF), masiva: String(cliM) });
   return out;
 }
 function difMasivas_(user) {
